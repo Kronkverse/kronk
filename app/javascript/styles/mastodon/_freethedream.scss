@@ -439,8 +439,9 @@ $freethedream-wide: 1000px;
 
 // Working groups: a grid of tiles, more columns as the Stage widens.
 // A projekt as a wheel: the projekt in the middle, its Komponents round it
-// as spokes (or a Komponent and its elements). Square, and its labels scale
-// with it (container units). Each spoke's ring fills as it's sorted.
+// as spokes (or a Komponent and its elements). Square; each spoke's ring
+// fills as it's sorted. Every name on it is in the display serif at a fixed
+// size (Tal, 2026-11-28), so labels don't shrink with the wheel on a phone.
 .freethedream-wheel {
   position: relative;
   container-type: inline-size;
@@ -492,7 +493,7 @@ $freethedream-wide: 1000px;
     background: var(--accent);
     color: var(--text-on-accent);
     font-family: var(--font-display);
-    font-size: 5.2cqi;
+    font-size: 1.125rem;
     line-height: 1.1;
   }
 
@@ -515,8 +516,9 @@ $freethedream-wide: 1000px;
         color-mix(in srgb, var(--accent) 18%, transparent) 0
       );
     color: var(--text-primary);
-    font: inherit;
-    font-size: 3.4cqi;
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 400;
     line-height: 1.15;
     text-decoration: none;
     cursor: pointer;
@@ -537,11 +539,17 @@ $freethedream-wide: 1000px;
     }
   }
 
-  // Its name, to three lines inside the circle.
+  &--crowded &__spoke {
+    font-size: 0.75rem;
+  }
+
+  // Its name, to three lines inside the circle. A long word hyphenates
+  // rather than breaking anywhere.
   &__label {
     display: -webkit-box;
     overflow: hidden;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    hyphens: auto;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
   }
