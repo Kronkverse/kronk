@@ -441,7 +441,8 @@
     );
     color: var(--surface-primary);
     font-weight: var(--weight-strong);
-    font-size: 0.8rem; // type: sizes an icon or glyph
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+    font-size: 0.8rem;
   }
 
   &__viewer-identity {
@@ -582,7 +583,8 @@
     border-radius: var(--radius-round);
     background: transparent;
     color: var(--text-secondary);
-    font-size: 1.2rem; // type: sizes a glyph (the nav arrow)
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes a glyph (the nav arrow)
+    font-size: 1.2rem;
     line-height: 1;
     cursor: pointer;
 

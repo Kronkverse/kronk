@@ -149,7 +149,8 @@
   }
 
   &__add-glyph {
-    font-size: 1.25rem; // type: sizes an icon or glyph
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+    font-size: 1.25rem;
     font-weight: var(--weight-regular);
     line-height: 1;
   }
@@ -169,7 +170,8 @@
     background: transparent;
     color: var(--text-secondary);
     font-weight: var(--weight-regular);
-    font-size: 0.875rem; // type: sizes an icon or glyph
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+    font-size: 0.875rem;
     cursor: pointer;
     transition: color var(--dur-fast) var(--ease-out);
 

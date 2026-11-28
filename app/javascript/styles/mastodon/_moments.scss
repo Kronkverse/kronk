@@ -1711,7 +1711,8 @@
 }
 
 .moments-composer__preview-video-badge {
-  font-size: 18px; // type: sizes a glyph (the video badge)
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes a glyph (the video badge)
+  font-size: 18px;
   color: var(--accent-text);
 }
 
