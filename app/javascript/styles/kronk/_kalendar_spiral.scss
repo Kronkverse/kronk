@@ -1,3 +1,5 @@
+@use '../mastodon/mixins' as *;
+
 // Kalendar Spiral (React port) — see
 // features/kalendar/spiral/index.tsx. Fills its container; every
 // tile is absolutely positioned relative to `.kspiral__field` and
@@ -117,7 +119,7 @@
 
 .kspiral__mon {
   font-size: 0.38em;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
   margin-top: 0.3em;
@@ -235,22 +237,22 @@
 
 .kspiral__today-weekday {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
+  font-size: var(--type-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
   margin-block-end: 0.35rem;
 }
 
 .kspiral__today-day {
-  font-size: 2.4rem;
+  font-size: var(--type-display);
   color: var(--kronk-purple-bright);
 }
 
 .kspiral__today-month {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
+  font-size: var(--type-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
   margin-block-start: 0.35rem;
@@ -306,15 +308,15 @@
 
 .kspiral__upcoming-date {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
+  font-size: var(--type-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--accent-text);
 }
 
 .kspiral__upcoming-title {
   font-family: var(--font-display);
-  font-size: 0.95rem;
+  font-size: var(--type-base);
   line-height: 1.2;
   color: var(--text-primary);
   overflow-wrap: anywhere;
@@ -323,7 +325,7 @@
 .kspiral__upcoming-desc {
   display: -webkit-box;
   overflow: hidden;
-  font-size: 0.78rem;
+  font-size: var(--type-sm);
   line-height: 1.3;
   color: var(--text-muted);
   -webkit-line-clamp: 2;
@@ -336,7 +338,7 @@
   }
 
   .kspiral__upcoming-title {
-    font-size: 0.82rem;
+    font-size: var(--type-sm);
   }
 
   .kspiral__upcoming-desc {
@@ -422,7 +424,7 @@
 
 .day-details-sheet__date {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: var(--type-md);
   color: var(--text-primary);
 }
 
@@ -453,10 +455,8 @@
 }
 
 .day-details-sheet__section-heading {
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  @include kronk-label;
+
   color: var(--text-muted);
   margin: 0;
 }
@@ -568,7 +568,7 @@
 
 .day-details-sheet__event-time {
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
 }
 
@@ -578,13 +578,13 @@
 
 .day-details-sheet__event-location {
   grid-column: 2;
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
 }
 
 .day-details-sheet__status {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--type-base);
 }
 
 @keyframes day-details-sheet-in {

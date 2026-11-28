@@ -41,7 +41,7 @@ body.inflow-veil-revealing .columns-area__panels__main {
   z-index: 2;
   opacity: 0;
   pointer-events: none;
-  font-family: var(--font-display, Georgia, serif);
+  font-family: var(--font-display);
   transition: opacity 0.35s ease;
 
   &.is-open {
@@ -114,21 +114,21 @@ body.inflow-veil-revealing .columns-area__panels__main {
 .inflow-veil__read-title {
   margin: 0 0 4px;
   color: var(--text-primary);
-  font-family: var(--font-display, Georgia, serif);
-  font-weight: 400;
-  font-size: 27px;
+  font-family: var(--font-display);
+  font-weight: var(--weight-regular);
+  font-size: var(--type-xl);
 }
 
 .inflow-veil__phase {
   margin-bottom: 14px;
   color: color-mix(in srgb, var(--kronk-purple-bright, #b39dff) 68%, #fff);
-  font-size: 15px;
+  font-size: var(--type-base);
 }
 
 .inflow-veil__reflection {
   margin: 0 auto 16px;
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--type-base);
   line-height: 1.62;
   opacity: 0.94;
 }
@@ -139,12 +139,12 @@ body.inflow-veil-revealing .columns-area__panels__main {
   flex-wrap: wrap;
   justify-content: center;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--type-sm);
   letter-spacing: 0.03em;
 
   b {
     color: color-mix(in srgb, var(--kronk-purple-bright, #b39dff) 70%, #fff);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   // The next full and new moon, a row under the day's times.
@@ -234,7 +234,7 @@ body.inflow-veil-revealing .columns-area__panels__main {
   color: var(--text-primary);
   cursor: pointer;
   text-align: start;
-  font-family: var(--font-display, Georgia, serif);
+  font-family: var(--font-display);
   box-shadow:
     0 6px 20px -8px rgb(0 0 0 / 45%),
     inset 0 1px 0
@@ -285,13 +285,13 @@ body.inflow-veil-revealing .columns-area__panels__main {
 
   &__title {
     color: var(--text-primary);
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
   }
 
   &__meta {
     color: var(--text-secondary);
-    font-size: 0.78rem;
+    font-size: var(--type-sm);
     letter-spacing: 0.02em;
   }
 }
