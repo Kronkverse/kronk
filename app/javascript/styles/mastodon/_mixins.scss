@@ -64,3 +64,15 @@
     linear-gradient(160deg, #241a44, #0d0a1c 70%);
   background-color: #0d0a1c; // opaque; stars must never show through
 }
+
+// The label style: small capitals over a group of things ("SIGNED UP TO").
+// It names the group, so it's the display serif. One treatment everywhere,
+// in place of 28 hand-picked letter-spacings (docs/design.md §2.4, Type).
+// A form field's label is not this: it's sentence case, --type-sm sans.
+@mixin kronk-label {
+  font-family: var(--font-display);
+  font-size: var(--type-xs);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
