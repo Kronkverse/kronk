@@ -324,6 +324,9 @@ export interface FtdProject {
   updates: FtdUpdate[];
   // In a Komponent you joined (on a fractal: its Komponent).
   in_gang: boolean;
+  // Who joined this Komponent (empty unless it's one and you're in the
+  // projekt), so Invite offers everyone else.
+  gang_member_ids: string[];
   membership: FtdMembership;
   members_count: number;
   members: FtdAccount[];
@@ -359,6 +362,7 @@ export interface FtdProject {
     comment: boolean;
     link_event: boolean;
     join_gang: boolean;
+    invite_gang: boolean;
   };
 }
 

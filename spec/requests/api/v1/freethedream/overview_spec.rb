@@ -118,6 +118,29 @@ RSpec.describe 'API V1 FreeTheDream overview' do
 
       expect(heard).to contain_exactly(['freethedream.gang.talked', alice.account.id], ['freethedream.gang.updated', alice.account.id])
     end
+
+    # Kommons "Invite people" (2026-11-28): they're told, and join themselves.
+    it 'asks people in the projekt into it with a Nudge, and nobody else', :aggregate_failures do
+      dan = Fabricate(:user)
+      api(dan, :post, "/freethedream/projects/#{doof['id']}/join")
+      expect(api(alice, :get, "/freethedream/projects/#{sound['id']}")).to include('gang_member_ids' => [bob.account_id.to_s], 'can' => include('invite_gang' => true))
+
+      body = api(alice, :post, "/freethedream/projects/#{sound['id']}/invite_gang",
+                 account_ids: [bob.account_id, cara.account_id, dan.account_id, alice.account_id])
+      expect(body['invited']).to eq [dan.account_id.to_s]
+      expect(heard).to eq [['freethedream.gang.invited', dan.account_id]]
+      nudge = Nudges::Event.where(source_korner_slug: 'freethedream', verb: 'gang_invited')
+      expect(nudge.pluck(:actor_account_id, :recipient_account_id, :source_id)).to eq [[alice.account_id, dan.account_id, sound['id'].to_i]]
+      expect(api(dan, :get, "/freethedream/projects/#{sound['id']}")['in_gang']).to be false
+    end
+
+    it 'takes invites only from someone in the projekt, and only into a Komponent', :aggregate_failures do
+      api(cara, :post, "/freethedream/projects/#{sound['id']}/invite_gang", account_ids: [alice.account_id])
+      expect(response).to have_http_status(403)
+      api(alice, :post, "/freethedream/projects/#{doof['id']}/invite_gang", account_ids: [bob.account_id])
+      expect(response).to have_http_status(403)
+      expect(heard).to be_empty
+    end
   end
 
   describe 'the cover' do

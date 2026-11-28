@@ -8,6 +8,7 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
 
   SCOPES = %w(all mine).freeze
   STARTER_MAX = 20
+  INVITE_MAX = 40
 
   def index
     scope = Freethedream::Project.top_level.includes(:owner, :cover).recent
@@ -147,6 +148,18 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
   def leave_gang
     Freethedream::GangMember.where(project: @project, account: current_account).delete_all
     render json: view.project(@project)
+  end
+
+  # Ask people in the projekt into a Komponent (Kommons "Invite people",
+  # 2026-11-28; Tal: they get a Nudge and join themselves). Anyone in the
+  # projekt can. Ids not in the projekt, or already in it, are skipped.
+  def invite_gang
+    require_member!(@project.top)
+    raise Mastodon::NotPermittedError unless @project.gang?
+
+    ids = Array(params[:account_ids]).first(INVITE_MAX)
+    invited = Freethedream::GangNudges.invite(@project, current_account.id, ids)
+    render json: { invited: invited.map(&:to_s) }
   end
 
   # Assign a fractal to someone in the projekt, or take them off it

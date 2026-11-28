@@ -121,6 +121,12 @@ export type FtdProjectAction =
 export const apiFtdProjectAction = (id: string, action: FtdProjectAction) =>
   apiRequestPost<FtdProject>(`${base}/projects/${id}/${action}`);
 
+// Ask people in the projekt into a Komponent; each gets a Nudge.
+export const apiFtdInviteGang = (id: string, accountIds: string[]) =>
+  apiRequestPost<{ invited: string[] }>(`${base}/projects/${id}/invite_gang`, {
+    account_ids: accountIds,
+  });
+
 // Assign a fractal to someone in the projekt, or take them off it.
 export const apiFtdAssign = (
   id: string,
