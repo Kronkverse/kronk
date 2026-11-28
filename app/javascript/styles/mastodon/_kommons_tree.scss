@@ -29,7 +29,7 @@
   margin-bottom: 20px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--surface-border, rgba(255, 255, 255, 8%));
-  font-size: 13px;
+  font-size: var(--type-sm);
 }
 
 .kommons-tree__crumb {
@@ -102,25 +102,25 @@
 }
 
 .kommons-tree__bucket-glyph {
-  font-size: 28px;
+  font-size: 28px; // type: sizes an icon or glyph
   color: var(--accent-text);
   line-height: 1;
 }
 
 .kommons-tree__bucket-label {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: var(--type-lg);
+  font-weight: var(--weight-strong);
 }
 
 .kommons-tree__bucket-blurb {
   color: var(--text-muted, rgba(255, 255, 255, 60%));
-  font-size: 13px;
+  font-size: var(--type-sm);
   flex: 1;
 }
 
 .kommons-tree__bucket-count {
   color: var(--text-muted, rgba(255, 255, 255, 55%));
-  font-size: 12px;
+  font-size: var(--type-sm);
   padding-top: 8px;
   border-top: 1px dashed var(--surface-border, rgba(255, 255, 255, 8%));
 }
@@ -157,23 +157,23 @@
 }
 
 .kommons-tree__row-label {
-  font-weight: 500;
-  font-size: 15px;
+  font-weight: var(--weight-strong);
+  font-size: var(--type-base);
 }
 
 .kommons-tree__row-url {
   grid-column: 1;
   grid-row: 2;
   color: var(--text-muted, rgba(255, 255, 255, 50%));
-  font-family: var(--font-mono, monospace);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: var(--type-sm);
 }
 
 .kommons-tree__row-meta {
   grid-column: 2;
   grid-row: 1 / span 2;
   color: var(--text-muted, rgba(255, 255, 255, 55%));
-  font-size: 12px;
+  font-size: var(--type-sm);
   text-align: right;
   white-space: nowrap;
 }
@@ -183,9 +183,9 @@
   display: inline-block;
   padding: 2px 8px;
   border-radius: var(--radius-round);
-  font-size: 11px;
+  font-size: var(--type-xs);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   border: 1px solid transparent;
 
   &--live {
@@ -215,8 +215,8 @@
 }
 
 .kommons-tree__detail-title {
-  font-size: 24px;
-  font-weight: 600;
+  font-size: var(--type-lg);
+  font-weight: var(--weight-strong);
   margin: 0 0 20px;
   color: var(--text-primary);
 }
@@ -236,9 +236,9 @@
 
   dt {
     color: var(--text-muted, rgba(255, 255, 255, 55%));
-    font-size: 12px;
+    font-size: var(--type-sm);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     align-self: center;
   }
 
@@ -248,8 +248,8 @@
   }
 
   code {
-    font-family: var(--font-mono, monospace);
-    font-size: 13px;
+    font-family: var(--font-mono);
+    font-size: var(--type-sm);
     color: var(--text-primary);
     background: var(--surface-hover, rgba(255, 255, 255, 5%));
     padding: 2px 6px;
@@ -260,7 +260,7 @@
 .kommons-tree__detail-proposals {
   margin: 20px 0;
   color: var(--text-muted, rgba(255, 255, 255, 65%));
-  font-size: 14px;
+  font-size: var(--type-base);
 }
 
 .kommons-tree__detail-empty {
@@ -291,8 +291,8 @@
   border-radius: var(--radius-sm, 6px);
   background: var(--surface-elevated, rgba(255, 255, 255, 4%));
   color: var(--text-default);
-  font-size: 14px;
-  font-weight: 500;
+  font-size: var(--type-base);
+  font-weight: var(--weight-regular);
   text-decoration: none;
   transition: background 0.15s ease;
 
@@ -317,7 +317,7 @@
 .kommons-node-proposals__empty {
   margin: 0;
   color: var(--text-muted, rgba(255, 255, 255, 60%));
-  font-size: 14px;
+  font-size: var(--type-base);
 }
 
 // ── Connections (cross-branch links) ────────────────────────────────
@@ -339,7 +339,7 @@
   color: var(--text-primary);
   cursor: pointer;
   text-align: left;
-  font-size: 13px;
+  font-size: var(--type-sm);
 
   &:hover {
     background: var(--surface-hover, rgba(255, 255, 255, 4%));
@@ -348,14 +348,14 @@
 
 .kommons-tree__connections-chevron {
   color: var(--accent-text);
-  font-size: 10px;
+  font-size: 10px; // type: sizes an icon or glyph
   width: 12px;
   display: inline-block;
 }
 
 .kommons-tree__connections-count {
   color: var(--text-primary);
-  font-weight: 500;
+  font-weight: var(--weight-regular);
 }
 
 .kommons-tree__connections-body {
@@ -366,7 +366,7 @@
 .kommons-tree__connections-hint {
   margin: 10px 0 12px;
   color: var(--text-muted, rgba(255, 255, 255, 55%));
-  font-size: 12px;
+  font-size: var(--type-sm);
   font-style: italic;
 }
 
@@ -386,16 +386,16 @@
   padding: 8px 10px;
   background: var(--surface-hover, rgba(255, 255, 255, 3%));
   border-radius: var(--radius-sm, 4px);
-  font-size: 13px;
+  font-size: var(--type-sm);
 }
 
 .kommons-tree__connection-kind {
   display: inline-block;
   padding: 2px 8px;
   border-radius: var(--radius-round);
-  font-size: 10px;
+  font-size: var(--type-xs);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   color: var(--accent-text);
   background: rgba(0, 0, 0, 25%);
   border: 1px solid currentcolor;
@@ -433,7 +433,7 @@
   grid-column: 2;
   grid-row: 1;
   color: var(--accent-text);
-  font-weight: 500;
+  font-weight: var(--weight-regular);
   background: transparent;
   border: 0;
   padding: 0;
@@ -458,7 +458,7 @@
   padding: 20px;
   text-align: center;
   color: var(--text-muted, rgba(255, 255, 255, 65%));
-  font-size: 14px;
+  font-size: var(--type-base);
 }
 
 .kommons-tree__error {
@@ -484,15 +484,15 @@
 
 .kommons-tree__composer-heading {
   margin: 0;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: var(--type-md);
+  font-weight: var(--weight-strong);
   color: var(--text-primary);
 }
 
 .kommons-tree__composer-hint {
   margin: 0;
   color: var(--text-muted, rgba(255, 255, 255, 60%));
-  font-size: 13px;
+  font-size: var(--type-sm);
   line-height: 1.4;
 }
 
@@ -504,13 +504,13 @@
   padding: 8px 12px;
   background: var(--surface-hover, rgba(255, 255, 255, 3%));
   border-radius: var(--radius-sm, 4px);
-  font-size: 12px;
+  font-size: var(--type-sm);
 
   dt {
     margin: 0;
     color: var(--text-muted, rgba(255, 255, 255, 55%));
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
   }
 
   dd {
@@ -519,7 +519,7 @@
   }
 
   code {
-    font-family: var(--font-mono, monospace);
+    font-family: var(--font-mono);
     color: var(--accent-text);
   }
 }
@@ -549,8 +549,8 @@
   border: 1px solid var(--accent);
   border-radius: var(--radius-round);
   padding: 8px 20px;
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--type-base);
+  font-weight: var(--weight-strong);
   cursor: pointer;
   text-decoration: none;
   transition:
