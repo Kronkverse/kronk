@@ -144,14 +144,14 @@ the roles stay put.
 | `--type-lg`      | 22px | Section headings                           |
 | `--type-md`      | 18px | The name of a thing on a tile, card, wheel |
 | `--type-base`    | 15px | Body text, buttons, pills, fields          |
-| `--type-sm`      | 13px | Meta, captions, timestamps, help text      |
-| `--type-xs`      | 11px | The label style, badges, counts            |
+| `--type-sm`      | 13px | Meta, captions, help text, the label style |
+| `--type-xs`      | 11px | Badges, counts                             |
 
 **Two weights**: `--weight-regular` (400) and `--weight-strong` (600).
 
 **The label style** is small capitals over a group of things ("SIGNED UP
-TO"): `@include kronk-label` (`_mixins.scss`), the serif at `--type-xs`
-with one letter-spacing. A form field's label is sentence case at
+TO"): `@include kronk-label` (`_mixins.scss`), the serif at `--type-sm`
+with one letter-spacing (Tal, 2026-11-29: at 11px it read too faint). A form field's label is sentence case at
 `--type-sm` in the sans, not this.
 
 The `/styleguide` page shows each step in its role. Older SCSS still carries

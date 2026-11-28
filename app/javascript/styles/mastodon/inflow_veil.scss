@@ -142,9 +142,10 @@ body.inflow-veil-revealing .columns-area__panels__main {
   font-size: var(--type-sm);
   letter-spacing: 0.03em;
 
+  // The times are in the serif, which is never bold (Tal, 2026-11-29).
   b {
     color: color-mix(in srgb, var(--kronk-purple-bright, #b39dff) 70%, #fff);
-    font-weight: var(--weight-strong);
+    font-weight: var(--weight-regular);
   }
 
   // The next full and new moon, a row under the day's times.
