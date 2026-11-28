@@ -17,6 +17,27 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-11-28 — One type scale
+
+**Decision (Tal):** tidy Kronk's type across the site. Fonts read as "too
+many" on the projekt wheel: the serif hub beside sans spokes, sizes that
+shrank with the wheel. An audit found the three font tokens mostly used,
+but 110 distinct font-sizes, three weights doing "bold", and 28
+letter-spacings on small capitals.
+
+**What:** three roles: the display serif names things (titles, headings,
+names on tiles, cards and wheels, the label style), the body sans is what you
+read or press, mono is for numbers and times. A seven-step scale
+(`--type-xs` 11px to `--type-display` 38px), two weights, one label style
+(`kronk-label`). Members keep their own font picks in Appearance: they swap
+the family inside a role. See design.md §2.4.
+
+**How:** tokens, docs and the styleguide first; then the Kronk SCSS moves
+onto the scale in batches, each checked by screenshots; then lint fails a raw
+`font-size` in every Kronk stylesheet by default, so a new page can't drift.
+
+---
+
 ## 2026-11-28 — Invite people to a Komponent: a Nudge, they choose
 
 **Decision (Tal, Kommons proposal "Invite people"):** anyone in a projekt

@@ -66,6 +66,19 @@
   --font-body: mastodon-font-sans-serif, sans-serif;
   --font-mono: 'Roboto Mono', 'Fira Mono', ui-monospace, monospace;
 
+  // ── Type scale ──────────────────────────────────────────────────
+  --type-xs: 0.6875rem;
+  --type-sm: 0.8125rem;
+  --type-base: 0.9375rem;
+  --type-md: 1.125rem;
+  --type-lg: 1.375rem;
+  --type-xl: 1.875rem;
+  --type-display: 2.375rem;
+
+  // ── Font weights ────────────────────────────────────────────────
+  --weight-regular: 400;
+  --weight-strong: 600;
+
   // ── Radius scale ────────────────────────────────────────────────
   --radius-small: 6px;
   --radius-medium: 10px;

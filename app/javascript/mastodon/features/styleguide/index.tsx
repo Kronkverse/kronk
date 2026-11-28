@@ -185,6 +185,52 @@ const fonts = [
   { name: 'mono', var: '--font-mono', sample: 'const foo = "bar";' },
 ];
 
+// The type scale (tokens.yaml `type`), each step in the role it's for.
+const typeScale = [
+  {
+    name: 'display',
+    font: '--font-display',
+    use: "a page's title",
+    sample: 'Mayhem New Years',
+  },
+  {
+    name: 'xl',
+    font: '--font-display',
+    use: 'sub-page titles',
+    sample: 'Kitchen',
+  },
+  {
+    name: 'lg',
+    font: '--font-display',
+    use: 'section headings',
+    sample: 'What needs doing',
+  },
+  {
+    name: 'md',
+    font: '--font-display',
+    use: 'a name on a tile, card or wheel',
+    sample: 'Operations & Logistics',
+  },
+  {
+    name: 'base',
+    font: '--font-body',
+    use: 'body, buttons, fields',
+    sample: 'Bring a folding table if you have one.',
+  },
+  {
+    name: 'sm',
+    font: '--font-body',
+    use: 'meta, captions, help',
+    sample: 'Tue, Dec 29 · Moyhu',
+  },
+  {
+    name: 'xs',
+    font: '--font-display',
+    use: 'the label style (small capitals)',
+    sample: 'SIGNED UP TO',
+  },
+];
+
 // Interactive demo of the settings kit — kept out of the main StyleGuide
 // tree so it can hold its own useState for the radio-card selection.
 type DemoAccess = 'open' | 'invite_only' | 'gated';
@@ -284,6 +330,22 @@ export const StyleGuide = () => (
               style={{ fontFamily: `var(${f.var})` }}
             >
               {f.sample}
+            </span>
+          </div>
+        ))}
+        {typeScale.map((t) => (
+          <div key={t.name} className='styleguide__font-row'>
+            <code className='styleguide__font-name'>
+              --type-{t.name} · {t.use}
+            </code>
+            <span
+              className='styleguide__font-sample'
+              style={{
+                fontFamily: `var(${t.font})`,
+                fontSize: `var(--type-${t.name})`,
+              }}
+            >
+              {t.sample}
             </span>
           </div>
         ))}
