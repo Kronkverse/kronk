@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // FreeTheDream — projects, their sections and the items inside them, the
 // inventory and the audit (docs/spaces/freethedream.md). Detail pages sit
 // in <KornerDetail> (centred purple title, hero, meta, pills); on a wide
@@ -14,14 +16,14 @@
 
   &__quiet {
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: var(--type-base);
     line-height: 1.5;
     margin: 0 0 12px;
   }
 
   &__error {
     color: var(--warning-red);
-    font-size: 13px;
+    font-size: var(--type-sm);
     margin: 4px 0 0;
   }
 
@@ -34,7 +36,7 @@
     border: 1px solid var(--border-default);
     border-radius: var(--radius-small);
     font: inherit;
-    font-size: 15px;
+    font-size: var(--type-base);
 
     &:focus {
       outline: none;
@@ -45,7 +47,7 @@
       inline-size: auto;
       max-inline-size: 100%;
       margin-top: 8px;
-      font-size: 14px;
+      font-size: var(--type-base);
       padding: 8px 10px;
     }
   }
@@ -60,8 +62,8 @@
     border: 1px solid var(--accent);
     border-radius: var(--radius-round);
     font: inherit;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
     text-decoration: none;
     cursor: pointer;
     transition: opacity var(--dur-fast) var(--ease-out);
@@ -83,7 +85,7 @@
 
     &--small {
       padding: 4px 12px;
-      font-size: 13px;
+      font-size: var(--type-sm);
     }
   }
 
@@ -93,7 +95,7 @@
     padding: 0;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 14px;
+    font-size: var(--type-base);
     cursor: pointer;
 
     &:hover {
@@ -147,7 +149,7 @@ $freethedream-wide: 1000px;
     margin-inline-start: 0.5rem;
     color: var(--text-secondary);
     font-family: var(--font-body);
-    font-size: 1.25rem;
+    font-size: var(--type-lg);
   }
 
   // What the project is about, under its title.
@@ -155,7 +157,7 @@ $freethedream-wide: 1000px;
     display: block;
     max-inline-size: 40rem;
     margin: 0 auto;
-    font-size: 16px;
+    font-size: var(--type-base);
     line-height: 1.6;
     white-space: pre-wrap;
   }
@@ -231,7 +233,7 @@ $freethedream-wide: 1000px;
   }
 
   &__note {
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 }
@@ -287,18 +289,18 @@ $freethedream-wide: 1000px;
   &__name {
     max-inline-size: 100%;
     overflow: hidden;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   &__on {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
   &__when {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: var(--text-muted);
   }
 }
@@ -318,11 +320,7 @@ $freethedream-wide: 1000px;
 
     // The korner section heading (`.korner-section-heading`, _space_tiles.scss).
     color: var(--kronk-purple-bright);
-    font-family: var(--font-display);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include kronk-label;
   }
 
   .freethedream__quiet {
@@ -333,7 +331,7 @@ $freethedream-wide: 1000px;
 .freethedream-about__text {
   margin: 0;
   color: var(--text-primary);
-  font-size: 16px;
+  font-size: var(--type-base);
   line-height: 1.6;
   white-space: pre-wrap;
 }
@@ -397,8 +395,8 @@ $freethedream-wide: 1000px;
 
   .freethedream-section__title {
     color: var(--text-primary);
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-size: var(--type-md);
+    font-weight: var(--weight-strong);
     letter-spacing: normal;
     text-transform: none;
   }
@@ -406,7 +404,7 @@ $freethedream-wide: 1000px;
   &__about {
     margin: 0 0 0.5rem;
     color: var(--text-secondary);
-    font-size: 0.9rem;
+    font-size: var(--type-base);
   }
 
   &__who {
@@ -441,7 +439,9 @@ $freethedream-wide: 1000px;
 // A projekt as a wheel: the projekt in the middle, its Komponents round it
 // as spokes (or a Komponent and its elements). Square; each spoke's ring
 // fills as it's sorted. Every name on it is in the display serif at a fixed
-// size (Tal, 2026-11-28), so labels don't shrink with the wheel on a phone.
+// size (Tal, 2026-11-28), so labels don't shrink with the wheel on a phone:
+// --type-md in the middle; --type-base on a spoke, since a spoke can't fit
+// the md a name usually gets; --type-sm when the wheel is crowded.
 .freethedream-wheel {
   position: relative;
   container-type: inline-size;
@@ -493,7 +493,7 @@ $freethedream-wide: 1000px;
     background: var(--accent);
     color: var(--text-on-accent);
     font-family: var(--font-display);
-    font-size: 1.125rem;
+    font-size: var(--type-md);
     line-height: 1.1;
   }
 
@@ -517,8 +517,8 @@ $freethedream-wide: 1000px;
       );
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 0.875rem;
-    font-weight: 400;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
     line-height: 1.15;
     text-decoration: none;
     cursor: pointer;
@@ -540,7 +540,7 @@ $freethedream-wide: 1000px;
   }
 
   &--crowded &__spoke {
-    font-size: 0.75rem;
+    font-size: var(--type-sm);
   }
 
   // Its name, to three lines inside the circle. A long word hyphenates
@@ -612,7 +612,7 @@ $freethedream-wide: 1000px;
 
   .freethedream__quiet {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 }
 
@@ -620,7 +620,7 @@ $freethedream-wide: 1000px;
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  font-size: 13px;
+  font-size: var(--type-sm);
   margin-bottom: 8px;
 
   &__sep {
@@ -653,7 +653,7 @@ $freethedream-wide: 1000px;
   gap: 10px 16px;
   margin: 0 0 16px;
   color: var(--text-primary);
-  font-size: 15px;
+  font-size: var(--type-base);
 }
 
 .freethedream-tag {
@@ -663,8 +663,8 @@ $freethedream-wide: 1000px;
   border-radius: var(--radius-round);
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--accent-text);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
   vertical-align: middle;
 
   &--flush {
@@ -693,11 +693,7 @@ $freethedream-wide: 1000px;
 
     // The korner section heading (`.korner-section-heading`, _space_tiles.scss).
     color: var(--kronk-purple-bright);
-    font-family: var(--font-display);
-    font-size: 0.82rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include kronk-label;
   }
 
   // How many, beside a section's title: a small round badge.
@@ -711,8 +707,8 @@ $freethedream-wide: 1000px;
     border-radius: var(--radius-round);
     background: color-mix(in srgb, var(--accent) 14%, transparent);
     color: var(--accent-text);
-    font-size: 11px;
-    font-weight: 700;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
     font-variant-numeric: tabular-nums;
     line-height: 1;
   }
@@ -727,8 +723,8 @@ $freethedream-wide: 1000px;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-round);
     color: var(--text-primary);
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     text-decoration: none;
     white-space: nowrap;
     transition: border-color var(--dur-fast) var(--ease-out);
@@ -742,8 +738,8 @@ $freethedream-wide: 1000px;
   // A group inside a list: "For all of Kitchen", then each section inside.
   &__sub {
     margin: 14px 0 6px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     color: var(--text-primary);
 
     a,
@@ -811,24 +807,24 @@ $freethedream-wide: 1000px;
   }
 
   &__title {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
   }
 
   &__count {
     color: var(--text-secondary);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
     margin-inline-start: 6px;
   }
 
   &__body {
-    font-size: 14px;
+    font-size: var(--type-base);
     color: var(--text-secondary);
     line-height: 1.4;
   }
 
   &__meta {
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-muted);
   }
 
@@ -864,7 +860,7 @@ $freethedream-wide: 1000px;
   min-inline-size: 64px;
 
   &__text {
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
@@ -889,7 +885,7 @@ $freethedream-wide: 1000px;
   gap: 6px;
   color: var(--text-primary);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--type-base);
 
   .freethedream & {
     color: var(--text-primary);
@@ -936,8 +932,8 @@ $freethedream-wide: 1000px;
   // share list. Composer fields come from the kit
   // (components/compose_fields.tsx).
   &__label {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     color: var(--text-secondary);
     padding: 0;
   }
@@ -970,7 +966,7 @@ $freethedream-wide: 1000px;
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    font-size: 14px;
+    font-size: var(--type-base);
     color: var(--text-primary);
     cursor: pointer;
 
@@ -997,8 +993,8 @@ $freethedream-wide: 1000px;
   gap: 16px;
 
   &__head {
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     color: var(--text-muted);
     margin: 0 0 6px;
   }
@@ -1020,7 +1016,7 @@ $freethedream-wide: 1000px;
     background: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-medium);
-    font-size: 14px;
+    font-size: var(--type-base);
     color: var(--text-primary);
 
     &--gap {
@@ -1050,7 +1046,7 @@ $freethedream-wide: 1000px;
     flex: 1;
     min-inline-size: 200px;
     inline-size: auto;
-    font-size: 14px;
+    font-size: var(--type-base);
     padding: 9px 12px;
   }
 
@@ -1063,7 +1059,7 @@ $freethedream-wide: 1000px;
 
   &__hint {
     flex-basis: 100%;
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-muted);
   }
 }
@@ -1081,7 +1077,7 @@ $freethedream-wide: 1000px;
     gap: 10px;
     padding: 9px 0;
     border-block-end: 1px solid var(--border-subtle);
-    font-size: 14px;
+    font-size: var(--type-base);
     line-height: 1.35;
 
     &:last-child {
@@ -1119,11 +1115,11 @@ $freethedream-wide: 1000px;
   }
 
   &__what {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   &__meta {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: var(--text-muted);
   }
 }
@@ -1172,13 +1168,13 @@ $freethedream-wide: 1000px;
     align-items: center;
     gap: 10px;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--type-sm);
   }
 
   &__body {
     margin: 4px 0 0;
     color: var(--text-primary);
-    font-size: 15px;
+    font-size: var(--type-base);
     line-height: 1.5;
     white-space: pre-wrap;
 
@@ -1197,7 +1193,7 @@ $freethedream-wide: 1000px;
 
     .freethedream__link,
     .freethedream__quiet {
-      font-size: 13px;
+      font-size: var(--type-sm);
       margin: 0;
     }
   }
@@ -1247,7 +1243,7 @@ $freethedream-wide: 1000px;
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 18px;
+    font-size: var(--type-md);
     line-height: 1;
     cursor: pointer;
 
@@ -1271,8 +1267,8 @@ $freethedream-wide: 1000px;
     background: var(--surface-primary);
     color: var(--text-primary);
     font: inherit;
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
     font-variant-numeric: tabular-nums;
     text-align: center;
 
@@ -1284,7 +1280,7 @@ $freethedream-wide: 1000px;
 
   &__unit {
     margin-inline-start: 2px;
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
@@ -1352,18 +1348,18 @@ $freethedream-wide: 1000px;
   }
 
   &__title {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
   }
 
   &__amount {
     margin-inline-start: 6px;
     color: var(--text-secondary);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
 
   &__state {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: var(--text-muted);
   }
 
@@ -1377,7 +1373,7 @@ $freethedream-wide: 1000px;
     background: transparent;
     color: var(--text-muted);
     font: inherit;
-    font-size: 18px;
+    font-size: var(--type-md);
     line-height: 1;
     cursor: pointer;
 
@@ -1396,7 +1392,7 @@ $freethedream-wide: 1000px;
 .freethedream-talk__tag,
 .freethedream .freethedream-talk__tag {
   color: var(--accent-text);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   text-decoration: none;
 
   &:hover {
@@ -1431,7 +1427,7 @@ $freethedream-wide: 1000px;
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 14px;
+    font-size: var(--type-base);
     text-align: start;
     cursor: pointer;
 
@@ -1450,7 +1446,7 @@ $freethedream-wide: 1000px;
   }
 
   &__name {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1458,7 +1454,7 @@ $freethedream-wide: 1000px;
 
   &__acct {
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: var(--type-sm);
     white-space: nowrap;
   }
 }
@@ -1481,8 +1477,8 @@ $freethedream-wide: 1000px;
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -1538,7 +1534,7 @@ $freethedream-wide: 1000px;
 .freethedream-kind-question {
   margin: 0 0 0.5rem;
   color: var(--text-secondary);
-  font-size: 0.9375rem;
+  font-size: var(--type-base);
 }
 
 .freethedream-kind-choices {
@@ -1575,12 +1571,12 @@ $freethedream-wide: 1000px;
 
   &__name {
     font-family: var(--font-display);
-    font-size: 1.0625rem;
+    font-size: var(--type-md);
   }
 
   &__hint {
     color: var(--text-secondary);
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
   }
 }
 
@@ -1588,7 +1584,7 @@ $freethedream-wide: 1000px;
 .freethedream-kind-picked {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--type-base);
 }
 
 // Names a Komponent could have, to tap, from its projekt's kind.
@@ -1604,7 +1600,7 @@ $freethedream-wide: 1000px;
     background: none;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 0.875rem;
+    font-size: var(--type-base);
     cursor: pointer;
 
     &[aria-pressed='true'] {
@@ -1628,8 +1624,8 @@ $freethedream-wide: 1000px;
   &__heading {
     flex-basis: 100%;
     margin: 0;
-    font-size: 1rem;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
   }
 
   &__field {
@@ -1638,7 +1634,7 @@ $freethedream-wide: 1000px;
     flex-direction: column;
     gap: 0.3rem;
     color: var(--text-secondary);
-    font-size: 0.8rem;
+    font-size: var(--type-sm);
 
     &--wide {
       flex-basis: 100%;
@@ -1649,7 +1645,7 @@ $freethedream-wide: 1000px;
   &__error {
     flex-basis: 100%;
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
   }
 
   &__hint {
@@ -1671,7 +1667,7 @@ $freethedream-wide: 1000px;
   &__more {
     margin-inline-start: auto;
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
   }
 }
 
@@ -1711,7 +1707,7 @@ $freethedream-wide: 1000px;
     align-items: center;
     gap: 0.25rem;
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-sm);
 
     .icon {
       inline-size: 16px;
@@ -1755,7 +1751,7 @@ $freethedream-wide: 1000px;
     background: none;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     &:hover,
@@ -1807,7 +1803,7 @@ $freethedream-wide: 1000px;
 
   &__suggested-label {
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-sm);
   }
 
   // An entry's corner: its ⋯ menu (Suggest someone…, Move to… when the
@@ -1856,19 +1852,19 @@ $freethedream-wide: 1000px;
     display: block;
     margin-block-end: 0.4rem;
     color: var(--accent-text);
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
   }
 
   // A Pay entry's amount, and Paid or Booked once it's ticked.
   &__amount {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     font-variant-numeric: tabular-nums;
   }
 
   &__state {
     color: var(--text-muted);
-    font-size: 0.75rem;
+    font-size: var(--type-sm);
   }
 
   // A Decide's choices, each with how many picked it.
@@ -1888,12 +1884,12 @@ $freethedream-wide: 1000px;
       background: none;
       color: var(--text-secondary);
       font: inherit;
-      font-size: 0.85rem;
+      font-size: var(--type-sm);
       cursor: pointer;
 
       &[aria-pressed='true'] {
         color: var(--accent);
-        font-weight: 600;
+        font-weight: var(--weight-strong);
       }
 
       &:disabled {
@@ -1911,7 +1907,7 @@ $freethedream-wide: 1000px;
   &__money {
     margin: 0 0 0.5rem;
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
   }
 
   // Drawn in the palette, not the browser's white box: an outlined square,
@@ -2003,12 +1999,12 @@ $freethedream-wide: 1000px;
     justify-content: space-between;
     gap: 0.75rem;
     color: var(--text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--type-base);
   }
 
   &__count {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     font-variant-numeric: tabular-nums;
   }
 
@@ -2056,7 +2052,7 @@ $freethedream-wide: 1000px;
     margin: 0;
     color: var(--accent-text);
     font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-size: var(--type-lg);
   }
 
   .freethedream__quiet {
