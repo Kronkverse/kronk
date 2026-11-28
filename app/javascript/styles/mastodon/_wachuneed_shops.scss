@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Wachuneed shop fronts (docs/spaces/wachuneed.md, Shops). Token-only.
 // The pages are drawn by the shared kit (`<KornerDetail>`, `<KornerMeta>`,
 // `<KornerPill>`, `<SpaceGrid>`); what is here is only what a shop has that
@@ -12,10 +14,7 @@
   &__heading {
     margin: 0 0 0.5rem;
     color: var(--text-secondary);
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    @include kronk-label;
   }
 }
 
@@ -51,7 +50,7 @@
   &__about {
     margin: 0;
     color: var(--text-primary);
-    font-size: 0.95rem;
+    font-size: var(--type-base);
     line-height: 1.55;
     white-space: pre-line;
   }
@@ -66,8 +65,8 @@
     margin: 0 0 0.75rem;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 1.25rem;
-    font-weight: 400;
+    font-size: var(--type-lg);
+    font-weight: var(--weight-regular);
   }
 
   // The owner's Add an item tile at the end of a row: the placeholder
@@ -81,7 +80,7 @@
   &__hint {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 0.9rem;
+    font-size: var(--type-base);
   }
 
   // Arrange: each item in a row with its Kollection to change.
@@ -136,7 +135,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     &:hover,
@@ -194,7 +193,7 @@
     align-items: center;
     gap: 0.6rem;
     color: var(--text-primary);
-    font-size: 0.95rem;
+    font-size: var(--type-base);
   }
 }
 
@@ -204,8 +203,8 @@
 .profile-shelves__shelf-shop {
   display: inline-block;
   color: var(--accent-text);
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--type-base);
+  font-weight: var(--weight-strong);
   text-decoration: none;
 
   &:hover,
@@ -219,5 +218,5 @@
 }
 
 .profile-shelves__shelf-shop {
-  font-size: 0.8rem;
+  font-size: var(--type-sm);
 }

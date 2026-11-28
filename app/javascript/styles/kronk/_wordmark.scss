@@ -32,7 +32,7 @@
 // (SPA) and `_kronk_static_chrome.html.haml` (Rails-served pages).
 .kronk-wordmark--chrome {
   padding: 0.3rem 0.4rem;
-  font-size: 1.5rem;
+  font-size: 1.5rem; // type: the wordmark
   transition:
     transform var(--dur-fast) var(--ease-out),
     color var(--dur-fast) var(--ease-out);
