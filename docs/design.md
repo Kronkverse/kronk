@@ -122,7 +122,41 @@ Kosmos has its own `--kosmos-*` tokens (the background canvas, see
 | `--font-body`    | `mastodon-font-sans-serif, sans-serif`                |
 | `--font-mono`    | `'Roboto Mono', 'Fira Mono', ui-monospace, monospace` |
 
-Use the serif for headings and titles, rather than bolding the sans.
+**Three roles, one each** (Tal, 2026-11-28):
+
+- **Display serif names things**: a page's title, section headings, the name
+  of a thing on a tile, card or wheel, and the label style. Never bold.
+- **Body sans is what you read or press**: descriptions, meta lines,
+  buttons, pills, form fields and their labels.
+- **Mono is for numbers and times** where digits should line up. Not for
+  labels.
+
+A member's own display and body fonts (§2.8) swap the family inside a role;
+the roles stay put.
+
+**The type scale.** Every `font-size` in Kronk's SCSS is one of these
+(`tokens.yaml` `type`, in rem so UI scale reaches it):
+
+| Token            | Size | Use                                        |
+| ---------------- | ---- | ------------------------------------------ |
+| `--type-display` | 38px | A page's title                             |
+| `--type-xl`      | 30px | Sub-page titles                            |
+| `--type-lg`      | 22px | Section headings                           |
+| `--type-md`      | 18px | The name of a thing on a tile, card, wheel |
+| `--type-base`    | 15px | Body text, buttons, pills, fields          |
+| `--type-sm`      | 13px | Meta, captions, timestamps, help text      |
+| `--type-xs`      | 11px | The label style, badges, counts            |
+
+**Two weights**: `--weight-regular` (400) and `--weight-strong` (600).
+
+**The label style** is small capitals over a group of things ("SIGNED UP
+TO"): `@include kronk-label` (`_mixins.scss`), the serif at `--type-xs`
+with one letter-spacing. A form field's label is sentence case at
+`--type-sm` in the sans, not this.
+
+The `/styleguide` page shows each step in its role. Older SCSS still carries
+hand-picked sizes (110 distinct ones on 2026-11-28); it moves onto the scale
+in batches (`decisions.md`, 2026-11-28 "One type scale").
 
 #### 2.5 Radius
 

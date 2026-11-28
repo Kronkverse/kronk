@@ -122,6 +122,36 @@ font:
   body: 'mastodon-font-sans-serif, sans-serif'
   mono: "'Roboto Mono', 'Fira Mono', ui-monospace, monospace"
 
+# ── Type scale (theme-invariant) ───────────────────────────────────
+# Every font-size in Kronk's own SCSS comes from here (Tal, 2026-11-28:
+# 110 hand-picked sizes had crept in). In rem, so UI scale reaches them.
+#
+#   xs       11px  small capitals (the label style), badges, counts
+#   sm       13px  meta lines, captions, timestamps, helper text
+#   base     15px  body text, buttons, pills, form fields
+#   md       18px  the name of a thing on a tile, card or wheel
+#   lg       22px  section headings
+#   xl       30px  sub-page titles
+#   display  38px  a page's title (<KornerDetail>, space headers)
+#
+# Roles (docs/design.md §2.4): the display serif names things (titles,
+# headings, names on tiles/cards/wheels); the body sans is what you read
+# or press; mono is for numbers and times only.
+type:
+  xs: '0.6875rem'
+  sm: '0.8125rem'
+  base: '0.9375rem'
+  md: '1.125rem'
+  lg: '1.375rem'
+  xl: '1.875rem'
+  display: '2.375rem'
+
+# ── Font weights (theme-invariant) ─────────────────────────────────
+# Two: regular for reading, strong for emphasis. The serif is never bold.
+weight:
+  regular: '400'
+  strong: '600'
+
 # ── Radius scale ───────────────────────────────────────────────────
 # Kronk's universal corner language. Everything rounds — no sharp
 # corners in the shell. If a surface can't fit a radius, it becomes a
