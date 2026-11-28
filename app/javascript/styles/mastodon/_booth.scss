@@ -67,8 +67,8 @@ $booth-accent: var(--accent);
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  font-size: 10px;
-  font-weight: 600;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
   transition:
     color 0.15s,
     background 0.15s;
@@ -135,7 +135,7 @@ $booth-accent: var(--accent);
 .booth-player__times {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: var(--type-xs);
   color: $secondary-text-color;
   font-variant-numeric: tabular-nums;
 }
@@ -191,8 +191,8 @@ $booth-accent: var(--accent);
 
 .booth-tracklist__heading {
   margin: 0 0 8px;
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
   color: $secondary-text-color;
 }
 
@@ -208,7 +208,7 @@ $booth-accent: var(--accent);
   gap: 10px;
   padding: 6px 8px;
   border-radius: var(--radius-small);
-  font-size: 14px;
+  font-size: var(--type-base);
   color: $primary-text-color;
 
   &--current {
@@ -220,7 +220,7 @@ $booth-accent: var(--accent);
   flex: none;
   min-width: 3.5em;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-size: var(--type-sm);
   color: $darker-text-color;
 
   &--seek {
@@ -281,7 +281,7 @@ $booth-accent: var(--accent);
 .booth-album__length {
   flex: none;
   font-variant-numeric: tabular-nums;
-  font-size: 13px;
+  font-size: var(--type-sm);
   color: $darker-text-color;
 }
 
@@ -293,8 +293,8 @@ $booth-accent: var(--accent);
   gap: 5px;
 
   span {
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     color: $secondary-text-color;
   }
 
@@ -305,7 +305,7 @@ $booth-accent: var(--accent);
     border: 1px solid $ui-base-lighter-color;
     border-radius: var(--radius-small);
     color: $primary-text-color;
-    font-size: 14px;
+    font-size: var(--type-base);
     padding: 8px 10px;
     font-family: inherit;
     transition: border-color 0.15s;
@@ -387,7 +387,7 @@ $booth-accent: var(--accent);
   flex: none;
   min-width: 1.5em;
   font-variant-numeric: tabular-nums;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   color: $darker-text-color;
 }
 
@@ -399,8 +399,8 @@ $booth-accent: var(--accent);
   background: var(--surface-elevated);
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
   cursor: pointer;
   align-self: flex-start;
   transition:
@@ -419,18 +419,18 @@ $booth-accent: var(--accent);
 }
 
 .booth-upload-form__file-info {
-  font-size: 12px;
+  font-size: var(--type-sm);
   color: $darker-text-color;
   margin-top: 2px;
 }
 
 .booth-upload-form__hint {
-  font-size: 12px;
+  font-size: var(--type-sm);
   color: $darker-text-color;
 }
 
 .booth-upload-form__file-error {
-  font-size: 12px;
+  font-size: var(--type-sm);
   color: var(--semantic-warning-red);
   margin-top: 2px;
 }
@@ -446,7 +446,7 @@ $booth-accent: var(--accent);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 13px;
+  font-size: var(--type-sm);
   color: $secondary-text-color;
 }
 
@@ -470,7 +470,7 @@ $booth-accent: var(--accent);
 }
 
 .booth-upload-form__progress-size {
-  font-size: 12px;
+  font-size: var(--type-sm);
   color: $darker-text-color;
   font-variant-numeric: tabular-nums;
 }
@@ -483,7 +483,7 @@ $booth-accent: var(--accent);
   color: var(--semantic-warning-red);
   border-radius: var(--radius-small);
   padding: 6px 14px;
-  font-size: 13px;
+  font-size: var(--type-sm);
   cursor: pointer;
   transition: background 0.15s;
 
@@ -505,7 +505,7 @@ $booth-accent: var(--accent);
   color: var(--semantic-warning-red);
   border-radius: var(--radius-small);
   padding: 4px 10px;
-  font-size: 12px;
+  font-size: var(--type-sm);
   cursor: pointer;
 
   &:hover {
@@ -586,7 +586,7 @@ $booth-accent: var(--accent);
   transform: translateX(-50%);
   background: rgba(0, 0, 0, 55%);
   color: var(--semantic-text-on-accent);
-  font-size: 11px;
+  font-size: var(--type-xs);
   padding: 3px 8px;
   border-radius: var(--radius-medium);
   pointer-events: none;
@@ -626,8 +626,8 @@ $booth-accent: var(--accent);
   color: color-mix(in srgb, var(--accent) 85%, $primary-text-color);
   border-radius: var(--radius-medium);
   padding: 2px 6px 2px 10px;
-  font-size: 12px;
-  font-weight: 500;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
   line-height: 1.4;
 }
 
@@ -638,7 +638,7 @@ $booth-accent: var(--accent);
   color: inherit;
   opacity: 0.7;
   padding: 0 2px;
-  font-size: 14px;
+  font-size: var(--type-base);
   line-height: 1;
   border-radius: 50%;
   transition: opacity 0.1s;
@@ -654,7 +654,7 @@ $booth-accent: var(--accent);
   background: none;
   border: none;
   color: $primary-text-color;
-  font-size: 14px;
+  font-size: var(--type-base);
   font-family: inherit;
   padding: 0;
   outline: none;
@@ -687,7 +687,7 @@ $booth-accent: var(--accent);
   background: none;
   border: none;
   color: $primary-text-color;
-  font-size: 13px;
+  font-size: var(--type-sm);
   padding: 9px 14px;
   text-align: left;
   cursor: pointer;
@@ -769,8 +769,8 @@ $booth-accent: var(--accent);
 }
 
 .booth-mini-player__title {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
   color: $primary-text-color;
   white-space: nowrap;
   overflow: hidden;
@@ -778,7 +778,7 @@ $booth-accent: var(--accent);
 }
 
 .booth-mini-player__artist {
-  font-size: 12px;
+  font-size: var(--type-sm);
   color: $secondary-text-color;
   white-space: nowrap;
   overflow: hidden;

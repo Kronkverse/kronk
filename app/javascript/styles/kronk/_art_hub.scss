@@ -1,3 +1,5 @@
+@use '../mastodon/mixins' as *;
+
 // Art korner — the wheel view + the discipline browser.
 // Three nested scroll axes make this work:
 //   1. `.art-hub` — outer y-snap. Two pages: wheel, then content.
@@ -133,7 +135,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.35rem, 3.5vw, 1.85rem);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   color: var(--text-primary);
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -227,8 +229,8 @@
   align-items: center;
   gap: 0.4rem;
   color: var(--text-muted);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
   letter-spacing: 0.02em;
 }
 
@@ -256,7 +258,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.15rem, 2.4vw, 1.4rem);
-  font-weight: 500;
+  font-weight: var(--weight-regular);
   color: var(--text-primary);
   line-height: 1.25;
   letter-spacing: -0.005em;
@@ -265,7 +267,7 @@
 .art-piece-card__preview {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 0.925rem;
+  font-size: var(--type-base);
   line-height: 1.55;
 
   // Clamp raised from 4 to 14 lines now that the card fills the
@@ -292,8 +294,8 @@
   border-radius: var(--radius-round);
   background: color-mix(in oklab, var(--kronk-purple-accent) 22%, transparent);
   color: var(--kronk-purple-bright);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -355,7 +357,7 @@
   margin: 0;
   font-family: var(--font-display);
   font-size: clamp(1.5rem, 5vw, 2.35rem);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   color: var(--kronk-purple-bright);
   line-height: 1.2;
   letter-spacing: 0.01em;
@@ -368,7 +370,7 @@
 // buttons so the barrel reads clearly without dominating the row.
 @media (width <= 640px) {
   .art-discipline-barrel__label {
-    font-size: 1.35rem;
+    font-size: var(--type-lg);
     min-width: 6rem;
   }
 
@@ -433,10 +435,8 @@
 }
 
 .art-composer__label {
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  @include kronk-label;
+
   color: var(--text-muted);
 }
 
@@ -450,7 +450,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.95rem;
+  font-size: var(--type-base);
   line-height: 1.4;
   transition:
     border-color var(--dur-medium) var(--ease-out),
@@ -483,7 +483,7 @@
 .art-composer__file {
   padding: 0.5rem 0;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
 
   &::file-selector-button {
     padding: 0.45rem 0.9rem;
@@ -493,7 +493,7 @@
     background: var(--surface-elevated);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     cursor: pointer;
     transition: background var(--dur-medium) var(--ease-out);
   }
@@ -509,14 +509,14 @@
 
 .art-composer__hint {
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: var(--type-sm);
   line-height: 1.4;
 
   &--emph {
     color: var(--text-secondary);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.05em;
+    font-family: var(--font-body);
+    font-size: var(--type-xs);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 }
@@ -542,7 +542,7 @@
 
   li {
     color: var(--text-primary);
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     line-height: 1.5;
     padding: 0.1rem 0;
     overflow: hidden;
