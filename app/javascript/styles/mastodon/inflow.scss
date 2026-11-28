@@ -131,8 +131,9 @@
   font-size: var(--type-sm);
   letter-spacing: 0.02em;
 
+  // The times are in the serif, which is never bold (Tal, 2026-11-29).
   b {
     color: var(--text-primary);
-    font-weight: var(--weight-strong);
+    font-weight: var(--weight-regular);
   }
 }
