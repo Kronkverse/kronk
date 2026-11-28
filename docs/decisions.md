@@ -17,6 +17,24 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-11-28 — Invite people to a Komponent: a Nudge, they choose
+
+**Decision (Tal, Kommons proposal "Invite people"):** anyone in a projekt
+can ask someone else in it into a Komponent. The person gets a Nudge and
+joins from the Komponent's page, or doesn't; nobody is added for them. Of
+the three options (a Nudge they choose from; the same plus a Krew invite
+that joins the Komponent on accepting; adding people directly) Tal chose the
+first: no reach without consent, and no new state to remember where an
+invite came from. Someone outside the Krew is invited to the Krew first,
+from the Krew's page.
+
+**How:** `POST /api/v1/freethedream/projects/:id/invite_gang` publishes
+`freethedream.gang.invited` to each id that is in the projekt and not yet
+in the Komponent; an **Invite** pill beside Join lists those people.
+docs/spaces/freethedream.md, Joining a Komponent.
+
+---
+
 ## 2026-11-26 — What a page is Konnected to sits under its title
 
 **Decision (Tal):** Konnected things sit under a page's title and

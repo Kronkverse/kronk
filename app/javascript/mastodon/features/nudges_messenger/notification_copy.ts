@@ -207,6 +207,10 @@ const sentences = defineMessages({
     id: 'nudges.notification.freethedream.gang_updated',
     defaultMessage: '{who} added to a Komponent you joined',
   },
+  freethedreamGangInvited: {
+    id: 'nudges.notification.freethedream.gang_invited',
+    defaultMessage: '{who} asked you into a Komponent',
+  },
   freethedreamProjektBegun: {
     id: 'nudges.notification.freethedream.projekt_begun',
     defaultMessage: 'A projekt you’re in has begun',
@@ -289,6 +293,7 @@ const SENTENCES: Record<string, MessageDescriptor | undefined> = {
   'freethedream.item_suggested': sentences.freethedreamItemSuggested,
   'freethedream.gang_talked': sentences.freethedreamGangTalked,
   'freethedream.gang_updated': sentences.freethedreamGangUpdated,
+  'freethedream.gang_invited': sentences.freethedreamGangInvited,
   'freethedream.projekt_begun': sentences.freethedreamProjektBegun,
   'kuestions.answered': sentences.kuestionsAnswered,
   'kuestions.frothed': sentences.kuestionsFrothed,

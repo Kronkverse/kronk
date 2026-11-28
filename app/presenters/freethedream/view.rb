@@ -104,6 +104,9 @@ module Freethedream
         # In a Komponent you joined: on it, and on its fractals (where
         # joining means the Komponent).
         in_gang: tree.joined?(Freethedream::GangNudges.gang_of(project)&.id, @viewer&.id),
+        # Who joined this Komponent, so Invite can offer everyone else in
+        # the projekt (Kommons "Invite people", 2026-11-28).
+        gang_member_ids: project.gang? && member ? GangMember.where(project_id: project.id).pluck(:account_id).map(&:to_s) : [],
         membership: membership_state(project),
         members_count: Membership.member.where(project_id: top.id).count,
         members: project.fractal? ? [] : Membership.member.where(project_id: top.id).includes(:account).order(:created_at).map { |m| account(m.account) },
@@ -127,6 +130,7 @@ module Freethedream
           comment: member,
           link_event: member,
           join_gang: member && project.gang?,
+          invite_gang: member && project.gang?,
         },
       }
     end

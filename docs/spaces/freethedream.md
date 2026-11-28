@@ -463,6 +463,15 @@ squares`, docs/design.md): a square for each space it has, which
   into one (10 minutes). A fractal is heard about through its Komponent
   (`freethedream_gang_members`, `Freethedream::GangNudges`,
   `POST /projects/:id/join_gang` and `leave_gang`).
+  **Invite** (Tal, 2026-11-28, Kommons "Invite people") sits beside Join:
+  anyone in the projekt picks someone else in it who hasn't joined, and
+  they get a Nudge, "X asked you into a Komponent"
+  (`freethedream.gang.invited`), that opens the Komponent's page. They
+  join themselves, or don't; nobody is put in. Someone outside the Krew
+  is invited to the Krew first (`gang_invite.tsx`, `can.invite_gang`,
+  `gang_member_ids` on the shape, `POST /projects/:id/invite_gang` with
+  `account_ids`, up to 40; anyone not in the projekt or already in the
+  Komponent is skipped).
 - **Events** (Tal, 2026-10-30, as Getting together; since 2026-11-09 the
   same section as a Krew's, so the same thing has one name and one look):
   the Kalendar events made for the projekt or any Komponent or fractal
