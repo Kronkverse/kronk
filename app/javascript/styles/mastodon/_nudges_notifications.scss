@@ -166,19 +166,19 @@
 
 .nudges-notification__sentence {
   color: var(--text-primary);
-  font-size: 0.95rem;
+  font-size: var(--type-base);
   line-height: 1.35;
   overflow-wrap: anywhere;
 
   strong {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 }
 
 .nudges-notification__subject {
   overflow: hidden;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   line-height: 1.3;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -195,7 +195,7 @@
 
 .nudges-notification__time {
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--type-sm);
   white-space: nowrap;
 }
 
@@ -235,7 +235,7 @@
 
     span {
       color: var(--text-secondary);
-      font-size: 0.85rem;
+      font-size: var(--type-sm);
     }
   }
 
@@ -257,6 +257,6 @@
 
   &__note {
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
   }
 }

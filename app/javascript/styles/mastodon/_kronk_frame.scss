@@ -365,7 +365,7 @@
   backdrop-filter: blur(10px);
   color: var(--text-secondary);
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: var(--type-base);
   letter-spacing: 0.01em;
   white-space: nowrap;
   text-decoration: none;
@@ -404,7 +404,7 @@
   }
 
   &__glyph {
-    font-size: 1.05rem;
+    font-size: 1.05rem; // type: sizes an icon or glyph
     line-height: 1;
     font-family: var(--font-display);
   }
@@ -441,8 +441,8 @@
     border-radius: var(--radius-round);
     background: transparent;
     color: var(--text-muted);
-    font-family: var(--font-display, inherit);
-    font-size: 0.85rem;
+    font-family: var(--font-display);
+    font-size: var(--type-sm);
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
@@ -491,8 +491,8 @@
     background: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
     color: var(--text-secondary);
-    font-family: var(--font-display, inherit);
-    font-size: 0.85rem;
+    font-family: var(--font-display);
+    font-size: var(--type-sm);
     white-space: nowrap;
     cursor: pointer;
     transition:
@@ -551,7 +551,7 @@
     background: transparent;
     color: var(--text-secondary);
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: var(--type-base);
     text-align: start;
     cursor: pointer;
     transition:

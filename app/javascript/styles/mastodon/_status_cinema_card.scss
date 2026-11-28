@@ -36,13 +36,13 @@
   }
 
   &__title {
-    font-size: 15px;
-    font-weight: 700;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
     margin-bottom: 4px;
   }
 
   &__owner {
-    font-size: 12px;
+    font-size: var(--type-sm);
     opacity: 0.7;
   }
 }
