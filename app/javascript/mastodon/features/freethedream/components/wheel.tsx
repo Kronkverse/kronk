@@ -23,6 +23,9 @@ const messages = defineMessages({
 
 // Where the spokes end, from the middle, as a share of the wheel's width.
 const REACH = 38;
+// Past this many spokes the circles are too small for the usual label size,
+// so the wheel steps its names down one size rather than splitting words.
+const CROWDED = 8;
 
 export interface Spoke extends FtdSectionRow {
   unseen?: number;
@@ -47,7 +50,13 @@ export const Wheel: React.FC<{
   };
 
   return (
-    <div className='freethedream-wheel'>
+    <div
+      className={
+        n > CROWDED
+          ? 'freethedream-wheel freethedream-wheel--crowded'
+          : 'freethedream-wheel'
+      }
+    >
       <svg
         className='freethedream-wheel__spokes'
         viewBox='0 0 100 100'
