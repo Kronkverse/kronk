@@ -34,8 +34,8 @@
 .inflow-card__name {
   flex: 1 1 auto;
   font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 600;
+  font-size: var(--type-base);
+  font-weight: var(--weight-regular);
   color: var(--text-primary);
   text-decoration: none;
 
@@ -50,7 +50,7 @@
   border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
   background: color-mix(in srgb, var(--accent) 8%, transparent);
   color: color-mix(in srgb, var(--accent) 80%, var(--text-secondary));
-  font-size: 11px;
+  font-size: var(--type-xs);
   letter-spacing: 0.04em;
 }
 
@@ -60,7 +60,7 @@
   padding: 0;
   cursor: pointer;
   color: var(--accent-text);
-  font-size: 12px;
+  font-size: var(--type-sm);
   font-family: var(--font-body);
   letter-spacing: 0.01em;
 
@@ -80,15 +80,15 @@
 .inflow-card__season {
   margin-bottom: 7px;
   color: var(--text-muted);
-  font-size: 11px;
+  font-size: var(--type-xs);
   text-transform: uppercase;
-  letter-spacing: 0.07em;
+  letter-spacing: 0.06em;
 }
 
 .inflow-card__observable {
   margin: 0 0 11px;
   color: var(--text-primary);
-  font-size: 14px;
+  font-size: var(--type-base);
   line-height: 1.55;
 }
 
@@ -96,7 +96,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 16px;
-  font-size: 12px;
+  font-size: var(--type-sm);
   color: var(--text-secondary);
 }
 
@@ -109,7 +109,7 @@
 .inflow-card__phase {
   margin-bottom: 9px;
   color: var(--text-muted);
-  font-size: 12px;
+  font-size: var(--type-sm);
   font-family: var(--font-display);
   letter-spacing: 0.03em;
 }
@@ -118,8 +118,8 @@
   margin: 0 0 12px;
   color: var(--text-primary);
   font-family: var(--font-display);
-  font-size: 15px;
-  font-weight: 400;
+  font-size: var(--type-base);
+  font-weight: var(--weight-regular);
   line-height: 1.6;
 }
 
@@ -128,11 +128,11 @@
   flex-wrap: wrap;
   gap: 4px 16px;
   color: var(--text-secondary);
-  font-size: 12px;
+  font-size: var(--type-sm);
   letter-spacing: 0.02em;
 
   b {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 }
