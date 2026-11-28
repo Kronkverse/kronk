@@ -1,3 +1,5 @@
+@use '../mastodon/mixins' as *;
+
 // Signup revamp (see "Signup and the thresholds" in `docs/design.md`). Two surfaces — Screen 1 (the
 // account form) and Screen 2 (the three-threshold ceremony) — sit on
 // the same void layout. This file carries the shared shell chrome
@@ -72,8 +74,8 @@
 // 11px in a family sized against the rest of the masthead.
 .kronk-void-stepcount {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
+  font-size: var(--type-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -167,8 +169,8 @@
 .signup-account__title {
   margin: 0 0 0.5rem;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: 2rem;
+  font-weight: var(--weight-regular);
+  font-size: var(--type-xl);
   line-height: 1.15;
   color: var(--text-primary);
 }
@@ -176,7 +178,7 @@
 .signup-account__preamble {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 0.8125rem;
+  font-size: var(--type-sm);
 }
 
 // avatar row
@@ -224,7 +226,7 @@
 }
 
 .signup-account__avatar-plus {
-  font-size: 1.5rem;
+  font-size: 1.5rem; // type: sizes an icon or glyph
   color: var(--text-muted);
   line-height: 1;
 }
@@ -236,18 +238,18 @@
 }
 
 .signup-account__avatar-key {
-  font-size: 0.8125rem;
+  font-size: 0.8125rem; // type: sizes an icon or glyph
 }
 
 .signup-account__avatar-value {
-  font-size: 0.6875rem;
+  font-size: 0.6875rem; // type: sizes an icon or glyph
   color: var(--text-muted);
 }
 
 .signup-account__avatar-remove {
   margin-top: 0.5rem;
   align-self: flex-start;
-  font-size: 0.6875rem;
+  font-size: 0.6875rem; // type: sizes an icon or glyph
   color: var(--kronk-purple-bright);
   padding: 0;
   background: none;
@@ -264,9 +266,9 @@
 
 .signup-account__label {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
   margin-bottom: 0.5rem;
@@ -302,7 +304,7 @@
 .signup-account__sigil {
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.8125rem;
+  font-size: var(--type-sm);
 }
 
 .signup-account__input {
@@ -313,7 +315,7 @@
   outline: 0;
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--type-base);
 
   &::placeholder {
     color: var(--text-muted);
@@ -321,7 +323,7 @@
 }
 
 .signup-account__peek {
-  font-size: 0.6875rem;
+  font-size: var(--type-xs);
   color: var(--text-secondary);
   padding: 0.25rem 0.5rem;
   background: none;
@@ -332,7 +334,7 @@
 .signup-account__hint {
   display: block;
   margin-top: 0.5rem;
-  font-size: 0.6875rem;
+  font-size: var(--type-xs);
   color: var(--text-muted);
   min-height: 15px;
 
@@ -380,8 +382,8 @@
   background: var(--accent);
   color: var(--text-on-accent);
   font-family: inherit;
-  font-weight: 600;
-  font-size: 0.9375rem;
+  font-weight: var(--weight-strong);
+  font-size: var(--type-base);
   border: 0;
   cursor: pointer;
   transition:
@@ -409,7 +411,7 @@
 
 .signup-account__finelow {
   margin-top: 1rem;
-  font-size: 0.6875rem;
+  font-size: var(--type-xs);
   color: var(--text-muted);
   text-align: center;
 
@@ -554,7 +556,7 @@
 
 .threshold-ceremony__core-glyph {
   font-family: var(--font-wordmark);
-  font-size: 60px;
+  font-size: 60px; // type: sizes an icon or glyph
   text-anchor: middle;
   dominant-baseline: central;
   fill: var(--text-primary);
@@ -643,10 +645,8 @@
 }
 
 .threshold-vow__eyebrow {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+  @include kronk-label;
+
   color: var(--text-muted);
   margin-bottom: 0.75rem;
   display: flex;
@@ -717,7 +717,7 @@
 
 .threshold-vow__text {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   font-size: clamp(1.1875rem, 4.4vw, 1.625rem);
   line-height: 1.15;
   color: var(--text-secondary);
@@ -731,7 +731,7 @@
 // Tell me more
 .threshold-vow__more-toggle {
   font-family: inherit;
-  font-size: 0.8125rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
   padding: 0.5rem 0;
   background: none;
@@ -777,7 +777,7 @@
     margin: 0;
     padding: 0.75rem 0 1rem 1rem;
     border-left: 1px solid var(--border-subtle);
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     line-height: 1.7;
     color: var(--text-secondary);
     max-height: 34vh;
@@ -797,7 +797,7 @@
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--type-base);
   letter-spacing: 0.01em;
   transition: all var(--dur-slow) var(--ease-out);
   cursor: not-allowed;
@@ -828,14 +828,14 @@
 
 .threshold-ceremony__mark {
   font-family: var(--font-wordmark);
-  font-size: 2rem;
+  font-size: 2rem; // type: sizes an icon or glyph
   letter-spacing: 0.08em;
   margin-bottom: 0.5rem;
 }
 
 .threshold-ceremony__said {
   color: var(--text-secondary);
-  font-size: 0.8125rem;
+  font-size: var(--type-sm);
   margin: 0 0 1.5rem;
 }
 
@@ -851,8 +851,8 @@
   background: var(--accent);
   color: var(--text-on-accent);
   font-family: inherit;
-  font-weight: 600;
-  font-size: 0.9375rem;
+  font-weight: var(--weight-strong);
+  font-size: var(--type-base);
   border: 0;
   cursor: pointer;
   transition:
@@ -948,7 +948,7 @@
   margin: 0 auto 2rem;
   max-width: 20rem;
   color: var(--text-secondary);
-  font-size: 0.9375rem;
+  font-size: var(--type-base);
   line-height: 1.5;
 }
 
@@ -967,10 +967,8 @@
 
 .kronk-continue-as__label {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  @include kronk-label;
+
   color: var(--text-muted);
   text-align: center;
 }
@@ -998,7 +996,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--type-base);
   text-align: left;
   cursor: pointer;
   transition:
@@ -1032,7 +1030,7 @@
 }
 
 .kronk-continue-as__name {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1041,7 +1039,7 @@
 
 .kronk-continue-as__acct {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1067,9 +1065,9 @@
 
 .kronk-continue-as__divider-label {
   padding: 0 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -1086,8 +1084,8 @@
   label {
     display: block;
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.14em;
+    font-size: var(--type-xs);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-muted);
     margin-bottom: 0.375rem;
@@ -1103,7 +1101,7 @@
     background: var(--surface-primary);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.9375rem;
+    font-size: var(--type-base);
     transition:
       border-color var(--dur-medium) var(--ease-out),
       box-shadow var(--dur-medium) var(--ease-out);
@@ -1128,8 +1126,8 @@
   background: var(--accent);
   color: var(--text-on-accent);
   font-family: inherit;
-  font-weight: 600;
-  font-size: 0.9375rem;
+  font-weight: var(--weight-strong);
+  font-size: var(--type-base);
   border: 0;
   cursor: pointer;
   transition:
@@ -1156,7 +1154,7 @@
 
   a {
     color: var(--text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     text-decoration: none;
     transition: color var(--dur-medium) var(--ease-out);
 
