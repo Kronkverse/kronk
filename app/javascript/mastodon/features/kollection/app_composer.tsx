@@ -657,52 +657,63 @@ export const AppComposer: React.FC<Props> = ({
 
       {!loading && !loadError && (
         <>
-          <div className='kollection-composer__icon'>
-            {iconPreview ? (
-              <>
-                <img
-                  src={iconPreview}
-                  alt=''
-                  className='kollection-composer__icon-preview'
-                />
-                <KornerPill
-                  label={intl.formatMessage(messages.iconRemove)}
-                  onClick={handleIconRemove}
+          {/* The icon and the cover side by side, the same height. */}
+          <div className='kollection-composer__pictures'>
+            <div className='kollection-composer__icon'>
+              {iconPreview ? (
+                <div className='kollection-composer__picture'>
+                  <img
+                    src={iconPreview}
+                    alt=''
+                    className='kollection-composer__icon-preview'
+                  />
+                  <button
+                    type='button'
+                    className='kollection-composer__remove'
+                    onClick={handleIconRemove}
+                    disabled={busy || iconBusy}
+                    aria-label={intl.formatMessage(messages.iconRemove)}
+                  >
+                    ×
+                  </button>
+                </div>
+              ) : (
+                <PhotoDropZone
+                  onFiles={handleIcon}
+                  multiple={false}
                   disabled={busy || iconBusy}
+                  label={intl.formatMessage(messages.icon)}
                 />
-              </>
-            ) : (
-              <PhotoDropZone
-                onFiles={handleIcon}
-                multiple={false}
-                disabled={busy || iconBusy}
-                label={intl.formatMessage(messages.icon)}
-              />
-            )}
-          </div>
+              )}
+            </div>
 
-          <div className='kollection-composer__cover'>
-            {coverPreview ? (
-              <>
-                <img
-                  src={coverPreview}
-                  alt=''
-                  className='kollection-composer__cover-preview'
-                />
-                <KornerPill
-                  label={intl.formatMessage(messages.coverRemove)}
-                  onClick={handleCoverRemove}
+            <div className='kollection-composer__cover'>
+              {coverPreview ? (
+                <div className='kollection-composer__picture'>
+                  <img
+                    src={coverPreview}
+                    alt=''
+                    className='kollection-composer__cover-preview'
+                  />
+                  <button
+                    type='button'
+                    className='kollection-composer__remove'
+                    onClick={handleCoverRemove}
+                    disabled={busy || coverBusy}
+                    aria-label={intl.formatMessage(messages.coverRemove)}
+                  >
+                    ×
+                  </button>
+                </div>
+              ) : (
+                <PhotoDropZone
+                  onFiles={handleCover}
+                  multiple={false}
                   disabled={busy || coverBusy}
+                  label={intl.formatMessage(messages.cover)}
                 />
-              </>
-            ) : (
-              <PhotoDropZone
-                onFiles={handleCover}
-                multiple={false}
-                disabled={busy || coverBusy}
-                label={intl.formatMessage(messages.cover)}
-              />
-            )}
+              )}
+            </div>
           </div>
 
           <ComposeTitle
@@ -749,7 +760,7 @@ export const AppComposer: React.FC<Props> = ({
                     <img src={shot.preview} alt='' />
                     <button
                       type='button'
-                      className='kollection-composer__shot-remove'
+                      className='kollection-composer__remove'
                       data-key={shot.key}
                       onClick={handleShotRemove}
                       disabled={busy}
