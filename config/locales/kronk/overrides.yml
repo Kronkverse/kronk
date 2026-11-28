@@ -274,6 +274,7 @@ en:
         mentioned: "%{who} mentioned you"
         replied: "%{who} replied to your post"
       freethedream:
+        gang_invited: "%{who} asked you into a Komponent"
         gang_talked: "%{who} said something in a Komponent you joined"
         gang_updated: "%{who} added to a Komponent you joined"
         item_suggested: "%{who} suggested you for something on a checklist"
@@ -666,6 +667,7 @@ en-GB:
         mentioned: "%{who} mentioned you"
         replied: "%{who} replied to your post"
       freethedream:
+        gang_invited: "%{who} asked you into a Komponent"
         gang_talked: "%{who} said something in a Komponent you joined"
         gang_updated: "%{who} added to a Komponent you joined"
         item_suggested: "%{who} suggested you for something on a checklist"

@@ -42,6 +42,7 @@ import { act } from './act';
 import { Checklist } from './checklist';
 import { eventMapHref, eventWhen, ProjectEvents } from './event_card';
 import { Fractals, fractalSectionId } from './fractals';
+import { GangInvite } from './gang_invite';
 import { Yours } from './overview';
 import { ProjectComposer } from './project_composer';
 import { ProjectSchedules } from './project_schedules';
@@ -427,6 +428,7 @@ const ProjectView: React.FC<{
           )}
           onClick={handleGang}
         />
+        <GangInvite project={project} />
         <span className='freethedream__quiet'>
           {intl.formatMessage(
             project.in_gang ? messages.joinedGangHint : messages.joinGangHint,
