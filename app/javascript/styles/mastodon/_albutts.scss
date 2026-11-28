@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Albutts — shared-album korner. Slice 2 lands the working directory
 // + detail + composers; visual polish comes in a follow-up pass.
 
@@ -55,7 +57,7 @@
     border-radius: var(--radius-small);
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     &:hover,
@@ -75,8 +77,8 @@
   border: 1px solid transparent;
   border-radius: var(--radius-round);
   padding: 8px 18px;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
   cursor: pointer;
   font-family: inherit;
 
@@ -140,13 +142,13 @@
   }
 
   &__title {
-    font-size: 22px;
-    font-weight: 700;
+    font-size: var(--type-lg);
+    font-weight: var(--weight-strong);
     margin: 0 0 8px;
   }
 
   &__description {
-    font-size: 14px;
+    font-size: var(--type-base);
     opacity: 0.85;
     margin: 0 0 10px;
   }
@@ -155,7 +157,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 14px;
-    font-size: 12px;
+    font-size: var(--type-sm);
     opacity: 0.7;
     align-items: center;
   }
@@ -264,11 +266,11 @@
     align-items: center;
     gap: 6px;
     padding: 8px 10px 4px;
-    font-size: 12px;
+    font-size: var(--type-sm);
   }
 
   &__credit {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   // `__reactions` + `__reactions-item` retired 2026-09-09 — the
@@ -281,7 +283,7 @@
   // "Album Description", 2026-10-22).
   &__caption {
     padding: 0 10px 10px;
-    font-size: 12px;
+    font-size: var(--type-sm);
     opacity: 0.85;
     display: -webkit-box;
     overflow: hidden;
@@ -361,8 +363,8 @@
 
   &__album {
     font-family: var(--font-display);
-    font-weight: 500;
-    font-size: 16px;
+    font-weight: var(--weight-regular);
+    font-size: var(--type-base);
     letter-spacing: 0.01em;
     white-space: nowrap;
     overflow: hidden;
@@ -371,7 +373,7 @@
 
   &__counter {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--type-sm);
     padding: 3px 10px;
     border-radius: var(--radius-round);
     background: color-mix(
@@ -439,7 +441,7 @@
     align-items: baseline;
     gap: 8px;
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: var(--type-base);
     line-height: 1.4;
     letter-spacing: 0.01em;
     text-align: center;
@@ -483,7 +485,7 @@
     background: rgb(0 0 0 / 45%);
     color: var(--semantic-text-on-accent);
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: var(--type-sm);
     line-height: 1.45;
     resize: vertical;
 
@@ -521,8 +523,8 @@
   &__delete {
     padding: 7px 16px;
     border-radius: var(--radius-round);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-regular);
     font-family: var(--font-display);
     letter-spacing: 0.02em;
     cursor: pointer;
@@ -699,10 +701,8 @@
   flex-direction: column;
 
   &__label {
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
+    @include kronk-label;
+
     opacity: 0.7;
     display: block;
     margin-bottom: 6px;
@@ -769,8 +769,8 @@
   }
 
   &__drop-zone-text {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
   }
 
   // Picks — thumbnail + per-photo caption input, one row per pick.
@@ -839,7 +839,7 @@
     background: transparent;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     &:hover:not(:disabled) {
@@ -892,8 +892,8 @@
     padding: 2px 0;
     background: var(--accent);
     color: var(--text-on-accent);
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 11px; // type: sizes an icon or glyph
+    font-weight: var(--weight-strong);
     line-height: 1.3;
     text-align: center;
     pointer-events: none;
@@ -915,7 +915,7 @@
     background: var(--surface-elevated);
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
     line-height: 1.4;
     resize: vertical;
 
@@ -950,7 +950,7 @@
   // rejected without needing dev-tools.
   &__pick-error {
     margin: 0;
-    font-size: 12px;
+    font-size: var(--type-sm);
     line-height: 1.4;
     color: var(--warning-red);
   }
@@ -992,10 +992,10 @@
     height: 18px;
     padding: 0 4px;
     border-radius: var(--radius-round);
-    font-size: 12px;
+    font-size: var(--type-sm);
     line-height: 18px;
     text-align: center;
-    font-weight: 700;
+    font-weight: var(--weight-strong);
     color: var(--semantic-text-on-accent);
     background: rgb(0 0 0 / 55%);
 
@@ -1025,7 +1025,7 @@
     background: transparent;
     border: none;
     color: var(--accent-text);
-    font-size: 12px;
+    font-size: var(--type-sm);
     padding: 0;
     cursor: pointer;
 
@@ -1037,7 +1037,7 @@
 
   &__progress {
     margin-top: 10px;
-    font-size: 13px;
+    font-size: var(--type-sm);
     opacity: 0.75;
   }
 
@@ -1079,12 +1079,12 @@
   &__viewers-hint {
     margin: 0;
     padding: 2px 4px;
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
   &__note {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: var(--text-muted);
     margin: 0;
   }
@@ -1104,7 +1104,7 @@
   &__error {
     margin-top: 10px;
     color: var(--semantic-warning-red);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   // Inline actions row — used for one-off action buttons the shell's
@@ -1176,7 +1176,7 @@
     padding: 0;
     color: var(--semantic-warning-red);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     &:disabled {
@@ -1203,8 +1203,8 @@
 
   &__count {
     flex: 1 1 8rem;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
   }
 }
 
@@ -1219,8 +1219,8 @@
 
   &__heading {
     margin: 0 0 10px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
   }
 
   &__list {

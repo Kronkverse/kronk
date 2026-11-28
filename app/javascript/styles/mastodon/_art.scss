@@ -66,7 +66,7 @@
   &__medium {
     padding: 3px 12px;
     color: var(--accent-text);
-    font-size: 13px;
+    font-size: var(--type-sm);
     text-decoration: none;
     border: 1px solid var(--accent);
     border-radius: var(--radius-round);
@@ -88,7 +88,7 @@
     gap: 6px 10px;
     margin: 0;
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: var(--type-base);
   }
 
   &__status {
@@ -96,7 +96,7 @@
     border: 1px solid var(--border-default);
     border-radius: var(--radius-round);
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--type-sm);
 
     &--available {
       border-color: var(--accent);
@@ -137,7 +137,7 @@
   &__caption {
     margin: 6px 0 0;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   // Mediums, More pictures: one heading style.
@@ -149,8 +149,8 @@
     margin: 0 0 var(--sp-2, 8px);
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: 400;
+    font-size: var(--type-md);
+    font-weight: var(--weight-regular);
   }
 
   // The artist's words, like a gallery label: no heading, a little larger.
@@ -162,7 +162,7 @@
   &__description {
     margin: 0;
     color: var(--text-primary);
-    font-size: 16px;
+    font-size: var(--type-base);
     line-height: 1.6;
     white-space: pre-wrap;
 
@@ -179,7 +179,7 @@
     padding: 0;
     color: var(--accent-text);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
     background: none;
     border: 0;
     text-decoration: underline;
@@ -235,7 +235,7 @@
     width: 100%;
     min-height: 100px;
     font-family: inherit;
-    font-size: 14px;
+    font-size: var(--type-base);
     line-height: 1.5;
     background: var(--surface-variant-background-color);
     color: var(--text-primary);
@@ -251,7 +251,7 @@
   }
 
   &__hint {
-    font-size: 12px;
+    font-size: var(--type-sm);
     opacity: 0.75;
     margin: 0;
   }
@@ -294,7 +294,7 @@
 
   &__error {
     color: var(--warning-red);
-    font-size: 13px;
+    font-size: var(--type-sm);
     margin: 0;
   }
 }
@@ -304,7 +304,7 @@
   display: inline-block;
   margin: 0 12px 4px;
   color: var(--accent-text);
-  font-size: 14px;
+  font-size: var(--type-base);
   text-decoration: none;
 
   &:hover,
@@ -347,8 +347,8 @@
     margin: 0 0 var(--sp-2, 8px);
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: 400;
+    font-size: var(--type-md);
+    font-weight: var(--weight-regular);
   }
 
   // The first-time set-up card on your own portfolio.
@@ -362,7 +362,7 @@
     p {
       margin: 0 0 var(--sp-2, 8px);
       color: var(--text-secondary);
-      font-size: 14px;
+      font-size: var(--type-base);
       line-height: 1.5;
     }
   }
@@ -376,7 +376,7 @@
   &__bio {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 15px;
+    font-size: var(--type-base);
     line-height: 1.6;
     white-space: pre-line;
 
@@ -393,7 +393,7 @@
     padding: 0;
     color: var(--accent-text);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
     background: none;
     border: 0;
     text-decoration: underline;
@@ -412,7 +412,7 @@
     padding: 4px 12px;
     color: var(--text-secondary);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
     background: none;
     border: 1px solid var(--border-default);
     border-radius: var(--radius-round);
@@ -434,7 +434,7 @@
   &__medium-count {
     margin-left: 6px;
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--type-xs);
     opacity: 0.75;
   }
 
@@ -453,7 +453,7 @@
     p {
       margin: 0 0 var(--sp-3, 12px);
       color: var(--text-secondary);
-      font-size: 14px;
+      font-size: var(--type-base);
       line-height: 1.5;
     }
   }
@@ -461,7 +461,7 @@
   // What commissions start from, and the artist's line about them.
   &__commission-terms {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 }
 
@@ -477,7 +477,7 @@
     padding: 0;
     color: var(--accent-text);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
     background: none;
     border: 0;
     cursor: pointer;
@@ -499,14 +499,14 @@
     gap: 4px;
     padding: 4px 6px 4px 12px;
     color: var(--semantic-text-on-accent);
-    font-size: 13px;
+    font-size: var(--type-sm);
     background: var(--accent);
     border-radius: var(--radius-round);
 
     button {
       padding: 0 4px;
       color: inherit;
-      font-size: 15px;
+      font-size: var(--type-base);
       line-height: 1;
       background: none;
       border: 0;
@@ -518,7 +518,7 @@
     padding: 4px 10px;
     color: var(--text-secondary);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
     background: none;
     border: 1px dashed var(--border-default);
     border-radius: var(--radius-round);
@@ -542,7 +542,7 @@
       padding: 6px 10px;
       color: var(--text-primary);
       font-family: var(--font-body);
-      font-size: 14px;
+      font-size: var(--type-base);
       background: var(--surface-variant-background-color);
       border: 1px solid transparent;
       border-radius: var(--radius-small);
@@ -557,7 +557,7 @@
       padding: 6px 14px;
       color: var(--accent-text);
       font-family: var(--font-body);
-      font-size: 13px;
+      font-size: var(--type-sm);
       background: none;
       border: 1px solid var(--accent);
       border-radius: var(--radius-round);
@@ -575,7 +575,7 @@
     flex-direction: column;
     gap: 6px;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   &__check {
@@ -583,7 +583,7 @@
     gap: 10px;
     align-items: flex-start;
     color: var(--text-primary);
-    font-size: 14px;
+    font-size: var(--type-base);
 
     > span {
       display: flex;
@@ -643,7 +643,7 @@
   &__piece-title {
     overflow: hidden;
     color: var(--text-primary);
-    font-size: 12px;
+    font-size: var(--type-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -668,7 +668,7 @@
   padding: 4px 12px;
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-sm);
   background: none;
   border: 0;
   border-radius: var(--radius-round);
@@ -692,7 +692,7 @@
   padding: 4px 12px;
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-sm);
   background: none;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-round);
@@ -717,7 +717,7 @@
     padding: 6px 14px;
     color: var(--accent-text);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
     background: none;
     border: 1px solid var(--accent);
     border-radius: var(--radius-round);
@@ -750,7 +750,7 @@
 
   &__count {
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   &__close {
@@ -873,7 +873,7 @@
   &__title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--type-lg);
     line-height: 1.2;
   }
 
@@ -883,13 +883,13 @@
     border: 1px solid var(--accent);
     border-radius: var(--radius-round);
     color: var(--accent-text);
-    font-size: 12px;
+    font-size: var(--type-sm);
   }
 
   &__facts {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: var(--type-base);
     line-height: 1.4;
   }
 }

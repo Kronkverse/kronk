@@ -35,8 +35,8 @@
   }
 
   &__title {
-    font-size: 26px;
-    font-weight: 700;
+    font-size: var(--type-xl);
+    font-weight: var(--weight-strong);
     line-height: 1.2;
     margin: 0 0 8px;
   }
@@ -44,7 +44,7 @@
   &__meta {
     display: flex;
     gap: 8px;
-    font-size: 13px;
+    font-size: var(--type-sm);
     opacity: 0.75;
     align-items: center;
     text-transform: capitalize;
@@ -55,11 +55,11 @@
     align-items: center;
     gap: 8px;
     margin-top: 10px;
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   &__body {
-    font-size: 16px;
+    font-size: var(--type-base);
     line-height: 1.65;
 
     // A long link or reference breaks onto the next line, not past the edge.
@@ -78,21 +78,21 @@
   h1,
   h2,
   h3 {
-    font-weight: 700;
+    font-weight: var(--weight-strong);
     margin: 24px 0 12px;
     line-height: 1.25;
   }
 
   h1 {
-    font-size: 22px;
+    font-size: var(--type-lg);
   }
 
   h2 {
-    font-size: 18px;
+    font-size: var(--type-md);
   }
 
   h3 {
-    font-size: 16px;
+    font-size: var(--type-base);
   }
 
   p {
@@ -170,7 +170,7 @@
     background: transparent;
     color: var(--text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     &:hover:not(:disabled),
@@ -194,7 +194,7 @@
 // Which line is which picture.
 .kronikles-composer__pictures {
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: var(--type-sm);
 
   p {
     margin: 0 0 8px;
@@ -234,11 +234,11 @@
     align-items: baseline;
     margin-bottom: 8px;
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: var(--type-sm);
 
     a {
       color: var(--accent-text);
-      font-weight: 600;
+      font-weight: var(--weight-strong);
       text-decoration: none;
 
       &:hover,
@@ -289,7 +289,7 @@
 
   &__number {
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: var(--type-md);
     color: var(--accent-text);
     min-inline-size: 1.5em;
     text-align: end;
@@ -311,12 +311,12 @@
 
   &__title {
     font-family: var(--font-display);
-    font-size: 17px;
+    font-size: var(--type-md);
   }
 
   &__excerpt {
     color: var(--text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--type-base);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -330,7 +330,7 @@
 
   &__error {
     color: var(--warning-red);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   &__cover-preview {
@@ -349,7 +349,7 @@
     background: none;
     color: var(--text-muted);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--type-sm);
     text-decoration: underline;
     cursor: pointer;
   }
