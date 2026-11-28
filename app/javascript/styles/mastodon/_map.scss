@@ -2104,13 +2104,15 @@
     padding-inline-end: 1.75rem;
   }
 
-  // An event's name on a card: the serif at the name size (design.md §2.4).
+  // An event's name on a card is the serif; the card is a fixed width and
+  // the name one line, so it's --type-base, not the name size (at --type-md
+  // "Mayhem New Years" lost its last letters).
   &__title {
     display: flex;
     align-items: center;
     gap: 5px;
     font-family: var(--font-display);
-    font-size: var(--type-md);
+    font-size: var(--type-base);
     font-weight: var(--weight-regular);
     color: var(--text-primary);
     line-height: 1.2;
