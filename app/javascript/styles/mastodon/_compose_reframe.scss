@@ -70,7 +70,7 @@
   background: none;
   color: var(--text-muted);
   font: inherit;
-  font-size: 13px;
+  font-size: var(--type-sm);
   font-style: italic;
   cursor: pointer;
   opacity: 0.8;
@@ -120,7 +120,7 @@
   background: var(--surface-elevated);
   color: var(--text-secondary);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   cursor: pointer;
   transition:
     border-color 0.15s ease,
@@ -157,7 +157,7 @@
 .compose-form__kategory-more {
   width: 100%;
   margin: 2px 0 0;
-  font-size: 0.72rem;
+  font-size: var(--type-xs);
   color: var(--text-muted);
 }
 
@@ -216,12 +216,12 @@
 }
 
 .reach-boxes__label {
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--type-base);
+  font-weight: var(--weight-strong);
 }
 
 .reach-boxes__hint {
-  font-size: 0.72rem;
+  font-size: var(--type-xs);
   line-height: 1.25;
   color: var(--text-muted);
 }
@@ -256,7 +256,7 @@
   background: var(--surface-elevated);
   color: var(--text-secondary);
   font: inherit;
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   cursor: pointer;
   transition:
     border-color 0.15s ease,
@@ -365,12 +365,12 @@
 }
 
 .reach-dropdown__item-label {
-  font-size: 0.9rem;
-  font-weight: 600;
+  font-size: var(--type-base);
+  font-weight: var(--weight-strong);
 }
 
 .reach-dropdown__item-hint {
-  font-size: 0.75rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
 }
 
@@ -423,7 +423,7 @@
 // ── additive krew axis: "Krews ›" row + cascading multi-select submenu ──
 .reach-dropdown__button-krewcount {
   white-space: nowrap;
-  font-size: 0.8rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
 }
 
@@ -453,8 +453,8 @@
   border-radius: var(--radius-round, 999px);
   background: var(--kronk-purple-bright);
   color: #fff;
-  font-size: 0.7rem;
-  font-weight: 600;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
 }
 
 .reach-dropdown__caret {
@@ -498,8 +498,8 @@
 
 .reach-dropdown__submenu-title {
   padding: 6px 9px 4px;
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -509,7 +509,7 @@
 .reach-dropdown__submenu-hint {
   margin: 0;
   padding: 4px 9px 6px;
-  font-size: 0.75rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
   line-height: 1.4;
 }
@@ -698,7 +698,7 @@
 
   &__num {
     font-family: var(--font-mono);
-    font-size: 9px;
+    font-size: var(--type-xs);
     fill: var(--text-muted);
     opacity: 0.7;
   }
@@ -748,7 +748,7 @@
   border: 1px solid var(--border-subtle);
   background: color-mix(in srgb, var(--kronk-purple-deep) 35%, transparent);
   color: var(--text-secondary);
-  font-size: 0.78rem;
+  font-size: var(--type-sm);
 
   &__label {
     white-space: nowrap;
@@ -764,7 +764,7 @@
     background: var(--surface-elevated);
     color: var(--text-secondary);
     font: inherit;
-    font-size: 0.78rem;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     .icon {
@@ -798,7 +798,7 @@
     width: 100%;
     padding: 6px 9px;
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     color: var(--text-primary);
     background: var(--surface-elevated);
     border: 1px solid var(--border-subtle);
@@ -820,7 +820,7 @@
 
   &__empty {
     margin: 2px 2px 4px;
-    font-size: 0.75rem;
+    font-size: var(--type-sm);
     color: var(--text-muted);
   }
 
@@ -853,7 +853,7 @@
   &__name {
     flex: 1;
     min-width: 0;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     color: var(--text-primary);
     white-space: nowrap;
     overflow: hidden;
@@ -871,8 +871,8 @@
   &__toggle-btn {
     padding: 2px 9px;
     font: inherit;
-    font-size: 0.72rem;
-    font-weight: 600;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
     color: var(--text-muted);
     background: transparent;
     border: 0;

@@ -39,7 +39,7 @@
   }
 
   &__count {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 }

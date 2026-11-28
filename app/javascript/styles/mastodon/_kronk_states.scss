@@ -20,15 +20,15 @@
   &__title {
     margin: 0;
     color: var(--text-secondary, var(--primary-text-color));
-    font-size: 0.95rem;
-    font-weight: 500;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
     line-height: 1.4;
   }
 
   &__body {
     margin: 0;
     max-width: 32ch;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     line-height: 1.5;
   }
 
@@ -57,7 +57,7 @@
 
   &__label {
     margin: 0;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     line-height: 1.5;
     text-align: center;
   }
