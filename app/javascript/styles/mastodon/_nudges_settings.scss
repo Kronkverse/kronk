@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Per-conversation settings surface — the "chat info" screen a Signal
 // user opens by tapping the chat's header. Full Stage; the messenger
 // sidebar is intentionally not visible (the user is IN this chat's
@@ -65,8 +67,8 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
+  font-size: var(--type-md);
+  font-weight: var(--weight-strong);
   color: var(--text-primary);
 }
 
@@ -108,15 +110,15 @@
 }
 
 .nudges-settings__hero-name {
-  font-size: 1.2rem;
-  font-weight: 600;
+  font-size: var(--type-md);
+  font-weight: var(--weight-strong);
   color: var(--text-primary);
   text-align: center;
 }
 
 .nudges-settings__hero-meta {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
 }
 
 // Section — one topic (Notifications, This chat, …). Same visual
@@ -134,11 +136,9 @@
 
 .nudges-settings__section-heading {
   margin: 0 0 0.25rem;
-  font-size: 0.72rem;
-  font-weight: 700;
+  @include kronk-label;
+
   color: var(--text-muted);
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
 }
 
 // A setting row inside a section — label + hint on the leading edge,
@@ -157,12 +157,12 @@
 
 .nudges-settings__row-label {
   color: var(--text-primary);
-  font-weight: 500;
+  font-weight: var(--weight-strong);
 }
 
 .nudges-settings__row-hint {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   margin-top: 0.15rem;
 }
 

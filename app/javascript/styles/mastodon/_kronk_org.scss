@@ -57,7 +57,7 @@ body:has(.kronk-org) .columns-area__panels__main {
     width: 100%;
     max-width: 42rem;
     padding: 1rem 0.5rem 0;
-    font-size: 1rem;
+    font-size: var(--type-base);
     line-height: 1.6;
 
     // Prose comes from server-rendered Markdown, so element
@@ -72,8 +72,8 @@ body:has(.kronk-org) .columns-area__panels__main {
       margin: 0 0 1.5rem;
       color: var(--kronk-purple-accent);
       font-family: var(--font-display);
-      font-size: 2.25rem;
-      font-weight: 700;
+      font-size: var(--type-display);
+      font-weight: var(--weight-regular);
     }
 
     // Chapter marker — a small purple square before each h2, plus
@@ -92,8 +92,8 @@ body:has(.kronk-org) .columns-area__panels__main {
         color-mix(in oklab, var(--kronk-purple-accent) 20%, transparent);
       color: var(--text-primary);
       font-family: var(--font-display);
-      font-size: 1.55rem;
-      font-weight: 600;
+      font-size: var(--type-lg);
+      font-weight: var(--weight-regular);
       letter-spacing: 0.01em;
 
       &::before {
@@ -118,8 +118,8 @@ body:has(.kronk-org) .columns-area__panels__main {
       margin: 1.5rem 0 0.5rem;
       color: var(--kronk-purple-accent);
       font-family: var(--font-display);
-      font-size: 1.2rem;
-      font-weight: 600;
+      font-size: var(--type-md);
+      font-weight: var(--weight-regular);
     }
 
     p {
@@ -132,9 +132,9 @@ body:has(.kronk-org) .columns-area__panels__main {
     // sentence instead of just being the first bullet before the
     // list.
     > p:first-child {
-      font-size: 1.15rem;
+      font-size: var(--type-md);
       line-height: 1.55;
-      font-weight: 300;
+      font-weight: var(--weight-regular);
       color: var(--text-primary);
       letter-spacing: 0.005em;
       margin-bottom: 1.5rem;
@@ -145,7 +145,7 @@ body:has(.kronk-org) .columns-area__panels__main {
     // than a wall.
     strong {
       color: var(--kronk-purple-accent);
-      font-weight: 700;
+      font-weight: var(--weight-strong);
     }
 
     a {
@@ -263,8 +263,8 @@ body:has(.kronk-org) .columns-area__panels__main {
           );
           color: var(--kronk-purple-accent);
           font-family: var(--font-display);
-          font-size: 0.85rem;
-          font-weight: 700;
+          font-size: var(--type-sm);
+          font-weight: var(--weight-regular);
           line-height: 1.5rem;
           text-align: center;
         }

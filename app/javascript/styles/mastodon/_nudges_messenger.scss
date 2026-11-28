@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Nudges — one space at /nudges (Tal, 2026-11-23). Spec:
 // docs/spaces/nudges.md § Surfaces. The list of chats, led by
 // Notifications, and whatever is open: side by side on a wide screen, two
@@ -110,7 +112,7 @@ body.layout-single-column:has(.nudges-messenger) {
   color: var(--text-primary);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-round);
-  font-size: 0.9rem;
+  font-size: var(--type-base);
 
   &::placeholder {
     color: var(--text-muted);
@@ -171,7 +173,7 @@ body.layout-single-column:has(.nudges-messenger) {
 .nudges-mate-picker__title {
   flex: 1 1 auto;
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--type-base);
   color: var(--text-primary);
 }
 
@@ -267,12 +269,12 @@ body.layout-single-column:has(.nudges-messenger) {
 .nudges-mate-picker__row-done {
   margin-inline-start: auto;
   flex: 0 0 auto;
-  font-size: 0.8rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
 }
 
 .nudges-mate-picker__row-name {
-  font-weight: 500;
+  font-weight: var(--weight-regular);
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -280,7 +282,7 @@ body.layout-single-column:has(.nudges-messenger) {
 }
 
 .nudges-mate-picker__row-handle {
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -404,7 +406,7 @@ body.layout-single-column:has(.nudges-messenger) {
 }
 
 .nudges-row__name {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -413,14 +415,14 @@ body.layout-single-column:has(.nudges-messenger) {
 
 .nudges-row__time {
   flex: 0 0 auto;
-  font-size: 0.75rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
 }
 
 .nudges-row__preview {
   display: block;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -439,7 +441,7 @@ body.layout-single-column:has(.nudges-messenger) {
 
 .nudges-row--unread .nudges-row__preview {
   color: var(--text-primary);
-  font-weight: 500;
+  font-weight: var(--weight-regular);
 }
 
 .nudges-row--muted {
@@ -471,8 +473,8 @@ body.layout-single-column:has(.nudges-messenger) {
   border-radius: var(--radius-round);
   background: var(--kronk-purple-bright);
   color: var(--text-on-accent);
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
   line-height: 1.1rem;
   text-align: center;
 }
@@ -588,7 +590,7 @@ body.layout-single-column:has(.nudges-messenger) {
 // overflow, so a long Krew name doesn't push Mute + Leave off the
 // pane's right edge.
 .nudges-conversation__name {
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   color: var(--text-primary);
   flex: 1 1 auto;
   min-width: 0;
@@ -621,7 +623,7 @@ body.layout-single-column:has(.nudges-messenger) {
 .nudges-conversation__krew-count {
   flex: 0 0 auto;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
 }
 
 .nudges-conversation__leave,
@@ -632,7 +634,7 @@ body.layout-single-column:has(.nudges-messenger) {
   border-radius: var(--radius-round);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--type-sm);
   cursor: pointer;
   transition:
     color var(--dur-fast) var(--ease-out),
@@ -659,7 +661,7 @@ body.layout-single-column:has(.nudges-messenger) {
   border-radius: var(--radius-round);
   background: var(--surface-elevated);
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--type-sm);
   font-variant-numeric: tabular-nums;
 
   &--expired {
@@ -705,7 +707,7 @@ body.layout-single-column:has(.nudges-messenger) {
   border-radius: var(--radius-round);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--type-sm);
   cursor: pointer;
   transition:
     color var(--dur-fast) var(--ease-out),
@@ -796,8 +798,8 @@ body.layout-single-column:has(.nudges-messenger) {
 .nudges-msg__sender-name {
   margin: 0 0 0.2rem 0.75rem;
   color: var(--text-secondary);
-  font-size: 0.75rem;
-  font-weight: 500;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
 }
 
 // The bubble and its controls, side by side. Yours mirror: controls on the
@@ -856,7 +858,7 @@ body.layout-single-column:has(.nudges-messenger) {
   gap: 0.35rem;
   margin: 0.2rem 0.6rem 0;
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: var(--type-xs);
   line-height: 1.2;
   white-space: nowrap;
 
@@ -891,7 +893,7 @@ body.layout-single-column:has(.nudges-messenger) {
   border-radius: var(--radius-round);
   background: var(--surface-elevated);
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: var(--type-xs);
   box-shadow: var(--elevation-subtle);
   cursor: pointer;
   transition:
@@ -914,12 +916,12 @@ body.layout-single-column:has(.nudges-messenger) {
 }
 
 .nudges-msg__reaction-symbol {
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   line-height: 1;
 }
 
 .nudges-msg__reaction-count {
-  font-weight: 500;
+  font-weight: var(--weight-regular);
 }
 
 // ── Beside the bubble: react, delete ─────────────────────────────
@@ -1013,7 +1015,7 @@ body.layout-single-column:has(.nudges-messenger) {
   border-radius: var(--radius-round);
   background: var(--surface-elevated);
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--type-sm);
 }
 
 .nudges-msg__media {
@@ -1040,7 +1042,7 @@ body.layout-single-column:has(.nudges-messenger) {
   background: var(--surface-elevated);
   border: 1px dashed var(--border-default);
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   text-align: center;
 
   a {
@@ -1154,14 +1156,14 @@ body.layout-single-column:has(.nudges-messenger) {
 }
 
 .nudges-share-card__name {
-  font-weight: 500;
+  font-weight: var(--weight-regular);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .nudges-share-card__handle {
-  font-size: 0.75rem;
+  font-size: var(--type-sm);
   opacity: 0.75;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1173,7 +1175,7 @@ body.layout-single-column:has(.nudges-messenger) {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 0.9rem;
+  font-size: var(--type-base);
   opacity: 0.9;
 }
 
@@ -1214,7 +1216,7 @@ body.layout-single-column:has(.nudges-messenger) {
 .nudges-msg__failed-controls {
   display: inline-flex;
   margin-top: 0.2rem;
-  font-size: 0.7rem;
+  font-size: var(--type-xs);
   align-items: center;
   gap: 0.4rem;
 }
@@ -1229,7 +1231,7 @@ body.layout-single-column:has(.nudges-messenger) {
   border-radius: var(--radius-round);
   background: transparent;
   color: var(--warning-red);
-  font-size: 0.7rem;
+  font-size: var(--type-xs);
   cursor: pointer;
 
   &:hover {
@@ -1259,7 +1261,7 @@ body.layout-single-column:has(.nudges-messenger) {
     var(--surface-elevated)
   );
   color: var(--text-primary);
-  font-size: 0.8rem;
+  font-size: var(--type-sm);
   margin: 0.5rem 0;
 }
 
@@ -1268,11 +1270,11 @@ body.layout-single-column:has(.nudges-messenger) {
 }
 
 .nudges-milestone__text {
-  font-weight: 500;
+  font-weight: var(--weight-regular);
 }
 
 .nudges-milestone__time {
-  font-size: 0.7rem;
+  font-size: var(--type-xs);
   color: var(--text-muted);
 }
 
@@ -1312,7 +1314,7 @@ body.layout-single-column:has(.nudges-messenger) {
 
 .nudges-event__text {
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
 }
 
 .nudges-event__source {
@@ -1321,9 +1323,9 @@ body.layout-single-column:has(.nudges-messenger) {
 
 .nudges-event__cta {
   color: var(--kronk-purple-bright);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   text-decoration: none;
-  font-weight: 500;
+  font-weight: var(--weight-regular);
 
   &:hover {
     text-decoration: underline;
@@ -1349,7 +1351,7 @@ body.layout-single-column:has(.nudges-messenger) {
 
 .nudges-event__aggregate-caret {
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: 0.75rem; // type: sizes an icon or glyph
 }
 
 .nudges-event__aggregate-list {
@@ -1358,7 +1360,7 @@ body.layout-single-column:has(.nudges-messenger) {
   padding: 0.35rem 0.5rem;
   background: rgb(0 0 0 / 15%);
   border-radius: var(--radius-md);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
 }
 
 .nudges-event__aggregate-row {
@@ -1372,18 +1374,18 @@ body.layout-single-column:has(.nudges-messenger) {
 }
 
 .nudges-event__aggregate-row-actor {
-  font-weight: 500;
+  font-weight: var(--weight-regular);
 }
 
 .nudges-event__aggregate-row-time {
   margin-left: auto;
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--type-sm);
 }
 
 .nudges-event__time {
   flex: 0 0 auto;
-  font-size: 0.7rem;
+  font-size: var(--type-xs);
   color: var(--text-muted);
 }
 
@@ -1509,7 +1511,7 @@ body.layout-single-column:has(.nudges-messenger) {
   border: 0;
   border-radius: var(--radius-small, 8px);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  font-size: var(--type-base);
   cursor: pointer;
   text-align: start;
 
@@ -1562,7 +1564,7 @@ body.layout-single-column:has(.nudges-messenger) {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-large);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  font-size: var(--type-base);
 }
 
 // Pulsing dot — signals "live capture" without leaning on the label.
@@ -1679,7 +1681,7 @@ body.layout-single-column:has(.nudges-messenger) {
 
 .nudges-composer__staged-status {
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
 
   &--error {
     color: var(--warning-red);
@@ -1780,10 +1782,7 @@ body.layout-single-column:has(.nudges-messenger) {
 .nudges-sidebar__section-heading {
   margin: 0.75rem 1rem 0.25rem;
   color: var(--text-muted);
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  @include kronk-label;
 }
 
 .nudges-row--request {
@@ -1796,7 +1795,7 @@ body.layout-single-column:has(.nudges-messenger) {
 
   .nudges-row__request-by {
     color: var(--text-secondary);
-    font-size: 0.8rem;
+    font-size: var(--type-sm);
   }
 
   .nudges-row__request-actions {
@@ -1810,8 +1809,8 @@ body.layout-single-column:has(.nudges-messenger) {
     padding: 0.3rem 0.85rem;
     border-radius: var(--radius-round);
     border: 1px solid var(--border-default);
-    font-size: 0.8rem;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     cursor: pointer;
     transition:
       background var(--dur-fast) var(--ease-out),

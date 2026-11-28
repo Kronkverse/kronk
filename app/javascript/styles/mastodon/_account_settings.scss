@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Account & Security landing (/settings/account) — signed-in devices, recent
 // sign-ins, and link-outs to the classic Devise flows. Token-driven; governed
 // by stylelint (Korner Standard L7).
@@ -15,11 +17,8 @@
 
   &__heading {
     margin: 0 0 0.5rem;
-    font-family: var(--font-display);
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include kronk-label;
+
     color: var(--text-muted);
   }
 
@@ -51,8 +50,8 @@
   }
 
   &__row-title {
-    font-weight: 600;
-    font-size: 0.9375rem;
+    font-weight: var(--weight-strong);
+    font-size: var(--type-base);
     color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -60,7 +59,7 @@
   }
 
   &__row-meta {
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
@@ -74,9 +73,9 @@
       transparent
     );
     color: var(--text-primary);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
@@ -93,8 +92,8 @@
     background: transparent;
     color: var(--warning-red);
     font: inherit;
-    font-size: 0.8125rem;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     cursor: pointer;
     transition:
       background var(--dur-fast) var(--ease-out),
@@ -111,7 +110,7 @@
     margin: 0;
     padding: 10px 12px;
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: var(--type-base);
   }
 
   // Manage link-outs — each <a> is its own row (the <li> stays bare so the
@@ -128,8 +127,8 @@
     background: var(--surface-sunken);
     color: var(--text-primary);
     text-decoration: none;
-    font-weight: 500;
-    font-size: 0.9375rem;
+    font-weight: var(--weight-regular);
+    font-size: var(--type-base);
     transition:
       background var(--dur-fast) var(--ease-out),
       border-color var(--dur-fast) var(--ease-out);
@@ -148,7 +147,7 @@
 
   &__link-chevron {
     color: var(--text-muted);
-    font-size: 1.1rem;
+    font-size: 1.1rem; // type: sizes an icon or glyph
   }
 }
 
@@ -169,7 +168,7 @@
     border-radius: var(--radius-medium);
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: var(--type-base);
     transition:
       border-color var(--dur-fast) var(--ease-out),
       background var(--dur-fast) var(--ease-out);
@@ -202,7 +201,7 @@
     border: 1px solid
       color-mix(in oklab, var(--kronk-purple-accent) 45%, transparent);
     color: var(--text-primary);
-    font-size: 12px;
+    font-size: var(--type-sm);
     line-height: 1.4;
   }
 
@@ -230,13 +229,13 @@
       var(--semantic-warning-red) 80%,
       var(--text-primary) 20%
     );
-    font-size: 12px;
+    font-size: var(--type-sm);
     line-height: 1.35;
   }
 
   &__success {
     color: var(--text-primary);
-    font-size: 12px;
+    font-size: var(--type-sm);
     line-height: 1.35;
   }
 
@@ -247,8 +246,8 @@
     color: var(--text-on-accent);
     border: 1px solid transparent;
     font-family: var(--font-body);
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     cursor: pointer;
     transition:
       background var(--dur-fast) var(--ease-out),

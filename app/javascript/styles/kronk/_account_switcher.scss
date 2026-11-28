@@ -31,7 +31,7 @@
     align-items: center;
     gap: 8px;
     margin: 0 2px 4px;
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
@@ -53,7 +53,7 @@
 
   &__current-acct {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   // One switch target — a button; tap to become that account.
@@ -104,8 +104,8 @@
   }
 
   &__name {
-    font-weight: 600;
-    font-size: 0.9375rem;
+    font-weight: var(--weight-strong);
+    font-size: var(--type-base);
     color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -113,7 +113,7 @@
   }
 
   &__acct {
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -132,8 +132,8 @@
     border-radius: var(--radius-medium);
     background: var(--accent);
     color: var(--text-on-accent);
-    font-weight: 600;
-    font-size: 0.9375rem;
+    font-weight: var(--weight-strong);
+    font-size: var(--type-base);
     text-decoration: none;
     cursor: pointer;
     transition:
@@ -149,8 +149,8 @@
   }
 
   &__add-glyph {
-    font-size: 1.25rem;
-    font-weight: 400;
+    font-size: 1.25rem; // type: sizes an icon or glyph
+    font-weight: var(--weight-regular);
     line-height: 1;
   }
 
@@ -168,8 +168,8 @@
     border-top: 1px solid var(--border-subtle);
     background: transparent;
     color: var(--text-secondary);
-    font-weight: 500;
-    font-size: 0.875rem;
+    font-weight: var(--weight-regular);
+    font-size: 0.875rem; // type: sizes an icon or glyph
     cursor: pointer;
     transition: color var(--dur-fast) var(--ease-out);
 

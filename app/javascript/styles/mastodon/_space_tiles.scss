@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Space tiles — a korner's icon over its name, in a small grid: the Krew
 // page's Spaces, and what a record is Konnected to on every detail page
 // (`<KonnectedSection>`, components/attachment_section.tsx). Lifted from
@@ -14,12 +16,9 @@
   gap: 0.4rem;
   margin: 1.85rem 0 0.5rem;
   color: var(--kronk-purple-bright);
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  @include kronk-label;
+
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 // A row's heading that names its korner (KornerRowTitle, space_shelf.tsx):
@@ -46,8 +45,8 @@
     margin-inline-start: 0.2rem;
     color: var(--text-muted);
     font-family: var(--font-body);
-    font-size: 0.75rem;
-    font-weight: 400;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-regular);
     letter-spacing: normal;
     text-transform: none;
   }
@@ -176,7 +175,7 @@
   display: -webkit-box;
   max-inline-size: 100%;
   overflow: hidden;
-  font-size: 0.78rem;
+  font-size: var(--type-sm);
   line-height: 1.15;
   overflow-wrap: anywhere;
   -webkit-line-clamp: 2;
@@ -190,7 +189,7 @@
   margin-block-start: -0.3rem;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: var(--type-xs);
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -203,8 +202,8 @@
   gap: 0.2rem;
   margin-block-start: -0.35rem;
   color: var(--kronk-purple-bright);
-  font-size: 0.68rem;
-  font-weight: 600;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
   line-height: 1.15;
 
   .icon {
@@ -415,13 +414,13 @@
   }
 
   &__day {
-    font-size: 1.75rem;
+    font-size: var(--type-xl);
   }
 
   &__month {
     margin-block-start: 0.2rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
+    font-size: var(--type-sm);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
@@ -441,7 +440,7 @@
     min-inline-size: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: var(--type-base);
     line-height: 1.25;
 
     > span {
@@ -460,7 +459,7 @@
 
   &__line {
     overflow: hidden;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -480,9 +479,9 @@
 .space-tile__kind,
 .konnected-card__kind {
   color: var(--text-secondary);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0.06em;
   line-height: 1.2;
   text-transform: uppercase;
 }
