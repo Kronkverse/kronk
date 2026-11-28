@@ -133,6 +133,7 @@
 .kronk-wheel__centre-glyph {
   font-family: var(--font-display);
   font-weight: var(--weight-regular);
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: scales with the wheel's drawn size
   font-size: calc(0.55 * var(--kronk-wheel-centre));
   line-height: 1;
   letter-spacing: 0;
@@ -264,6 +265,7 @@
 .kronk-wheel__spoke-glyph {
   font-family: var(--font-display);
   font-weight: var(--weight-regular);
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: scales with the wheel's drawn size
   font-size: calc(0.44 * var(--kronk-wheel-bubble));
   line-height: 1;
   letter-spacing: 0;

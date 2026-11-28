@@ -149,6 +149,7 @@
     // Kept on touch screens too (kronk/_form.scss, No zoom on focus).
     --field-font-size: 22px;
 
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: a field sets its own size via --field-font-size
     font-size: var(--field-font-size);
     line-height: 1.15;
     color: var(--text-primary);

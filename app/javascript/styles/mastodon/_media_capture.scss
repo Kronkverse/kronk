@@ -147,7 +147,8 @@
     background: none;
     border: 0;
     color: var(--text-secondary);
-    font-size: 20px; // type: sizes the × glyph
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes the × glyph
+    font-size: 20px;
     line-height: 1;
     cursor: pointer;
     padding: 4px 6px;

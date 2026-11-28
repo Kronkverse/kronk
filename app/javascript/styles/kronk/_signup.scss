@@ -226,7 +226,8 @@
 }
 
 .signup-account__avatar-plus {
-  font-size: 1.5rem; // type: sizes an icon or glyph
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+  font-size: 1.5rem;
   color: var(--text-muted);
   line-height: 1;
 }
@@ -238,18 +239,21 @@
 }
 
 .signup-account__avatar-key {
-  font-size: 0.8125rem; // type: sizes an icon or glyph
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+  font-size: 0.8125rem;
 }
 
 .signup-account__avatar-value {
-  font-size: 0.6875rem; // type: sizes an icon or glyph
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+  font-size: 0.6875rem;
   color: var(--text-muted);
 }
 
 .signup-account__avatar-remove {
   margin-top: 0.5rem;
   align-self: flex-start;
-  font-size: 0.6875rem; // type: sizes an icon or glyph
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+  font-size: 0.6875rem;
   color: var(--kronk-purple-bright);
   padding: 0;
   background: none;
@@ -556,7 +560,8 @@
 
 .threshold-ceremony__core-glyph {
   font-family: var(--font-wordmark);
-  font-size: 60px; // type: sizes an icon or glyph
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+  font-size: 60px;
   text-anchor: middle;
   dominant-baseline: central;
   fill: var(--text-primary);
@@ -718,7 +723,12 @@
 .threshold-vow__text {
   font-family: var(--font-display);
   font-weight: var(--weight-regular);
-  font-size: clamp(1.1875rem, 4.4vw, 1.625rem);
+  font-size: var(--type-md);
+
+  @media (width >= 600px) {
+    font-size: var(--type-lg);
+  }
+
   line-height: 1.15;
   color: var(--text-secondary);
   transition: color var(--dur-slow) var(--ease-out);
@@ -828,7 +838,8 @@
 
 .threshold-ceremony__mark {
   font-family: var(--font-wordmark);
-  font-size: 2rem; // type: sizes an icon or glyph
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+  font-size: 2rem;
   letter-spacing: 0.08em;
   margin-bottom: 0.5rem;
 }

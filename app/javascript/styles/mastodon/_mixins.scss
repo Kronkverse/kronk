@@ -11,6 +11,7 @@
   color: $darker-text-color;
   border-radius: 4px;
   border: 1px solid var(--background-border-color);
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: upstream Mastodon search mixin
   font-size: 17px;
   line-height: normal;
   margin: 0;
@@ -28,7 +29,9 @@
   h4 {
     text-transform: uppercase;
     color: $light-text-color;
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: upstream Mastodon search mixin
     font-size: 13px;
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: upstream Mastodon search mixin
     font-weight: 500;
     margin-bottom: 10px;
   }
@@ -42,6 +45,7 @@
   }
 
   em {
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: upstream Mastodon search mixin
     font-weight: 500;
     color: $inverted-text-color;
   }

@@ -20,7 +20,8 @@
   justify-content: center;
   width: 100%;
   height: 100%;
-  font-size: 3rem; // type: sizes an icon or glyph
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+  font-size: 3rem;
   font-weight: var(--weight-strong);
   line-height: 1;
   color: var(--kronk-purple-primary);

@@ -1066,7 +1066,8 @@ $ev-interested-color: #b8945f;
   }
 
   &__moon-emoji {
-    font-size: 28px; // type: sizes an icon or glyph
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+    font-size: 28px;
     line-height: 1;
   }
 
@@ -1134,7 +1135,8 @@ $ev-interested-color: #b8945f;
   }
 
   &__upcoming-emoji {
-    font-size: 23px; // type: sizes an icon or glyph
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+    font-size: 23px;
     width: 28px;
     text-align: center;
     flex-shrink: 0;
