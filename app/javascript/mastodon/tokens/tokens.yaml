@@ -126,8 +126,9 @@ font:
 # Every font-size in Kronk's own SCSS comes from here (Tal, 2026-11-28:
 # 110 hand-picked sizes had crept in). In rem, so UI scale reaches them.
 #
-#   xs       11px  small capitals (the label style), badges, counts
-#   sm       13px  meta lines, captions, timestamps, helper text
+#   xs       11px  badges, counts
+#   sm       13px  meta lines, captions, timestamps, helper text, and the
+#                  label style (small capitals)
 #   base     15px  body text, buttons, pills, form fields
 #   md       18px  the name of a thing on a tile, card or wheel
 #   lg       22px  section headings

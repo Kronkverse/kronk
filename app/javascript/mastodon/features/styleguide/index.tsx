@@ -220,14 +220,14 @@ const typeScale = [
   {
     name: 'sm',
     font: '--font-body',
-    use: 'meta, captions, help',
+    use: 'meta, captions, help; the label style, in the serif',
     sample: 'Tue, Dec 29 · Moyhu',
   },
   {
     name: 'xs',
-    font: '--font-display',
-    use: 'the label style (small capitals)',
-    sample: 'SIGNED UP TO',
+    font: '--font-body',
+    use: 'badges, counts',
+    sample: '12 new',
   },
 ];
 
