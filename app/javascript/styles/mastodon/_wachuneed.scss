@@ -292,7 +292,12 @@
   &__title {
     margin: 0;
     font-family: var(--font-display);
-    font-size: clamp(1.4rem, 4vw, 1.9rem);
+    font-size: var(--type-lg);
+
+    @media (width >= 600px) {
+      font-size: var(--type-xl);
+    }
+
     line-height: 1.2;
     color: var(--text-primary);
     overflow-wrap: anywhere;
@@ -900,7 +905,8 @@
     border-radius: var(--radius-round);
     background: none;
     color: var(--text-secondary);
-    font-size: 1.25rem; // type: sizes the × glyph
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes the × glyph
+    font-size: 1.25rem;
     cursor: pointer;
 
     &:hover,

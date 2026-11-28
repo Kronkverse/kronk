@@ -299,7 +299,7 @@ input.kronk-form__input {
   margin: 0 0 0.5rem;
   font-family: var(--font-display);
   font-weight: var(--weight-regular);
-  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  font-size: var(--type-lg);
   line-height: 1.15;
   color: var(--text-primary);
 }
@@ -628,6 +628,7 @@ input.kronk-form__input {
   ),
   textarea,
   select {
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: iOS zooms the page on focus below 16px
     font-size: max(16px, var(--field-font-size, 16px)) !important;
   }
 }

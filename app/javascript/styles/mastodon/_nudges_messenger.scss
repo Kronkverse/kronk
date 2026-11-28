@@ -1351,7 +1351,8 @@ body.layout-single-column:has(.nudges-messenger) {
 
 .nudges-event__aggregate-caret {
   color: var(--text-muted);
-  font-size: 0.75rem; // type: sizes an icon or glyph
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+  font-size: 0.75rem;
 }
 
 .nudges-event__aggregate-list {

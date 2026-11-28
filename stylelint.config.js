@@ -32,6 +32,50 @@ module.exports = {
     'scss/no-global-function-names': null,
   },
   overrides: [
+    // Type (docs/design.md §2.4; decisions.md 2026-11-28 "One type scale"):
+    // every stylesheet, by default, takes its sizes, weights and families
+    // from tokens, so a new page can't pick its own. Relative sizes (em, %)
+    // and `inherit` are allowed. A genuine exception (an icon or glyph
+    // sized by font-size, the wordmark) carries a stylelint-disable comment
+    // that says why. Upstream Mastodon stylesheets are switched off in the
+    // next override, and come off that list as they move.
+    {
+      files: ['app/javascript/styles/**/*.scss'],
+      rules: {
+        'declaration-property-value-allowed-list': [{
+          'font-size': ['/^var\\(--type-[a-z]+\\)$/', 'inherit', '/^-?[0-9.]+em$/', '/^[0-9.]+%$/'],
+          'font-weight': ['/^var\\(--weight-(regular|strong)\\)$/', 'inherit'],
+          'font-family': ['/^var\\(--font-(display|body|mono|wordmark)\\)$/', 'inherit'],
+        }, {
+          message: (property, value) => `${property}: ${value} — use a token: --type-* for size, --weight-regular/strong, --font-display/body/mono (docs/design.md §2.4).`,
+        }],
+      },
+    },
+    {
+      // Upstream Mastodon stylesheets, not yet on the type scale.
+      files: [
+        'app/javascript/styles/mastodon/components.scss',
+        'app/javascript/styles/mastodon/admin.scss',
+        'app/javascript/styles/mastodon/forms.scss',
+        'app/javascript/styles/entrypoints/mailer.scss',
+        'app/javascript/styles/mastodon/annual_reports.scss',
+        'app/javascript/styles/mastodon/accounts.scss',
+        'app/javascript/styles/mastodon/containers.scss',
+        'app/javascript/styles/mastodon/polls.scss',
+        'app/javascript/styles/mastodon/about.scss',
+        'app/javascript/styles/mastodon/widgets.scss',
+        'app/javascript/styles/mastodon/emoji_picker.scss',
+        'app/javascript/styles/mastodon/dashboard.scss',
+        'app/javascript/styles/mastodon/basics.scss',
+        'app/javascript/styles/mastodon/tables.scss',
+        'app/javascript/styles/mastodon/rich_text.scss',
+        // @font-face declarations name and weight the font files themselves.
+        'app/javascript/styles/fonts/*.scss',
+      ],
+      rules: {
+        'declaration-property-value-allowed-list': null,
+      },
+    },
     {
       'files': ['app/javascript/styles/entrypoints/mailer.scss'],
       rules: {

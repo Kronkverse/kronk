@@ -102,7 +102,8 @@
 }
 
 .kommons-tree__bucket-glyph {
-  font-size: 28px; // type: sizes an icon or glyph
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+  font-size: 28px;
   color: var(--accent-text);
   line-height: 1;
 }
@@ -348,7 +349,8 @@
 
 .kommons-tree__connections-chevron {
   color: var(--accent-text);
-  font-size: 10px; // type: sizes an icon or glyph
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+  font-size: 10px;
   width: 12px;
   display: inline-block;
 }

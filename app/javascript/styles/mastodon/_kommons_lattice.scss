@@ -382,7 +382,8 @@
     top: 8px;
     inset-inline-end: 12px;
     color: var(--text-muted);
-    font-size: 1.2rem; // type: sizes the × glyph
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes the × glyph
+    font-size: 1.2rem;
     line-height: 1;
     cursor: pointer;
   }

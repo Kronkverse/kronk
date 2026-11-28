@@ -147,7 +147,8 @@
 
   &__link-chevron {
     color: var(--text-muted);
-    font-size: 1.1rem; // type: sizes an icon or glyph
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+    font-size: 1.1rem;
   }
 }
 

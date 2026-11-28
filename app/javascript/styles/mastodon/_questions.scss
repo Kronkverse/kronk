@@ -993,7 +993,8 @@
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  font-size: 18px; // type: sizes a glyph (the × button)
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes a glyph (the × button)
+  font-size: 18px;
   line-height: 1;
 
   &:hover {
@@ -1546,8 +1547,10 @@
 
   &__plus {
     color: var(--signal);
-    font-size: 2.5rem; // type: sizes a glyph (the +)
-    font-weight: 300; // type: the + glyph's stroke
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes a glyph (the +)
+    font-size: 2.5rem;
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: the + glyph's stroke
+    font-weight: 300;
     line-height: 1;
   }
 }

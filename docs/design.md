@@ -154,9 +154,17 @@ TO"): `@include kronk-label` (`_mixins.scss`), the serif at `--type-sm`
 with one letter-spacing (Tal, 2026-11-29: at 11px it read too faint). A form field's label is sentence case at
 `--type-sm` in the sans, not this.
 
-The `/styleguide` page shows each step in its role. Older SCSS still carries
-hand-picked sizes (110 distinct ones on 2026-11-28); it moves onto the scale
-in batches (`decisions.md`, 2026-11-28 "One type scale").
+The `/styleguide` page shows each step in its role.
+
+**Lint holds it.** Every stylesheet, by default, fails `lint` on a
+`font-size`, `font-weight` or `font-family` that isn't a token (`em`, `%` and
+`inherit` are fine), so a new page can't pick its own type. A real exception,
+such as an icon or glyph sized by `font-size` or the wordmark, carries
+`// stylelint-disable-next-line declaration-property-value-allowed-list --
+type: <why>`. Upstream Mastodon stylesheets (`components.scss`, `forms`,
+`admin`…) are listed off the rule in `stylelint.config.js` and come off that
+list as they move. A size that has to change with the screen steps between
+tokens at a breakpoint rather than using `clamp()`.
 
 #### 2.5 Radius
 

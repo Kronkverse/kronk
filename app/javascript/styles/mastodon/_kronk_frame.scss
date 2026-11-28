@@ -404,7 +404,8 @@
   }
 
   &__glyph {
-    font-size: 1.05rem; // type: sizes an icon or glyph
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
+    font-size: 1.05rem;
     line-height: 1;
     font-family: var(--font-display);
   }
