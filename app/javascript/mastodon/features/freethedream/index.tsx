@@ -8,6 +8,8 @@ import { Stage } from 'mastodon/components/stage';
 
 import { ItemPage } from './components/item_page';
 import { ProjectPage } from './components/project_page';
+import { ProjektSubPageRoute } from './components/projekt_pages';
+import type { ProjektSubPage } from './components/projekt_pages';
 import { WorkPage } from './components/work_page';
 
 // Projekts (FreeTheDream in the code): a self-organising system for
@@ -18,6 +20,9 @@ import { WorkPage } from './components/work_page';
 // are the projects under it.
 //
 //   /hub/krew/:krew/p/:id        a projekt's page (a gang's, a fractal's)
+//   /hub/krew/:krew/p/:id/komponents, /yours, /chat
+//                                a projekt's pages beside its dashboard,
+//                                in its sidebar (projekt_nav.tsx)
 //   /hub/krew/:krew/p/:id/:list  one list of its work (needed, bring,
 //                                actualise, offers; gear, jobs and ideas
 //                                redirect)
@@ -34,6 +39,8 @@ import { WorkPage } from './components/work_page';
 const messages = defineMessages({
   title: { id: 'freethedream.title', defaultMessage: 'Projekts' },
 });
+
+const SUB_PAGES: ProjektSubPage[] = ['komponents', 'yours', 'chat'];
 
 const toComposer = ({ location }: RouteComponentProps) => (
   <Redirect
@@ -79,6 +86,18 @@ const FreeTheDream: React.FC<{ multiColumn?: boolean }> = () => {
         >
           {detail(<ProjectPage />)}
         </Route>
+        {SUB_PAGES.map((page) => (
+          <Route
+            key={page}
+            path={[
+              `/hub/freethedream/p/:id/${page}`,
+              `/hub/krew/:krew/p/:id/${page}`,
+            ]}
+            exact
+          >
+            {detail(<ProjektSubPageRoute page={page} />)}
+          </Route>
+        ))}
         <Route
           path={[
             '/hub/freethedream/p/:id/:list',

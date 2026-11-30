@@ -27,7 +27,6 @@ import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { PeopleRow } from 'mastodon/components/people_row';
 import { useSpaceBack } from 'mastodon/components/space_back';
 import { SpaceShelf } from 'mastodon/components/space_shelf';
-import { KrewChat } from 'mastodon/features/krew/krew_chat';
 import {
   arrangeSections,
   JumpSquare,
@@ -43,9 +42,9 @@ import { Checklist } from './checklist';
 import { eventMapHref, eventWhen, ProjectEvents } from './event_card';
 import { Fractals, fractalSectionId } from './fractals';
 import { GangInvite } from './gang_invite';
-import { Yours } from './overview';
 import { ProjectComposer } from './project_composer';
 import { ProjectSchedules } from './project_schedules';
+import { ProjektFrame, RecentMessages } from './projekt_nav';
 import {
   itemPath,
   Loading,
@@ -60,15 +59,16 @@ import { Wheel } from './wheel';
 import type { Spoke } from './wheel';
 
 // A projekt, a Komponent (a gang in the code) or a fractal, on one page.
-// A projekt's page is what's yours, its Komponents and a live Activity,
-// with its event and talk beside them. It is part of its Krew, so it has
-// no Krew row, no joining and no lists of work of its own, and Done, Hand
-// over and Remove are off the page (Tal, 2026-10-30).
+// A projekt's page is its dashboard (Kommons "Dashboard", Tal,
+// 2026-11-30): what's going on across the whole projekt, its people, the
+// chat's latest messages and its Activity, with its sidebar beside it
+// leading to its other pages (projekt_nav.tsx): its Komponents (the wheel,
+// which led this page from 2026-11-26), what's yours, its lists and its
+// chat. No joining, and Done, Hand over and Remove are off the page (Tal,
+// 2026-10-30).
 //
-// Both lead with a wheel (Tal, 2026-11-26): a projekt in the middle with
-// its Komponents as spokes, each opening its page, and your dashboard under
-// it; a Komponent with its elements (fractals in the code) as spokes, each
-// scrolling down to its section.
+// A Komponent's page leads with its wheel (Tal, 2026-11-26): its elements
+// (fractals in the code) as spokes, each scrolling down to its section.
 //
 // A gang's page is its overview at a lower level (Tal, 2026-10-15): who's
 // in it first, then its checklist and its elements (Kitchen → Cooking,
@@ -127,10 +127,6 @@ const messages = defineMessages({
   },
   kuestions: { id: 'freethedream.kuestions', defaultMessage: 'Kuestions' },
   chat: { id: 'krew.detail.tile.chat', defaultMessage: 'Chat' },
-  addGroup: {
-    id: 'freethedream.coalesce_gang',
-    defaultMessage: '+ Add a Komponent',
-  },
   addFractal: {
     id: 'freethedream.add_fractal',
     defaultMessage: '+ Add an element',
@@ -258,14 +254,6 @@ const ProjectView: React.FC<{
   );
 
   const member = project.membership === 'member';
-
-  // The gangs you have a hand in come first, tagged with any talk you
-  // haven't seen in them.
-  const mineById = new Map(project.mine?.groups.map((g) => [g.id, g]));
-  const groups = [
-    ...project.sections.filter((g) => mineById.has(g.id)),
-    ...project.sections.filter((g) => !mineById.has(g.id)),
-  ].map((g) => mineById.get(g.id) ?? g);
   const cover = project.cover?.url ?? project.event?.image_url;
   useKrewAddress(project.krew?.slug);
   // The space badge goes one layer up: a gang's to the projekt, a
@@ -349,7 +337,6 @@ const ProjectView: React.FC<{
       cancelled = true;
     };
   }, [chatOn, project.id]);
-  const handleChatRead = useCallback(() => undefined, []);
 
   // What it's Konnected to, as small squares under its title (Tal,
   // 2026-11-26: "under the title and description, as smaller soft edged
@@ -462,7 +449,7 @@ const ProjectView: React.FC<{
     />
   );
 
-  return (
+  const page = (
     <KornerDetail
       className='freethedream-detail freethedream-detail--wide'
       hero={
@@ -482,25 +469,26 @@ const ProjectView: React.FC<{
         )
       }
       meta={
-        project.top ? (
-          meta
-        ) : (
-          <>
-            {meta}
-            {/* Who's in it, at a glance (Tal, 2026-11-10). */}
-            <PeopleRow people={project.crew.map((row) => row.account)} />
-          </>
-        )
+        <>
+          {meta}
+          {/* Who's in it, at a glance (Tal, 2026-11-10); a projekt's
+              Krew on its dashboard (2026-11-30). */}
+          <PeopleRow
+            people={
+              project.top
+                ? project.members
+                : project.crew.map((row) => row.account)
+            }
+            total={project.top ? project.members_count : undefined}
+          />
+        </>
       }
       konnected={konnected}
       actions={gangBar}
     >
       <>
-        {/* The wheel first (Tal, 2026-11-26): a projekt's Komponents,
-            the ones you have a hand in first, or a Komponent's elements. */}
-        {project.top && groups.length > 0 && (
-          <Wheel title={project.title} spokes={groups} />
-        )}
+        {/* A Komponent's wheel first (Tal, 2026-11-26): its elements. A
+            projekt's is on its Komponents page (projekt_pages.tsx). */}
         {project.level === 'gang' && project.fractals.length > 0 && (
           <Wheel
             title={project.title}
@@ -508,24 +496,11 @@ const ProjectView: React.FC<{
             onPick={pickElement}
           />
         )}
-        {project.top && canAddInside && (
-          <div className='freethedream-wheel-add'>
-            <button
-              type='button'
-              className='freethedream__button freethedream__button--quiet'
-              onClick={openSection}
-            >
-              {intl.formatMessage(messages.addGroup)}
-            </button>
-          </div>
-        )}
         {/* Its threshold: what it needs before it begins (Tomas's
             proposal "Threshold Meter", 2026-11-17). */}
         {project.top && project.threshold && (
           <ThresholdMeter threshold={project.threshold} />
         )}
-        {/* Your dashboard, scrolling down from the wheel. */}
-        {project.top && <Yours project={project} />}
         {project.source_idea && (
           <div className='freethedream-intro'>
             <p className='freethedream__quiet'>
@@ -640,7 +615,8 @@ const ProjectView: React.FC<{
                 'nudges',
                 chat && (
                   <div key='nudges' id={spaceSectionId('nudges')}>
-                    <KrewChat conversationId={chat} onRead={handleChatRead} />
+                    {/* Its latest messages; the chat is its own page. */}
+                    <RecentMessages conversationId={chat} project={project} />
                   </div>
                 ),
               ],
@@ -696,5 +672,13 @@ const ProjectView: React.FC<{
         />
       )}
     </KornerDetail>
+  );
+
+  return project.top ? (
+    <ProjektFrame project={project} here='dashboard'>
+      {page}
+    </ProjektFrame>
+  ) : (
+    page
   );
 };

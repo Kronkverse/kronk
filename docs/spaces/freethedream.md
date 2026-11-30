@@ -376,6 +376,25 @@ getting involved, not for doing the work itself:
   Kalendar event (the place linked to its pin on the Kronk Map,
   `/hub/map?event=<slug>`). No creator, no people count, no "By" date, no
   sorted bar.
+- **A dashboard, with a sidebar** (Tal, 2026-11-30, Kommons "Dashboard":
+  "We want the home page to show a dashboard of the various activity in a
+  project … The sidebar should mimic the sidebar of the korners"). The
+  projekt's page is its dashboard: the header (with its Krew as a
+  `PeopleRow` under the title), its threshold, the chat's **Recent
+  messages** (the last three, with Open the chat), Activity and its spaces'
+  sections. Up the left of the projekt's pages, on a phone too ("Same as
+  seen on wide-screen, up the side"), is its sidebar: the korner rail's
+  tiles (`.korner-sidebar__row`, icon only, named on hover;
+  `projekt_nav.tsx`), leading to **Dashboard**, **Komponents**
+  (`/p/:id/komponents`: the wheel and + Add a Komponent), **Yours**
+  (`/p/:id/yours`: the dashboard below), **To do** (Still needed,
+  `/p/:id/needed`), **Krew** (its Krew's page) and **Chat**
+  (`/p/:id/chat`, members, when its chat is on). A Komponent's page has no
+  sidebar. Still to come, in stages: Money (a cost counter of the Pay items,
+  paid of total, and Receipts), then Contacts (the suppliers and venues it
+  deals with) and Logistics (a blank page its people make their own); a
+  done list beside To do is still to be designed. The wheel and Yours led
+  this page until then, as below.
 - **The wheel** first (Tal, 2026-11-26: "an interactive wheel that shows
   the center (Projekt) with all the Komponents coming out like spokes";
   `wheel.tsx`): the projekt's name in an accent circle in the middle, and
@@ -437,9 +456,11 @@ squares`, docs/design.md): a square for each space it has, which
   a Krew). Whoever can see the projekt answers them. A space of the
   projekt's own, turned on from Konnect (it used to follow its Krew's), on
   the projekt's own page only, not on its Komponents (Tal, 2026-11-08).
-- No lists of work, Krew row or joining on a projekt's own page (Tal,
-  2026-10-30): it is part of its Krew, whose page has its people, and a
-  clearer view of what needs work is still to be designed. The lists'
+- No lists of work or joining on a projekt's own page (Tal,
+  2026-10-30): it is part of its Krew, and a clearer view of what needs
+  work is still to be designed. (No Krew row either until the dashboard,
+  2026-11-30, put its people under the title; its lists are in the
+  sidebar.) The lists'
   own pages (`/p/:id/needed`, `/bring`, `/actualise`, `/offers`) stay.
   Done, Hand over and Remove are off the page too. A Komponent or a
   fractal can still be removed, by whoever made it, from the Ж menu beside
