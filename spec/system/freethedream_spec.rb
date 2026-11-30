@@ -615,8 +615,7 @@ RSpec.describe 'Projekts', :js, :streaming do
 
   # docs/spaces/freethedream.md, Chat (Tal, 2026-11-09): Talk becomes the
   # projekt's own Nudges chat, turned on in Edit as a Krew's is in Settings.
-  # It is a page of the sidebar, and the dashboard shows its latest
-  # messages (2026-11-30).
+  # It is a page of the sidebar (2026-11-30).
   it 'turns its chat on from Edit and chats on its page', :aggregate_failures do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
@@ -624,8 +623,7 @@ RSpec.describe 'Projekts', :js, :streaming do
 
     visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
     expect(page).to have_css('.korner-detail__title', text: 'Mini Doof')
-    expect(page).to have_no_css('.krew-detail__chat')
-    expect(page).to have_no_field(placeholder: 'Start a thread')
+    expect(page).to have_no_css('.projekt-frame__nav a[aria-label="Chat"]')
     find('.kronk-menu__trigger').click
     click_on 'Edit'
     within('.compose-shell') do
@@ -639,10 +637,24 @@ RSpec.describe 'Projekts', :js, :streaming do
       click_button(class: 'nudges-composer__send')
       expect(page).to have_text('Who has the urn?')
     end
-    find('.projekt-frame__nav a[aria-label="Dashboard"]').click
-    within('.projekt-messages') { expect(page).to have_text('Who has the urn?') }
     within('.konnected-squares') { expect(page).to have_button('Chat') }
     expect(Nudges::Conversation.find_by(kind: 'projekt', freethedream_project: doof).messages.last.body).to eq 'Who has the urn?'
+  end
+
+  # Kommons "Dashboard" (Tal, 2026-11-30): the dashboard shows the chat's
+  # latest messages.
+  it "shows the chat's latest messages on the dashboard" do
+    ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
+    doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, spaces: ['nudges'])
+
+    visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}/chat"
+    within('.krew-detail__chat') do
+      find('.nudges-composer textarea').fill_in(with: 'Who has the urn?')
+      click_button(class: 'nudges-composer__send')
+      expect(page).to have_text('Who has the urn?')
+    end
+    find('.projekt-frame__nav a[aria-label="Dashboard"]').click
+    within('.projekt-messages') { expect(page).to have_text('Who has the urn?') }
   end
 
   # Tal, 2026-11-26: the projekt's wheel, then your dashboard: what you're
@@ -654,6 +666,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     doof = seed_dashboard(Freethedream::Project.find_by(title: 'Kitchen'))
 
     visit "/hub/krew/#{doof.krew.slug}/p/#{doof.slug}"
+    expect(page).to have_css('.projekt-frame__nav')
     expect(page).to have_no_css('.freethedream-wheel')
     find('.projekt-frame__nav a[aria-label="Komponents"]').click
     within('.freethedream-wheel') { expect(page).to have_link('Kitchen') }
