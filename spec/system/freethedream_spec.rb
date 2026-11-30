@@ -631,13 +631,13 @@ RSpec.describe 'Projekts', :js, :streaming do
       click_on 'Save'
     end
 
+    within('.konnected-squares') { expect(page).to have_button('Chat') }
     find('.projekt-frame__nav a[aria-label="Chat"]').click
     within('.krew-detail__chat') do
       find('.nudges-composer textarea').fill_in(with: 'Who has the urn?')
       click_button(class: 'nudges-composer__send')
       expect(page).to have_text('Who has the urn?')
     end
-    within('.konnected-squares') { expect(page).to have_button('Chat') }
     expect(Nudges::Conversation.find_by(kind: 'projekt', freethedream_project: doof).messages.last.body).to eq 'Who has the urn?'
   end
 
