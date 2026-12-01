@@ -17,6 +17,23 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-01 — Adding an app to Kollection is two steps
+
+**Decision (Tal):** the add-an-app composer was too much at once: thirteen
+things, most with a paragraph of help. Of three options (the basics with
+the rest folded away; everything with less help text; two steps) Tal chose
+two steps.
+
+**What:** adding asks only an icon, the name, the website and Get the app.
+The app's page then offers its keeper **Add details** (cover, tagline, what
+it is, screenshots, made by, category, works on: the edit composer, minus
+sign-in) and **Set up sign in** (where Kronk sends people back, what it may
+see). Supersedes ticking "People sign in to it with Kronk" in the composer.
+No server change: an update could already make a link an app that signs
+in. docs/spaces/kollection.md.
+
+---
+
 ## 2026-11-28 — One type scale
 
 **Decision (Tal):** tidy Kronk's type across the site. Fonts read as "too
