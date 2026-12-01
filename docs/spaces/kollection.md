@@ -50,12 +50,12 @@ A `KollectionApp` (`app/models/kollection_app.rb`, table `kollection_apps`):
   - **A link.** No Doorkeeper application, so it needs a website. YOU is
     one (below).
 
-**Hooking up an app that signs in with Kronk**, all from the composer but
-the last step:
+**Hooking up an app that signs in with Kronk**, all from its page but the
+last step:
 
-1. Add it with "People sign in to it with Kronk" ticked, and give where
-   Kronk sends people back: the address in the app that a member returns to
-   after saying yes on Kronk (for Anthemos Pods,
+1. Add it, then **Set up sign in** on its page, and give where Kronk sends
+   people back: the address in the app that a member returns to after
+   saying yes on Kronk (for Anthemos Pods,
    `https://pod.anthemos.org/signup/callback`). The app's maker knows it.
 2. Saving makes its client key and secret, shown on its page to its keeper
    and admins only, with the OpenID configuration address (the standard
@@ -123,14 +123,21 @@ and nobody else's (`KollectionApp#disconnect!`, the same steps as
   you** (its scopes in plain words) and **Mates using it** (below). Its
   keeper and admins also see the client key, secret, redirect URIs and the
   OpenID configuration address. **Edit** is the Ж menu's page action, as on
-  an album (`useRegisterPageAction`); there are no Edit or Remove buttons on
-  the page, and Remove is at the foot of the edit composer.
+  an album (`useRegisterPageAction`). Its keeper also gets **Add details**
+  while it has nothing beyond the basics (no tagline, description, cover or
+  screenshots), **Set up sign in** while it doesn't sign in, and **Change**
+  under its keys once it does. Remove is at the foot of the details
+  composer.
 - **`/hub/kollection/composer`**: the composer (`<ComposeShell>`), opened by
   the **Add an app** button above the grid (`<KornerActionBar>` with a
-  primary `<KornerPill>`). Kollection adds nothing to the Ж menu: the
+  primary `<KornerPill>`). Adding asks only the icon, name, website and Get
+  the app; the rest is added from its page, in two steps (Tal, 2026-12-01:
+  one composer with everything was too much). Kollection adds nothing to the Ж menu: the
   manifest has no `compose:` (Tal, 2026-11-23), an exception to the
   recipe's "the Ж menu is the one place to create things".
-  `/hub/kollection/<name>/edit` opens the composer over an app's page.
+  `/hub/kollection/<name>/edit` opens the details composer over an app's
+  page (everything but sign-in), `/hub/kollection/<name>/sign-in` the
+  sign-in one (where Kronk sends people back, and what it may see).
 - **`/hub/kollection/settings`** (bespoke, above the generic korner settings
   route): **Connected apps**. The apps you signed in to, each with what it
   sees and Disconnect, and the Anthemos phones linked to your account, each
@@ -213,9 +220,9 @@ and platforms (web), in plain words from Kashka's own README
 (`web-next/README.md`). It has no pictures yet: the repo has an icon and a
 few demo screens (`design/demo/`), but pictures are uploads, so its keeper
 adds them from the composer rather than a migration fetching them.
-When YOU takes Sign in with Kronk, its keeper (or an admin) edits it and
-ticks "People sign in to it with Kronk": a link can become an app that signs
-in, though not the other way round.
+When YOU takes Sign in with Kronk, its keeper (or an admin) presses **Set
+up sign in** on its page: a link can become an app that signs in, though
+not the other way round.
 
 Still open from YOU's own plans: YOU signals on the Kronk profile (the
 "✓ Anthemos" chip in `docs/prototypes/kronk-profile-redesign.html`), meant to

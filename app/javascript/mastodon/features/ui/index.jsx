@@ -506,7 +506,7 @@ class SwitchingColumnsArea extends PureComponent {
                 a full load and redirects here inside the app. */}
             {signedIn && <Redirect from='/hub/you' to='/hub/kollection' />}
             {signedIn && <WrappedRoute path='/hub/kollection/composer' exact component={Kollection} componentParams={{ autoOpenComposer: true }} content={children} />}
-            {signedIn && <WrappedRoute path={['/hub/kollection/:id/edit', '/hub/kollection/:id']} exact component={KollectionAppPage} content={children} />}
+            {signedIn && <WrappedRoute path={['/hub/kollection/:id/edit', '/hub/kollection/:id/sign-in', '/hub/kollection/:id']} exact component={KollectionAppPage} content={children} />}
             {signedIn && <WrappedRoute path='/hub/kollection' exact component={Kollection} content={children} />}
             {signedIn && <WrappedRoute path='/hub/freethedream' component={FreeTheDream} content={children} />}
             <WrappedRoute path={['/publish', '/statuses/new']} component={Compose} content={children} />
