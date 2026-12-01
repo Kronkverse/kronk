@@ -59,16 +59,17 @@ import { Wheel } from './wheel';
 import type { Spoke } from './wheel';
 
 // A projekt, a Komponent (a gang in the code) or a fractal, on one page.
-// A projekt's page is its dashboard (Kommons "Dashboard", Tal,
-// 2026-11-30): what's going on across the whole projekt, its people, the
-// chat's latest messages and its Activity, with its sidebar beside it
-// leading to its other pages (projekt_nav.tsx): its Komponents (the wheel,
-// which led this page from 2026-11-26), what's yours, its lists and its
-// chat. No joining, and Done, Hand over and Remove are off the page (Tal,
-// 2026-10-30).
+// A projekt's page leads with its wheel (Tal, 2026-11-26): the projekt in
+// the middle with its Komponents as spokes, each opening its page. Its
+// dashboard is under it (Kommons "Dashboard", Tal, 2026-11-30; the wheel
+// back on top, 2026-12-01): what's going on across the whole projekt, its
+// people, the chat's latest messages and its Activity, with its sidebar
+// beside it leading to its other pages (projekt_nav.tsx): what's yours,
+// its lists and its chat. No joining, and Done, Hand over and Remove are
+// off the page (Tal, 2026-10-30).
 //
-// A Komponent's page leads with its wheel (Tal, 2026-11-26): its elements
-// (fractals in the code) as spokes, each scrolling down to its section.
+// A Komponent's page leads with its wheel too: its elements (fractals in
+// the code) as spokes, each scrolling down to its section.
 //
 // A gang's page is its overview at a lower level (Tal, 2026-10-15): who's
 // in it first, then its checklist and its elements (Kitchen → Cooking,
@@ -130,6 +131,10 @@ const messages = defineMessages({
   addFractal: {
     id: 'freethedream.add_fractal',
     defaultMessage: '+ Add an element',
+  },
+  addGroup: {
+    id: 'freethedream.coalesce_gang',
+    defaultMessage: '+ Add a Komponent',
   },
   upForGrabs: {
     id: 'freethedream.up_for_grabs',
@@ -254,6 +259,14 @@ const ProjectView: React.FC<{
   );
 
   const member = project.membership === 'member';
+
+  // The gangs you have a hand in come first, tagged with any talk you
+  // haven't seen in them.
+  const mineById = new Map(project.mine?.groups.map((g) => [g.id, g]));
+  const groups = [
+    ...project.sections.filter((g) => mineById.has(g.id)),
+    ...project.sections.filter((g) => !mineById.has(g.id)),
+  ].map((g) => mineById.get(g.id) ?? g);
   const cover = project.cover?.url ?? project.event?.image_url;
   useKrewAddress(project.krew?.slug);
   // The space badge goes one layer up: a gang's to the projekt, a
@@ -487,8 +500,23 @@ const ProjectView: React.FC<{
       actions={gangBar}
     >
       <>
-        {/* A Komponent's wheel first (Tal, 2026-11-26): its elements. A
-            projekt's is on its Komponents page (projekt_pages.tsx). */}
+        {/* The wheel first (Tal, 2026-11-26): a projekt's Komponents,
+            the ones you have a hand in first, or a Komponent's elements.
+            A projekt's dashboard scrolls down from it (2026-12-01). */}
+        {project.top && groups.length > 0 && (
+          <Wheel title={project.title} spokes={groups} />
+        )}
+        {project.top && canAddInside && (
+          <div className='freethedream-wheel-add'>
+            <button
+              type='button'
+              className='freethedream__button freethedream__button--quiet'
+              onClick={openSection}
+            >
+              {intl.formatMessage(messages.addGroup)}
+            </button>
+          </div>
+        )}
         {project.level === 'gang' && project.fractals.length > 0 && (
           <Wheel
             title={project.title}

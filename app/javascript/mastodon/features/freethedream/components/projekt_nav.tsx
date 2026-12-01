@@ -7,7 +7,6 @@ import { Link } from 'react-router-dom';
 import ChatIcon from '@/material-icons/400-24px/chat.svg?react';
 import GroupsIcon from '@/material-icons/400-24px/groups.svg?react';
 import HomeIcon from '@/material-icons/400-24px/home.svg?react';
-import HubIcon from '@/material-icons/400-24px/hub.svg?react';
 import ListIcon from '@/material-icons/400-24px/list_alt.svg?react';
 import PersonIcon from '@/material-icons/400-24px/person.svg?react';
 import { apiGetNudgeConversation } from 'mastodon/api/nudges_conversations';
@@ -23,20 +22,11 @@ import { projectPath, Section } from './shared';
 // pages, on a phone too (Tal: "Same as seen on wide-screen, up the side").
 // Only on the projekt's own pages, not a Komponent's.
 
-export type ProjektPage =
-  | 'dashboard'
-  | 'komponents'
-  | 'yours'
-  | 'todo'
-  | 'chat';
+export type ProjektPage = 'dashboard' | 'yours' | 'todo' | 'chat';
 
 const messages = defineMessages({
   nav: { id: 'freethedream.nav.label', defaultMessage: 'Projekt' },
   dashboard: { id: 'freethedream.nav.dashboard', defaultMessage: 'Dashboard' },
-  komponents: {
-    id: 'freethedream.nav.komponents',
-    defaultMessage: 'Komponents',
-  },
   yours: { id: 'freethedream.nav.yours', defaultMessage: 'Yours' },
   todo: { id: 'freethedream.nav.todo', defaultMessage: 'To do' },
   krew: { id: 'freethedream.nav.krew', defaultMessage: 'Krew' },
@@ -93,14 +83,6 @@ export const ProjektFrame: React.FC<{
           icon={HomeIcon}
           active={here === 'dashboard'}
         />
-        {project.sections.length > 0 || project.can.add ? (
-          <Tile
-            to={`${base}/komponents`}
-            label={label('komponents')}
-            icon={HubIcon}
-            active={here === 'komponents'}
-          />
-        ) : null}
         {project.mine && (
           <Tile
             to={`${base}/yours`}
