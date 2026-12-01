@@ -36,9 +36,12 @@ import { knownScopes, scopeMessages } from './scopes';
 // screenshots in a row that scrolls sideways (each opens full size), what it
 // is, its details, what it can see of you, and which of your Mates use it.
 // Its keeper and admins also see what Sign in with Kronk needs (client key
-// and secret, redirect URIs). Edit is the Ж menu's page action, as on an
-// album; /hub/kollection/<name>/edit opens the composer over the page, and
-// Remove is in the composer. Opened by an old name or its number, the
+// and secret, redirect URIs). Adding an app asks only the basics, so its
+// keeper finds Add details here while it has none, and Set up sign in
+// while it doesn't sign in (Tal, 2026-12-01). Edit is the Ж menu's page
+// action, as on an album; /hub/kollection/<name>/edit opens the details
+// composer over the page, /sign-in the sign-in one, and Remove is in the
+// details composer. Opened by an old name or its number, the
 // address takes its name (useNamedLink). No Konnected block: Kollection
 // takes no Konnections (manifest `no_attachments`).
 
@@ -69,6 +72,18 @@ const messages = defineMessages({
       'It is signed out of your account and can no longer see anything of it. You can sign in to it again any time.',
   },
   edit: { id: 'kollection.app.edit', defaultMessage: 'Edit app' },
+  addDetails: {
+    id: 'kollection.app.add_details',
+    defaultMessage: 'Add details',
+  },
+  setUpSignIn: {
+    id: 'kollection.app.set_up_sign_in',
+    defaultMessage: 'Set up sign in',
+  },
+  changeSignIn: {
+    id: 'kollection.app.change_sign_in',
+    defaultMessage: 'Change',
+  },
   error: {
     id: 'kollection.app.error',
     defaultMessage: 'That didn’t work. Try again?',
@@ -177,6 +192,7 @@ export const KollectionAppPage: React.FC<{ multiColumn?: boolean }> = () => {
   const { pathname } = useLocation();
   const { id } = useParams<{ id: string }>();
   const editing = pathname.endsWith('/edit');
+  const signingIn = pathname.endsWith('/sign-in');
   const [confirmDialog, confirm] = useConfirmDialog();
 
   const [app, setApp] = useState<ApiKollectionAppJSON | null>(null);
@@ -247,8 +263,12 @@ export const KollectionAppPage: React.FC<{ multiColumn?: boolean }> = () => {
       iconId: 'edit',
     },
     handleEdit,
-    !!app?.can_manage && !editing,
+    !!app?.can_manage && !editing && !signingIn,
   );
+
+  const handleSignIn = useCallback(() => {
+    history.push({ pathname: `/hub/kollection/${slug}/sign-in` });
+  }, [history, slug]);
 
   const handleEditCancel = useCallback(() => {
     history.push({ pathname: `/hub/kollection/${slug}` });
@@ -294,6 +314,9 @@ export const KollectionAppPage: React.FC<{ multiColumn?: boolean }> = () => {
   const mates = app.mates_using ?? [];
   const platforms = app.platforms.filter(isKollectionPlatform);
   const discoveryUrl = `${window.location.origin}/.well-known/openid-configuration`;
+  // Just added: nothing beyond the basics yet.
+  const bare =
+    !app.tagline && !app.description && !app.cover_url && shots.length === 0;
 
   return (
     <Stage label={app.name}>
@@ -348,6 +371,18 @@ export const KollectionAppPage: React.FC<{ multiColumn?: boolean }> = () => {
                 label={intl.formatMessage(messages.disconnect)}
                 onClick={handleDisconnect}
                 disabled={busy}
+              />
+            )}
+            {app.can_manage && bare && (
+              <KornerPill
+                label={intl.formatMessage(messages.addDetails)}
+                onClick={handleEdit}
+              />
+            )}
+            {app.can_manage && !app.signs_in && (
+              <KornerPill
+                label={intl.formatMessage(messages.setUpSignIn)}
+                onClick={handleSignIn}
               />
             )}
           </KornerActionBar>
@@ -553,13 +588,22 @@ export const KollectionAppPage: React.FC<{ multiColumn?: boolean }> = () => {
                 <code>{discoveryUrl}</code>
               </dd>
             </dl>
+            {app.can_manage && (
+              <KornerActionBar>
+                <KornerPill
+                  label={intl.formatMessage(messages.changeSignIn)}
+                  onClick={handleSignIn}
+                />
+              </KornerActionBar>
+            )}
           </section>
         )}
       </KornerDetail>
 
-      {editing && app.can_manage && (
+      {(editing || signingIn) && app.can_manage && (
         <AppComposer
           editId={app.id}
+          part={signingIn ? 'sign-in' : 'details'}
           onCancel={handleEditCancel}
           onSaved={handleSaved}
           onRemoved={handleRemoved}
