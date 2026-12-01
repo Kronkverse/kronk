@@ -20,9 +20,10 @@ import { WorkPage } from './components/work_page';
 // are the projects under it.
 //
 //   /hub/krew/:krew/p/:id        a projekt's page (a gang's, a fractal's)
-//   /hub/krew/:krew/p/:id/komponents, /yours, /chat
-//                                a projekt's pages beside its dashboard,
-//                                in its sidebar (projekt_nav.tsx)
+//   /hub/krew/:krew/p/:id/yours, /chat
+//                                a projekt's pages beside its wheel and
+//                                dashboard, in its sidebar (projekt_nav.tsx);
+//                                /komponents goes to the wheel
 //   /hub/krew/:krew/p/:id/:list  one list of its work (needed, bring,
 //                                actualise, offers; gear, jobs and ideas
 //                                redirect)
@@ -40,7 +41,7 @@ const messages = defineMessages({
   title: { id: 'freethedream.title', defaultMessage: 'Projekts' },
 });
 
-const SUB_PAGES: ProjektSubPage[] = ['komponents', 'yours', 'chat'];
+const SUB_PAGES: ProjektSubPage[] = ['yours', 'chat'];
 
 const toComposer = ({ location }: RouteComponentProps) => (
   <Redirect
@@ -78,6 +79,16 @@ const FreeTheDream: React.FC<{ multiColumn?: boolean }> = () => {
           exact
           from='/hub/freethedream/:id(\d+)'
           to='/hub/freethedream/p/:id'
+        />
+        <Redirect
+          exact
+          from='/hub/freethedream/p/:id/komponents'
+          to='/hub/freethedream/p/:id'
+        />
+        <Redirect
+          exact
+          from='/hub/krew/:krew/p/:id/komponents'
+          to='/hub/krew/:krew/p/:id'
         />
         <Route path='/hub/freethedream/composer' exact render={toComposer} />
         <Route
