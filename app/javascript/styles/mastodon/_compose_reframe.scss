@@ -500,7 +500,8 @@
   border: 1.5px solid var(--border-default);
   color: #fff;
 
-  .reach-dropdown__krew--checked & {
+  .reach-dropdown__krew--checked &,
+  &.reach-dropdown__tick-box--checked {
     background: var(--kronk-purple-bright);
     border-color: var(--kronk-purple-bright);
   }
@@ -516,9 +517,20 @@
   height: 13px;
   opacity: 0;
 
-  .reach-dropdown__krew--checked & {
+  .reach-dropdown__krew--checked &,
+  .reach-dropdown__tick-box--checked & {
     opacity: 1;
   }
+}
+
+// The reach tiers as tick boxes, with Krews (Tal, 2026-12-08), at the
+// row's end where the single-choice tick sits.
+.reach-dropdown__tick-box {
+  margin-inline-start: auto;
+}
+
+.reach-dropdown__krew-count + .reach-dropdown__tick-box {
+  margin-inline-start: 0;
 }
 
 // ── action bar: reveal + sliding tools + ring ─────────────────
