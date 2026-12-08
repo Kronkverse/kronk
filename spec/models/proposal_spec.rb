@@ -50,5 +50,14 @@ RSpec.describe Proposal do
 
       expect(proposal).to be_valid
     end
+
+    # 2026-12-08: a proposal on a node retired since (you.index) still moves.
+    it 'lets a proposal on a retired node change status' do
+      proposal = described_class.create!(title: 'T', body: 'B', created_by_account: account, status: :open)
+      proposal.update_column(:node_id, 'you.index')
+
+      expect(proposal.reload.update(status: :actioned)).to be true
+      expect(proposal.update(node_id: 'not-a-node')).to be false
+    end
   end
 end
