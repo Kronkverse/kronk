@@ -26,6 +26,12 @@ import { ScopeMark } from 'mastodon/components/scope_mark';
 // their members on top. Call sites that don't support krew just omit those
 // props and get a plain reach picker.
 //
+// With Krews, the menu is five tick boxes (Tal, 2026-12-08): Me, Mates,
+// Orbit, Kronkverse and Krews, each ticked on its own, so unticking all
+// but Krews makes it for the Krew alone. The tier saved is the widest one
+// ticked, or `self_only` with none (you always see your own); the boxes
+// are kept here while the menu is in use, and start from the tier.
+//
 // "Same as <record>" (docs/design.md, Konnect; decisions.md, 2026-10-25):
 // a composer whose Konnect row holds a record it can follow passes
 // `sameAs` (from `useSameAs`) and the menu opens on one row per such
@@ -83,7 +89,7 @@ const messages = defineMessages({
   krewsRow: { id: 'reach.krews.row', defaultMessage: 'Krews' },
   krewsRowHint: {
     id: 'reach.krews.row_hint',
-    defaultMessage: 'Add any — seen on top of your reach',
+    defaultMessage: 'Their members see it, whatever else is ticked',
   },
   krewsTitle: { id: 'reach.krews.title', defaultMessage: 'Add krews' },
   krewsEmpty: { id: 'reach.krews.empty', defaultMessage: 'No krews yet.' },
@@ -96,6 +102,10 @@ const messages = defineMessages({
   krewCount: {
     id: 'reach.krews.count',
     defaultMessage: '· {count, plural, one {# krew} other {# krews}}',
+  },
+  krewsOnly: {
+    id: 'reach.krews.only',
+    defaultMessage: '{count, plural, one {# krew} other {# krews}} only',
   },
 });
 
@@ -214,8 +224,10 @@ const ReachMenuItem: React.FC<{
   label: string;
   hint: string;
   selfRung?: SelfRung;
+  // A tick box (with Krews) rather than one choice of four.
+  box?: boolean;
   onSelect: (value: ReachValue) => void;
-}> = ({ option, selected, label, hint, selfRung, onSelect }) => {
+}> = ({ option, selected, label, hint, selfRung, box, onSelect }) => {
   const handleClick = useCallback(() => {
     onSelect(option);
   }, [onSelect, option]);
@@ -238,10 +250,27 @@ const ReachMenuItem: React.FC<{
         <span className='reach-dropdown__item-label'>{label}</span>
         <span className='reach-dropdown__item-hint'>{hint}</span>
       </span>
-      <Icon id='' icon={CheckIcon} className='reach-dropdown__item-tick' />
+      {box ? (
+        <TickBox checked={selected} />
+      ) : (
+        <Icon id='' icon={CheckIcon} className='reach-dropdown__item-tick' />
+      )}
     </button>
   );
 };
+
+const TickBox: React.FC<{ checked: boolean }> = ({ checked }) => (
+  <span
+    className={`reach-dropdown__krew-box reach-dropdown__tick-box${checked ? ' reach-dropdown__tick-box--checked' : ''}`}
+    aria-hidden='true'
+  >
+    <Icon id='' icon={CheckIcon} className='reach-dropdown__krew-check' />
+  </span>
+);
+
+// The tier the ticked boxes mean: the widest, or `self_only` with none.
+const widest = (ticked: ReadonlySet<ReachValue>): ReachValue =>
+  [...ORDER].reverse().find((o) => ticked.has(o)) ?? 'self_only';
 
 const KrewSubmenuItem: React.FC<{
   krew: KrewOption;
@@ -324,6 +353,7 @@ export const ReachDropdown: React.FC<Props> = ({
 }) => {
   const hideSet = new Set<ReachValue>(hide ?? []);
   const visibleOrder = ORDER.filter((o) => !hideSet.has(o));
+  const meHidden = hideSet.has('self_only');
   const intl = useIntl();
   const [open, setOpen] = useState(false);
   const [subOpen, setSubOpen] = useState(false);
@@ -341,6 +371,21 @@ export const ReachDropdown: React.FC<Props> = ({
 
   const krewEnabled = krews !== undefined && onToggleKrew !== undefined;
   const selectedKrews = selectedKrewIds ?? [];
+
+  // The tick boxes (with Krews), from the tier until changed here; a tier
+  // set from outside (Same as, a reset) starts them again.
+  const [ticked, setTicked] = useState<ReadonlySet<ReachValue>>(
+    () => new Set([value]),
+  );
+  const [seenValue, setSeenValue] = useState(value);
+  if (value !== seenValue) {
+    setSeenValue(value);
+    if (widest(ticked) !== value) setTicked(new Set([value]));
+  }
+  const krewsOnly =
+    krewEnabled &&
+    selectedKrews.length > 0 &&
+    !ORDER.some((o) => ticked.has(o));
 
   const sameAsOptions = onSameAs ? (sameAs ?? []) : [];
   const leading = sameAsOptions.find((o) => o.selected);
@@ -390,12 +435,22 @@ export const ReachDropdown: React.FC<Props> = ({
 
   const handleSelect = useCallback(
     (v: ReachValue) => {
+      if (krewEnabled) {
+        const next = new Set(ticked);
+        if (next.has(v)) next.delete(v);
+        else next.add(v);
+        // Where Me isn't offered (a Moment), one tier stays ticked.
+        if (meHidden && widest(next) === 'self_only') return;
+        setTicked(next);
+        if (widest(next) !== value) onChange(widest(next));
+        return;
+      }
       onChange(v);
-      // With the additive krew submenu present the user may still want to add
-      // krews, so keep the menu open; a plain reach picker closes on choice.
-      if (!krewEnabled && !peopleEnabled) setOpen(false);
+      // With People present the user may still want to add someone, so keep
+      // the menu open; a plain reach picker closes on choice.
+      if (!peopleEnabled) setOpen(false);
     },
-    [onChange, krewEnabled, peopleEnabled],
+    [onChange, krewEnabled, peopleEnabled, ticked, value, meHidden],
   );
 
   // The two submenus (Krews, People) are mutually exclusive — opening one
@@ -455,6 +510,22 @@ export const ReachDropdown: React.FC<Props> = ({
               {intl.formatMessage(messages.sameAs, { title: leading.title })}
             </span>
           </>
+        ) : krewsOnly ? (
+          <>
+            <ScopeMark
+              kind='krews'
+              size={20}
+              className='reach-dropdown__button-mark'
+            />
+            <span className='reach-dropdown__button-label'>
+              {selectedKrews.length === 1
+                ? (krews.find((k) => k.id === selectedKrews[0])?.name ??
+                  intl.formatMessage(messages.krewsOnly, { count: 1 }))
+                : intl.formatMessage(messages.krewsOnly, {
+                    count: selectedKrews.length,
+                  })}
+            </span>
+          </>
         ) : (
           <>
             <RungMark
@@ -468,7 +539,7 @@ export const ReachDropdown: React.FC<Props> = ({
             </span>
           </>
         )}
-        {!leading && krewEnabled && selectedKrews.length > 0 && (
+        {!leading && !krewsOnly && krewEnabled && selectedKrews.length > 0 && (
           <span className='reach-dropdown__button-krewcount'>
             {intl.formatMessage(messages.krewCount, {
               count: selectedKrews.length,
@@ -479,7 +550,11 @@ export const ReachDropdown: React.FC<Props> = ({
       </button>
 
       {open && (
-        <div className={`reach-dropdown__menu ${placement}`} role='listbox'>
+        <div
+          className={`reach-dropdown__menu ${placement}`}
+          role='listbox'
+          aria-multiselectable={krewEnabled || undefined}
+        >
           {sameAsOptions.length > 0 && (
             <>
               {sameAsOptions.map((option) => (
@@ -498,10 +573,14 @@ export const ReachDropdown: React.FC<Props> = ({
               option={option}
               // While an audience follows another record, only its row is
               // ticked: the copied tier is what it follows, not a choice.
-              selected={!leading && option === value}
+              selected={
+                !leading &&
+                (krewEnabled ? ticked.has(option) : option === value)
+              }
               label={rungLabel(option)}
               hint={rungHint(option)}
               selfRung={selfRung}
+              box={krewEnabled}
               onSelect={handleSelect}
             />
           ))}
@@ -535,6 +614,7 @@ export const ReachDropdown: React.FC<Props> = ({
                     {selectedKrews.length}
                   </span>
                 )}
+                <TickBox checked={selectedKrews.length > 0} />
                 <Icon
                   id=''
                   icon={ChevronRightIcon}

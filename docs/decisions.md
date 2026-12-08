@@ -17,6 +17,26 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-08 — Who sees it: five tick boxes, so a post can be for a Krew alone
+
+**Decision (Tal):** posting with a Krew ticked still went to the Kronkverse,
+because Krews are added on top of the reach tier and the tier was left on
+Kronkverse; "Me + the Krew" (the way to post to a Krew alone) was easy to
+miss. Tal asked for five options, Me, Mates, Orbit, Kronkverse and Krews,
+as tick boxes, so everything else can be unticked. Asked whether ticking a
+wider tier should tick the narrower ones it includes, Tal chose each box on
+its own. Everywhere the reach menu offers Krews.
+
+**What:** with Krews, the reach menu's tiers are tick boxes beside Krews
+(`components/reach_dropdown.tsx`). Nothing changes underneath: the tier
+saved is the widest one ticked, or `self_only` when none is (the author
+always sees their own), and Krews are added on top as before (2026-08-28).
+With only Krews ticked, the button names the Krew ("Mayhem", or "2 krews
+only"). Where Me isn't offered (a Moment), one tier stays ticked. Menus
+without Krews are unchanged, one choice of four.
+
+---
+
 ## 2026-12-01 — Adding an app to Kollection is two steps
 
 **Decision (Tal):** the add-an-app composer was too much at once: thirteen
