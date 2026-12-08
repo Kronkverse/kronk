@@ -27,12 +27,11 @@ import UploadButtonContainer from '../containers/upload_button_container';
 import { countableText } from '../util/counter';
 
 import { CharRing } from './char_ring';
-import { ComposeDailyPrompt } from './compose_daily_prompt';
+import { ComposeDailyHeading, ComposeDailyPrompt } from './compose_daily_prompt';
 import { ComposeDraft } from './compose_draft';
 import { ComposeReachDropdown } from './compose_reach_dropdown';
 import { ComposeVoiceRecorder } from './compose_voice_recorder';
 import { EditIndicator } from './edit_indicator';
-import { KategoryPicker } from './kategory_picker';
 import { NavigationBar } from './navigation_bar';
 import { PollForm } from "./poll_form";
 import { ComposeQuotedStatus } from './quoted_post';
@@ -94,6 +93,9 @@ class ComposeForm extends ImmutablePureComponent {
     // the Home inline box: press Tab on the daily Kuestion prompt to
     // pull it into the post). Only fires when set.
     insertOnTab: PropTypes.string,
+    // Today's Kuestion, while the post answers it (ComposeDailyHeading
+    // stands where the placeholder would be).
+    dailyPrompt: PropTypes.string,
   };
 
   static defaultProps = {
@@ -331,7 +333,6 @@ class ComposeForm extends ImmutablePureComponent {
               <ComposeDailyPrompt />
             </div>
             <div className='compose-form__head-tools'>
-              <KategoryPicker />
               {!this.props.isInReply && <ComposeReachDropdown />}
             </div>
           </div>
@@ -363,9 +364,11 @@ class ComposeForm extends ImmutablePureComponent {
             </div>
           )}
 
+          <ComposeDailyHeading />
+
           <AutosuggestTextarea
             ref={this.textareaRef}
-            placeholder={this.props.placeholderText ?? intl.formatMessage(messages.placeholder)}
+            placeholder={this.props.dailyPrompt ? '' : this.props.placeholderText ?? intl.formatMessage(messages.placeholder)}
             disabled={isSubmitting}
             value={this.props.text}
             onChange={this.handleChange}

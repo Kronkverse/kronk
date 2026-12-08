@@ -43,3 +43,11 @@
     color: var(--text-secondary);
   }
 }
+
+// A post answering the day's Kuestion from the post box (post_type
+// `daily_kuestion`): its first line is the prompt, read as the post's
+// heading, with the answer under it.
+.status--daily-kuestion .status__content__text > p:first-child {
+  color: var(--text-primary);
+  font-weight: var(--weight-strong);
+}

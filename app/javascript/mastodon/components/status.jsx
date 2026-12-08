@@ -627,6 +627,7 @@ class Status extends ImmutablePureComponent {
                 'status--is-quote': isQuotedPost,
                 'status--has-quote': !!status.get('quote'),
                 'status--highlighted-entry': this.props.shouldHighlightOnMount,
+                'status--daily-kuestion': status.get('post_type') === 'daily_kuestion',
               })
             }
             data-id={status.get('id')}
@@ -649,7 +650,7 @@ class Status extends ImmutablePureComponent {
                 {!!status.get('event') && (
                   <StatusSpaceBar hasEvent inline />
                 )}
-                {(status.get('post_type') === 'question' || status.get('post_type') === 'answer' || status.get('post_type') === 'proposal' || outerPostType === 'answer') && (
+                {(status.get('post_type') === 'question' || status.get('post_type') === 'answer' || status.get('post_type') === 'proposal' || status.get('post_type') === 'daily_kuestion' || outerPostType === 'answer') && (
                   <StatusSpaceBar postType={outerPostType === 'answer' ? 'answer' : status.get('post_type')} inline />
                 )}
                 <StatusKrewBadge krews={status.get('krews')?.toJS?.() ?? status.get('krews')} />

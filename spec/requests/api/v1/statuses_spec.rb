@@ -173,6 +173,20 @@ RSpec.describe '/api/v1/statuses' do
         end
       end
 
+      # Answering the day's Kuestion from the post box (docs/spaces/kuestions.md,
+      # Prompt mode): an ordinary post, marked so the feed can label it.
+      context 'when answering the daily Kuestion' do
+        let(:params) { { status: "What made you laugh today?\n\nMy cat", post_type: 'daily_kuestion' } }
+
+        it 'posts it as a daily Kuestion answer' do
+          subject
+
+          expect(response).to have_http_status(200)
+          expect(response.parsed_body[:post_type]).to eq 'daily_kuestion'
+          expect(Status.find(response.parsed_body[:id])).to be_kronk_daily_kuestion
+        end
+      end
+
       context 'without a quote policy' do
         let(:user) do
           Fabricate(:user, settings: { default_quote_policy: 'followers' })
