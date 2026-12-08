@@ -126,7 +126,7 @@ class Proposal < ApplicationRecord
   validates :title, presence: true, length: { maximum: 240 }
   validates :body,  presence: true
   validate  :categories_within_allowed_values
-  validate  :node_id_registered
+  validate  :node_id_registered, if: :node_id_changed?
 
   scope :for_node, ->(node_id) { where(node_id: node_id) }
   scope :active, -> { where(status: ACTIVE_STATES) }
@@ -183,7 +183,9 @@ class Proposal < ApplicationRecord
 
   # node_id references Kronk::NodeRegistry (config, not a table). Nil is
   # allowed for classic structural proposals; a set value must resolve
-  # to a registered node.
+  # to a registered node. Checked only when it's set or changed: a node
+  # retired later (YOU into Kollection, 2026-11-23) mustn't stop the
+  # proposal being actioned or closed (2026-12-08).
   def node_id_registered
     return if node_id.blank?
     return if Kronk::NodeRegistry.find(node_id)
