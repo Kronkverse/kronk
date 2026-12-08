@@ -377,7 +377,11 @@ export const ReachDropdown: React.FC<Props> = ({
   const [ticked, setTicked] = useState<ReadonlySet<ReachValue>>(
     () => new Set([value]),
   );
-  if (widest(ticked) !== value) setTicked(new Set([value]));
+  const [seenValue, setSeenValue] = useState(value);
+  if (value !== seenValue) {
+    setSeenValue(value);
+    if (widest(ticked) !== value) setTicked(new Set([value]));
+  }
   const krewsOnly =
     krewEnabled &&
     selectedKrews.length > 0 &&
