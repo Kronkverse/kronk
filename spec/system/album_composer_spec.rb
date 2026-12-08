@@ -52,7 +52,8 @@ RSpec.describe 'Album composer, who can add', :js, :streaming do
 
     find('.reach-dropdown__button').click
     within('.reach-dropdown__menu') do
-      find('.reach-dropdown__item', text: /\AMe/).click
+      # Reach as tick boxes (Tal, 2026-12-08): unticking Mates leaves it Just me.
+      find('.reach-dropdown__item', text: /\AMates/).click
       find('.reach-dropdown__krews-row', text: 'People').hover
       fill_in placeholder: 'Search people…', with: 'ana'
       find('.account-multi-select__suggestion', text: 'ana').click
