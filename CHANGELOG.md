@@ -7,6 +7,48 @@ independently from the upstream Mastodon version. See the **Versioning** section
 
 ## Kronk
 
+### [2.1.18 "Rose"] - 2026-12-08
+
+- Emails in Kronk's words (#2675)
+- Kronk words across the app (#2677)
+- Privacy, terms and rules without Mastodon (#2679)
+- Mates in common in Mate emails (#2680)
+- Kollection app pages (#2676)
+- Follows and followers folded into Mates (#2682)
+- Private mention leftovers retired (#2678)
+- Four rules for how to work (#2683)
+- Signup greeting with one @ (#2684)
+- Event map on profile shelves (#2685)
+- Home opens on Orbit (#2686)
+- check-i18n green again (#2688)
+- Ruby tests green again (#2689)
+- E2E green again: moon isn't a crossover (#2690)
+- Dark only, for now (#2687)
+- Notifications newest at the top (#2692)
+- Who's in a chat (#2693)
+- Bring one or many (#2694)
+- Checklist: Do and Bring (#2691)
+- Projekt wheel (#2695)
+- Konnected squares (#2696)
+- Invite people to a Komponent (#2697)
+- Wheel names in one serif (#2698)
+- One type scale (#2699)
+- Type scale: kit and chrome (#2700)
+- Type scale: Projekt and Krew (#2701)
+- Type scale: Kommons (#2702)
+- Type scale: Events, Map and Inflow (#2703)
+- Type scale: media korners (#2704)
+- Labels at 13px, moon times not bold (#2705)
+- Type scale: Kollection and the rest (#2706)
+- Kollection icon and cover side by side (#2707)
+- Lint holds the type scale (#2708)
+- Projekt dashboard (#2709)
+- Add an app in two steps (#2710)
+- Projekt wheel on top (#2711)
+- Mastodon 4.5.23 (#2712)
+- Composer daily Kuestion (#2714)
+- Gem security patches: rack, webauthn, websocket-driver (#2715)
+
 ### [2.1.17 "Rose"] - 2026-11-24
 
 - Ruby 3.4.13 (#2624)
