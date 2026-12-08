@@ -293,16 +293,21 @@ The daily prompt comes from `config/kuestions_daily_prompts.yml`, a
 Kronk-authored seed pack (10 prompts today), separate from community asks.
 `Kuestions::DailyPrompt` (`app/lib/kuestions/daily_prompt.rb`) picks one
 per calendar day by hashing the date, so everyone sees the same prompt and
-no per-user state is stored. Replying makes a normal Status: no Kuestion
+no per-user state is stored. Answering makes a normal Status: no Kuestion
 object, no answer count, no aggregate.
 
 The prompt shows on the **Today** view (`today_panel.tsx`) and in the
-post box's top bar, between who's posting and the reach picker: faint,
-with the Kuestions icon (`compose_daily_prompt.tsx`). Tapping it starts
-the post with the prompt; the post is a normal post. It shows only on a
-fresh post (not a comment or an edit), only while you're tuned in to
-Kuestions, and only with **Daily prompt in my post box** on (Tal,
-2026-10-22).
+post box's top bar, between who's posting and the reach picker, as just
+the Kuestions icon (`compose_daily_prompt.tsx`), so a long prompt is never
+cut off. Tapping it opens the prompt in a popup, with **Answer** and
+**Close**. Answer makes the prompt the post box's heading, where "What is
+on your mind?" was, with the caret under it; the x beside it makes it an
+ordinary post again. The post goes out with the prompt as its first line
+and `post_type: daily_kuestion`, and shows in the feed like any post, with
+"answered the daily Kuestion" by the name and the prompt line in bold (Tal,
+2026-12-08). The icon shows only on a fresh post (not a comment or an
+edit), only while you're tuned in to Kuestions, and only with **Daily
+prompt in my post box** on (Tal, 2026-10-22).
 
 ## Code
 

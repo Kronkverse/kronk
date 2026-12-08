@@ -12,6 +12,10 @@ const messages = defineMessages({
     id: 'status_space_bar.answered_question',
     defaultMessage: 'answered a question',
   },
+  answeredDailyKuestion: {
+    id: 'status_space_bar.answered_daily_kuestion',
+    defaultMessage: 'answered the daily Kuestion',
+  },
   createdEvent: {
     id: 'status_space_bar.created_event',
     defaultMessage: 'created an event',
@@ -45,6 +49,10 @@ function getConfig(
 
   if (postType === 'answer') {
     return { kornerSlug: 'kuestions', verbKey: 'answeredQuestion' };
+  }
+
+  if (postType === 'daily_kuestion') {
+    return { kornerSlug: 'kuestions', verbKey: 'answeredDailyKuestion' };
   }
 
   if (hasEvent) {
