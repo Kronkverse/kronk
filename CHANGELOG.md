@@ -48,6 +48,7 @@ independently from the upstream Mastodon version. See the **Versioning** section
 - Mastodon 4.5.23 (#2712)
 - Composer daily Kuestion (#2714)
 - Gem security patches: rack, webauthn, websocket-driver (#2715)
+- Reach as tick boxes (#2713, #2716)
 
 ### [2.1.17 "Rose"] - 2026-11-24
 
