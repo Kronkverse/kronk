@@ -87,8 +87,13 @@ class HomeTimeline extends PureComponent {
   // their own cache, and the server narrows them behind
   // Kronk::FeatureFlags.feed_scope_enforced (until the flag is on, every tier
   // shows the same feed). Kommunity drives the local timeline.
+  //
+  // No width until the saved one has been read: Home used to draw Orbit
+  // first and then turn to the saved width, so landing on Home turned the
+  // feed by itself (Tal, 2026-12-08: "that initial rotation isnt
+  // necessary"). The title and feed wait for it instead.
   state = {
-    reach: 'orbit',
+    reach: null,
   };
 
   // Fetch a scope's timeline when it's shown. Orbit is pre-seeded and
@@ -119,7 +124,7 @@ class HomeTimeline extends PureComponent {
       // Silent: open on Orbit.
     }
     this.ensureScopeLoaded(scope);
-    this.setState(prev => (prev.reach === scope ? null : { reach: scope }));
+    this.setState({ reach: scope });
   };
 
   // Turning the scope title / drum: swap the feed for this visit. Where Home
@@ -323,7 +328,7 @@ class HomeTimeline extends PureComponent {
             a space header. The feed itself turns on scope change (FeedDrum), so
             this is just the label; tap / arrows / a swipe step the scope.
             Signed-in only. */}
-        {signedIn && (
+        {signedIn && reach && (
           <ScopeTitle
             ariaLabel={intl.formatMessage(messages.scopeAria)}
             faces={feedFaces}
@@ -336,7 +341,7 @@ class HomeTimeline extends PureComponent {
             above the feed. Signed-in only. */}
         {signedIn && <MomentsStrip />}
 
-        {signedIn ? (
+        {signedIn ? reach && (
           <FeedDrum
             reach={reach}
             order={feedFaces.map((f) => f.key)}
