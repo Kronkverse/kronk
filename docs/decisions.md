@@ -17,6 +17,201 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-08 — Who sees it: five tick boxes, so a post can be for a Krew alone
+
+**Decision (Tal):** posting with a Krew ticked still went to the Kronkverse,
+because Krews are added on top of the reach tier and the tier was left on
+Kronkverse; "Me + the Krew" (the way to post to a Krew alone) was easy to
+miss. Tal asked for five options, Me, Mates, Orbit, Kronkverse and Krews,
+as tick boxes, so everything else can be unticked. Asked whether ticking a
+wider tier should tick the narrower ones it includes, Tal chose each box on
+its own. Everywhere the reach menu offers Krews.
+
+**What:** with Krews, the reach menu's tiers are tick boxes beside Krews
+(`components/reach_dropdown.tsx`). Nothing changes underneath: the tier
+saved is the widest one ticked, or `self_only` when none is (the author
+always sees their own), and Krews are added on top as before (2026-08-28).
+With only Krews ticked, the button names the Krew ("Mayhem", or "2 krews
+only"). Where Me isn't offered (a Moment), one tier stays ticked. Menus
+without Krews are unchanged, one choice of four.
+
+---
+
+## 2026-12-01 — Adding an app to Kollection is two steps
+
+**Decision (Tal):** the add-an-app composer was too much at once: thirteen
+things, most with a paragraph of help. Of three options (the basics with
+the rest folded away; everything with less help text; two steps) Tal chose
+two steps.
+
+**What:** adding asks only an icon, the name, the website and Get the app.
+The app's page then offers its keeper **Add details** (cover, tagline, what
+it is, screenshots, made by, category, works on: the edit composer, minus
+sign-in) and **Set up sign in** (where Kronk sends people back, what it may
+see). Supersedes ticking "People sign in to it with Kronk" in the composer.
+No server change: an update could already make a link an app that signs
+in. docs/spaces/kollection.md.
+
+---
+
+## 2026-11-28 — One type scale
+
+**Decision (Tal):** tidy Kronk's type across the site. Fonts read as "too
+many" on the projekt wheel: the serif hub beside sans spokes, sizes that
+shrank with the wheel. An audit found the three font tokens mostly used,
+but 110 distinct font-sizes, three weights doing "bold", and 28
+letter-spacings on small capitals.
+
+**What:** three roles: the display serif names things (titles, headings,
+names on tiles, cards and wheels, the label style), the body sans is what you
+read or press, mono is for numbers and times. A seven-step scale
+(`--type-xs` 11px to `--type-display` 38px), two weights, one label style
+(`kronk-label`). Members keep their own font picks in Appearance: they swap
+the family inside a role. See design.md §2.4.
+
+**How:** tokens, docs and the styleguide first; then the Kronk SCSS moves
+onto the scale in batches, each checked by screenshots; then lint fails a raw
+`font-size` in every Kronk stylesheet by default, so a new page can't drift.
+
+---
+
+## 2026-11-28 — Invite people to a Komponent: a Nudge, they choose
+
+**Decision (Tal, Kommons proposal "Invite people"):** anyone in a projekt
+can ask someone else in it into a Komponent. The person gets a Nudge and
+joins from the Komponent's page, or doesn't; nobody is added for them. Of
+the three options (a Nudge they choose from; the same plus a Krew invite
+that joins the Komponent on accepting; adding people directly) Tal chose the
+first: no reach without consent, and no new state to remember where an
+invite came from. Someone outside the Krew is invited to the Krew first,
+from the Krew's page.
+
+**How:** `POST /api/v1/freethedream/projects/:id/invite_gang` publishes
+`freethedream.gang.invited` to each id that is in the projekt and not yet
+in the Komponent; an **Invite** pill beside Join lists those people.
+docs/spaces/freethedream.md, Joining a Komponent.
+
+---
+
+## 2026-11-26 — What a page is Konnected to sits under its title
+
+**Decision (Tal):** Konnected things sit under a page's title and
+description as small soft-edged squares with the Konnected space's icon,
+the way its people are a row of faces, and the Spaces section at the foot
+of a projekt's page goes. Meant as a standard for every page's title
+section across Kronk.
+
+**How:** `<AttachmentSection squares>` in `<KornerDetail konnected>`: the
+same data, picker, Diskonnect and Same as, drawn as squares, with a pencil
+for whoever looks after the record. Built on projekt and Komponent pages
+first; the other detail pages (`attached`) and the Krew page move to it
+next. A record with a card (a Place's map) keeps its section in the body
+(`cardsOnly`). docs/design.md, Platform primitives; docs/spaces/freethedream.md.
+
+---
+
+## 2026-11-26 — A projekt is a wheel, with your dashboard under it
+
+**Decision (Tal):** a projekt's page leads with a wheel, the projekt in the
+middle and its Komponents as spokes; tapping one opens its page. A
+Komponent's page draws the same wheel for its pieces, now called
+**elements** (fractals until now), and tapping one scrolls to its section.
+Under the projekt's wheel is the member's dashboard: what they're signed up
+to, tagged in and part of, and what happened around them, each compact with
+See all.
+
+**How:** `wheel.tsx` replaces the row of Komponent cards (Kommons
+2026-11-08 to 11-10); a spoke's ring shows how sorted it is. The dashboard
+(`Yours`) replaces What's yours, with two new parts from the server,
+`mine.tagged` and `mine.around`. Fractal stays the word in code.
+docs/spaces/freethedream.md, The landing page and A gang's page.
+
+---
+
+## 2026-11-26 — A checklist is Do and Bring
+
+**Decision (Tal):** a Komponent's checklist adds two kinds only, **Do** and
+**Bring**. A Do is marked finished. Bring is one tap for one thing; once
+someone is bringing it, everyone else gets **Back up**, a second in case
+it's needed; for more than one, Bring asks how many. Adding an entry can
+tag people in it, and Suggest someone is called **Tag** everywhere.
+
+**How:** the add menu and an entry's kind offer Do and Bring
+(`checklist.tsx`). A back up is an ordinary offer; offers are listed in
+the order they were made and the first is the one bringing it, so nothing
+new is stored. Entries already added as Pay, Book or Decide are left as
+they are and keep working. Supersedes adding the kinds in "Pay and Book
+on the checklist" and "Decide on the checklist" (2026-11-11). docs/spaces/freethedream.md, The
+checklist.
+
+---
+
+## 2026-11-26 — Bring one, or many
+
+**Decision (Tal, Kommons proposal "Bringing multiples"):** a need's amount is
+**One** unless you say **Many**; only Many asks for a number. The item and
+Mycelium composers offer One / Many pills (Many opens the number, from 2, and
+the unit), and the quick add line hides its How many box behind a **Many**
+toggle. Money keeps its How much box. No server change: `quantity` already
+defaults to 1. docs/spaces/freethedream.md, Bringing.
+
+---
+
+## 2026-11-26 — Dark only, for now
+
+**Decision (Tal, Kommons proposal "Light theme"):** remove the light theme
+altogether for now.
+
+**How:** `Themes::LIGHT` (`system`, `mastodon-light`) render as the dark
+default in `ApplicationController#current_theme`, so a stored choice of either
+shows dark; the settings forms and `/api/v1/settings/appearance` offer only
+`Themes#offered` (Dark and High contrast), and the site default is `default`.
+Setup's _How Kronk looks_ keeps the shade slider and drops the theme buttons.
+Stored choices and the light token values stay, so light can return by
+emptying `Themes::LIGHT`. Supersedes the Dark / Light / Match my device choice
+in "Setup after signup" (2026-10-22).
+
+---
+
+## 2026-11-26 — The feed opens on Orbit
+
+**Decision (Tal, Kommons proposal "Orbit"):** Home opens on Orbit, not
+Kronkverse. The **Opens on** choice in feed settings stays.
+
+**How:** `kronk.feed_opens_on` defaults to `orbit`. Members who never chose
+move with the default; anyone who picked a width in feed settings keeps it.
+Supersedes the Kronkverse default in "The feed opens on Kronkverse"
+(2026-11-11).
+
+---
+
+## 2026-11-26 — Notifications newest at the top
+
+**Decision (Tal, Kommons proposal "Notifications"):** the Notifications list
+in Nudges shows the latest at the top again. It had read like a chat since
+2026-11-23 (#2644: oldest at the top, opening at the bottom, earlier ones
+loading as you scroll up). Chats keep chat order.
+
+**How:** #2644 reverted: newest first, "Show earlier" at the bottom, live
+arrivals merged in at the top.
+
+---
+
+## 2026-11-24 — Kollection: a card opens the app's page
+
+**Decided by Tal**, the same day, reversing "tapping an app's card opens the
+app" below: a card opens the app's Kollection page, which is where people
+see what the community has built (screenshots, details) and go on from
+there: **Open** for the website, **Get the app** for a phone download (a new
+field), or sign in with Kronk in the app itself. The small About link under
+each card goes. Two composer simplifications came with it: **Made by**
+starts as the adder's name ("it's probably pretty safe to assume that the
+people who are … putting it in the collection are the people who built it"),
+and the **icon** is optional, an app without one showing its first letter.
+Every sign-in field now says in plain words what it is for.
+
+Supersedes the first bullet of the entry below.
+
 ## 2026-11-24 — Kollection: tap to open, app store pages, Mates using it
 
 **Decided by Tal.** Kollection should feel like a place to find apps, not a

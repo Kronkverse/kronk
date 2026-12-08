@@ -138,7 +138,7 @@ const sentences = defineMessages({
   },
   matesRequested: {
     id: 'nudges.notification.mates.requested',
-    defaultMessage: '{who} wants to be Mates',
+    defaultMessage: '{who} reckons you should be Mates',
   },
   matesAccepted: {
     id: 'nudges.notification.mates.accepted',
@@ -197,7 +197,7 @@ const sentences = defineMessages({
   // The same for a Kuddle you follow; the line under it names the Kuddle.
   huddleKuddleGathering: {
     id: 'nudges.notification.huddle.kuddle_gathering',
-    defaultMessage: 'People are in a Kuddle you follow',
+    defaultMessage: 'People are in a Kuddle you’re tuned in to',
   },
   freethedreamGangTalked: {
     id: 'nudges.notification.freethedream.gang_talked',
@@ -206,6 +206,10 @@ const sentences = defineMessages({
   freethedreamGangUpdated: {
     id: 'nudges.notification.freethedream.gang_updated',
     defaultMessage: '{who} added to a Komponent you joined',
+  },
+  freethedreamGangInvited: {
+    id: 'nudges.notification.freethedream.gang_invited',
+    defaultMessage: '{who} asked you into a Komponent',
   },
   freethedreamProjektBegun: {
     id: 'nudges.notification.freethedream.projekt_begun',
@@ -217,7 +221,7 @@ const sentences = defineMessages({
   },
   freethedreamItemSuggested: {
     id: 'nudges.notification.freethedream.item_suggested',
-    defaultMessage: '{who} suggested you for something on a checklist',
+    defaultMessage: '{who} tagged you in something on a checklist',
   },
   krewJoinRequested: {
     id: 'nudges.notification.krew.join_requested',
@@ -289,6 +293,7 @@ const SENTENCES: Record<string, MessageDescriptor | undefined> = {
   'freethedream.item_suggested': sentences.freethedreamItemSuggested,
   'freethedream.gang_talked': sentences.freethedreamGangTalked,
   'freethedream.gang_updated': sentences.freethedreamGangUpdated,
+  'freethedream.gang_invited': sentences.freethedreamGangInvited,
   'freethedream.projekt_begun': sentences.freethedreamProjektBegun,
   'kuestions.answered': sentences.kuestionsAnswered,
   'kuestions.frothed': sentences.kuestionsFrothed,

@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // "Who can see this?" — the owner-only audience readout modal
 // (docs/spaces/feed.md (Per-post audience)). Uses the shared .dialog-modal chrome;
 // this styles the content: the reach header, targeted krews, and the
@@ -29,13 +31,13 @@
   }
 
   &__scope-label {
-    font-weight: 600;
-    font-size: 1rem;
+    font-weight: var(--weight-strong);
+    font-size: var(--type-base);
     color: var(--text-primary);
   }
 
   &__scope-blurb {
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     color: var(--text-muted);
   }
 
@@ -47,10 +49,8 @@
 
   &__group-label {
     margin: 0;
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include kronk-label;
+
     color: var(--text-muted);
   }
 
@@ -62,7 +62,7 @@
 
   &__krew {
     padding: 3px 10px;
-    font-size: 0.8rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     background: var(--surface-elevated);
     border-radius: var(--radius-round);
@@ -93,14 +93,14 @@
   }
 
   &__person-name {
-    font-size: 0.9rem;
+    font-size: var(--type-base);
     color: var(--text-primary);
     white-space: nowrap;
   }
 
   &__person-acct {
     min-width: 0;
-    font-size: 0.8rem;
+    font-size: var(--type-sm);
     color: var(--text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -109,6 +109,6 @@
   &__error {
     margin: 0;
     color: var(--text-muted);
-    font-size: 0.9rem;
+    font-size: var(--type-base);
   }
 }

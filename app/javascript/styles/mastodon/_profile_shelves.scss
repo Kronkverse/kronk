@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Shelved profile (`/@:acct/shelves`) — the read-side skeleton. Arrange
 // mode + composer polish + drawn card renders ship in follow-ups; the
 // aesthetics here are deliberately restrained so the shape is legible
@@ -39,14 +41,14 @@
 
   &__dname {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--type-lg);
     line-height: 1.15;
     color: var(--text-primary);
   }
 
   &__handle {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     margin-top: 2px;
   }
@@ -56,7 +58,7 @@
     padding: var(--sp-6, 32px) var(--sp-5, 24px);
     text-align: center;
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: var(--type-base);
   }
 
   &__stack {
@@ -83,16 +85,16 @@
 
   &__shelf-title {
     font-family: var(--font-display);
-    font-size: 18px;
-    font-weight: 600;
+    font-size: var(--type-md);
+    font-weight: var(--weight-regular);
     letter-spacing: 0.01em;
     color: var(--text-primary);
     margin: 0;
   }
 
   &__shelf-source {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: var(--type-xs);
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -101,7 +103,7 @@
   // Told: block — free-form paragraphs.
   &__told-block {
     color: var(--text-secondary);
-    font-size: 15px;
+    font-size: var(--type-base);
     line-height: 1.6;
 
     p {
@@ -130,7 +132,7 @@
     border: 1px solid var(--border-subtle);
     background: var(--surface-elevated);
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   // Told: rail — mini-cards each with heading + text.
@@ -162,15 +164,15 @@
 
   &__told-rail-heading {
     font-family: var(--font-display);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
     color: var(--text-primary);
   }
 
   &__told-rail-text {
     margin-top: var(--sp-2, 8px);
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--type-sm);
     line-height: 1.5;
   }
 
@@ -179,7 +181,7 @@
     border: 1px dashed var(--border-default);
     border-radius: var(--radius-medium, 10px);
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   // Drawn rail — horizontal carousel of cards. Card renderers are the
@@ -205,6 +207,22 @@
     scroll-snap-align: start;
     min-width: 220px;
     max-width: 320px;
+
+    // A shelf card is narrow at any screen width, so the event card's map
+    // strip sits under the text here, as it does below the phone breakpoint
+    // in events.scss. Beside the text, its fixed 200px overhung the card.
+    .status-event-card__body {
+      flex-wrap: wrap;
+    }
+
+    .status-event-card__map-preview {
+      flex: 0 0 100%;
+      width: 100%;
+
+      .map-pin-preview {
+        aspect-ratio: 16 / 7;
+      }
+    }
   }
 
   &__drawn-card {
@@ -235,7 +253,7 @@
   &__drawn-longform-excerpt {
     flex: 1;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--type-sm);
     line-height: 1.5;
     overflow: hidden;
     mask-image: linear-gradient(#000 60%, transparent);
@@ -243,8 +261,8 @@
 
   &__drawn-longform-meta {
     margin-top: var(--sp-2, 8px);
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: var(--type-xs);
     color: var(--text-muted);
   }
 
@@ -294,7 +312,7 @@
     padding: 2px var(--sp-2, 8px);
     border-radius: var(--radius-round, 999px);
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--type-xs);
   }
 
   // The Gallery tile: a square of up to four photos, 2px apart.
@@ -372,7 +390,7 @@
     padding: var(--sp-2, 8px) var(--sp-3, 12px) 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: var(--type-base);
     line-height: 1.3;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -382,8 +400,8 @@
   &__drawn-art-meta {
     padding: 0 var(--sp-3, 12px);
     color: var(--text-muted);
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: var(--type-xs);
   }
 
   // The rest of the post, counted on its last photo.
@@ -396,7 +414,7 @@
     color: var(--semantic-text-on-accent);
     background: rgb(0 0 0 / 45%);
     font-family: var(--font-mono);
-    font-size: 15px;
+    font-size: var(--type-base);
     pointer-events: none;
   }
 
@@ -406,8 +424,8 @@
   }
 
   &__drawn-excerpt-source {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: var(--type-xs);
     color: var(--text-muted);
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -416,7 +434,7 @@
 
   &__drawn-excerpt-text {
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--type-sm);
     line-height: 1.4;
     overflow: hidden;
     display: -webkit-box;
@@ -439,8 +457,8 @@
     background: var(--kronk-purple-bright);
     color: var(--semantic-text-on-accent);
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     cursor: pointer;
 
     &:hover {
@@ -471,24 +489,22 @@
   }
 
   &__arrange-kicker {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    @include kronk-label;
+
     color: var(--text-muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     margin-bottom: var(--sp-2, 8px);
   }
 
   &__arrange-title {
     font-family: var(--font-display);
-    font-size: 24px;
+    font-size: var(--type-lg);
     margin: 0 0 var(--sp-2, 8px);
     color: var(--text-primary);
   }
 
   &__arrange-lede {
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--type-sm);
     max-width: 56ch;
     margin: 0 0 var(--sp-5, 24px);
     line-height: 1.5;
@@ -557,7 +573,7 @@
     padding: 2px 0;
     color: var(--text-muted);
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--type-sm);
     line-height: 1;
     cursor: grab;
     user-select: none;
@@ -576,7 +592,7 @@
     border: 1px solid var(--border-subtle);
     background: transparent;
     color: var(--text-muted);
-    font-size: 10px;
+    font-size: var(--type-xs);
     line-height: 1;
     cursor: pointer;
     display: grid;
@@ -598,14 +614,14 @@
   }
 
   &__slab-name {
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     color: var(--text-primary);
   }
 
   &__slab-source {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: var(--type-xs);
     color: var(--text-muted);
     margin-top: 2px;
   }
@@ -617,8 +633,8 @@
   }
 
   &__slab-pill {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: var(--type-xs);
     padding: 5px var(--sp-2, 8px);
     border-radius: var(--radius-small, 6px);
     border: 1px solid var(--border-subtle);
@@ -700,7 +716,7 @@
     border: 1px solid transparent;
     background: transparent;
     color: var(--text-muted);
-    font-size: 16px;
+    font-size: var(--type-base);
     line-height: 1;
     cursor: pointer;
     opacity: 0;
@@ -721,11 +737,9 @@
   }
 
   &__library-heading {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    @include kronk-label;
+
     color: var(--text-muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     margin: 0 0 var(--sp-2, 8px);
   }
 
@@ -754,14 +768,14 @@
 
     b {
       display: block;
-      font-size: 13px;
-      font-weight: 500;
+      font-size: var(--type-sm);
+      font-weight: var(--weight-strong);
       margin-bottom: 2px;
     }
 
     span {
       font-family: var(--font-mono);
-      font-size: 11px;
+      font-size: var(--type-xs);
       color: var(--text-muted);
     }
   }
@@ -816,17 +830,15 @@
   }
 
   &__composer-kicker {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    @include kronk-label;
+
     color: var(--text-muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
     margin-bottom: var(--sp-1, 4px);
   }
 
   &__composer-title {
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: var(--type-lg);
     margin: 0;
     color: var(--text-primary);
   }
@@ -843,11 +855,12 @@
   }
 
   &__composer-label {
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    text-transform: uppercase;
+    font-family: var(--font-body);
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
   }
 
   &__composer-body {
@@ -858,7 +871,7 @@
     background: var(--surface-elevated);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 14px;
+    font-size: var(--type-base);
     line-height: 1.5;
     resize: vertical;
 
@@ -869,8 +882,8 @@
   }
 
   &__composer-hint {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    font-family: var(--font-body);
+    font-size: var(--type-xs);
     color: var(--text-muted);
   }
 
@@ -879,7 +892,7 @@
     align-items: center;
     gap: var(--sp-2, 8px);
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     input {
@@ -896,7 +909,7 @@
       transparent 85%
     );
     color: var(--warning-red, #ef4444);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   &__composer-actions {
@@ -912,8 +925,8 @@
     padding: 8px var(--sp-4, 16px);
     border-radius: var(--radius-small, 6px);
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     cursor: pointer;
 
     &:disabled {
@@ -1015,12 +1028,12 @@
     background: var(--accent);
     color: var(--text-on-accent);
     font-family: var(--font-mono);
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
   }
 
   &__pick-title {
-    font-size: 13px;
+    font-size: var(--type-sm);
     line-height: 1.35;
     color: var(--text-secondary);
     display: -webkit-box;
@@ -1047,6 +1060,7 @@
     border: 1px solid var(--border-subtle);
     background: transparent;
     color: var(--text-muted);
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
     font-size: 10px;
     cursor: pointer;
 
@@ -1097,7 +1111,7 @@
   // is the thing that says the shelf goes further than the screen does.
   &__shelf-counter {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--type-xs);
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
   }
@@ -1252,7 +1266,7 @@
 
   &__tool {
     padding: 7px 14px;
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     background: transparent;
     border: 1px solid var(--border-subtle);
@@ -1321,7 +1335,7 @@
 
   &__menu-button {
     padding: 0 6px;
-    font-size: 15px;
+    font-size: var(--type-base);
     line-height: 1;
     color: var(--text-muted);
     background: transparent;
@@ -1351,7 +1365,7 @@
   &__menu-item {
     padding: 8px 10px;
     text-align: start;
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     background: transparent;
     border: 0;
@@ -1373,7 +1387,7 @@
     padding: var(--sp-5, 24px) var(--sp-4, 16px);
     text-align: center;
     color: var(--text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--type-base);
   }
 
   // Which korners are on the profile: every korner as a tile, ticked while
@@ -1385,14 +1399,14 @@
   &__korners-title {
     margin: 0 0 var(--sp-1, 4px);
     color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 500;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
   }
 
   &__korners-lede {
     margin: 0 0 var(--sp-3, 12px);
     color: var(--text-secondary);
-    font-size: 0.875rem;
+    font-size: var(--type-base);
     line-height: 1.45;
   }
 
@@ -1458,13 +1472,13 @@
   }
 
   &__korner-name {
-    font-size: 0.8rem;
+    font-size: var(--type-sm);
     line-height: 1.15;
   }
 
   &__korner-count {
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: var(--type-xs);
     color: var(--text-muted);
   }
 }
@@ -1494,7 +1508,7 @@
   .button {
     padding: 8px var(--sp-4, 16px);
     border-radius: var(--radius-small, 6px);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 }
 
@@ -1518,22 +1532,20 @@
 
   &__title {
     margin: 0;
-    font-size: 1.125rem;
+    font-size: var(--type-md);
     color: var(--text-primary);
   }
 
   &__lede {
     margin: 0;
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
   &__group-heading {
     margin: var(--sp-3, 12px) 0 0;
-    font-size: 0.75rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
+    @include kronk-label;
+
     color: var(--text-secondary);
   }
 
@@ -1549,7 +1561,7 @@
   &__empty {
     margin: 0;
     padding: var(--sp-2, 8px) 0;
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
@@ -1578,7 +1590,7 @@
     align-items: center;
     justify-content: center;
     padding: 0;
-    font-size: 11px;
+    font-size: var(--type-xs);
     color: var(--text-secondary);
     background: transparent;
     border: 1px solid var(--border-subtle);
@@ -1606,7 +1618,7 @@
 
   &__name {
     color: var(--text-primary);
-    font-size: 0.9375rem;
+    font-size: var(--type-base);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -1614,7 +1626,7 @@
 
   &__source {
     color: var(--text-secondary);
-    font-size: 0.75rem;
+    font-size: var(--type-sm);
   }
 
   // What the shelf is currently showing — "Newest first", or how many posts
@@ -1622,14 +1634,14 @@
   // does not answer.
   &__state {
     color: var(--text-muted);
-    font-size: 0.6875rem;
-    font-family: var(--font-mono);
+    font-size: var(--type-xs);
+    font-family: var(--font-body);
   }
 
   &__choose {
     flex: 0 0 auto;
     padding: 5px 10px;
-    font-size: 0.75rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     background: transparent;
     border: 1px solid var(--border-subtle);
@@ -1689,8 +1701,8 @@
 
   &__heading {
     margin: 0 0 var(--sp-2, 8px);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--text-muted);
@@ -1715,17 +1727,17 @@
   }
 
   &__label {
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
     text-transform: uppercase;
-    letter-spacing: 0.05em;
+    letter-spacing: 0.06em;
     color: var(--text-muted);
   }
 
   &__text {
     min-width: 0;
     color: var(--text-primary);
-    font-size: 15px;
+    font-size: var(--type-base);
     line-height: 1.4;
 
     // `break-word`, not `anywhere`. `anywhere` lets the browser break inside a
@@ -1745,7 +1757,7 @@
 
   &__pill {
     padding: 3px 10px;
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     background: var(--surface-elevated);
     border-radius: var(--radius-round, 999px);
@@ -1759,7 +1771,7 @@
     align-self: flex-start;
     max-width: 100%;
     padding: 4px 10px 4px 8px;
-    font-size: 14px;
+    font-size: var(--type-base);
     color: var(--accent-text);
     background: color-mix(in srgb, var(--accent) 12%, transparent);
     border-radius: var(--radius-round, 999px);
@@ -1791,7 +1803,7 @@
     gap: 6px;
     padding: 4px 10px 4px 8px;
     font: inherit;
-    font-size: 14px;
+    font-size: var(--type-base);
     color: var(--accent-text);
     background: color-mix(in srgb, var(--accent) 12%, transparent);
     border: 0;
@@ -1832,7 +1844,7 @@
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    font-size: 15px;
+    font-size: var(--type-base);
     color: var(--text-primary);
 
     &--soon {
@@ -1866,7 +1878,7 @@
       white-space: pre-line;
     }
 
-    font-size: 15px;
+    font-size: var(--type-base);
     line-height: 1.5;
 
     // Prose, so `break-word` for the same reason as `__text` above — a
@@ -1898,8 +1910,8 @@
     margin-top: var(--sp-1, 4px);
     padding: 0;
     font: inherit;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     color: var(--accent-text);
     background: transparent;
     border: 0;
@@ -1926,14 +1938,14 @@
   &__heading {
     margin: 0 0 var(--sp-2, 8px);
     color: var(--text-primary);
-    font-size: 0.9rem;
-    font-weight: 500;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
   }
 
   &__hint {
     margin: var(--sp-2, 8px) 0 0;
     color: var(--text-secondary);
-    font-size: 0.8rem;
+    font-size: var(--type-sm);
     line-height: 1.45;
   }
 }
@@ -1947,14 +1959,14 @@
   &__title {
     margin: 0;
     color: var(--text-primary);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
   }
 
   &__lede {
     margin: 2px 0 var(--sp-3, 12px);
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   &__grid {
@@ -2020,12 +2032,12 @@
 
   &__name {
     color: var(--text-primary);
-    font-size: 14px;
-    font-weight: 500;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
   }
 
   &__hint {
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--type-sm);
   }
 }

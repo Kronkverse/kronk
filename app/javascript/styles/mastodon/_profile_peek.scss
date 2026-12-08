@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Profile card + peek (Tal 2026-08-28). The card is the atomic unit
 // of a profile preview; the peek is the full-screen modal that wraps
 // one card. Same visual everywhere — Kommunity discover deck, Krew
@@ -150,21 +152,21 @@ $card-radius: 34px;
 
   &__name {
     font-family: var(--font-display);
-    font-size: 24px;
-    font-weight: 600;
+    font-size: var(--type-lg);
+    font-weight: var(--weight-regular);
     line-height: 1.15;
     margin: 0;
   }
 
   &__handle {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-muted);
     margin: 4px 0 20px;
   }
 
   &__bio {
-    font-size: 15px;
+    font-size: var(--type-base);
     line-height: 1.55;
     color: var(--text-secondary);
     margin: 0 0 20px;
@@ -181,10 +183,8 @@ $card-radius: 34px;
   }
 
   &__matuals-label {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    @include kronk-label;
+
     color: var(--text-muted);
     margin: 0 0 10px;
   }
@@ -216,7 +216,7 @@ $card-radius: 34px;
   }
 
   &__matuals-copy {
-    font-size: 14px;
+    font-size: var(--type-base);
     line-height: 1.4;
     color: var(--text-secondary);
   }

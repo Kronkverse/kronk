@@ -34,8 +34,8 @@
   display: block;
   margin-bottom: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
+  font-size: var(--type-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -83,7 +83,7 @@
   outline: 0;
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.9375rem;
+  font-size: var(--type-base);
 
   &::placeholder {
     color: var(--text-muted);
@@ -118,7 +118,7 @@ input.kronk-form__input {
   display: block;
   margin-top: 0.5rem;
   min-height: 15px;
-  font-size: 0.6875rem;
+  font-size: var(--type-xs);
   color: var(--text-muted);
 
   &--bad {
@@ -149,8 +149,8 @@ input.kronk-form__input {
   background: var(--accent);
   color: var(--text-on-accent);
   font-family: inherit;
-  font-weight: 600;
-  font-size: 0.9375rem;
+  font-weight: var(--weight-strong);
+  font-size: var(--type-base);
   border: 0;
   cursor: pointer;
   transition:
@@ -195,7 +195,7 @@ input.kronk-form__input {
 // /kronk/terms, etc.
 .kronk-form__finelow {
   margin-top: 1rem;
-  font-size: 0.6875rem;
+  font-size: var(--type-xs);
   color: var(--text-muted);
   text-align: center;
 
@@ -227,7 +227,7 @@ input.kronk-form__input {
 
   a {
     color: var(--text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     text-decoration: none;
     transition: color var(--dur-medium) var(--ease-out);
 
@@ -298,8 +298,8 @@ input.kronk-form__input {
 .kronk-auth-shell__title {
   margin: 0 0 0.5rem;
   font-family: var(--font-display);
-  font-weight: 500;
-  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  font-weight: var(--weight-regular);
+  font-size: var(--type-lg);
   line-height: 1.15;
   color: var(--text-primary);
 }
@@ -308,7 +308,7 @@ input.kronk-form__input {
   margin: 0 auto;
   max-width: 20rem;
   color: var(--text-secondary);
-  font-size: 0.9375rem;
+  font-size: var(--type-base);
   line-height: 1.5;
 }
 
@@ -330,8 +330,8 @@ input.kronk-form__input {
     display: block;
     margin-bottom: 0.5rem;
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
-    letter-spacing: 0.1em;
+    font-size: var(--type-xs);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-muted);
   }
@@ -347,7 +347,7 @@ input.kronk-form__input {
     border-radius: var(--radius-medium);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.9375rem;
+    font-size: var(--type-base);
     transition:
       border-color var(--dur-medium) var(--ease-out),
       background var(--dur-medium) var(--ease-out);
@@ -378,8 +378,8 @@ input.kronk-form__input {
       background: var(--accent);
       color: var(--text-on-accent);
       font-family: inherit;
-      font-weight: 600;
-      font-size: 0.9375rem;
+      font-weight: var(--weight-strong);
+      font-size: var(--type-base);
       border: 0;
       cursor: pointer;
       transition:
@@ -411,7 +411,7 @@ input.kronk-form__input {
   details summary {
     cursor: pointer;
     color: var(--text-secondary);
-    font-size: 0.9375rem;
+    font-size: var(--type-base);
     margin-bottom: 0.75rem;
 
     strong {
@@ -428,7 +428,7 @@ input.kronk-form__input {
   .form-footer {
     margin: 1rem 0 0;
     color: var(--text-muted);
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     line-height: 1.5;
     text-align: center;
   }
@@ -457,7 +457,7 @@ input.kronk-form__input {
 
     a {
       color: var(--text-muted);
-      font-size: 0.8125rem;
+      font-size: var(--type-sm);
       text-decoration: none;
       transition: color var(--dur-medium) var(--ease-out);
 
@@ -475,7 +475,7 @@ input.kronk-form__input {
 // being shared, and a Deny that doesn't shout as loudly as Authorize.
 .kronk-auth-shell__lede strong {
   color: var(--text-primary);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .kronk-consent__account {
@@ -506,9 +506,9 @@ input.kronk-form__input {
 .kronk-consent__label,
 .kronk-consent__heading {
   font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 400;
-  letter-spacing: 0.1em;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-regular);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
@@ -518,7 +518,7 @@ input.kronk-form__input {
   text-overflow: ellipsis;
   white-space: nowrap;
   color: var(--text-primary);
-  font-size: 0.9375rem;
+  font-size: var(--type-base);
 }
 
 .kronk-consent__logout {
@@ -566,12 +566,12 @@ input.kronk-form__input {
 
 .kronk-consent__permission-title {
   color: var(--text-primary);
-  font-size: 0.9375rem;
+  font-size: var(--type-base);
 }
 
 .kronk-consent__permission-access {
   color: var(--text-secondary);
-  font-size: 0.8125rem;
+  font-size: var(--type-sm);
 }
 
 .kronk-auth-shell__body .kronk-consent .actions {
@@ -628,6 +628,7 @@ input.kronk-form__input {
   ),
   textarea,
   select {
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: iOS zooms the page on focus below 16px
     font-size: max(16px, var(--field-font-size, 16px)) !important;
   }
 }

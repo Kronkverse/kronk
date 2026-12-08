@@ -144,8 +144,13 @@ body.admin {
       margin: 0;
       color: var(--kronk-purple-bright);
       font-family: var(--font-display);
-      font-size: clamp(1.85rem, 4vw, 2.35rem);
-      font-weight: 400;
+      font-size: var(--type-xl);
+
+      @media (width >= 600px) {
+        font-size: var(--type-display);
+      }
+
+      font-weight: var(--weight-regular);
       line-height: 1.1;
       letter-spacing: 0.01em;
 
@@ -153,7 +158,7 @@ body.admin {
         margin-top: 0.35rem;
         color: var(--text-muted);
         font-family: var(--font-body);
-        font-size: 0.8rem;
+        font-size: var(--type-sm);
       }
     }
 
@@ -161,7 +166,7 @@ body.admin {
     &__period {
       margin-top: 0.4rem;
       color: var(--text-muted);
-      font-size: 0.85rem;
+      font-size: var(--type-sm);
     }
   }
 
@@ -185,8 +190,8 @@ body.admin {
       white-space: nowrap;
       border-radius: var(--radius-round);
       color: var(--text-muted);
-      font-size: 0.85rem;
-      font-weight: 500;
+      font-size: var(--type-sm);
+      font-weight: var(--weight-regular);
 
       &:hover,
       &:focus-visible {
@@ -201,7 +206,7 @@ body.admin {
       &.selected {
         background: var(--accent);
         color: var(--text-on-accent);
-        font-weight: 600;
+        font-weight: var(--weight-strong);
       }
 
       @media screen and (width <= 629px) {
@@ -238,10 +243,10 @@ body.admin {
       margin: 1.75rem 0 0.75rem;
       color: var(--kronk-purple-bright);
       font-family: var(--font-display);
-      font-size: 0.85rem;
-      font-weight: 500;
+      font-size: var(--type-sm);
+      font-weight: var(--weight-regular);
       line-height: 1.3;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
     }
 
@@ -259,8 +264,8 @@ body.admin {
     strong {
       color: var(--text-muted);
       font-family: var(--font-mono);
-      font-size: 0.6875rem;
-      font-weight: 400;
+      font-size: var(--type-xs);
+      font-weight: var(--weight-regular);
       letter-spacing: 0.1em;
     }
 
@@ -280,7 +285,7 @@ body.admin {
       border: 1px solid var(--border-subtle);
       border-radius: var(--radius-round);
       color: var(--text-secondary);
-      font-size: 0.8rem;
+      font-size: var(--type-sm);
       text-transform: none;
       text-decoration: none;
 
@@ -294,7 +299,7 @@ body.admin {
         background: var(--accent);
         border-color: var(--accent);
         color: var(--text-on-accent);
-        font-weight: 600;
+        font-weight: var(--weight-strong);
       }
     }
   }
@@ -310,7 +315,7 @@ body.admin {
     .input.with_block_label > label,
     .input.with_label .label_input > label {
       color: var(--text-primary);
-      font-weight: 500;
+      font-weight: var(--weight-strong);
     }
 
     .hint,
@@ -408,7 +413,7 @@ body.admin {
       border-radius: var(--radius-round);
       background: var(--accent);
       color: var(--text-on-accent);
-      font-weight: 600;
+      font-weight: var(--weight-strong);
 
       &:hover,
       &:focus-visible {
@@ -480,8 +485,8 @@ body.admin {
 
     & > thead > tr > th {
       color: var(--text-muted);
-      font-size: 0.75rem;
-      font-weight: 600;
+      font-size: var(--type-sm);
+      font-weight: var(--weight-strong);
       letter-spacing: 0.06em;
       text-transform: uppercase;
     }
@@ -551,7 +556,7 @@ body.admin {
   // A file field's button: a quiet pill.
   input[type='file'] {
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
 
     &::file-selector-button {
       margin-inline-end: 0.75rem;
@@ -561,7 +566,7 @@ body.admin {
       background: transparent;
       color: var(--accent-text);
       font: inherit;
-      font-weight: 600;
+      font-weight: var(--weight-strong);
       cursor: pointer;
     }
   }

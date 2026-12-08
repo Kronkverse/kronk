@@ -39,19 +39,32 @@ import { KornerPill } from 'mastodon/components/korner_pill';
 import { LoadingState } from 'mastodon/components/loading_state';
 import { PhotoDropZone } from 'mastodon/components/media';
 import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
+import { me } from 'mastodon/initial_state';
+import { useAppSelector } from 'mastodon/store';
 
 import { categoryMessages, platformMessages } from './details';
 import { knownScopes, scopeMessages } from './scopes';
 
 // Add an app to Kollection, or change one you keep
-// (docs/spaces/kollection.md). The standard composer overlay with the kit:
-// what its app store style page shows (an icon, a cover, the name, a
-// tagline, what it is, who made it, a category, where it runs, up to six
-// screenshots in order), its website, and whether it signs people in with
-// Kronk. Editing ends with Remove this app, which asks first. One that does takes where Kronk sends people back (one
-// address per line, an app may have several) and what it may see. No
-// reach control: every app is for every member. No Konnect row: an app is
-// not something to Konnect.
+// (docs/spaces/kollection.md). The standard composer overlay with the kit,
+// in three parts (Tal, 2026-12-01: adding was too much at once):
+//
+// - start: adding one asks only an icon, its name, its website and where
+//   to get it for a phone. Made by quietly starts as your name, since
+//   whoever adds an app has usually made it (Tal, 2026-11-24).
+// - details: from its page, everything else its app store style page
+//   shows (a cover, a tagline, what it is, up to six screenshots in order,
+//   who made it, a category, where it runs). Ends with Remove this app,
+//   which asks first.
+// - sign-in: from its page, Sign in with Kronk: where Kronk sends people
+//   back (one address per line, an app may have several) and what it may
+//   see. Saving it makes a link an app that signs in; it stays one.
+//
+// The icon is optional, and without one the app shows its first letter.
+// No reach control: every app is for every member. No Konnect row: an app
+// is not something to Konnect.
+
+export type AppComposerPart = 'details' | 'sign-in';
 
 const messages = defineMessages({
   titleNew: {
@@ -62,11 +75,21 @@ const messages = defineMessages({
     id: 'kollection.compose.title_edit',
     defaultMessage: 'Edit app',
   },
+  titleSignIn: {
+    id: 'kollection.compose.title_sign_in',
+    defaultMessage: 'Sign in with Kronk',
+  },
   subtitle: {
     id: 'kollection.compose.subtitle',
     defaultMessage:
-      'It is listed for every member straight away. You keep it: only you and the admins see its keys.',
+      'Every member sees it straight away. Add pictures and more from its page.',
   },
+  signInSubtitle: {
+    id: 'kollection.compose.sign_in_subtitle',
+    defaultMessage:
+      'For an app with a “Sign in with Kronk” button. Saving gives it a key and secret, shown on its page to you only, for the app’s own server.',
+  },
+  setUp: { id: 'kollection.compose.set_up', defaultMessage: 'Set up' },
   add: { id: 'kollection.compose.add', defaultMessage: 'Add' },
   save: { id: 'kollection.compose.save', defaultMessage: 'Save' },
   saving: { id: 'kollection.compose.saving', defaultMessage: 'Saving…' },
@@ -91,9 +114,20 @@ const messages = defineMessages({
   website: { id: 'kollection.compose.website', defaultMessage: 'Website' },
   websiteHint: {
     id: 'kollection.compose.website_hint',
-    defaultMessage: 'Where people open it.',
+    defaultMessage: 'Where people use it on the web, if they can.',
   },
-  icon: { id: 'kollection.compose.icon', defaultMessage: 'Add an icon' },
+  download: {
+    id: 'kollection.compose.download',
+    defaultMessage: 'Get the app',
+  },
+  downloadHint: {
+    id: 'kollection.compose.download_hint',
+    defaultMessage: 'An app store page or the file, if it has a phone app.',
+  },
+  icon: {
+    id: 'kollection.compose.icon',
+    defaultMessage: 'Add an icon (optional)',
+  },
   iconRemove: {
     id: 'kollection.compose.icon_remove',
     defaultMessage: 'Remove icon',
@@ -102,24 +136,6 @@ const messages = defineMessages({
     id: 'kollection.compose.icon_error',
     defaultMessage: "Couldn't upload that picture. Try another?",
   },
-  signIn: {
-    id: 'kollection.compose.sign_in',
-    defaultMessage: 'People sign in to it with Kronk',
-  },
-  signInHint: {
-    id: 'kollection.compose.sign_in_hint',
-    defaultMessage:
-      'It gets a client key and secret for Sign in with Kronk. Leave this off for a link to an app with its own sign-in.',
-  },
-  signInFixed: {
-    id: 'kollection.compose.sign_in_fixed',
-    defaultMessage:
-      'It signs people in with Kronk. To make it a link instead, remove it and add it again.',
-  },
-  signInSection: {
-    id: 'kollection.compose.sign_in_section',
-    defaultMessage: 'Sign in with Kronk',
-  },
   redirects: {
     id: 'kollection.compose.redirects',
     defaultMessage: 'Where Kronk sends people back',
@@ -127,7 +143,7 @@ const messages = defineMessages({
   redirectsHint: {
     id: 'kollection.compose.redirects_hint',
     defaultMessage:
-      'Its redirect URIs, one per line. An app on the web and a phone app can each have one.',
+      'After someone says yes on Kronk, Kronk sends them back to the app at this address. The app’s maker knows it, for example https://pod.anthemos.org/signup/callback. One per line if it has several.',
   },
   scopes: {
     id: 'kollection.compose.scopes',
@@ -139,7 +155,7 @@ const messages = defineMessages({
   },
   neededLink: {
     id: 'kollection.compose.needed_link',
-    defaultMessage: 'An app that doesn’t sign in with Kronk needs a website.',
+    defaultMessage: 'An app needs a website.',
   },
   neededRedirect: {
     id: 'kollection.compose.needed_redirect',
@@ -233,6 +249,8 @@ const DEFAULT_SCOPES: KollectionScope[] = ['openid', 'profile'];
 interface Props {
   // The app being changed. Absent for a new one.
   editId?: string;
+  // Which part of it (editing only).
+  part?: AppComposerPart;
   onCancel: () => void;
   onSaved: (app: ApiKollectionAppJSON) => void;
   // Removed (from editing): where to go now.
@@ -241,15 +259,22 @@ interface Props {
 
 export const AppComposer: React.FC<Props> = ({
   editId,
+  part: editPart = 'details',
   onCancel,
   onSaved,
   onRemoved,
 }) => {
   const intl = useIntl();
   const [confirmDialog, confirm] = useConfirmDialog();
+  const part = editId ? editPart : 'start';
 
   const [tagline, setTagline] = useState('');
-  const [madeBy, setMadeBy] = useState('');
+  // Whoever adds an app has usually made it, so a new one starts with your name.
+  const myName = useAppSelector((state) => {
+    const account = me ? state.accounts.get(me) : undefined;
+    return account ? account.display_name || account.username : '';
+  });
+  const [madeBy, setMadeBy] = useState(editId ? '' : myName);
   const [category, setCategory] = useState<KollectionCategory | ''>('');
   const [platforms, setPlatforms] = useState<KollectionPlatform[]>([]);
   // As the icon: undefined untouched, null removed, a string an upload.
@@ -263,8 +288,8 @@ export const AppComposer: React.FC<Props> = ({
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [website, setWebsite] = useState('');
-  const [signIn, setSignIn] = useState(false);
-  // Whether it signed in already when the composer opened: then it stays.
+  const [download, setDownload] = useState('');
+  // Whether it signs in with Kronk already: then it needs no website.
   const [signsIn, setSignsIn] = useState(false);
   const [redirects, setRedirects] = useState('');
   const [scopes, setScopes] = useState<KollectionScope[]>(DEFAULT_SCOPES);
@@ -313,7 +338,7 @@ export const AppComposer: React.FC<Props> = ({
         );
         setDescription(app.description);
         setWebsite(app.website ?? '');
-        setSignIn(app.signs_in);
+        setDownload(app.download_url ?? '');
         setSignsIn(app.signs_in);
         setRedirects((app.redirect_uris ?? []).join('\n'));
         setScopes(app.signs_in ? knownScopes(app.scopes) : DEFAULT_SCOPES);
@@ -376,12 +401,11 @@ export const AppComposer: React.FC<Props> = ({
     },
     [],
   );
-  const handleSignIn = useCallback<React.ChangeEventHandler<HTMLInputElement>>(
-    (e) => {
-      setSignIn(e.target.checked);
-    },
-    [],
-  );
+  const handleDownload = useCallback<
+    React.ChangeEventHandler<HTMLInputElement>
+  >((e) => {
+    setDownload(e.target.value);
+  }, []);
   const handleRedirects = useCallback<
     React.ChangeEventHandler<HTMLTextAreaElement>
   >((e) => {
@@ -501,38 +525,51 @@ export const AppComposer: React.FC<Props> = ({
       .map((line) => line.trim())
       .filter(Boolean);
 
-    if (name.trim() === '') {
-      setError(intl.formatMessage(messages.needed));
-      return;
-    }
-    if (!signIn && website.trim() === '') {
-      setError(intl.formatMessage(messages.neededLink));
-      return;
-    }
-    if (signIn && redirectList.length === 0) {
-      setError(intl.formatMessage(messages.neededRedirect));
-      return;
+    if (part === 'sign-in') {
+      if (redirectList.length === 0) {
+        setError(intl.formatMessage(messages.neededRedirect));
+        return;
+      }
+    } else {
+      if (name.trim() === '') {
+        setError(intl.formatMessage(messages.needed));
+        return;
+      }
+      if (!signsIn && website.trim() === '') {
+        setError(intl.formatMessage(messages.neededLink));
+        return;
+      }
     }
 
     setBusy(true);
     setError(null);
 
-    const fields = {
+    // Only what this part shows is sent; the rest stays as it is.
+    const basics = {
       name: name.trim(),
-      tagline: tagline.trim(),
       made_by: madeBy.trim(),
-      category: category || null,
-      platforms,
-      description: description.trim(),
       website: website.trim() ? withScheme(website.trim()) : null,
-      sign_in: signIn,
-      ...(signIn ? { redirect_uris: redirectList.join('\n'), scopes } : {}),
+      download_url: download.trim() ? withScheme(download.trim()) : null,
       ...(iconId !== undefined ? { icon_id: iconId } : {}),
-      ...(coverId !== undefined ? { cover_id: coverId } : {}),
-      ...(shotsTouched
-        ? { screenshot_ids: shots.flatMap((s) => (s.id ? [s.id] : [])) }
-        : {}),
     };
+    const fields =
+      part === 'sign-in'
+        ? { sign_in: true, redirect_uris: redirectList.join('\n'), scopes }
+        : part === 'start'
+          ? basics
+          : {
+              ...basics,
+              tagline: tagline.trim(),
+              category: category || null,
+              platforms,
+              description: description.trim(),
+              ...(coverId !== undefined ? { cover_id: coverId } : {}),
+              ...(shotsTouched
+                ? {
+                    screenshot_ids: shots.flatMap((s) => (s.id ? [s.id] : [])),
+                  }
+                : {}),
+            };
 
     void (async () => {
       try {
@@ -547,10 +584,12 @@ export const AppComposer: React.FC<Props> = ({
     })();
   }, [
     intl,
+    part,
     name,
     description,
     website,
-    signIn,
+    download,
+    signsIn,
     redirects,
     scopes,
     iconId,
@@ -591,14 +630,99 @@ export const AppComposer: React.FC<Props> = ({
     })();
   }, [confirm, editId, intl, name, onRemoved, removeError]);
 
+  const iconPicker = iconPreview ? (
+    <div className='kollection-composer__picture'>
+      <img
+        src={iconPreview}
+        alt=''
+        className='kollection-composer__icon-preview'
+      />
+      <button
+        type='button'
+        className='kollection-composer__remove'
+        onClick={handleIconRemove}
+        disabled={busy || iconBusy}
+        aria-label={intl.formatMessage(messages.iconRemove)}
+      >
+        ×
+      </button>
+    </div>
+  ) : (
+    <PhotoDropZone
+      onFiles={handleIcon}
+      multiple={false}
+      disabled={busy || iconBusy}
+      label={intl.formatMessage(messages.icon)}
+    />
+  );
+
+  const nameField = (
+    <ComposeTitle
+      value={name}
+      onChange={handleName}
+      placeholder={intl.formatMessage(messages.namePlaceholder)}
+      aria-label={intl.formatMessage(messages.name)}
+      maxLength={60}
+    />
+  );
+
+  const linkFields = (
+    <>
+      <ComposeField
+        label={<FormattedMessage {...messages.website} />}
+        hint={<FormattedMessage {...messages.websiteHint} />}
+      >
+        <ComposeInput
+          type='url'
+          inputMode='url'
+          value={website}
+          onChange={handleWebsite}
+          placeholder='https://'
+          maxLength={2000}
+        />
+      </ComposeField>
+
+      <ComposeField
+        label={<FormattedMessage {...messages.download} />}
+        hint={<FormattedMessage {...messages.downloadHint} />}
+      >
+        <ComposeInput
+          type='url'
+          inputMode='url'
+          value={download}
+          onChange={handleDownload}
+          placeholder='https://'
+          maxLength={2000}
+        />
+      </ComposeField>
+    </>
+  );
+
+  const title =
+    part === 'start'
+      ? messages.titleNew
+      : part === 'sign-in'
+        ? messages.titleSignIn
+        : messages.titleEdit;
+  const subtitle =
+    part === 'start'
+      ? messages.subtitle
+      : part === 'sign-in' && !signsIn
+        ? messages.signInSubtitle
+        : null;
+  const submit =
+    part === 'start'
+      ? messages.add
+      : part === 'sign-in' && !signsIn
+        ? messages.setUp
+        : messages.save;
+
   return (
     <ComposeShell
       korner='kollection'
-      label={intl.formatMessage(
-        editId ? messages.titleEdit : messages.titleNew,
-      )}
-      subtitle={editId ? undefined : intl.formatMessage(messages.subtitle)}
-      submitLabel={intl.formatMessage(editId ? messages.save : messages.add)}
+      label={intl.formatMessage(title)}
+      subtitle={subtitle ? intl.formatMessage(subtitle) : undefined}
+      submitLabel={intl.formatMessage(submit)}
       submittingLabel={intl.formatMessage(messages.saving)}
       submitting={busy}
       canSubmit={canSubmit}
@@ -606,7 +730,7 @@ export const AppComposer: React.FC<Props> = ({
       onCancel={onCancel}
       konnect={null}
       footerStart={
-        editId ? (
+        part === 'details' ? (
           <KornerPill
             variant='destructive'
             label={intl.formatMessage(messages.remove)}
@@ -624,63 +748,52 @@ export const AppComposer: React.FC<Props> = ({
         </ComposeHint>
       )}
 
-      {!loading && !loadError && (
+      {!loading && !loadError && part === 'start' && (
         <>
-          <div className='kollection-composer__icon'>
-            {iconPreview ? (
-              <>
-                <img
-                  src={iconPreview}
-                  alt=''
-                  className='kollection-composer__icon-preview'
-                />
-                <KornerPill
-                  label={intl.formatMessage(messages.iconRemove)}
-                  onClick={handleIconRemove}
-                  disabled={busy || iconBusy}
-                />
-              </>
-            ) : (
-              <PhotoDropZone
-                onFiles={handleIcon}
-                multiple={false}
-                disabled={busy || iconBusy}
-                label={intl.formatMessage(messages.icon)}
-              />
-            )}
+          <div className='kollection-composer__pictures'>
+            <div className='kollection-composer__icon'>{iconPicker}</div>
           </div>
+          {nameField}
+          {linkFields}
+        </>
+      )}
 
-          <div className='kollection-composer__cover'>
-            {coverPreview ? (
-              <>
-                <img
-                  src={coverPreview}
-                  alt=''
-                  className='kollection-composer__cover-preview'
-                />
-                <KornerPill
-                  label={intl.formatMessage(messages.coverRemove)}
-                  onClick={handleCoverRemove}
+      {!loading && !loadError && part === 'details' && (
+        <>
+          {/* The icon and the cover side by side, the same height. */}
+          <div className='kollection-composer__pictures'>
+            <div className='kollection-composer__icon'>{iconPicker}</div>
+
+            <div className='kollection-composer__cover'>
+              {coverPreview ? (
+                <div className='kollection-composer__picture'>
+                  <img
+                    src={coverPreview}
+                    alt=''
+                    className='kollection-composer__cover-preview'
+                  />
+                  <button
+                    type='button'
+                    className='kollection-composer__remove'
+                    onClick={handleCoverRemove}
+                    disabled={busy || coverBusy}
+                    aria-label={intl.formatMessage(messages.coverRemove)}
+                  >
+                    ×
+                  </button>
+                </div>
+              ) : (
+                <PhotoDropZone
+                  onFiles={handleCover}
+                  multiple={false}
                   disabled={busy || coverBusy}
+                  label={intl.formatMessage(messages.cover)}
                 />
-              </>
-            ) : (
-              <PhotoDropZone
-                onFiles={handleCover}
-                multiple={false}
-                disabled={busy || coverBusy}
-                label={intl.formatMessage(messages.cover)}
-              />
-            )}
+              )}
+            </div>
           </div>
 
-          <ComposeTitle
-            value={name}
-            onChange={handleName}
-            placeholder={intl.formatMessage(messages.namePlaceholder)}
-            aria-label={intl.formatMessage(messages.name)}
-            maxLength={60}
-          />
+          {nameField}
 
           <ComposeField
             label={<FormattedMessage {...messages.tagline} />}
@@ -718,7 +831,7 @@ export const AppComposer: React.FC<Props> = ({
                     <img src={shot.preview} alt='' />
                     <button
                       type='button'
-                      className='kollection-composer__shot-remove'
+                      className='kollection-composer__remove'
                       data-key={shot.key}
                       onClick={handleShotRemove}
                       disabled={busy}
@@ -775,70 +888,43 @@ export const AppComposer: React.FC<Props> = ({
             />
           ))}
 
+          {linkFields}
+        </>
+      )}
+
+      {!loading && !loadError && part === 'sign-in' && (
+        <>
           <ComposeField
-            label={<FormattedMessage {...messages.website} />}
-            hint={<FormattedMessage {...messages.websiteHint} />}
+            label={<FormattedMessage {...messages.redirects} />}
+            hint={<FormattedMessage {...messages.redirectsHint} />}
           >
-            <ComposeInput
-              type='url'
-              inputMode='url'
-              value={website}
-              onChange={handleWebsite}
+            <ComposeTextarea
+              value={redirects}
+              onChange={handleRedirects}
               placeholder='https://'
-              maxLength={2000}
+              rows={3}
+              spellCheck={false}
+              autoCapitalize='off'
             />
           </ComposeField>
 
-          {signsIn ? (
-            <ComposeHint>
-              <FormattedMessage {...messages.signInFixed} />
-            </ComposeHint>
-          ) : (
+          <p className='compose-field__label'>
+            <FormattedMessage {...messages.scopes} />
+          </p>
+          {KOLLECTION_SCOPES.map((scope) => (
             <ComposeCheck
-              label={<FormattedMessage {...messages.signIn} />}
-              hint={<FormattedMessage {...messages.signInHint} />}
-              checked={signIn}
-              onChange={handleSignIn}
+              key={scope}
+              value={scope}
+              label={intl.formatMessage(scopeMessages[scope])}
+              hint={scope}
+              checked={scopes.includes(scope)}
+              onChange={handleScope}
             />
-          )}
-
-          {signIn && (
-            <ComposeSection
-              title={<FormattedMessage {...messages.signInSection} />}
-            >
-              <ComposeField
-                label={<FormattedMessage {...messages.redirects} />}
-                hint={<FormattedMessage {...messages.redirectsHint} />}
-              >
-                <ComposeTextarea
-                  value={redirects}
-                  onChange={handleRedirects}
-                  placeholder='https://'
-                  rows={3}
-                  spellCheck={false}
-                  autoCapitalize='off'
-                />
-              </ComposeField>
-
-              <p className='compose-field__label'>
-                <FormattedMessage {...messages.scopes} />
-              </p>
-              {KOLLECTION_SCOPES.map((scope) => (
-                <ComposeCheck
-                  key={scope}
-                  value={scope}
-                  label={intl.formatMessage(scopeMessages[scope])}
-                  hint={scope}
-                  checked={scopes.includes(scope)}
-                  onChange={handleScope}
-                />
-              ))}
-            </ComposeSection>
-          )}
-
-          {error && <ComposeHint error>{error}</ComposeHint>}
+          ))}
         </>
       )}
+
+      {error && <ComposeHint error>{error}</ComposeHint>}
     </ComposeShell>
   );
 };

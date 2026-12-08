@@ -15,7 +15,7 @@
     background: var(--surface-primary);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.95rem;
+    font-size: var(--type-base);
     transition: border-color var(--dur-fast) var(--ease-out);
 
     &::placeholder {
@@ -70,8 +70,8 @@
 
   &__suggestion-name {
     overflow: hidden;
-    font-size: 0.9rem;
-    font-weight: 500;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -79,7 +79,7 @@
   &__suggestion-acct {
     overflow: hidden;
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: var(--type-sm);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -87,7 +87,7 @@
   &__no-matches {
     padding: 0.45rem 0.6rem;
     color: var(--text-muted);
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
   }
 
   &__chips {
@@ -113,7 +113,7 @@
       transparent
     );
     color: var(--text-primary);
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
   }
 
   &__chip-remove {

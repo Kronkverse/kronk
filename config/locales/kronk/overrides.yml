@@ -43,6 +43,13 @@ en:
   about:
     about_mastodon_html: Kronk — a social network built for the ephemeral, the meaningful, and the shared. No ads, no surveillance. Own your data.
     hosted_on: Kronk hosted on %{domain}
+  accounts:
+    # Mates in common (Matuals), on the account card in Mate emails.
+    matuals:
+      none: No Mates in common yet
+      one: "1 Mate in common: %{names}"
+      other: "%{count} Mates in common: %{names}"
+    matuals_more: "%{names} and %{rest} more"
   activerecord:
     attributes:
       wachuneed_brand:
@@ -79,6 +86,14 @@ en:
       title:
         all: Full access to your Kronk account
         profile: Your Kronk profile
+        favourites: Froths
+        follow: Mates, mutes and blocks
+        follows: Mates
+    scopes:
+      read:favourites: see your froths
+      read:follows: see your Mates
+      write:favourites: froth posts
+      write:follows: send and answer Mate requests
   devise:
     mailer:
       confirmation_instructions:
@@ -212,9 +227,36 @@ en:
   mail_subscriptions:
     unsubscribe:
       confirmation_html: Are you sure you want to unsubscribe from receiving %{type} for Kronk on %{domain} to your email at %{email}? You can always re-subscribe from your <a href="%{settings_path}">email notification settings</a>.
+      emails:
+        notification_emails:
+          favourite: froth emails
+          follow: new Mate emails
+          follow_request: Mate request emails
+          reblog: share emails
       success_html: You'll no longer receive %{type} for Kronk on %{domain} to your email at %{email}.
   privacy:
     hint_html: <strong>Customize how you want your profile and your posts to be found.</strong> A variety of features in Kronk can help you reach a wider audience when enabled. Take a moment to review these settings to make sure they fit your use case.
+  # Notification emails, in the app's words: Mates (mutual) rather than
+  # follows, froth rather than favourite, share rather than boost. The
+  # same words as the matching Nudges (en.json nudges.notification.*).
+  notification_mailer:
+    favourite:
+      body: 'Your post was frothed by %{name}:'
+      subject: "%{name} frothed your post"
+      title: New froth
+    follow:
+      body: "%{name} is now your Mate."
+      subject: "%{name} is now your Mate"
+      title: A new Mate
+    follow_request:
+      action: See Mate requests
+      body: "%{name} reckons you should be Mates."
+      subject: "%{name} reckons you should be Mates"
+      title: A Mate request
+    reblog:
+      body: 'Your post was shared by %{name}:'
+      subject: "%{name} shared your post"
+      title: New share
   nudges:
     push:
       albutts:
@@ -232,6 +274,7 @@ en:
         mentioned: "%{who} mentioned you"
         replied: "%{who} replied to your post"
       freethedream:
+        gang_invited: "%{who} asked you into a Komponent"
         gang_talked: "%{who} said something in a Komponent you joined"
         gang_updated: "%{who} added to a Komponent you joined"
         item_suggested: "%{who} suggested you for something on a checklist"
@@ -241,7 +284,7 @@ en:
       generic: "%{who} has something for you in %{korner}"
       huddle:
         gathering: People are huddling
-        kuddle_gathering: People are in a Kuddle you follow
+        kuddle_gathering: People are in a Kuddle you're tuned in to
       kalendar:
         rsvpd_going: "%{who} is going to your event"
         rsvpd_interested: "%{who} is interested in your event"
@@ -263,7 +306,7 @@ en:
         live_shared: "%{who} is sharing their live location with you"
       mates:
         mate_accepted: "%{who} is now your Mate"
-        mate_requested: "%{who} wants to be Mates"
+        mate_requested: "%{who} reckons you should be Mates"
       message:
         krew: "%{who} nudged %{krew}"
         mate: "%{who} nudged you"
@@ -294,6 +337,36 @@ en:
       kuddle_now:
         one: 1 person is in the %{name} Kuddle now
         other: "%{count} people are in the %{name} Kuddle now"
+  deletes:
+    warning:
+      caches: Copies other sites on the network have kept may stay for a while
+  disputes:
+    strikes:
+      status: Post %{id}
+  filters:
+    contexts:
+      home: Home
+      public: Kronkverse
+  self_destruct:
+    title: This Kronk is closing down
+  severed_relationships:
+    event_type:
+      domain_block: Site suspended (%{target_name})
+    lost_followers: Lost Mates who added you
+    lost_follows: Lost Mates you added
+    preamble: You may lose Mates when you block a site on the network, or when Kronk's admins suspend one. When that happens, you can download a list of who you lost.
+    purged: Kronk's admins have cleared the details of this site.
+  statuses_cleanup:
+    explanation: Deleting posts is heavy work, so Kronk does it slowly, when it's quiet. Your posts may go a while after they reach the age you set.
+    ignore_favs: Ignore froths
+    ignore_reblogs: Ignore shares
+    interaction_exceptions_explanation: A post that once passed the froth or share count may not be deleted if it later drops below it.
+    keep_self_fav: Keep posts you frothed
+    keep_self_fav_hint: Doesn't delete your own posts if you've frothed them
+    min_favs: Keep posts frothed at least
+    min_favs_hint: Doesn't delete any of your posts with at least this many froths. Leave blank to delete posts whatever their froths
+    min_reblogs: Keep posts shared at least
+    min_reblogs_hint: Doesn't delete any of your posts shared at least this many times. Leave blank to delete posts whatever their shares
   user_mailer:
     announcement_published:
       description: 'From the people who run %{domain}:'
@@ -331,8 +404,15 @@ en:
     warning:
       appeal: Submit an appeal
       appeal_description: If you think this is a mistake, you can appeal to the people who run %{instance}.
+      explanation:
+        silence: You can still use your account, but only your Mates will see your posts, and you may be left out of places where people discover others.
       reason: 'Reason:'
       statuses: 'Posts cited:'
+    welcome:
+      explanation: Your account has been approved. You've crossed the threshold.
+      sign_in_action: Open Kronk
+      subject: You're approved—welcome to Kronk, %{name}
+      title: You're in, %{name}.
 
 # ── en-GB ────────────────────────────────────────────────────────────
 #
@@ -356,6 +436,13 @@ en-GB:
   about:
     about_mastodon_html: Kronk — a social network built for the ephemeral, the meaningful, and the shared. No ads, no surveillance. Own your data.
     hosted_on: Kronk hosted on %{domain}
+  accounts:
+    # Mates in common (Matuals), on the account card in Mate emails.
+    matuals:
+      none: No Mates in common yet
+      one: "1 Mate in common: %{names}"
+      other: "%{count} Mates in common: %{names}"
+    matuals_more: "%{names} and %{rest} more"
   activerecord:
     attributes:
       wachuneed_brand:
@@ -392,6 +479,14 @@ en-GB:
       title:
         all: Full access to your Kronk account
         profile: Your Kronk profile
+        favourites: Froths
+        follow: Mates, mutes and blocks
+        follows: Mates
+    scopes:
+      read:favourites: see your froths
+      read:follows: see your Mates
+      write:favourites: froth posts
+      write:follows: send and answer Mate requests
   devise:
     mailer:
       confirmation_instructions:
@@ -525,9 +620,36 @@ en-GB:
   mail_subscriptions:
     unsubscribe:
       confirmation_html: Are you sure you want to unsubscribe from receiving %{type} for Kronk on %{domain} to your email at %{email}? You can always re-subscribe from your <a href="%{settings_path}">email notification settings</a>.
+      emails:
+        notification_emails:
+          favourite: froth emails
+          follow: new Mate emails
+          follow_request: Mate request emails
+          reblog: share emails
       success_html: You'll no longer receive %{type} for Kronk on %{domain} to your email at %{email}.
   privacy:
     hint_html: <strong>Customize how you want your profile and your posts to be found.</strong> A variety of features in Kronk can help you reach a wider audience when enabled. Take a moment to review these settings to make sure they fit your use case.
+  # Notification emails, in the app's words: Mates (mutual) rather than
+  # follows, froth rather than favourite, share rather than boost. The
+  # same words as the matching Nudges (en.json nudges.notification.*).
+  notification_mailer:
+    favourite:
+      body: 'Your post was frothed by %{name}:'
+      subject: "%{name} frothed your post"
+      title: New froth
+    follow:
+      body: "%{name} is now your Mate."
+      subject: "%{name} is now your Mate"
+      title: A new Mate
+    follow_request:
+      action: See Mate requests
+      body: "%{name} reckons you should be Mates."
+      subject: "%{name} reckons you should be Mates"
+      title: A Mate request
+    reblog:
+      body: 'Your post was shared by %{name}:'
+      subject: "%{name} shared your post"
+      title: New share
   nudges:
     push:
       albutts:
@@ -545,6 +667,7 @@ en-GB:
         mentioned: "%{who} mentioned you"
         replied: "%{who} replied to your post"
       freethedream:
+        gang_invited: "%{who} asked you into a Komponent"
         gang_talked: "%{who} said something in a Komponent you joined"
         gang_updated: "%{who} added to a Komponent you joined"
         item_suggested: "%{who} suggested you for something on a checklist"
@@ -554,7 +677,7 @@ en-GB:
       generic: "%{who} has something for you in %{korner}"
       huddle:
         gathering: People are huddling
-        kuddle_gathering: People are in a Kuddle you follow
+        kuddle_gathering: People are in a Kuddle you're tuned in to
       kalendar:
         rsvpd_going: "%{who} is going to your event"
         rsvpd_interested: "%{who} is interested in your event"
@@ -576,7 +699,7 @@ en-GB:
         live_shared: "%{who} is sharing their live location with you"
       mates:
         mate_accepted: "%{who} is now your Mate"
-        mate_requested: "%{who} wants to be Mates"
+        mate_requested: "%{who} reckons you should be Mates"
       message:
         krew: "%{who} nudged %{krew}"
         mate: "%{who} nudged you"
@@ -607,6 +730,36 @@ en-GB:
       kuddle_now:
         one: 1 person is in the %{name} Kuddle now
         other: "%{count} people are in the %{name} Kuddle now"
+  deletes:
+    warning:
+      caches: Copies other sites on the network have kept may stay for a while
+  disputes:
+    strikes:
+      status: Post %{id}
+  filters:
+    contexts:
+      home: Home
+      public: Kronkverse
+  self_destruct:
+    title: This Kronk is closing down
+  severed_relationships:
+    event_type:
+      domain_block: Site suspended (%{target_name})
+    lost_followers: Lost Mates who added you
+    lost_follows: Lost Mates you added
+    preamble: You may lose Mates when you block a site on the network, or when Kronk's admins suspend one. When that happens, you can download a list of who you lost.
+    purged: Kronk's admins have cleared the details of this site.
+  statuses_cleanup:
+    explanation: Deleting posts is heavy work, so Kronk does it slowly, when it's quiet. Your posts may go a while after they reach the age you set.
+    ignore_favs: Ignore froths
+    ignore_reblogs: Ignore shares
+    interaction_exceptions_explanation: A post that once passed the froth or share count may not be deleted if it later drops below it.
+    keep_self_fav: Keep posts you frothed
+    keep_self_fav_hint: Doesn't delete your own posts if you've frothed them
+    min_favs: Keep posts frothed at least
+    min_favs_hint: Doesn't delete any of your posts with at least this many froths. Leave blank to delete posts whatever their froths
+    min_reblogs: Keep posts shared at least
+    min_reblogs_hint: Doesn't delete any of your posts shared at least this many times. Leave blank to delete posts whatever their shares
   user_mailer:
     announcement_published:
       description: 'From the people who run %{domain}:'
@@ -644,5 +797,12 @@ en-GB:
     warning:
       appeal: Submit an appeal
       appeal_description: If you think this is a mistake, you can appeal to the people who run %{instance}.
+      explanation:
+        silence: You can still use your account, but only your Mates will see your posts, and you may be left out of places where people discover others.
       reason: 'Reason:'
       statuses: 'Posts cited:'
+    welcome:
+      explanation: Your account has been approved. You've crossed the threshold.
+      sign_in_action: Open Kronk
+      subject: You're approved—welcome to Kronk, %{name}
+      title: You're in, %{name}.

@@ -31,7 +31,8 @@ cover. Titles use a serif display face over a sans body.
    colour for a korner. There is no colour field in a manifest.
 3. **Dark is the default; light is a mirror.** Every themed token has a `dark`
    and a `light` value. Build against the semantic aliases and both themes work.
-   Never branch on theme in feature code.
+   Never branch on theme in feature code. Light is switched off for now
+   (`decisions.md`, 2026-11-26); keep both values so it can come back.
 4. **No planet colours.** The pre-2.0 per-space `--space-color` and
    `planets.tsx` are gone from the code.
 5. **Radius by role.** Small for controls, medium for cards, large for hero
@@ -121,7 +122,49 @@ Kosmos has its own `--kosmos-*` tokens (the background canvas, see
 | `--font-body`    | `mastodon-font-sans-serif, sans-serif`                |
 | `--font-mono`    | `'Roboto Mono', 'Fira Mono', ui-monospace, monospace` |
 
-Use the serif for headings and titles, rather than bolding the sans.
+**Three roles, one each** (Tal, 2026-11-28):
+
+- **Display serif names things**: a page's title, section headings, the name
+  of a thing on a tile, card or wheel, and the label style. Never bold.
+- **Body sans is what you read or press**: descriptions, meta lines,
+  buttons, pills, form fields and their labels.
+- **Mono is for numbers and times** where digits should line up. Not for
+  labels.
+
+A member's own display and body fonts (§2.8) swap the family inside a role;
+the roles stay put.
+
+**The type scale.** Every `font-size` in Kronk's SCSS is one of these
+(`tokens.yaml` `type`, in rem so UI scale reaches it):
+
+| Token            | Size | Use                                        |
+| ---------------- | ---- | ------------------------------------------ |
+| `--type-display` | 38px | A page's title                             |
+| `--type-xl`      | 30px | Sub-page titles                            |
+| `--type-lg`      | 22px | Section headings                           |
+| `--type-md`      | 18px | The name of a thing on a tile, card, wheel |
+| `--type-base`    | 15px | Body text, buttons, pills, fields          |
+| `--type-sm`      | 13px | Meta, captions, help text, the label style |
+| `--type-xs`      | 11px | Badges, counts                             |
+
+**Two weights**: `--weight-regular` (400) and `--weight-strong` (600).
+
+**The label style** is small capitals over a group of things ("SIGNED UP
+TO"): `@include kronk-label` (`_mixins.scss`), the serif at `--type-sm`
+with one letter-spacing (Tal, 2026-11-29: at 11px it read too faint). A form field's label is sentence case at
+`--type-sm` in the sans, not this.
+
+The `/styleguide` page shows each step in its role.
+
+**Lint holds it.** Every stylesheet, by default, fails `lint` on a
+`font-size`, `font-weight` or `font-family` that isn't a token (`em`, `%` and
+`inherit` are fine), so a new page can't pick its own type. A real exception,
+such as an icon or glyph sized by `font-size` or the wordmark, carries
+`// stylelint-disable-next-line declaration-property-value-allowed-list --
+type: <why>`. Upstream Mastodon stylesheets (`components.scss`, `forms`,
+`admin`…) are listed off the rule in `stylelint.config.js` and come off that
+list as they move. A size that has to change with the screen steps between
+tokens at a breakpoint rather than using `clamp()`.
 
 #### 2.5 Radius
 
@@ -1190,12 +1233,13 @@ redone: FreeTheDream's (#2101, redone in #2114) and Wachuneed's shop page
 are listed as `kitBurnDown` in `eslint.config.mjs` and come off it as they
 move.
 
-| Primitive        | What it does                                                                                                                                                                                                                                            | Where                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `<KornerDetail>` | The shell for a korner's detail page. Slots: `hero`, `banner`, `title` + `titleIcon`, `subtitle`, `meta`, `actions`, `children`, and `attached` (the record, for the Konnected block). On `.stage-column`.                                              | `components/korner_detail.tsx`, `styles/mastodon/_kronk_detail.scss` |
-| `<KornerMeta>`   | The middle-dot facts line under a title. Falsy items drop out, so conditionals can be inline.                                                                                                                                                           | `components/korner_meta.tsx`, `styles/mastodon/_kronk_meta.scss`     |
-| `<PeopleRow>`    | Who's in a space at a glance: round pictures overlapping, then "+N" past the first five. Each opens that person. Used on a Komponent's page and for a Krew's faces, where the row sits inside the button that opens People (`linked={false}`, `total`). | `components/people_row.tsx`, `styles/mastodon/_people_row.scss`      |
-| `<BackToKorner>` | An explicit back chip to a named parent (`.kronk-back-chip`).                                                                                                                                                                                           | `components/back_to_korner.tsx`                                      |
+| Primitive                      | What it does                                                                                                                                                                                                                                                              | Where                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `<KornerDetail>`               | The shell for a korner's detail page. Slots: `hero`, `banner`, `title` + `titleIcon`, `subtitle`, `meta`, `konnected` (the Konnected squares, under the meta and faces), `actions`, `children`, and `attached` (the record, for the Konnected block). On `.stage-column`. | `components/korner_detail.tsx`, `styles/mastodon/_kronk_detail.scss` |
+| `<KornerMeta>`                 | The middle-dot facts line under a title. Falsy items drop out, so conditionals can be inline.                                                                                                                                                                             | `components/korner_meta.tsx`, `styles/mastodon/_kronk_meta.scss`     |
+| `<PeopleRow>`                  | Who's in a space at a glance: round pictures overlapping, then "+N" past the first five. Each opens that person. Used on a Komponent's page and for a Krew's faces, where the row sits inside the button that opens People (`linked={false}`, `total`).                   | `components/people_row.tsx`, `styles/mastodon/_people_row.scss`      |
+| `<PersonRow>` / `<PersonList>` | Who's in a space, one row each: picture, name and handle, opening that person. The full list behind a `<PeopleRow>`: a Krew's People, a group chat's Members.                                                                                                             | `components/person_row.tsx`, `styles/mastodon/_person_row.scss`      |
+| `<BackToKorner>`               | An explicit back chip to a named parent (`.kronk-back-chip`).                                                                                                                                                                                                             | `components/back_to_korner.tsx`                                      |
 
 ### Actions
 
@@ -1216,16 +1260,16 @@ move.
 
 ### Inter-korner communication
 
-| Primitive                          | What it does                                                                                                                                                                                                                                                                                                                                                 | Where                                                                                                         |
-| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| `emits:` / `listens:` in manifests | Declared signals between korners, loaded by the registry.                                                                                                                                                                                                                                                                                                    | `config/initializers/kronk_korner_registry.rb`. Contract: `docs/korners/adding_a_korner.md`                   |
-| Nudges pipeline                    | The notification path every korner sends alerts through.                                                                                                                                                                                                                                                                                                     | `features/nudges_messenger/`, `app/models/notification.rb`. Spec: [`docs/spaces/nudges.md`](spaces/nudges.md) |
-| `useAttachments(slug, id)`         | Read, create and remove cross-korner attachments (`spawn` / `link` / `reference`) for a record.                                                                                                                                                                                                                                                              | `hooks/useAttachments.ts`, `api/attachments.ts`                                                               |
-| `<AttachmentSection>`              | The Konnected block on a detail page: Konnections both ways as space tiles, or as cards (`<KonnectedCard>`) for records with something to show (a Place's map, an album's photos, an event's date), a Konnect tile and × for whoever looks after the record; silent when empty. `leading` puts a page's own tiles in the same grid (the Krew page's Spaces). | `components/attachment_section.tsx`, `components/konnected_card.tsx`, `styles/mastodon/_space_tiles.scss`     |
-| Space tiles, section heading       | `.space-tiles` / `.space-tile` (icon over name, `--action` dashed, `--open`, `__remove` ×) and `.korner-section-heading`, the one heading for a detail page's sections (Spaces, Konnected, People, Going).                                                                                                                                                   | `styles/mastodon/_space_tiles.scss`                                                                           |
-| `<AttachmentPicker>`               | Modal to attach: target korner (from the manifest's `attaches:`), search of `/api/v1/attachments/candidates`, one click. New … opens a `konnect.make` korner's composer with `?konnect=`; `onPick` returns the record instead (composers), where Map opens the map to pick a Place or make one.                                                              | `components/attachment_picker.tsx`                                                                            |
-| `konnect:` in manifests            | A korner's Konnections: `make` (the picker offers its composer) and `effects` (what a Konnection with a space does, matching `Kronk::AttachmentEffects`). Checked by `korners doctor`.                                                                                                                                                                       | `config/korners/*.yaml`, `app/lib/kronk/korner_konnect.rb`                                                    |
-| `<EventSearch>`                    | A form field that picks one Kalendar event: the same candidates search, upcoming first with a "Show past events" toggle, the pick as a chip (title and date) with Change. Krew requirements use it.                                                                                                                                                          | `components/event_search.tsx`                                                                                 |
+| Primitive                          | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Where                                                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `emits:` / `listens:` in manifests | Declared signals between korners, loaded by the registry.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `config/initializers/kronk_korner_registry.rb`. Contract: `docs/korners/adding_a_korner.md`                   |
+| Nudges pipeline                    | The notification path every korner sends alerts through.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `features/nudges_messenger/`, `app/models/notification.rb`. Spec: [`docs/spaces/nudges.md`](spaces/nudges.md) |
+| `useAttachments(slug, id)`         | Read, create and remove cross-korner attachments (`spawn` / `link` / `reference`) for a record.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `hooks/useAttachments.ts`, `api/attachments.ts`                                                               |
+| `<AttachmentSection>`              | The Konnected block on a detail page: Konnections both ways as space tiles, or as cards (`<KonnectedCard>`) for records with something to show (a Place's map, an album's photos, an event's date), a Konnect tile and × for whoever looks after the record; silent when empty. `leading` puts a page's own tiles in the same grid (the Krew page's Spaces). `squares` draws it under a page's title instead, in `<KornerDetail konnected>`: a row of small soft-cornered squares, each the Konnected space's icon, + to Konnect, and a pencil that shows × and Same as (Tal, 2026-11-26; on projekt and Komponent pages so far, `JumpSquare` for a page's own spaces). `cardsOnly` is a second instance in the body that keeps just the card sections. | `components/attachment_section.tsx`, `components/konnected_card.tsx`, `styles/mastodon/_space_tiles.scss`     |
+| Space tiles, section heading       | `.space-tiles` / `.space-tile` (icon over name, `--action` dashed, `--open`, `__remove` ×) and `.korner-section-heading`, the one heading for a detail page's sections (Spaces, Konnected, People, Going).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `styles/mastodon/_space_tiles.scss`                                                                           |
+| `<AttachmentPicker>`               | Modal to attach: target korner (from the manifest's `attaches:`), search of `/api/v1/attachments/candidates`, one click. New … opens a `konnect.make` korner's composer with `?konnect=`; `onPick` returns the record instead (composers), where Map opens the map to pick a Place or make one.                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `components/attachment_picker.tsx`                                                                            |
+| `konnect:` in manifests            | A korner's Konnections: `make` (the picker offers its composer) and `effects` (what a Konnection with a space does, matching `Kronk::AttachmentEffects`). Checked by `korners doctor`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `config/korners/*.yaml`, `app/lib/kronk/korner_konnect.rb`                                                    |
+| `<EventSearch>`                    | A form field that picks one Kalendar event: the same candidates search, upcoming first with a "Show past events" toggle, the pick as a chip (title and date) with Change. Krew requirements use it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `components/event_search.tsx`                                                                                 |
 
 ### Calls
 
@@ -1279,9 +1323,8 @@ is a reminder nudge, not a gate (`decisions.md`, 2026-08-16).
 
 **Setup** (`features/setup`, `decisions.md` 2026-10-22). One page in the
 SPA, a short section per choice, each saved as it is picked; whatever is left
-alone waits for Settings: _How Kronk looks_ (Dark, Light or Match my device,
-then the shade slider; picking a theme reloads the page back at this section,
-`#look`, since the theme is its own stylesheet), _About you_ (the profile's bio field, `<ProfileBioField>`),
+alone waits for Settings: _How Kronk looks_ (the shade slider; the theme
+choice is gone while Kronk is dark only, `decisions.md` 2026-11-26), _About you_ (the profile's bio field, `<ProfileBioField>`),
 _Who sees your posts_ (the default reach, widest first), _Your spaces_ (every
 live space on the Hub with its icon, name and its `about.what` line, and the
 tune-in switch from Settings → Korners; it shows where the member already

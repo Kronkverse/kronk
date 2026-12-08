@@ -33,6 +33,7 @@ export const COMPOSE_SUBMIT_SUCCESS  = 'COMPOSE_SUBMIT_SUCCESS';
 export const COMPOSE_SUBMIT_FAIL     = 'COMPOSE_SUBMIT_FAIL';
 export const COMPOSE_REPLY           = 'COMPOSE_REPLY';
 export const COMPOSE_PROFILE_TARGET  = 'COMPOSE_PROFILE_TARGET';
+export const COMPOSE_DAILY_PROMPT    = 'COMPOSE_DAILY_PROMPT';
 export const COMPOSE_REPLY_CANCEL    = 'COMPOSE_REPLY_CANCEL';
 export const COMPOSE_MENTION         = 'COMPOSE_MENTION';
 export const COMPOSE_RESET           = 'COMPOSE_RESET';
@@ -162,6 +163,17 @@ export function replyCompose(status) {
   };
 }
 
+// Answer today's Kuestion (docs/spaces/kuestions.md, Prompt mode): the
+// prompt heads the post box and the post goes out as a `daily_kuestion`
+// with the prompt as its first line. null stops answering and keeps what
+// has been written.
+export function answerDailyPrompt(prompt) {
+  return {
+    type: COMPOSE_DAILY_PROMPT,
+    prompt,
+  };
+}
+
 // Start a post on someone's profile (docs/spaces/profile.md, Posts from
 // Mates). `account` is who it is for; null goes back to an ordinary post
 // and keeps what has been written.
@@ -232,13 +244,15 @@ export function mentionComposeById(accountId) {
 
 export function submitCompose(successCallback) {
   return function (dispatch, getState) {
-    const status   = getState().getIn(['compose', 'text'], '');
+    const text     = getState().getIn(['compose', 'text'], '');
     const media    = getState().getIn(['compose', 'media_attachments']);
     const statusId = getState().getIn(['compose', 'id'], null);
     const hasQuote = !!getState().getIn(['compose', 'quoted_status_id']);
     const spoiler_text = getState().getIn(['compose', 'spoiler']) ? getState().getIn(['compose', 'spoiler_text'], '') : '';
+    const dailyPrompt = statusId === null ? getState().getIn(['compose', 'daily_prompt']) : null;
+    const status   = dailyPrompt ? `${dailyPrompt}\n\n${text}` : text;
 
-    const fulltext = `${spoiler_text ?? ''}${countableText(status ?? '')}`;
+    const fulltext = `${spoiler_text ?? ''}${countableText(text ?? '')}`;
     const hasText = fulltext.trim().length > 0;
 
     if (!(hasText || media.size !== 0 || (hasQuote && spoiler_text?.length))) {
@@ -281,6 +295,7 @@ export function submitCompose(successCallback) {
         spoiler_text,
         in_reply_to_id: getState().getIn(['compose', 'in_reply_to'], null),
         profile_account_id: getState().getIn(['compose', 'profile_target', 'id'], null),
+        post_type: dailyPrompt ? 'daily_kuestion' : undefined,
         media_ids: media.map(item => item.get('id')),
         media_attributes,
         sensitive: getState().getIn(['compose', 'sensitive']),

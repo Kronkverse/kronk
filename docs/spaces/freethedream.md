@@ -35,16 +35,16 @@ no example or label that only fits a party.
 **The words** (Tal, 2026-10-15). The nucleus is the people creating
 something, not the thing itself, so the words name the people:
 
-| Say                                    | Not                      | In the code                         |
-| -------------------------------------- | ------------------------ | ----------------------------------- |
-| **emergence**; you **seed** one        | project; start a project | a top-level `Freethedream::Project` |
-| **gang**; you **coalesce** one         | working group, section   | a `Project` with a `parent`         |
-| **fractal** (a piece of a gang)        | section                  | a `Project` under a gang            |
-| **Thing Bringing** (gear and supplies) | Gear & supplies, needs   | `Item` kind `need`                  |
-| **Actualise** (bring an idea to life)  | Jobs, Ideas              | `Item` kind `job`, `Claim`          |
-| **actualiser**; you **jump on board**  | claim a slot             | `Claim`                             |
-| **On offer**                           |                          | `Item` kind `offer`                 |
-| **Krew** (the emergence's people)      | Dreamers                 | the `Krew` it lives in (`krew_id`)  |
+| Say                                                            | Not                      | In the code                          |
+| -------------------------------------------------------------- | ------------------------ | ------------------------------------ |
+| **emergence**; you **seed** one                                | project; start a project | a top-level `Freethedream::Project`  |
+| **gang**; you **coalesce** one                                 | working group, section   | a `Project` with a `parent`          |
+| **element** (a piece of a Komponent; fractal until 2026-11-26) | section                  | a `Project` under a gang (a fractal) |
+| **Thing Bringing** (gear and supplies)                         | Gear & supplies, needs   | `Item` kind `need`                   |
+| **Actualise** (bring an idea to life)                          | Jobs, Ideas              | `Item` kind `job`, `Claim`           |
+| **actualiser**; you **jump on board**                          | claim a slot             | `Claim`                              |
+| **On offer**                                                   |                          | `Item` kind `offer`                  |
+| **Krew** (the emergence's people)                              | Dreamers                 | the `Krew` it lives in (`krew_id`)   |
 
 It is built on a syntropic framework: collaboration is contributor-driven,
 and **Mycelium** (Syntropic World's synergistic audit, Tal 2026-10-19) is
@@ -83,7 +83,7 @@ areas and functionalities in a way that can help keep track").
 | **Talk**   | What's been said and done?       | Threads on a space or an item; Updates; what's new to you                              | `freethedream_comments`, `_activities`, `_reads`                  |
 | **Links**  | What does Kronk already do here? | The Kalendar event (date, place, RSVP), the Map pin, Nudges for mentions; nothing kept | `korner_attachments`, the `freethedream.comment.mentioned` event  |
 
-What's yours on an emergence's page is not a sixth area: it reads the other
+Your dashboard on an emergence's page is not a sixth area: it reads the other
 five for one person
 (`Freethedream::View#mine`). The same goes for Still needed.
 
@@ -220,7 +220,7 @@ that once it hits the project begins."
 - **No money measure.** Money moves outside Kronk; chipping in towards
   something is a Bring ("$400 for permits") and counts as a thing once
   covered.
-- Its page shows a **meter** under the cover band, above What's yours
+- Its page shows a **meter** under the wheel, above your dashboard
   (`threshold_meter.tsx`): a bar for each measure with "7 of 10", one bar
   each rather than one combined so it's clear which is short, drawn in
   segments (one per person or thing) up to 20 and as a smooth fill past
@@ -237,14 +237,26 @@ that once it hits the project begins."
 
 A Komponent's page (and a fractal's) leads with its **checklist**
 (`checklist.tsx`; Tal, 2026-11-10). One list, what's not done first, each
-entry a kind with its own action:
+entry a kind with its own action. **Only Do and Bring are added** (Tal,
+2026-11-26: "reduce the checklist options to two"); the add menu and an
+entry's kind offer just those. Entries added before as Pay, Book or Decide
+keep their kind and work as below.
 
-- **To do** (a `job` item): a tick anyone in the projekt can tick or
-  untick (`POST /items/:id/done`, `/undone`, `done_at`), and **I'm on it**
-  for whoever is doing it (a claim), their pictures beside it. Adding one
-  doesn't put you on it. It counts as sorted once ticked.
-- **Bring** (a `need`): "I'll bring it", as before (`BringControl`).
-- **Pay** and **Book** (decisions.md, 2026-11-11): To dos of their own kind
+- **Do** (a `job` item; To do until 2026-11-26): a tick anyone in the
+  projekt can tick or untick to mark it **Finished** (`POST
+/items/:id/done`, `/undone`, `done_at`), and **I'm on it** for whoever is
+  doing it (a claim), their pictures beside it. Adding one doesn't put you
+  on it. It counts as sorted once ticked.
+- **Bring** (a `need`): **Bring** (`BringControl`), with the pictures of
+  whoever is bringing it beside it. For one thing, one tap; once someone
+  is bringing it, the tap reads **Back up** for everyone else: a second,
+  in case it's needed (Tal, 2026-11-26). It is the same offer as bringing
+  (no new data): offers are in the order they were made, the first brings
+  it and the rest are backing them up (**Backing up ✓**), so if the first
+  takes theirs back the next one up is bringing it. For more than one,
+  Bring opens the how-many stepper (below).
+- **Pay** and **Book** (decisions.md, 2026-11-11; not added since
+  2026-11-26): To dos of their own kind
   (`items.task`: `todo`, `pay`, `book`), ticked and claimed the same way
   but saying so: "I'll pay it" and Paid, "I'll book it" and Booked. A Pay
   can have an amount in dollars, kept as the item's quantity with unit `$`
@@ -252,7 +264,7 @@ entry a kind with its own action:
   what there is to pay and how much of it is paid. Money still moves
   outside Kronk. Paying is one person settling a bill; chipping in towards
   something is still a Bring of "$400 for permits".
-- **Decide** (decisions.md, 2026-11-11): a To do (`task` `decide`) settled
+- **Decide** (decisions.md, 2026-11-11; not added since 2026-11-26): a To do (`task` `decide`) settled
   by a quick Kuestion asked in the Komponent (`items.question_id`), so it
   is in the Komponent's Kuestions too. Its choices go in the Choices box
   ("Sat, Sun", two to four), or none for Yes or No. Everyone in the
@@ -261,9 +273,12 @@ entry a kind with its own action:
   reads "Decided: Sun" for the choice most picked. Taking the entry off
   takes its Kuestion with it.
 
-Entries go in one line at a time under the list, with To do, Bring, Pay,
-Book or Decide picked from a dropdown beside the box (`QuickAdd`), each
-kind with its icon, which its entries show too. No pills: Tal, 2026-11-11,
+Entries go in one line at a time under the list, with Do or Bring picked
+from a dropdown beside the box (`QuickAdd`), each kind with its icon,
+which its entries show too. Beside it, **Tag** picks people in the
+projekt to tag in what's being added (Tal, 2026-11-26), the same as Tag
+someone… on an entry once it's there; it reads **Tag 2** with two picked,
+and empties once the entry is added. No pills: Tal, 2026-11-11,
 "i really really dont like the pill situation".
 
 **Changing an entry's kind** (Kommons "Checklist", 2026-11-18): whoever
@@ -277,7 +292,7 @@ asks a Yes or No Kuestion and starts undecided, and one that stops being
 a Decide takes its Kuestion with it. Something people are already
 bringing stays a Bring, so nobody's offer is left against a To do.
 
-**An entry's ⋯ menu** reads **Suggest someone…**, **Move to…** (when the
+**An entry's ⋯ menu** reads **Tag someone…**, **Move to…** (when the
 page has fractals, below) and **Delete**, in red, for whoever added it.
 
 **Taking an entry off** (Kommons "Checklist", 2026-11-22: "easily delete
@@ -286,16 +301,18 @@ checklist items if added by mistake"): whoever added an entry has
 Kuestion with it); once someone else is on it, bringing some or has
 picked a choice, it asks first.
 
-**Suggesting someone** (Kommons "Tagging people on a checklist item",
-2026-11-22: "If i know someone has a generator, i would suggest them"):
-anyone in the projekt picks **Suggest someone…** on a To do or something
-to Bring, then someone else in the projekt (`POST /items/:id/suggest`
-with `account_id`; picking them again takes it back, `unsuggest`). It's
-added after the entry, not while adding it. They're told (a Nudge,
-`freethedream.item.suggested`, linking to the entry), and the entry shows
-**Suggested** with their faces; to them it reads "You're suggested for
-this" with **Not for me** (`unsuggest` with no one given). It's a nudge,
-not a job: they take it on the usual way, On it or I'll bring it, which
+**Tagging someone** (Kommons "Tagging people on a checklist item",
+2026-11-22: "If i know someone has a generator, i would suggest them";
+called Suggest someone until Tal, 2026-11-26, and still a suggestion in
+the code): anyone in the projekt picks **Tag someone…** on a Do or
+something to Bring, then someone else in the projekt (`POST
+/items/:id/suggest` with `account_id`; picking them again takes it back,
+`unsuggest`), or tags them while adding it (Tag, above). They're told (a
+Nudge, `freethedream.item.suggested`, "tagged you in something on a
+checklist", linking to the entry), and the entry shows **Tagged** with
+their faces; to them it reads "You're tagged in this" with **Not for me**
+(`unsuggest` with no one given). It's a nudge, not a job: they take it on
+the usual way, On it or Bring, which
 ends the suggestion, and leaving the projekt ends it too. Only people in
 the projekt can be suggested, as only they can take it on.
 
@@ -316,13 +333,10 @@ have no headcount: "2 set-up crew" is just a title.
 
 **Bringing: one tap for one thing, a number for many** (Tal, 2026-10-15,
 refined 2026-10-17 to 19). A need for one thing (_Gas bottle_, _Pots_) is
-one tap: **I'll bring it**, and **Bringing ✓** takes it back; bringing two
-is extra and great, with no need to say so. A need with an amount ("2 gas
-bottles", "5 kg rice": the quick add line has a **How many** box beside
-it, Tal 2026-10-19, and so does each of a new gang's or fractal's needs
-boxes; _kg rice_ with 5 is 5 kg of rice; typing `2 gas bottles` straight
-in still works, and a filled box wins) asks **I'll
-bring some** and opens a small − 8 + stepper, so the row can say "12
+one tap: **Bring** (I'll bring it until 2026-11-26), and **Bringing ✓**
+takes it back; once someone is, it is **Back up** (The checklist, above). A
+need with an amount ("2 gas bottles", "5 kg rice") asks **Bring** (I'll
+bring some until 2026-11-26) and opens a small − 8 + stepper, so the row can say "12
 coming · Sam 8 · Jo 4". **More is welcome only where it is**: more is
 better at an event as a general idea, not a rule ("we don't need 20 gas
 bottles"), so whoever adds a need says. Once a line being typed has an
@@ -331,7 +345,18 @@ needs boxes); it puts the + after the number or takes it out, so typing
 `20+ plates` does the same. The item composer has a **More is welcome**
 box. Either sets `more_welcome`, and the amount shows as **20+**;
 otherwise it shows as typed. The thing counts as
-**sorted once that many are coming** (`Item#sorted?`, `covered >= quantity`). Sorted things sink to the bottom
+**sorted once that many are coming** (`Item#sorted?`, `covered >= quantity`).
+
+**One unless you say Many** (Kommons "Bringing multiples", Tal,
+2026-11-26). Adding a need, the amount is **One** by default: the quick add
+line has a small **Many** toggle that opens its **How many** box, and the
+item and Mycelium composers have **One** / **Many** pills, where Many opens
+the number (from 2) and the unit, and only a Many need asks More is welcome.
+A gang's or fractal's needs boxes keep their How many box (2026-10-19).
+_kg rice_ with 5 is 5 kg of rice; typing `2 gas bottles` straight in still
+works without Many, and a filled box wins. Money always has an amount (the
+How much box), so it has no One / Many. Editing a need with more than one,
+or a unit, opens on Many. Sorted things sink to the bottom
 of Thing Bringing, quieter, with a _Sorted_ tag; more is still welcome.
 `POST /items/:id/bring` takes `quantity` (0 takes it back). A comment on
 what you're bringing is for later.
@@ -351,31 +376,73 @@ getting involved, not for doing the work itself:
   Kalendar event (the place linked to its pin on the Kronk Map,
   `/hub/map?event=<slug>`). No creator, no people count, no "By" date, no
   sorted bar.
-- **What's yours** (a member, each only when there's something in it):
-  **New talk**, the gangs with talk from other people they haven't
-  looked at, with a count (opening a gang clears its count); and **On
-  you**, what they're actualising and what they're bringing.
-- **Komponents** first, as a row of cards that scrolls sideways, the next
-  card peeking in, with **+ Add a Komponent** last (Tal, 2026-11-08:
-  "swipable cards rather than grid view"; `GroupTiles row`). They are what a
-  projekt is made of, so their card is its own and larger than a space's
-  (Tal, 2026-11-09: "Komponents are the important part of a projekt, and
-  currently they look the same as kuestions"): the name large, its
-  description in brief (two lines), and how far along it is as a bar along
-  its foot. No counts of people or fractals on the card (Tal, 2026-11-10:
-  "would be better with the brief description of the komponent instead").
-  A Komponent is a gang in the code (Tal, 2026-10-30). **Nobody leads a Komponent**, so no owner
-  shows on a tile or a Komponent's page (the owner still exists in the
-  data, for who may edit it). The ones you have a hand in come first,
-  tagged with any new talk. Members get **+ Add a Komponent**.
-- **Spaces** (Tal, 2026-11-09: "i really like how the krew setup now
-  works"): a projekt's spaces work as a Krew's do. Last on the page,
-  after its sections (Tal, 2026-11-10, as a Krew's sit just above its
-  posts), under **Spaces**, a tile for each space it has, which scrolls to its
-  section, then what it's Konnected to, then **Konnect**. Something
-  Konnected with a picture of its own (a Place's map) is a section of its
-  own under that, headed with its space's name, on a Krew's page too
-  (`AttachmentSection cardsApart`). Konnect → a
+- **A dashboard, with a sidebar** (Tal, 2026-11-30, Kommons "Dashboard":
+  "We want the home page to show a dashboard of the various activity in a
+  project … The sidebar should mimic the sidebar of the korners"). The
+  projekt's page leads with its wheel and + Add a Komponent, and its
+  dashboard scrolls down from there (Tal, 2026-12-01: "make the komponents
+  wheel the landing page, then scrolling down from there shows the
+  dashboard"; for a day the wheel had a page of its own): the header (with its Krew as a
+  `PeopleRow` under the title), its threshold, the chat's **Recent
+  messages** (the last three, with Open the chat) under the wheel, Activity and its spaces'
+  sections. Up the left of the projekt's pages, on a phone too ("Same as
+  seen on wide-screen, up the side"), is its sidebar: the korner rail's
+  tiles (`.korner-sidebar__row`, icon only, named on hover;
+  `projekt_nav.tsx`), leading to **Dashboard** (the page's top; the old
+  `/p/:id/komponents` address goes there too), **Yours**
+  (`/p/:id/yours`: the dashboard below), **To do** (Still needed,
+  `/p/:id/needed`), **Krew** (its Krew's page) and **Chat**
+  (`/p/:id/chat`, members, when its chat is on). A Komponent's page has no
+  sidebar. Still to come, in stages: Money (a cost counter of the Pay items,
+  paid of total, and Receipts), then Contacts (the suppliers and venues it
+  deals with) and Logistics (a blank page its people make their own); a
+  done list beside To do is still to be designed. Yours led this page,
+  under the wheel, until then.
+- **The wheel** first (Tal, 2026-11-26: "an interactive wheel that shows
+  the center (Projekt) with all the Komponents coming out like spokes";
+  `wheel.tsx`): the projekt's name in an accent circle in the middle, and
+  each Komponent a circle at the end of a spoke, its name inside. Tapping
+  one opens its page. A spoke's ring fills in the accent as its checklist
+  is sorted (the same count as before: Brings covered and Dos finished),
+  a dot on it says there's talk you haven't seen there, and a done one is
+  quieter. The ones you have a hand in come first round the wheel, from
+  the top. Spokes shrink to fit as there are more. **+ Add a Komponent**
+  is under the wheel, for members. It replaced the row of Komponent cards
+  (2026-11-08 to 11-26), so a Komponent's description shows on its page,
+  not on the projekt's. A Komponent is a gang in the code (Tal,
+  2026-10-30). **Nobody leads a Komponent**, so no owner shows on a spoke
+  or a Komponent's page (the owner still exists in the data, for who may
+  edit it).
+- **Your dashboard** (a member), scrolling down from the wheel (Tal,
+  2026-11-26: "an overview of what they're signed up to, what they've
+  been tagged in, which komponents they're a part of, and any other
+  activity that involves them"; `Yours` in `overview.tsx`). Each part is
+  compact: its first four rows, the last fading, then **See all 5** opens
+  the rest in place (**Show less** folds it). A part with nothing in it
+  isn't there. In order: **Signed up to**, what they're bringing and the
+  Dos they're on; **Tagged in**, what they're tagged in and haven't taken
+  on, still unsorted (`mine.tagged`); **Your Komponents**, those they have
+  a hand in or joined, each with its progress and any new talk; **New
+  talk**, the places with talk from other people they haven't looked at
+  (opening one clears its count); **Around you**, what other people did in
+  the last fortnight in their Komponents or to things they added, are on,
+  are bringing or are tagged in (`mine.around`, Activity lines). It
+  replaced What's yours (New talk and On you).
+- **Spaces and Konnected** (Tal, 2026-11-09: "i really like how the krew
+  setup now works"): a projekt's spaces work as a Krew's do. Since
+  2026-11-26 they sit under the title, description and faces as small
+  squares with soft corners, each its space's icon (Tal: "The Konnected
+  elements … will sit under the title and description, as smaller soft
+  edged squares with the icon of the konnected space. We'll remove the
+  spaces section from the bottom of the page"; `AttachmentSection
+squares`, docs/design.md): a square for each space it has, which
+  scrolls to its section, then one for each thing it's Konnected to,
+  which opens it, then **+** (Konnect) and, for its owner, a pencil that
+  shows Diskonnect and Same as on each square. Each is named on hover and
+  to screen readers. Until then they were tiles under **Spaces** at the
+  foot of the page (2026-11-10). Something Konnected with a picture of its
+  own (a Place's map) also keeps a section of its own in the body, headed
+  with its space's name (`AttachmentSection cardsOnly`). Konnect → a
   space (the grid's `space` for a projekt: Kalendar, Albutts, Kronikles,
   Kuestions) turns it on (`POST /projects/:id/spaces`, owner only,
   `Project::SPACES`) and goes to its section; anything else is linked as
@@ -392,9 +459,11 @@ getting involved, not for doing the work itself:
   a Krew). Whoever can see the projekt answers them. A space of the
   projekt's own, turned on from Konnect (it used to follow its Krew's), on
   the projekt's own page only, not on its Komponents (Tal, 2026-11-08).
-- No lists of work, Krew row or joining on a projekt's own page (Tal,
-  2026-10-30): it is part of its Krew, whose page has its people, and a
-  clearer view of what needs work is still to be designed. The lists'
+- No lists of work or joining on a projekt's own page (Tal,
+  2026-10-30): it is part of its Krew, and a clearer view of what needs
+  work is still to be designed. (No Krew row either until the dashboard,
+  2026-11-30, put its people under the title; its lists are in the
+  sidebar.) The lists'
   own pages (`/p/:id/needed`, `/bring`, `/actualise`, `/offers`) stay.
   Done, Hand over and Remove are off the page too. A Komponent or a
   fractal can still be removed, by whoever made it, from the Ж menu beside
@@ -418,6 +487,15 @@ getting involved, not for doing the work itself:
   into one (10 minutes). A fractal is heard about through its Komponent
   (`freethedream_gang_members`, `Freethedream::GangNudges`,
   `POST /projects/:id/join_gang` and `leave_gang`).
+  **Invite** (Tal, 2026-11-28, Kommons "Invite people") sits beside Join:
+  anyone in the projekt picks someone else in it who hasn't joined, and
+  they get a Nudge, "X asked you into a Komponent"
+  (`freethedream.gang.invited`), that opens the Komponent's page. They
+  join themselves, or don't; nobody is put in. Someone outside the Krew
+  is invited to the Krew first (`gang_invite.tsx`, `can.invite_gang`,
+  `gang_member_ids` on the shape, `POST /projects/:id/invite_gang` with
+  `account_ids`, up to 40; anyone not in the projekt or already in the
+  Komponent is skipped).
 - **Events** (Tal, 2026-10-30, as Getting together; since 2026-11-09 the
   same section as a Krew's, so the same thing has one name and one look):
   the Kalendar events made for the projekt or any Komponent or fractal
@@ -482,7 +560,12 @@ the place the work is done:
   overlapping, then "+7" for the rest (`PeopleRow`, a kit primitive; Tal,
   2026-11-10: "a rough idea of which people, and how many"), whoever is on
   the most first. Each picture opens that person.
-- **Fractals** under its checklist, on this same page (Kommons "Fractals",
+- **Its wheel** first (Tal, 2026-11-26): the Komponent in the middle and
+  its elements as spokes, drawn as the projekt's is; tapping one scrolls
+  down to its section on this page (`fractalSectionId`). No wheel until it
+  has an element.
+- **Elements** (fractals in the code, and in this doc; called elements on
+  screen since Tal, 2026-11-26) under its checklist, on this same page (Kommons "Fractals",
   2026-11-22: "Fractals are not new pages, they're just displayed
   checklists lists on this same page. Compartmentalised sections of the
   overall task that can be assigned to team members"). Each is a panel
@@ -493,7 +576,7 @@ the place the work is done:
   picking someone assigned takes them off; `Freethedream::Assignment`,
   `POST /projects/:id/assign` and `/unassign` with `account_id`).
   Whoever made a fractal removes it from the bin on its panel, asked
-  first. Members get **+ Add a fractal** last.
+  first. Members get **+ Add an element** last.
 - **Moving an entry between checklists** (Kommons "drag and drop/move
   checklist items", 2026-11-22: "be able to move the check list items into
   fractals"): once a Komponent has fractals, anyone in the projekt can move

@@ -86,13 +86,13 @@ RSpec.describe 'Projekts', :js, :streaming do
       expect(page).to have_field(placeholder: 'Sound, Design, Paperwork', with: 'Kitchen')
       click_on 'Add'
     end
-    expect(page).to have_css('.freethedream-group', text: 'Kitchen')
+    expect(page).to have_css('.freethedream-wheel__spoke', text: 'Kitchen')
   end
 
   # Kommons, 2026-11-10 (Projekts and Krew work): a Komponent's page is its
-  # checklist. A To do is ticked off and anyone can say they're on it;
-  # something to Bring is "I'll bring it".
-  it "ticks off a To do on a Komponent's checklist", :aggregate_failures do
+  # checklist. A Do is marked finished and anyone can say they're on it;
+  # something to Bring is Bring (Tal, 2026-11-26: just Do and Bring).
+  it "finishes a Do on a Komponent's checklist", :aggregate_failures do
     visit_kitchen
     expect(page).to have_text('Nothing on it yet')
     within('.freethedream-checklist__add') do
@@ -109,14 +109,20 @@ RSpec.describe 'Projekts', :js, :streaming do
     expect(Freethedream::Item.find_by(title: 'Email the council')).to be_done
   end
 
-  it "pays for something on a Komponent's checklist", :aggregate_failures do
+  it 'offers only Do and Bring to add' do
     visit_kitchen
-    within('.freethedream-checklist__add') do
-      find('.freethedream-checklist__pick').click
-      page.document.find('.privacy-dropdown__option', text: 'Pay').click
-      fill_in placeholder: 'Add something to pay for', with: '$200 hall deposit'
-      send_keys :enter
-    end
+    within('.freethedream-checklist__add') { find('.freethedream-checklist__pick', text: 'Do').click }
+    expect(page.document.all('.privacy-dropdown__option').map(&:text)).to eq %w(Do Bring)
+  end
+
+  # Pay, Book and Decide aren't added any more (Tal, 2026-11-26); one added
+  # before keeps working.
+  it "pays for something added before as a Pay on a Komponent's checklist", :aggregate_failures do
+    visit_kitchen
+    kitchen = Freethedream::Project.find_by(title: 'Kitchen')
+    deposit = Freethedream::Item.create!(kind: 'job', task: 'pay', title: 'hall deposit', quantity: 200, unit: '$', category: 'money', owner: bob.account, root_id: kitchen.top_id)
+    deposit.placements.create!(project: kitchen)
+    visit current_path
 
     within('.freethedream-checklist__entry', text: 'hall deposit') do
       expect(page).to have_css('.freethedream-checklist__kind', text: 'Pay')
@@ -137,15 +143,15 @@ RSpec.describe 'Projekts', :js, :streaming do
     end
 
     within('.freethedream-checklist__entry', text: 'Hall deposit') do
-      find('.freethedream-checklist__kind--change', text: 'To do').click
+      find('.freethedream-checklist__kind--change', text: 'Do').click
     end
-    page.document.find('.privacy-dropdown__option', text: 'Pay').click
+    page.document.find('.privacy-dropdown__option', text: 'Bring').click
 
     within('.freethedream-checklist__entry', text: 'Hall deposit') do
-      expect(page).to have_css('.freethedream-checklist__kind', text: 'Pay')
-      expect(page).to have_button('I’ll pay it')
+      expect(page).to have_css('.freethedream-checklist__kind', text: 'Bring')
+      expect(page).to have_css('button[aria-pressed]', text: 'Bring')
     end
-    expect(Freethedream::Item.find_by(title: 'Hall deposit').task).to eq 'pay'
+    expect(Freethedream::Item.find_by(title: 'Hall deposit')).to be_need_kind
   end
 
   # Kommons "Checklist" (2026-11-22): take off an entry added by mistake.
@@ -183,9 +189,10 @@ RSpec.describe 'Projekts', :js, :streaming do
     expect(Freethedream::Item.where(title: 'Gas bottles')).to be_empty
   end
 
-  # Kommons "Tagging people on a checklist item" (2026-11-22): suggest
-  # someone from the entry's ⋯ menu; they see it, and can say not for me.
-  it 'suggests someone for an entry from its ⋯ menu', :aggregate_failures do
+  # Kommons "Tagging people on a checklist item" (2026-11-22): tag someone
+  # from the entry's ⋯ menu (Suggest until Tal, 2026-11-26); they see it,
+  # and can say not for me.
+  it 'tags someone in an entry from its ⋯ menu', :aggregate_failures do
     visit_kitchen
     sam = Fabricate(:account, username: 'sam', display_name: 'Sam')
     Freethedream::Membership.create!(project: Freethedream::Project.find_by(title: 'Mini Doof'), account: sam, state: :member)
@@ -198,15 +205,39 @@ RSpec.describe 'Projekts', :js, :streaming do
     within('.freethedream-checklist__entry', text: 'Generator') do
       click_on 'More for Generator'
     end
-    page.document.find('.privacy-dropdown__option', text: 'Suggest someone…').click
+    page.document.find('.privacy-dropdown__option', text: 'Tag someone…').click
     page.document.find('.privacy-dropdown__option', text: 'Sam').click
 
     within('.freethedream-checklist__entry', text: 'Generator') do
-      expect(page).to have_text('Suggested')
+      expect(page).to have_text('Tagged')
       expect(page).to have_css(".people-row a[href='/@sam']")
     end
     item = Freethedream::Item.find_by(title: 'Generator')
     expect(item.suggestions.pluck(:account_id)).to eq [sam.id]
+  end
+
+  # Tal, 2026-11-26: "On creating a checklist item, there's an option to tag
+  # someone in it".
+  it 'tags someone while adding an entry', :aggregate_failures do
+    visit_kitchen
+    sam = Fabricate(:account, username: 'sam', display_name: 'Sam')
+    Freethedream::Membership.create!(project: Freethedream::Project.find_by(title: 'Mini Doof'), account: sam, state: :member)
+    visit current_path
+    within('.freethedream-checklist__add') { click_on 'Tag someone in what you’re adding' }
+    page.document.find('.privacy-dropdown__option', text: 'Sam').click
+    within('.freethedream-checklist__add') do
+      click_on 'Tag someone in what you’re adding'
+      expect(page).to have_button('Tag someone in what you’re adding', text: 'Tag 1')
+      fill_in placeholder: 'Add something to do', with: 'Generator'
+      send_keys :enter
+    end
+
+    within('.freethedream-checklist__entry', text: 'Generator') do
+      expect(page).to have_text('Tagged')
+      expect(page).to have_css(".people-row a[href='/@sam']")
+    end
+    expect(Freethedream::Item.find_by(title: 'Generator').suggestions.pluck(:account_id)).to eq [sam.id]
+    within('.freethedream-checklist__add') { expect(page).to have_button('Tag someone in what you’re adding', text: 'Tag') }
   end
 
   # Kommons "Fractals" (2026-11-22): a Komponent's fractals are checklists
@@ -229,7 +260,8 @@ RSpec.describe 'Projekts', :js, :streaming do
     within('.freethedream-fractal', text: 'Cooking') do
       expect(page).to have_css(".people-row a[href='/@#{bob.account.username}']")
     end
-    expect(page).to have_no_css('.freethedream-group', text: 'Cooking')
+    # Its spoke on the Komponent's wheel scrolls here; it isn't a page.
+    within('.freethedream-wheel') { expect(page).to have_button('Cooking') }
     expect(Freethedream::Item.find_by(title: 'Spice run').projects.map(&:title)).to eq ['Cooking']
     expect(Freethedream::Assignment.sole).to have_attributes(account: bob.account)
   end
@@ -264,26 +296,6 @@ RSpec.describe 'Projekts', :js, :streaming do
     JS
     expect(page).to have_no_css('.freethedream-fractal .freethedream-checklist__entry', text: 'Spice run')
     expect(Freethedream::Item.find_by(title: 'Spice run').projects).to eq [kitchen]
-  end
-
-  it "decides something on a Komponent's checklist", :aggregate_failures do
-    visit_kitchen
-    within('.freethedream-checklist__add') do
-      find('.freethedream-checklist__pick').click
-      page.document.find('.privacy-dropdown__option', text: 'Decide').click
-      fill_in placeholder: 'Choices, or none for yes or no', with: 'Sat, Sun'
-      fill_in placeholder: 'Add something to decide', with: 'Which day?'
-      send_keys :enter
-    end
-
-    within('.freethedream-checklist__entry', text: 'Which day?') do
-      expect(page).to have_css('.freethedream-checklist__kind', text: 'Decide')
-      click_on 'Sun'
-      expect(page).to have_css("button[aria-pressed='true']", text: /Sun\s*1/)
-      check
-    end
-    expect(page).to have_css('.freethedream-checklist__state', text: 'Decided: Sun')
-    expect(Freethedream::Item.find_by(title: 'Which day?')).to have_attributes(task: 'decide', done?: true)
   end
 
   # Tal, 2026-11-11: a Komponent's event is just scheduling a call, in its
@@ -322,9 +334,50 @@ RSpec.describe 'Projekts', :js, :streaming do
 
     within('.freethedream-checklist__entry', text: 'gas bottle') do
       expect(page).to have_css('.freethedream-checklist__kind', text: 'Bring')
-      click_on 'I’ll bring it'
+      find('button[aria-pressed]', text: 'Bring').click
+      expect(page).to have_css('button[aria-pressed=true]', text: 'Bringing')
     end
     expect(page).to have_css('.freethedream-checklist__entry--done', text: 'gas bottle')
+  end
+
+  # Kommons "Bringing multiples" (2026-11-26): a need is One unless you say
+  # Many, which asks how many.
+  it 'asks how many only once Many is picked', :aggregate_failures do
+    visit_kitchen
+    within('.freethedream-checklist__add') do
+      find('.freethedream-checklist__pick').click
+    end
+    page.document.find('.privacy-dropdown__option', text: 'Bring').click
+    within('.freethedream-checklist__add') do
+      expect(page).to have_no_field(placeholder: 'How many')
+      click_on 'Many'
+      fill_in placeholder: 'How many', with: '6'
+      fill_in placeholder: "Add what's needed", with: 'chairs'
+      send_keys :enter
+    end
+
+    expect(page).to have_css('.freethedream-checklist__entry', text: 'chairs')
+    expect(Freethedream::Item.find_by(title: 'chairs')).to have_attributes(quantity: 6)
+  end
+
+  # Tal, 2026-11-26: once someone is bringing the one that's needed, Bring
+  # becomes Back up, a second in case it's needed.
+  it 'backs up someone bringing the one thing needed', :aggregate_failures do
+    visit_kitchen
+    kitchen = Freethedream::Project.find_by(title: 'Kitchen')
+    sam = Fabricate(:account, username: 'sam', display_name: 'Sam')
+    Freethedream::Membership.create!(project: kitchen.top, account: sam, state: :member)
+    gas = Freethedream::Item.create!(kind: 'need', title: 'Gas bottle', quantity: 1, category: 'things', owner: sam, root_id: kitchen.top_id)
+    gas.placements.create!(project: kitchen)
+    Freethedream::Item.create!(kind: 'offer', need: gas, title: 'Gas bottle', quantity: 1, category: 'things', owner: sam, root_id: kitchen.top_id).placements.create!(project: kitchen)
+    visit current_path
+
+    within('.freethedream-checklist__entry', text: 'Gas bottle') do
+      expect(page).to have_css(".people-row a[href='/@sam']")
+      find('button[aria-pressed]', text: 'Back up').click
+      expect(page).to have_css('button[aria-pressed=true]', text: 'Backing up')
+    end
+    expect(gas.offers.order(:id).pluck(:owner_id)).to eq [sam.id, bob.account.id]
   end
 
   # docs/spaces/freethedream.md, The Krew: the space badge goes to the Krew
@@ -374,7 +427,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     end
 
     expect(page).to have_no_css('.compose-shell')
-    within('.freethedream-groups') { click_link 'Kitchen' }
+    within('.freethedream-wheel') { click_link 'Kitchen' }
     expect(page).to have_css('.korner-detail__title', text: 'Kitchen')
     find('.kronk-menu__trigger').click
     find('.kronk-menu__moon[title="Remove"]').click
@@ -384,10 +437,11 @@ RSpec.describe 'Projekts', :js, :streaming do
     expect(Freethedream::Project.where(title: 'Kitchen')).to be_empty
   end
 
-  # Kommons, 2026-11-08 (Komponent Cards, Join Button, Sections, Make an
-  # event): Komponents are a row of cards, whoever makes one is in it, its
-  # page has no lists, and its Events have a + for the whole projekt.
-  it 'shows Komponents as a row, puts their maker in them, and keeps the page plain' do
+  # Kommons, 2026-11-08 (Join Button, Sections, Make an event): whoever
+  # makes a Komponent is in it, its page has no lists, and its Events have a
+  # + for the whole projekt. Komponents are spokes on the projekt's wheel
+  # (Tal, 2026-11-26), on top of its page.
+  it 'shows Komponents on the wheel, puts their maker in them, and keeps the page plain' do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, spaces: ['kalendar'])
     krew = doof.reload.krew
@@ -401,9 +455,9 @@ RSpec.describe 'Projekts', :js, :streaming do
       fill_in placeholder: 'Sound, Design, Paperwork', with: 'Kitchen'
       click_on 'Add'
     end
-    expect(page).to have_css('.freethedream-groups--row .freethedream-group', text: 'Kitchen')
+    expect(page).to have_css('.freethedream-wheel .freethedream-wheel__spoke', text: 'Kitchen')
 
-    within('.freethedream-groups') { click_link 'Kitchen' }
+    within('.freethedream-wheel') { click_link 'Kitchen' }
     expect(page).to have_css('.korner-detail__title', text: 'Kitchen')
     expect(page).to have_css('.freethedream-join-gang', text: 'Joined')
     ['Thing Bringing', 'Actualise', 'On offer', 'Depends on'].each do |heading|
@@ -411,25 +465,23 @@ RSpec.describe 'Projekts', :js, :streaming do
     end
   end
 
-  # Kommons, 2026-11-10 (Projekts and Krew work): a Komponent's card says
-  # what it is, not how many, and its page shows who's in it as a row of
-  # pictures under its description.
-  it "shows a Komponent's description on its card and its people as a row", :aggregate_failures do
+  # Kommons, 2026-11-10 (Projekts and Krew work): a Komponent's page shows
+  # who's in it as a row of pictures under its description.
+  it "shows a Komponent's people as a row", :aggregate_failures do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
     krew = doof.reload.krew
     Freethedream::Project.create!(title: 'Sound', description: 'Speakers, a desk and the long cable run', parent: doof, owner: bob.account)
 
     visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
-    expect(page).to have_css('.freethedream-group', text: 'Speakers, a desk and the long cable run')
-    expect(page).to have_no_css('.freethedream-group', text: /person|people|fractal/)
+    expect(page).to have_css('.freethedream-wheel__spoke', text: 'Sound')
 
     click_on '+ Add a Komponent'
     within('.compose-shell') do
       fill_in placeholder: 'Sound, Design, Paperwork', with: 'Kitchen'
       click_on 'Add'
     end
-    within('.freethedream-groups') { click_link 'Kitchen' }
+    within('.freethedream-wheel') { click_link 'Kitchen' }
 
     expect(page).to have_css('.korner-detail__title', text: 'Kitchen')
     expect(page).to have_css(".people-row a[href='/@#{bob.account.username}']")
@@ -447,7 +499,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
     expect(page).to have_css('.home-kuestions__card--ask')
 
-    within('.freethedream-groups') { click_link 'Kitchen' }
+    within('.freethedream-wheel') { click_link 'Kitchen' }
     expect(page).to have_css('.korner-detail__title', text: 'Kitchen')
     expect(page).to have_no_css('.home-kuestions')
   end
@@ -469,8 +521,9 @@ RSpec.describe 'Projekts', :js, :streaming do
   end
 
   # docs/spaces/freethedream.md, A projekt's spaces (Tal, 2026-11-09): its
-  # spaces work as a Krew's do.
-  it 'turns a space on from Konnect, with a tile and a section', :aggregate_failures do
+  # spaces work as a Krew's do. Their squares are under its title (Tal,
+  # 2026-11-26), and the foot of the page has no Spaces any more.
+  it 'turns a space on from Konnect, with a square and a section', :aggregate_failures do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
     krew = doof.reload.krew
@@ -478,7 +531,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
     expect(page).to have_css('.korner-detail__title', text: 'Mini Doof')
     expect(page).to have_no_css('.space-shelf')
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
     within('.attachment-picker') { click_on 'Kronikles' }
 
     expect(page).to have_no_css('.attachment-picker')
@@ -486,8 +539,28 @@ RSpec.describe 'Projekts', :js, :streaming do
       expect(page).to have_css('h3', text: /kronikles/i)
       expect(page).to have_button('New')
     end
-    within('.attachment-section') { expect(page).to have_button('Kronikles') }
+    within('.konnected-squares') { expect(page).to have_button('Kronikles') }
     expect(doof.reload.spaces).to eq ['kronikles']
+    expect(page).to have_no_css('.attachment-section')
+  end
+
+  # Tal, 2026-11-26: what a page is Konnected to is a row of small squares
+  # under its title; the pencil shows Diskonnect on each.
+  it 'shows what a projekt is Konnected to as squares under its title', :aggregate_failures do
+    ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
+    doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
+    krew = doof.reload.krew
+    piece = ArtPiece.create!(owner: bob.account, title: 'Blue study')
+    KornerAttachment.create!(source_slug: 'art', source_id: piece.id, target_slug: 'freethedream', target_id: doof.id,
+                             kind: 'link', created_by_account: bob.account)
+
+    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    within('.konnected-squares') do
+      expect(page).to have_css("a.konnected-square[title*='Blue study']")
+      expect(page).to have_no_css('.space-tile__remove')
+      click_on 'Change what’s Konnected'
+      expect(page).to have_css(".space-tile__remove[title*='Diskonnect']")
+    end
   end
 
   it "arranges a projekt's sections from Edit" do
@@ -540,15 +613,15 @@ RSpec.describe 'Projekts', :js, :streaming do
 
   # docs/spaces/freethedream.md, Chat (Tal, 2026-11-09): Talk becomes the
   # projekt's own Nudges chat, turned on in Edit as a Krew's is in Settings.
-  it 'turns its chat on from Edit and chats on the page', :aggregate_failures do
+  # It is a page of the sidebar (2026-11-30).
+  it 'turns its chat on from Edit and chats on its page', :aggregate_failures do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
     krew = doof.reload.krew
 
     visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
     expect(page).to have_css('.korner-detail__title', text: 'Mini Doof')
-    expect(page).to have_no_css('.krew-detail__chat')
-    expect(page).to have_no_field(placeholder: 'Start a thread')
+    expect(page).to have_no_css('.projekt-frame__nav a[aria-label="Chat"]')
     find('.kronk-menu__trigger').click
     click_on 'Edit'
     within('.compose-shell') do
@@ -556,13 +629,88 @@ RSpec.describe 'Projekts', :js, :streaming do
       click_on 'Save'
     end
 
+    within('.konnected-squares') { expect(page).to have_button('Chat') }
+    find('.projekt-frame__nav a[aria-label="Chat"]').click
     within('.krew-detail__chat') do
       find('.nudges-composer textarea').fill_in(with: 'Who has the urn?')
       click_button(class: 'nudges-composer__send')
       expect(page).to have_text('Who has the urn?')
     end
-    within('.attachment-section') { expect(page).to have_button('Chat') }
     expect(Nudges::Conversation.find_by(kind: 'projekt', freethedream_project: doof).messages.last.body).to eq 'Who has the urn?'
+  end
+
+  # Kommons "Dashboard" (Tal, 2026-11-30): the dashboard shows the chat's
+  # latest messages.
+  it "shows the chat's latest messages on the dashboard" do
+    ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
+    doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, spaces: ['nudges'])
+
+    visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}/chat"
+    within('.krew-detail__chat') do
+      find('.nudges-composer textarea').fill_in(with: 'Who has the urn?')
+      click_button(class: 'nudges-composer__send')
+      expect(page).to have_text('Who has the urn?')
+    end
+    find('.projekt-frame__nav a[aria-label="Dashboard"]').click
+    within('.projekt-messages') { expect(page).to have_text('Who has the urn?') }
+  end
+
+  # Tal, 2026-11-26: the projekt's wheel, then your dashboard: what you're
+  # signed up to, tagged in and part of, and what happened around you,
+  # each compact with See all. Since 2026-11-30 Yours is a page of the
+  # projekt's sidebar; the wheel stays on top of the projekt's page.
+  it 'shows the wheel on top and what is yours on its sidebar page', :aggregate_failures do
+    visit_kitchen
+    doof = seed_dashboard(Freethedream::Project.find_by(title: 'Kitchen'))
+
+    visit "/hub/krew/#{doof.krew.slug}/p/#{doof.slug}"
+    expect(page).to have_css('.projekt-frame__nav')
+    within('.freethedream-wheel') { expect(page).to have_link('Kitchen') }
+    find('.projekt-frame__nav a[aria-label="Yours"]').click
+    within('.freethedream-dashboard') do
+      within('.freethedream-section', text: /Signed up to/i) { expect(page).to have_text('Set out chairs') }
+      within('.freethedream-section', text: /Your Komponents/i) { expect(page).to have_link('Kitchen') }
+      within('.freethedream-section', text: /Around you/i) { expect(page).to have_text('Set out chairs') }
+      within('.freethedream-section', text: /Tagged in/i) do
+        expect(page).to have_css('.freethedream-rows > li', count: 4)
+        click_on 'See all 5'
+        expect(page).to have_css('.freethedream-rows > li', count: 5)
+        expect(page).to have_button('Show less')
+      end
+    end
+  end
+
+  # Tal, 2026-11-26: a Komponent's wheel has its elements as spokes, and
+  # tapping one goes down to its section on the same page.
+  it "scrolls to an element from the Komponent's wheel", :aggregate_failures do
+    visit_kitchen
+    kitchen = Freethedream::Project.find_by(title: 'Kitchen')
+    cooking = Freethedream::Project.create!(title: 'Cooking', parent: kitchen, owner: bob.account)
+    visit current_path
+
+    path = current_path
+    within('.freethedream-wheel') { click_on 'Cooking' }
+    expect(page).to have_current_path(path)
+    expect(page).to have_css("#fractal-#{cooking.id}", text: 'Cooking')
+    expect(page).to have_button('+ Add an element')
+  end
+
+  # Sam asks bob to set out chairs, which bob is on, and tags bob in five
+  # pots to bring.
+  def seed_dashboard(kitchen)
+    doof = kitchen.top
+    sam = Fabricate(:account, username: 'sam', display_name: 'Sam')
+    Freethedream::Membership.create!(project: doof, account: sam, state: :member)
+    chairs = Freethedream::Item.create!(kind: 'job', title: 'Set out chairs', owner: sam, root_id: doof.id)
+    chairs.placements.create!(project: kitchen)
+    chairs.claims.create!(account: bob.account)
+    5.times do |n|
+      thing = Freethedream::Item.create!(kind: 'need', title: "Pot #{n + 1}", quantity: 1, category: 'things', owner: sam, root_id: doof.id)
+      thing.placements.create!(project: kitchen)
+      thing.suggestions.create!(account: bob.account, suggested_by: sam)
+    end
+    Freethedream::Activity.log!(project: kitchen, account: sam, verb: 'need_added', item: chairs, title: 'Set out chairs')
+    doof
   end
 
   def visit_kitchen

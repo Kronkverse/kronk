@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Map — Mates lens (native MapLibre GL). Fills the Stage content area like
 // the korner iframe; the canvas is absolutely positioned so MapLibre has a
 // concrete size, with the controls panel overlaid at the bottom.
@@ -114,7 +116,7 @@
     border: 0;
     color: var(--text-primary);
     font: inherit;
-    font-size: 14px;
+    font-size: var(--type-base);
 
     &::placeholder {
       color: var(--text-secondary);
@@ -160,7 +162,7 @@
 
   &__meta {
     padding: 4px 6px;
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
 
     &--error {
@@ -188,7 +190,7 @@
     color: var(--text-primary);
     text-align: start;
     font: inherit;
-    font-size: 13px;
+    font-size: var(--type-sm);
     line-height: 1.35;
     cursor: pointer;
 
@@ -214,7 +216,7 @@
     border-radius: var(--radius-small);
     color: var(--text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--type-sm);
 
     &::placeholder {
       color: var(--text-secondary);
@@ -236,7 +238,7 @@
 
   &__attribution {
     padding: 2px 6px 0;
-    font-size: 11px;
+    font-size: var(--type-xs);
     color: var(--text-secondary);
     opacity: 0.75;
   }
@@ -323,7 +325,7 @@
   &__label {
     width: 100%;
     max-width: 100%;
-    font-size: 10px;
+    font-size: var(--type-xs);
     text-align: center;
     color: var(--text-secondary);
     white-space: nowrap;
@@ -567,8 +569,8 @@
   background: var(--kronk-purple-bright);
   color: var(--semantic-text-on-accent);
   font-family: var(--font-display);
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: var(--weight-regular);
+  font-size: var(--type-base);
   line-height: 1;
   cursor: pointer;
   box-shadow:
@@ -628,7 +630,7 @@
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: var(--type-md);
     line-height: 1.25;
   }
 
@@ -662,7 +664,7 @@
   &__card-line {
     margin: 6px 0 0;
     color: var(--text-secondary);
-    font-size: 13px;
+    font-size: var(--type-sm);
     line-height: 1.4;
   }
 
@@ -674,8 +676,8 @@
   &__people-title {
     margin: 0 0 4px;
     color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
   }
 
   &__people-list {
@@ -726,7 +728,7 @@
     border: 1px solid var(--border-default);
     border-radius: var(--radius-round);
     color: var(--text-primary);
-    font-size: 12px;
+    font-size: var(--type-sm);
     line-height: 1.3;
   }
 
@@ -773,7 +775,7 @@
     background: none;
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
 
     &:focus-visible {
       border-color: var(--accent);
@@ -788,7 +790,7 @@
     background: none;
     color: var(--accent-text);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     &:disabled {
@@ -807,7 +809,7 @@
   &__card-note {
     margin: 10px 0 0;
     color: var(--text-muted);
-    font-size: 11px;
+    font-size: var(--type-xs);
     line-height: 1.4;
   }
 
@@ -815,8 +817,8 @@
   &__name {
     color: var(--text-on-accent);
     font-family: var(--font-body);
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
     letter-spacing: 0.02em;
     white-space: nowrap;
     text-shadow:
@@ -966,18 +968,18 @@
 
   &__item-title {
     font-family: var(--font-display);
-    font-size: 14px;
+    font-size: var(--type-base);
   }
 
   &__item-hint {
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--type-sm);
   }
 
   &__note {
     margin: 4px 10px;
     color: var(--text-secondary);
-    font-size: 12px;
+    font-size: var(--type-sm);
   }
 
   &__share {
@@ -987,7 +989,7 @@
     margin-top: 4px;
     padding: 8px 10px 4px;
     border-top: 1px solid var(--border-default);
-    font-size: 12px;
+    font-size: var(--type-sm);
   }
 
   &__share-text {
@@ -1002,7 +1004,7 @@
     border-radius: var(--radius-round);
     background: transparent;
     color: var(--text-primary);
-    font-size: 12px;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     &:hover,
@@ -1072,8 +1074,8 @@
   background: var(--kronk-purple-accent);
   color: var(--semantic-text-on-accent);
   font-family: var(--font-display);
-  font-size: 10px;
-  font-weight: 700;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-regular);
   line-height: 18px;
   text-align: center;
   box-shadow: 0 0 0 2px var(--surface-elevated);
@@ -1126,7 +1128,7 @@
 
   &__empty {
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: var(--type-base);
     text-align: center;
     padding: 24px 0;
   }
@@ -1155,13 +1157,13 @@
 .trek-detail__when {
   display: block;
   margin-top: -6px;
-  font-size: 13px;
+  font-size: var(--type-sm);
   color: var(--text-muted);
 }
 
 .status-trek-card__when {
   display: block;
-  font-size: 12px;
+  font-size: var(--type-sm);
   color: var(--text-muted);
 }
 
@@ -1183,7 +1185,7 @@
 
   &__title {
     margin: 0;
-    font-size: 20px;
+    font-size: var(--type-lg);
     color: var(--text-primary);
   }
 
@@ -1202,7 +1204,7 @@
 
   &__noroute {
     color: var(--text-secondary);
-    font-size: 14px;
+    font-size: var(--type-base);
     font-style: italic;
   }
 
@@ -1219,23 +1221,23 @@
     }
 
     dt {
-      font-size: 12px;
+      font-size: var(--type-sm);
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.06em;
       color: var(--text-secondary);
     }
 
     dd {
       margin: 0;
-      font-size: 18px;
-      font-weight: 600;
+      font-size: var(--type-md);
+      font-weight: var(--weight-strong);
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
   }
 
   &__privacy {
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     padding: 10px 12px;
     border-radius: var(--radius-medium);
@@ -1252,7 +1254,7 @@
 
   &__shared {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
@@ -1263,7 +1265,7 @@
     margin-inline-end: auto;
 
     span {
-      font-size: 13px;
+      font-size: var(--type-sm);
       color: var(--text-secondary);
     }
 
@@ -1274,7 +1276,7 @@
       border: 1px solid var(--border-default);
       background: var(--surface-background-color, rgb(0 0 0 / 20%));
       color: var(--text-primary);
-      font-size: 14px;
+      font-size: var(--type-base);
     }
   }
 }
@@ -1307,7 +1309,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    font-size: 14px;
+    font-size: var(--type-base);
     color: var(--text-primary);
     cursor: pointer;
 
@@ -1319,12 +1321,12 @@
   }
 
   &__file-cta {
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   &__parsed {
     margin: 0;
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-primary);
 
     button {
@@ -1544,8 +1546,8 @@
 
   &__display {
     font-family: var(--font-display);
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
     color: var(--text-primary);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1554,7 +1556,7 @@
 
   &__handle {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--type-xs);
     color: var(--text-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1563,7 +1565,7 @@
 
   &__since {
     margin-top: 10px;
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     line-height: 1.4;
   }
@@ -1573,7 +1575,7 @@
   // pin is at, so it's small + muted.
   &__place {
     margin-top: 2px;
-    font-size: 11px;
+    font-size: var(--type-xs);
     color: var(--text-muted);
     line-height: 1.4;
     overflow: hidden;
@@ -1595,7 +1597,7 @@
     background: none;
     color: var(--kronk-purple-bright);
     font: inherit;
-    font-size: 12px;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     .icon {
@@ -1625,7 +1627,7 @@
     border-radius: var(--radius-medium);
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 13px;
+    font-size: var(--type-sm);
     line-height: 1.4;
     text-align: start;
   }
@@ -1692,7 +1694,7 @@
     border-radius: var(--radius-medium);
     color: var(--text-primary);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--type-sm);
 
     &::placeholder {
       color: var(--text-secondary);
@@ -1719,8 +1721,8 @@
     padding: 6px 12px;
     border-radius: var(--radius-medium);
     font-family: var(--font-display);
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-regular);
     cursor: pointer;
     border: 0;
     transition:
@@ -1766,7 +1768,7 @@
   }
 
   &__note-error {
-    font-size: 11px;
+    font-size: var(--type-xs);
     color: var(--semantic-warning-red);
   }
 
@@ -1780,7 +1782,7 @@
     background: none;
     color: var(--kronk-purple-bright);
     font: inherit;
-    font-size: 13px;
+    font-size: var(--type-sm);
     text-align: start;
     cursor: pointer;
 
@@ -1811,8 +1813,8 @@
     );
     color: var(--kronk-purple-bright);
     font-family: var(--font-display);
-    font-size: 13px;
-    font-weight: 500;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-regular);
     text-decoration: none;
     transition:
       background var(--dur-fast) var(--ease-out),
@@ -1874,7 +1876,7 @@
   .check-box {
     padding: 6px 2px;
     color: var(--text-primary);
-    font-size: 14px;
+    font-size: var(--type-base);
     cursor: pointer;
   }
 }
@@ -1885,9 +1887,9 @@
   margin-block-end: 4px;
   padding: 0;
   color: var(--text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
@@ -1954,8 +1956,8 @@
     border: 1.5px solid var(--accent);
     border-radius: var(--radius-round);
     color: var(--text-primary);
-    font-size: 0.65rem;
-    font-weight: 700;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
     line-height: 1.1;
   }
 
@@ -2078,17 +2080,17 @@
   }
 
   &__date-month {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--kronk-purple-bright);
     line-height: 1;
   }
 
   &__date-day {
-    font-size: 18px;
-    font-weight: 700;
+    font-size: var(--type-md);
+    font-weight: var(--weight-strong);
     color: var(--text-primary);
     line-height: 1.2;
   }
@@ -2102,13 +2104,16 @@
     padding-inline-end: 1.75rem;
   }
 
+  // An event's name on a card is the serif; the card is a fixed width and
+  // the name one line, so it's --type-base, not the name size (at --type-md
+  // "Mayhem New Years" lost its last letters).
   &__title {
     display: flex;
     align-items: center;
     gap: 5px;
     font-family: var(--font-display);
-    font-size: 15px;
-    font-weight: 500;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
     color: var(--text-primary);
     line-height: 1.2;
     overflow: hidden;
@@ -2124,13 +2129,13 @@
   }
 
   &__meta {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     font-variant-numeric: tabular-nums;
   }
 
   &__location {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: color-mix(
       in oklab,
       var(--kronk-purple-bright) 65%,
@@ -2186,7 +2191,7 @@
       align-items: center;
       gap: 5px;
       color: var(--text-primary);
-      font-size: 13px;
+      font-size: var(--type-sm);
 
       a {
         color: inherit;
@@ -2246,7 +2251,7 @@
 // adds the address and what's Konnected.
 .map-place-card {
   &__address {
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
@@ -2255,7 +2260,7 @@
     flex-direction: column;
     gap: 0.25rem;
     margin-block-start: 0.5rem;
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
 
     ul {
       display: flex;
@@ -2281,10 +2286,8 @@
   }
 
   &__label {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    @include kronk-label;
+
     color: var(--text-muted);
   }
 
@@ -2362,21 +2365,21 @@
   }
 
   &__live {
-    font-size: 0.6875rem;
-    font-weight: 600;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--accent-text);
   }
 
   &__line {
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
   &__anthemos {
     margin-block-start: 0.5rem;
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     color: var(--text-primary);
     text-decoration: none;
 
@@ -2394,7 +2397,7 @@
   margin-top: 4px;
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--type-sm);
   line-height: 1.4;
 
   a {
@@ -2423,7 +2426,7 @@
   background: color-mix(in srgb, var(--surface-elevated) 92%, transparent);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-sm);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2459,14 +2462,14 @@
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: var(--type-base);
     line-height: 1.4;
   }
 
   &__error {
     margin: 6px 0 0;
     color: var(--warning-red);
-    font-size: 12px;
+    font-size: var(--type-sm);
   }
 
   &__actions {
@@ -2483,7 +2486,7 @@
     background: none;
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
     cursor: pointer;
 
     &:hover,
@@ -2520,11 +2523,11 @@
   border-radius: var(--radius-medium, 12px);
   background: var(--surface-elevated);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--type-sm);
 
   a {
     color: var(--text-primary);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   &__close {

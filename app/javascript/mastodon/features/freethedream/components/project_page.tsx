@@ -27,10 +27,9 @@ import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { PeopleRow } from 'mastodon/components/people_row';
 import { useSpaceBack } from 'mastodon/components/space_back';
 import { SpaceShelf } from 'mastodon/components/space_shelf';
-import { KrewChat } from 'mastodon/features/krew/krew_chat';
 import {
   arrangeSections,
-  JumpTile,
+  JumpSquare,
   scrollToSection,
 } from 'mastodon/features/krew/krew_detail';
 import { KuddleFrame } from 'mastodon/features/live/kuddle_frame';
@@ -41,11 +40,11 @@ import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 import { act } from './act';
 import { Checklist } from './checklist';
 import { eventMapHref, eventWhen, ProjectEvents } from './event_card';
-import { Fractals } from './fractals';
-import { GroupTiles } from './groups';
-import { Yours } from './overview';
+import { Fractals, fractalSectionId } from './fractals';
+import { GangInvite } from './gang_invite';
 import { ProjectComposer } from './project_composer';
 import { ProjectSchedules } from './project_schedules';
+import { ProjektFrame, RecentMessages } from './projekt_nav';
 import {
   itemPath,
   Loading,
@@ -56,16 +55,25 @@ import {
 } from './shared';
 import { ThresholdMeter } from './threshold_meter';
 import { Updates } from './updates';
+import { Wheel } from './wheel';
+import type { Spoke } from './wheel';
 
 // A projekt, a Komponent (a gang in the code) or a fractal, on one page.
-// A projekt's page is what's yours, its Komponents and a live Activity,
-// with its event and talk beside them. It is part of its Krew, so it has
-// no Krew row, no joining and no lists of work of its own, and Done, Hand
-// over and Remove are off the page (Tal, 2026-10-30).
+// A projekt's page leads with its wheel (Tal, 2026-11-26): the projekt in
+// the middle with its Komponents as spokes, each opening its page. Its
+// dashboard is under it (Kommons "Dashboard", Tal, 2026-11-30; the wheel
+// back on top, 2026-12-01): what's going on across the whole projekt, its
+// people, the chat's latest messages and its Activity, with its sidebar
+// beside it leading to its other pages (projekt_nav.tsx): what's yours,
+// its lists and its chat. No joining, and Done, Hand over and Remove are
+// off the page (Tal, 2026-10-30).
+//
+// A Komponent's page leads with its wheel too: its elements (fractals in
+// the code) as spokes, each scrolling down to its section.
 //
 // A gang's page is its overview at a lower level (Tal, 2026-10-15): who's
-// in it first, then its fractals (Kitchen → Cooking, Cleaning, Storage,
-// Logistics) as a row of cards, Getting together, Activity and Talk.
+// in it first, then its checklist and its elements (Kitchen → Cooking,
+// Cleaning, Storage, Logistics), Getting together, Activity and Talk.
 // Kuestions are the projekt's, not a Komponent's (Tal, 2026-11-08). Thing Bringing, Actualise, On offer and Depends on are off the
 // page, to come back as they're needed, and so is the "needs met" count
 // (Tal, 2026-11-08). A fractal's page is the same without fractals of its
@@ -78,7 +86,6 @@ import { Updates } from './updates';
 const spaceSectionId = (slug: FtdSpace) => `projekt-space-${slug}`;
 
 const messages = defineMessages({
-  spaces: { id: 'freethedream.spaces', defaultMessage: 'Spaces' },
   events: { id: 'freethedream.events.title', defaultMessage: 'Events' },
   albums: { id: 'freethedream.albums.title', defaultMessage: 'Albums' },
   kronikles: {
@@ -119,16 +126,15 @@ const messages = defineMessages({
     id: 'freethedream.gang.joined_hint',
     defaultMessage: 'You hear when people talk or add things here.',
   },
-  groups: { id: 'freethedream.gangs', defaultMessage: 'Komponents' },
   kuestions: { id: 'freethedream.kuestions', defaultMessage: 'Kuestions' },
   chat: { id: 'krew.detail.tile.chat', defaultMessage: 'Chat' },
+  addFractal: {
+    id: 'freethedream.add_fractal',
+    defaultMessage: '+ Add an element',
+  },
   addGroup: {
     id: 'freethedream.coalesce_gang',
     defaultMessage: '+ Add a Komponent',
-  },
-  addFractal: {
-    id: 'freethedream.add_fractal',
-    defaultMessage: '+ Add a fractal',
   },
   upForGrabs: {
     id: 'freethedream.up_for_grabs',
@@ -276,6 +282,9 @@ const ProjectView: React.FC<{
         : null,
   );
   const canAddInside = project.level !== 'fractal' && project.can.add;
+  const pickElement = useCallback((spoke: Spoke) => {
+    scrollToSection(fractalSectionId(spoke.id));
+  }, []);
 
   // Konnect → a space turns it on and goes to its section, New and Add
   // existing first.
@@ -341,7 +350,43 @@ const ProjectView: React.FC<{
       cancelled = true;
     };
   }, [chatOn, project.id]);
-  const handleChatRead = useCallback(() => undefined, []);
+
+  // What it's Konnected to, as small squares under its title (Tal,
+  // 2026-11-26: "under the title and description, as smaller soft edged
+  // squares with the icon of the konnected space"): a square for each space
+  // it has, scrolling to its section, then what it's Konnected to, then
+  // Konnect. It replaced the Spaces tiles at the foot of the page. Its
+  // spaces' records show in their sections, a Kuddle as a call frame, and a
+  // projekt lives in its Krew.
+  const konnectedSlugs = ['huddle', 'albutts', 'kronikles', ...spaces];
+  const konnectedExclude = [
+    ...project.events.map((e) => ({ slug: 'kalendar', id: e.id })),
+    ...(project.top && project.krew
+      ? [{ slug: 'krew', id: project.krew.id }]
+      : []),
+  ];
+  const konnected = (
+    <AttachmentSection
+      korner='freethedream'
+      recordId={project.id}
+      canManage={project.can.edit}
+      leading={spaces.map((slug) => (
+        <JumpSquare
+          key={slug}
+          slug={slug}
+          target={spaceSectionId(slug)}
+          label={spaceLabel(slug)}
+        />
+      ))}
+      excludeSlugs={konnectedSlugs}
+      exclude={konnectedExclude}
+      onTurnOnSpace={isMember ? turnOnSpace : undefined}
+      turnOnSlugs={
+        project.top && project.can.edit ? [...FTD_SPACES, 'huddle'] : ['huddle']
+      }
+      squares
+    />
+  );
 
   const goRoot = useCallback(() => {
     history.push(projectPath(project.root));
@@ -383,6 +428,7 @@ const ProjectView: React.FC<{
           )}
           onClick={handleGang}
         />
+        <GangInvite project={project} />
         <span className='freethedream__quiet'>
           {intl.formatMessage(
             project.in_gang ? messages.joinedGangHint : messages.joinGangHint,
@@ -416,7 +462,7 @@ const ProjectView: React.FC<{
     />
   );
 
-  return (
+  const page = (
     <KornerDetail
       className='freethedream-detail freethedream-detail--wide'
       hero={
@@ -436,25 +482,53 @@ const ProjectView: React.FC<{
         )
       }
       meta={
-        project.top ? (
-          meta
-        ) : (
-          <>
-            {meta}
-            {/* Who's in it, at a glance (Tal, 2026-11-10). */}
-            <PeopleRow people={project.crew.map((row) => row.account)} />
-          </>
-        )
+        <>
+          {meta}
+          {/* Who's in it, at a glance (Tal, 2026-11-10); a projekt's
+              Krew on its dashboard (2026-11-30). */}
+          <PeopleRow
+            people={
+              project.top
+                ? project.members
+                : project.crew.map((row) => row.account)
+            }
+            total={project.top ? project.members_count : undefined}
+          />
+        </>
       }
+      konnected={konnected}
       actions={gangBar}
     >
       <>
-        {/* Its threshold, under the cover band: what it needs before it
-            begins (Tomas's proposal "Threshold Meter", 2026-11-17). */}
+        {/* The wheel first (Tal, 2026-11-26): a projekt's Komponents,
+            the ones you have a hand in first, or a Komponent's elements.
+            A projekt's dashboard scrolls down from it (2026-12-01). */}
+        {project.top && groups.length > 0 && (
+          <Wheel title={project.title} spokes={groups} />
+        )}
+        {project.top && canAddInside && (
+          <div className='freethedream-wheel-add'>
+            <button
+              type='button'
+              className='freethedream__button freethedream__button--quiet'
+              onClick={openSection}
+            >
+              {intl.formatMessage(messages.addGroup)}
+            </button>
+          </div>
+        )}
+        {project.level === 'gang' && project.fractals.length > 0 && (
+          <Wheel
+            title={project.title}
+            spokes={project.fractals}
+            onPick={pickElement}
+          />
+        )}
+        {/* Its threshold: what it needs before it begins (Tomas's
+            proposal "Threshold Meter", 2026-11-17). */}
         {project.top && project.threshold && (
           <ThresholdMeter threshold={project.threshold} />
         )}
-        {project.top && <Yours project={project} />}
         {project.source_idea && (
           <div className='freethedream-intro'>
             <p className='freethedream__quiet'>
@@ -482,9 +556,9 @@ const ProjectView: React.FC<{
             bringing (Tal, 2026-11-10). */}
         {!project.top && <Checklist project={project} onChange={refresh} />}
 
-        {/* A Komponent's fractals under its checklist, each a checklist
+        {/* A Komponent's elements under its checklist, each a checklist
             of its own on this page, not a page of its own (Kommons
-            "Fractals", 2026-11-22). */}
+            "Fractals", 2026-11-22; elements since 2026-11-26). */}
         {project.level === 'gang' && (
           <Fractals
             project={project}
@@ -492,19 +566,6 @@ const ProjectView: React.FC<{
             addLabel={intl.formatMessage(messages.addFractal)}
             onAdd={canAddInside ? openSection : undefined}
           />
-        )}
-
-        {/* Its Komponents first, the main thing on a projekt's page (Tal,
-            2026-11-09). */}
-        {project.top && (project.sections.length > 0 || canAddInside) && (
-          <Section title={intl.formatMessage(messages.groups)}>
-            <GroupTiles
-              row
-              sections={groups}
-              addLabel={intl.formatMessage(messages.addGroup)}
-              onAdd={canAddInside ? openSection : undefined}
-            />
-          </Section>
         )}
 
         {/* One column, as a Krew's page is (Tal, 2026-11-09): Talk was
@@ -582,7 +643,8 @@ const ProjectView: React.FC<{
                 'nudges',
                 chat && (
                   <div key='nudges' id={spaceSectionId('nudges')}>
-                    <KrewChat conversationId={chat} onRead={handleChatRead} />
+                    {/* Its latest messages; the chat is its own page. */}
+                    <RecentMessages conversationId={chat} project={project} />
                   </div>
                 ),
               ],
@@ -596,42 +658,15 @@ const ProjectView: React.FC<{
                 />,
               ],
             ])}
-            {/* Its Konnect tiles, last, as a Krew's sit just above its posts
-                (Tal, 2026-11-10): a tile for each space, scrolling to its
-                section, then what it's Konnected to, then Konnect. */}
+            {/* A Konnected record with something to show (a Place's map)
+                keeps a section of its own (Tal, 2026-11-09); its square is
+                under the title with the rest. */}
             <AttachmentSection
               korner='freethedream'
               recordId={project.id}
-              canManage={project.can.edit}
-              heading={
-                spaces.length > 0 ? (
-                  <FormattedMessage {...messages.spaces} />
-                ) : undefined
-              }
-              leading={spaces.map((slug) => (
-                <JumpTile
-                  key={slug}
-                  slug={slug}
-                  target={spaceSectionId(slug)}
-                  label={spaceLabel(slug)}
-                />
-              ))}
-              // Its spaces' records show in their sections, a Kuddle as a call
-              // frame, and a projekt lives in its Krew.
-              excludeSlugs={['huddle', 'albutts', 'kronikles', ...spaces]}
-              exclude={[
-                ...project.events.map((e) => ({ slug: 'kalendar', id: e.id })),
-                ...(project.top && project.krew
-                  ? [{ slug: 'krew', id: project.krew.id }]
-                  : []),
-              ]}
-              onTurnOnSpace={isMember ? turnOnSpace : undefined}
-              turnOnSlugs={
-                project.top && project.can.edit
-                  ? [...FTD_SPACES, 'huddle']
-                  : ['huddle']
-              }
-              cardsApart
+              excludeSlugs={konnectedSlugs}
+              exclude={konnectedExclude}
+              cardsOnly
             />
             {actions}
           </div>
@@ -665,5 +700,13 @@ const ProjectView: React.FC<{
         />
       )}
     </KornerDetail>
+  );
+
+  return project.top ? (
+    <ProjektFrame project={project} here='dashboard'>
+      {page}
+    </ProjektFrame>
+  ) : (
+    page
   );
 };

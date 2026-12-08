@@ -11,6 +11,7 @@ module Freethedream
   module GangNudges
     TALKED = 'freethedream.gang.talked'
     UPDATED = 'freethedream.gang.updated'
+    INVITED = 'freethedream.gang.invited'
 
     module_function
 
@@ -29,6 +30,19 @@ module Freethedream
       GangMember.where(project_id: gang.id, account_id: members).where.not(account_id: actor_id).pluck(:account_id).each do |recipient|
         Kronk::KornerEvents.publish(event, actor_account_id: actor_id, recipient_account_id: recipient, project_id: gang.id)
       end
+    end
+
+    # Someone in the projekt asked these people into a Komponent (Kommons
+    # "Invite people", 2026-11-28). Each is told and joins themselves, or
+    # doesn't: only people in the projekt and not in it yet.
+    def invite(gang, actor_id, account_ids)
+      eligible = Membership.member.where(project_id: gang.top_id, account_id: account_ids).where.not(account_id: actor_id)
+                           .where.not(account_id: GangMember.where(project_id: gang.id).select(:account_id))
+                           .pluck(:account_id)
+      eligible.each do |recipient|
+        Kronk::KornerEvents.publish(INVITED, actor_account_id: actor_id, recipient_account_id: recipient, project_id: gang.id)
+      end
+      eligible
     end
 
     def comment_made(comment)

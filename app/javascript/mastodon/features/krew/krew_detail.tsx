@@ -37,6 +37,7 @@ import { Avatar } from 'mastodon/components/avatar';
 import { Icon } from 'mastodon/components/icon';
 import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { PeopleRow } from 'mastodon/components/people_row';
+import { PersonList } from 'mastodon/components/person_row';
 import { useComeBackHere } from 'mastodon/components/space_back';
 import { SpaceShelf } from 'mastodon/components/space_shelf';
 import { Stage } from 'mastodon/components/stage';
@@ -178,22 +179,6 @@ const initial = (name: string): string => {
   return first.length === 0 ? 'K' : first.toUpperCase();
 };
 
-// Someone in the Krew, in the People list.
-const PersonRow: React.FC<{ account: ApiAccountJSON }> = ({ account }) => {
-  const model = createAccountFromServerJSON(account);
-  return (
-    <li className='krew-detail__person'>
-      <Link to={`/@${account.acct}`} className='krew-detail__request-who'>
-        <Avatar account={model} size={36} />
-        <span className='krew-detail__request-name'>
-          {model.display_name || account.username}
-        </span>
-        <span className='krew-detail__request-acct'>@{account.acct}</span>
-      </Link>
-    </li>
-  );
-};
-
 // The faces under the Krew's name: a few of the people in it as the
 // standard PeopleRow, how many, and for members how many are asking to
 // join. Tapping them opens People below the grid (decisions.md,
@@ -297,6 +282,31 @@ export const JumpTile: React.FC<{
       <button type='button' className='space-tile' onClick={handle}>
         <KrewSpaceIcon slug={slug} className='space-tile__glyph' />
         <span className='space-tile__name'>{label}</span>
+      </button>
+    </li>
+  );
+};
+
+// The same, as a small square under a page's title, beside what it's
+// Konnected to (`<AttachmentSection squares>`; Tal, 2026-11-26).
+export const JumpSquare: React.FC<{
+  slug: string;
+  target: string;
+  label: string;
+}> = ({ slug, target, label }) => {
+  const handle = useCallback(() => {
+    scrollToSection(target);
+  }, [target]);
+  return (
+    <li>
+      <button
+        type='button'
+        className='konnected-square'
+        onClick={handle}
+        aria-label={label}
+        title={label}
+      >
+        <KrewSpaceIcon slug={slug} className='konnected-square__icon' />
       </button>
     </li>
   );
@@ -1025,11 +1035,7 @@ export const KrewDetail = () => {
                     )}
                   </div>
                 )}
-                <ul className='krew-detail__requests'>
-                  {members.map((account) => (
-                    <PersonRow key={account.id} account={account} />
-                  ))}
-                </ul>
+                <PersonList people={members} />
               </section>
             )}
 

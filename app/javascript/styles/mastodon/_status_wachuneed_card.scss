@@ -8,14 +8,14 @@
   }
 
   &__price {
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     color: color-mix(in srgb, var(--accent) 55%, $primary-text-color 45%);
   }
 
   &__location,
   &__subcategory {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: $dark-text-color;
   }
 

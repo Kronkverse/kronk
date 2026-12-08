@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Space tiles — a korner's icon over its name, in a small grid: the Krew
 // page's Spaces, and what a record is Konnected to on every detail page
 // (`<KonnectedSection>`, components/attachment_section.tsx). Lifted from
@@ -14,12 +16,9 @@
   gap: 0.4rem;
   margin: 1.85rem 0 0.5rem;
   color: var(--kronk-purple-bright);
-  font-family: var(--font-display);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  @include kronk-label;
+
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 // A row's heading that names its korner (KornerRowTitle, space_shelf.tsx):
@@ -46,8 +45,8 @@
     margin-inline-start: 0.2rem;
     color: var(--text-muted);
     font-family: var(--font-body);
-    font-size: 0.75rem;
-    font-weight: 400;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-regular);
     letter-spacing: normal;
     text-transform: none;
   }
@@ -176,7 +175,7 @@
   display: -webkit-box;
   max-inline-size: 100%;
   overflow: hidden;
-  font-size: 0.78rem;
+  font-size: var(--type-sm);
   line-height: 1.15;
   overflow-wrap: anywhere;
   -webkit-line-clamp: 2;
@@ -190,7 +189,7 @@
   margin-block-start: -0.3rem;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: var(--type-xs);
   line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -203,8 +202,8 @@
   gap: 0.2rem;
   margin-block-start: -0.35rem;
   color: var(--kronk-purple-bright);
-  font-size: 0.68rem;
-  font-weight: 600;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
   line-height: 1.15;
 
   .icon {
@@ -415,13 +414,13 @@
   }
 
   &__day {
-    font-size: 1.75rem;
+    font-size: var(--type-xl);
   }
 
   &__month {
     margin-block-start: 0.2rem;
-    font-size: 0.75rem;
-    letter-spacing: 0.08em;
+    font-size: var(--type-sm);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 
@@ -441,7 +440,7 @@
     min-inline-size: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: var(--type-base);
     line-height: 1.25;
 
     > span {
@@ -460,7 +459,7 @@
 
   &__line {
     overflow: hidden;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     line-height: 1.35;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -480,13 +479,104 @@
 .space-tile__kind,
 .konnected-card__kind {
   color: var(--text-secondary);
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0.06em;
   line-height: 1.2;
   text-transform: uppercase;
 }
 
 .space-tile__kind {
   margin-block-start: -0.35rem;
+}
+
+// What a page is Konnected to, under its title as a row of small squares
+// with soft corners, each its space's icon (`<AttachmentSection squares>`,
+// Tal 2026-11-26), centred as the faces row is. Editing puts the × and Same
+// as on a square's corners, as on a tile.
+.konnected-squares {
+  margin-block: 0.75rem 0.25rem;
+
+  &__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  &__item {
+    position: relative;
+
+    .space-tile__follow,
+    .space-tile__remove {
+      inset-block-start: -0.5rem;
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+      background: var(--surface-elevated);
+      box-shadow: 0 0 0 1px var(--border-default);
+    }
+
+    .space-tile__follow {
+      inset-inline-start: -0.5rem;
+    }
+
+    .space-tile__remove {
+      inset-inline-end: -0.5rem;
+    }
+  }
+
+  .attachment-section__note {
+    text-align: center;
+  }
+}
+
+.konnected-square {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-medium);
+  background: var(--surface-elevated);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--kronk-purple-accent);
+    color: var(--text-primary);
+  }
+
+  &__icon {
+    inline-size: 1.35rem;
+    block-size: 1.35rem;
+  }
+
+  // The one this page's audience follows.
+  &--leads {
+    border-color: var(--kronk-purple-accent);
+  }
+
+  &--action {
+    border-style: dashed;
+    background: transparent;
+
+    &[aria-pressed='true'] {
+      border-style: solid;
+      border-color: var(--kronk-purple-accent);
+      color: var(--text-primary);
+    }
+  }
+
+  &--static {
+    cursor: default;
+  }
 }

@@ -15,6 +15,7 @@
   gap: 0.15em;
   color: var(--kronk-purple-accent);
   font-family: var(--font-display);
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: the wordmark
   font-weight: 700;
   letter-spacing: 0.03em;
   text-decoration: none;
@@ -32,6 +33,7 @@
 // (SPA) and `_kronk_static_chrome.html.haml` (Rails-served pages).
 .kronk-wordmark--chrome {
   padding: 0.3rem 0.4rem;
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: the wordmark
   font-size: 1.5rem;
   transition:
     transform var(--dur-fast) var(--ease-out),
@@ -61,6 +63,7 @@
   justify-content: center;
   margin: 0 auto 1rem;
   padding: 0;
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: the wordmark
   font-size: clamp(2.75rem, 8vw, 4rem);
   line-height: 1;
 

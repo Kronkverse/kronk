@@ -145,7 +145,8 @@ export interface ApiStatusJSON {
     | 'answer'
     | 'proposal'
     | 'album_photo'
-    | 'moment';
+    | 'moment'
+    | 'daily_kuestion';
   // Set on a post that only backs something a space owns (a Moment, an
   // album photo, a Kuestions answer): the page to see it on instead.
   kronk_page?: string | null;

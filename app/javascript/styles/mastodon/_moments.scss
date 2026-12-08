@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Moments — /hub/moments korner + Home top strip + deep-link viewer
 // at /hub/moments/:id. See docs/spaces/moments.md. Attach flows +
 // expiry reaper + notifications still to come.
@@ -31,8 +33,8 @@
   &--error {
     background: rgb(0 0 0 / 88%);
     color: var(--text-primary);
-    font-family: var(--font-mono);
-    font-size: 12px;
+    font-family: var(--font-body);
+    font-size: var(--type-sm);
   }
 }
 
@@ -49,8 +51,8 @@
   border: 1px solid var(--border-subtle);
   background: transparent;
   color: var(--text-primary);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
   cursor: pointer;
 }
 
@@ -144,7 +146,7 @@
 
 .moments-viewer__display-name {
   font-family: var(--font-display);
-  font-size: 14px;
+  font-size: var(--type-base);
   color: var(--semantic-text-on-accent);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -153,7 +155,7 @@
 
 .moments-viewer__ago {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--type-xs);
   color: rgb(255 255 255 / 78%);
   letter-spacing: 0.03em;
 }
@@ -168,8 +170,8 @@
   border: 1px solid rgb(255 255 255 / 35%);
   background: rgb(255 255 255 / 12%);
   color: var(--semantic-text-on-accent);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -196,10 +198,8 @@
 }
 
 .moments-viewer__visibility-panel-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  @include kronk-label;
+
   color: rgb(255 255 255 / 70%);
 }
 
@@ -393,7 +393,7 @@
   padding: 6px 4px 2px;
   color: var(--semantic-text-on-accent);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-sm);
   line-height: 1.5;
 }
 
@@ -413,7 +413,7 @@
   background: var(--surface-primary);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-sm);
   line-height: 1.5;
 
   &:focus {
@@ -435,8 +435,8 @@
   border: 0;
   border-radius: var(--radius-medium);
   font-family: inherit;
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: var(--weight-strong);
+  font-size: var(--type-sm);
   cursor: pointer;
 
   &:disabled {
@@ -471,8 +471,8 @@
   border: 1px solid rgb(255 255 255 / 22%);
   background: rgb(255 255 255 / 8%);
   color: var(--semantic-text-on-accent);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
   cursor: pointer;
   transition:
     background 0.14s,
@@ -539,7 +539,7 @@
 .moments-viewer__views-title,
 .moments-viewer__views-note {
   margin: 0 0 8px;
-  font-size: 12px;
+  font-size: var(--type-sm);
   opacity: 0.8;
 }
 
@@ -580,13 +580,13 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: var(--type-sm);
 }
 
 .moments-viewer__views-when {
   flex: 0 0 auto;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--type-xs);
   opacity: 0.7;
 }
 
@@ -715,8 +715,8 @@
   border-radius: 50%;
   background: var(--accent);
   color: var(--text-on-accent);
-  font-family: var(--font-mono);
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: var(--type-base);
   line-height: 1;
   display: grid;
   place-items: center;
@@ -753,8 +753,8 @@
 }
 
 .moments-strip__ring-label {
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
   color: var(--text-secondary);
   letter-spacing: 0.04em;
   max-width: 68px;
@@ -778,7 +778,7 @@
   text-align: center;
   color: var(--text-muted);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-base);
   line-height: 1.55;
 }
 
@@ -874,8 +874,8 @@
 
 .moments__tile-author-name {
   font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -898,7 +898,7 @@
 
 .moments__tile-caption {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-sm);
   color: var(--text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -908,7 +908,7 @@
 .moments__tile-expiry,
 .moments__tile-froths {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--type-xs);
   color: var(--text-muted);
 }
 
@@ -927,13 +927,13 @@
   gap: 10px;
   margin: 0 0 12px;
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: var(--type-md);
   color: var(--text-primary);
 }
 
 .moments__section-sub {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -958,10 +958,8 @@
 }
 
 .moments-composer__label {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  @include kronk-label;
+
   color: var(--text-muted);
 }
 
@@ -980,7 +978,7 @@
   background: var(--surface-elevated);
   color: var(--text-primary);
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-sm);
 }
 
 // Ghost "Change" affordance next to the picked-file summary — lets
@@ -994,7 +992,7 @@
   border: 1px solid var(--border-subtle);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 12px;
+  font-size: var(--type-sm);
   cursor: pointer;
   flex-shrink: 0;
 
@@ -1053,8 +1051,8 @@
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
   cursor: pointer;
 
   &:hover {
@@ -1107,7 +1105,7 @@
   border-radius: var(--radius-round);
   padding: 5px 14px;
   font: inherit;
-  font-size: 12px;
+  font-size: var(--type-sm);
   cursor: pointer;
 
   &:hover {
@@ -1153,8 +1151,8 @@
 }
 
 .moments-composer__hero-voice-label {
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--type-sm);
   color: var(--text-secondary);
 }
 
@@ -1166,8 +1164,8 @@
   background: rgb(0 0 0 / 45%);
   color: var(--semantic-text-on-accent);
   border-radius: var(--radius-round);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
   padding: 3px 9px;
 }
 
@@ -1220,8 +1218,8 @@
   border-radius: var(--radius-round);
   background: var(--kronk-purple-bright);
   color: var(--semantic-text-on-accent);
-  font-size: 10px;
-  font-weight: 600;
+  font-size: var(--type-xs);
+  font-weight: var(--weight-strong);
   line-height: 16px;
   text-align: center;
   pointer-events: none;
@@ -1304,8 +1302,8 @@
   padding: 0 11px 0 9px;
   display: inline-flex;
   align-items: center;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
 }
 
 .moments-composer__filter {
@@ -1334,12 +1332,12 @@
 
 .moments-composer__filter-name {
   font-family: var(--font-display);
-  font-size: 1.35rem;
+  font-size: var(--type-lg);
   line-height: 1.1;
 }
 
 .moments-composer__filter-line {
-  font-size: 13px;
+  font-size: var(--type-sm);
   opacity: 0.85;
 }
 
@@ -1388,8 +1386,8 @@
   background: var(--accent);
   color: var(--text-on-accent);
   font: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--type-sm);
+  font-weight: var(--weight-strong);
   cursor: pointer;
 }
 
@@ -1443,9 +1441,9 @@
   border-radius: var(--radius-round);
   background: color-mix(in oklab, var(--surface-primary) 75%, transparent);
   color: var(--text-primary);
-  font-size: 0.6rem;
+  font-size: var(--type-xs);
   line-height: 1.4;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   pointer-events: none;
 }
@@ -1560,7 +1558,7 @@
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
-  font-size: 11px;
+  font-size: var(--type-xs);
   cursor: pointer;
 
   .icon {
@@ -1607,7 +1605,7 @@
   display: inline-block;
   padding: 0.15em 0.4em;
   line-height: 1.15;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   text-align: center;
   white-space: pre-wrap;
   overflow-wrap: break-word;
@@ -1703,8 +1701,8 @@
   border-radius: var(--radius-medium);
   background: var(--surface-elevated);
   color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: 10px;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1713,6 +1711,7 @@
 }
 
 .moments-composer__preview-video-badge {
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes a glyph (the video badge)
   font-size: 18px;
   color: var(--accent-text);
 }
@@ -1757,8 +1756,8 @@
   padding: 0 14px;
   border-radius: var(--radius-round);
   border: 0;
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--type-sm);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1788,9 +1787,9 @@
 .moments-text-editor__title {
   flex: 1;
   text-align: center;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: rgb(255 255 255 / 60%);
 }
@@ -1878,7 +1877,7 @@
   border: 1px dashed rgb(255 255 255 / 55%);
   border-radius: 0.25em;
   color: inherit;
-  font-weight: 600;
+  font-weight: var(--weight-strong);
   line-height: 1.15;
   text-align: center;
   resize: none;
@@ -1899,8 +1898,8 @@
   border: 1px solid rgb(255 255 255 / 30%);
   background: rgb(255 255 255 / 8%);
   color: var(--semantic-text-on-accent);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--type-sm);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   display: inline-flex;
@@ -1937,8 +1936,8 @@
   border: 0;
   background: var(--accent);
   color: var(--text-on-accent);
-  font-family: var(--font-mono);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--type-sm);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1959,8 +1958,8 @@
   border: 1px solid rgb(255 255 255 / 25%);
   background: transparent;
   color: rgb(255 255 255 / 80%);
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
@@ -1998,8 +1997,8 @@
   background: transparent;
   color: var(--semantic-text-on-accent);
   cursor: pointer;
-  font-size: 16px;
-  font-weight: 700;
+  font-size: var(--type-base);
+  font-weight: var(--weight-strong);
 
   &--display {
     font-family: var(--font-display);
@@ -2027,7 +2026,7 @@
   background: transparent;
   color: var(--semantic-text-on-accent);
   cursor: pointer;
-  font-weight: 700;
+  font-weight: var(--weight-strong);
 
   &--none {
     background: transparent;
@@ -2072,9 +2071,9 @@
   border: 1px solid rgb(255 255 255 / 30%);
   background: transparent;
   color: rgb(255 255 255 / 85%);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.05em;
+  font-family: var(--font-body);
+  font-size: var(--type-xs);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   cursor: pointer;
 }
@@ -2130,8 +2129,8 @@
 .moments-tag-panel__title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 500;
+  font-size: var(--type-base);
+  font-weight: var(--weight-regular);
 }
 
 .moments-tag-panel__close {
@@ -2164,7 +2163,7 @@
   border: 1px solid var(--border-default);
   background: var(--surface-sunken);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  font-size: var(--type-base);
 
   &:focus {
     outline: none;
@@ -2204,13 +2203,13 @@
 }
 
 .moments-tag-panel__suggestion-name {
-  font-size: 0.9rem;
-  font-weight: 500;
+  font-size: var(--type-base);
+  font-weight: var(--weight-regular);
 }
 
 .moments-tag-panel__suggestion-acct {
   margin-left: auto;
-  font-size: 0.8rem;
+  font-size: var(--type-sm);
   color: var(--text-muted);
 }
 
@@ -2231,7 +2230,7 @@
   border-radius: var(--radius-round);
   background: color-mix(in oklab, var(--kronk-purple-accent) 18%, transparent);
   color: var(--text-primary);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
 }
 
 .moments-tag-panel__chip-remove {
@@ -2260,7 +2259,7 @@
 .moments-tag-panel__empty {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
 }
 
 .moments-tag-panel__footer {
@@ -2276,6 +2275,6 @@
 .moments-viewer__tagged {
   margin-top: 4px;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--type-sm);
   line-height: 1.4;
 }

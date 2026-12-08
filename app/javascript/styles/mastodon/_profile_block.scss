@@ -69,11 +69,11 @@
 
   &__name {
     font-family: var(--font-display);
-    font-size: 22px;
+    font-size: var(--type-lg);
     line-height: 1.15;
     color: var(--text-primary);
     margin: 0;
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
 
   &__handle {
@@ -81,7 +81,7 @@
     align-items: center;
     gap: var(--sp-1, 4px);
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
     margin-top: 2px;
   }
@@ -120,7 +120,7 @@
     inset-inline-end: var(--sp-2, 8px);
     padding: 4px 10px;
     border-radius: var(--radius-round, 999px);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   &__avatar-edit {
@@ -149,6 +149,7 @@
     // Kept on touch screens too (kronk/_form.scss, No zoom on focus).
     --field-font-size: 22px;
 
+    // stylelint-disable-next-line declaration-property-value-allowed-list -- type: a field sets its own size via --field-font-size
     font-size: var(--field-font-size);
     line-height: 1.15;
     color: var(--text-primary);
@@ -165,7 +166,7 @@
 
   &__save {
     margin: var(--sp-2, 8px) var(--sp-4, 16px) 0;
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
@@ -184,7 +185,7 @@
     display: flex;
     gap: var(--sp-5, 24px);
     padding: var(--sp-3, 12px) var(--sp-4, 16px);
-    font-size: 14px;
+    font-size: var(--type-sm);
     font-variant-numeric: tabular-nums;
     color: var(--text-secondary);
 
@@ -215,7 +216,7 @@
     max-width: 38rem;
     padding: 0 var(--sp-4, 16px) var(--sp-3, 12px);
     color: var(--text-secondary);
-    font-size: 15px;
+    font-size: var(--type-base);
     line-height: 1.55;
     overflow-wrap: anywhere;
 
@@ -267,7 +268,7 @@
     padding: 0 var(--sp-4, 16px) var(--sp-3, 12px);
     color: var(--text-muted);
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: var(--type-sm);
     line-height: 1.4;
 
     p {
@@ -297,7 +298,7 @@
     gap: var(--sp-1, 4px);
     color: var(--text-secondary);
     font-family: var(--font-body);
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   &__country-input {
@@ -305,7 +306,7 @@
     padding: var(--sp-2, 8px) var(--sp-3, 12px);
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 15px;
+    font-size: var(--type-base);
     background: transparent;
     border: 1px dashed var(--border-default);
     border-radius: var(--radius-md);
@@ -349,7 +350,7 @@
     border: 0;
     color: var(--text-primary);
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: var(--type-sm);
     border-radius: var(--radius-small);
     cursor: pointer;
 
@@ -364,12 +365,12 @@
   &__country-option-where {
     flex-shrink: 0;
     color: var(--text-muted);
-    font-size: 12px;
+    font-size: var(--type-sm);
   }
 
   &__bio-error {
     margin: var(--sp-1, 4px) 0 0;
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--warning-red);
   }
 }
@@ -385,8 +386,8 @@
   &__about-you-heading {
     margin: 0 0 var(--sp-3, 12px);
     color: var(--text-primary);
-    font-size: 1rem;
-    font-weight: 500;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
   }
 
   &__meta {
@@ -398,7 +399,7 @@
       display: flex;
       gap: var(--sp-2, 8px);
       margin: 0;
-      font-size: 14px;
+      font-size: var(--type-base);
       border-bottom: 1px solid var(--border-subtle);
       padding-bottom: var(--sp-2, 8px);
     }
