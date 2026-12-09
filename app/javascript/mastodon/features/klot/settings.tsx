@@ -31,7 +31,7 @@ import { useConfirmThen } from 'mastodon/hooks/useConfirmDialog';
 // user-facing surface.
 
 const messages = defineMessages({
-  title: { id: 'klot.settings.title', defaultMessage: 'Strawberry' },
+  title: { id: 'klot.settings.title', defaultMessage: 'Klot' },
   intro: {
     id: 'klot.settings.intro',
     defaultMessage:
@@ -42,7 +42,7 @@ const messages = defineMessages({
   cycleLead: {
     id: 'klot.settings.cycle_lead',
     defaultMessage:
-      'Strawberry works these out from the periods you log, so there is nothing to type in. To change them, correct your log in My cycle.',
+      'Klot works these out from the periods you log, so there is nothing to type in. To change them, correct your log in My cycle.',
   },
   cycleKnown: {
     id: 'klot.settings.cycle_known',
@@ -110,7 +110,7 @@ const messages = defineMessages({
   clearLogsConfirm: {
     id: 'klot.settings.clear_logs_confirm',
     defaultMessage:
-      'Delete every period, symptom and note you have logged in Strawberry?',
+      'Delete every period, symptom and note you have logged in Klot?',
   },
   clearing: {
     id: 'klot.settings.clearing',
@@ -297,7 +297,7 @@ const KlotSettings: React.FC<{ multiColumn?: boolean }> = () => {
           <ProposeButton space='klot'>
             <FormattedMessage
               {...messages.proposeCTA}
-              values={{ name: 'Strawberry' }}
+              values={{ name: 'Klot' }}
             />
           </ProposeButton>
         </SettingsSection>
