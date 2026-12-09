@@ -1449,7 +1449,7 @@ step titles and bodies are English strings in `steps.tsx`.
 - **The cover-glow is used in one place.** The aesthetic calls it the korner
   header treatment, but only the profile uses it.
 - **`<KornerShell>` adoption.** The Standard and `CLAUDE.md` say every korner
-  uses it. Six do (Booth, Klot, Kommunity, Moments, Rose, Wachuneed); the rest render
+  uses it. Six do (Booth, Kollection, Kommunity, Moments, Rose, Wachuneed); the rest render
   `<Stage>` directly.
 - **The badge differs by surface.** A bar in the feed, a pill elsewhere. The
   reasoning holds, but revisit when there are more grid surfaces.

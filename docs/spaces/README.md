@@ -32,10 +32,9 @@ Slug matches `config/korners/<slug>.yaml`. Every korner below is
 | [`cinema.md`](cinema.md)             | `config/korners/cinema.yaml`       | Single-author short films (direct MP4)                                         |
 | [`freethedream.md`](freethedream.md) | `config/korners/freethedream.yaml` | Self-organising projects: parts, ideas, needs, jobs, offers and an asset audit |
 | [`huddle.md`](huddle.md)             | `config/korners/huddle.yaml`       | Live video rooms                                                               |
-| [`inflow.md`](inflow.md)             | `config/korners/inflow.yaml`       | A daily moment of celestial reflection                                         |
+| [`inflow.md`](inflow.md)             | `config/korners/inflow.yaml`       | A daily moment of celestial reflection, and Your sacred moon (cycle tracker)   |
 | [`kalendar.md`](kalendar.md)         | `config/korners/kalendar.yaml`     | Events and gatherings                                                          |
 | [`karporn.md`](karporn.md)           | `config/korners/karporn.yaml`      | Single-author car posts (year, make, model, optional location)                 |
-| [`klot.md`](klot.md)                 | `config/korners/klot.yaml`         | Private cycle tracker; share the phase, not the data                           |
 | [`kollection.md`](kollection.md)     | `config/korners/kollection.yaml`   | Every app linked to Kronk: what each sees of you, connect and disconnect       |
 | [`kommons.md`](kommons.md)           | `config/korners/kommons.yaml`      | Proposals and backing: the community decides what Kronk builds                 |
 | [`kommunity.md`](kommunity.md)       | `config/korners/kommunity.yaml`    | The follow graph as a 3D orb, plus Discover                                    |
