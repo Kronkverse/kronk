@@ -101,6 +101,9 @@ interface Props {
   wanted: boolean;
   // A lesson's own kinds of price, each for the whole lesson.
   lesson?: boolean;
+  // A job: the amount alone, a set amount for the whole thing (Tal,
+  // 2026-11-26: "Title, description and money behind it").
+  amountOnly?: boolean;
   type: ListingPriceType;
   amount: string;
   unit: ListingPriceUnit | null;
@@ -112,6 +115,7 @@ interface Props {
 export const ListingPriceField: React.FC<Props> = ({
   wanted,
   lesson = false,
+  amountOnly = false,
   type,
   amount,
   unit,
@@ -162,6 +166,20 @@ export const ListingPriceField: React.FC<Props> = ({
     },
     [onUnit],
   );
+
+  if (amountOnly) {
+    return (
+      <ComposeField label={intl.formatMessage(messages.amount)}>
+        <ComposeInput
+          type='number'
+          min={0}
+          step={0.01}
+          value={amount}
+          onChange={handleAmount}
+        />
+      </ComposeField>
+    );
+  }
 
   return (
     <>
