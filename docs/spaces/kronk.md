@@ -58,15 +58,15 @@ the Mastodon route names (`about`, `privacy_policy`, `terms_of_service`) so
 inherited helpers still work. Retired pages redirect: `values` and
 `announcements` to `/kronk`, `contact` to `/kronk/contributors`.
 
-## The stack map
+## The map
 
-`how-it-works` opens with the stack map (`features/kronk_org/stack_map.tsx`,
-styles in `_kronk_org.scss`): Kronk's four layers (community, Kommons, spaces,
-the trust graph) over Anthemos's four (the membrane, the pod, the phone app,
-GrapheneOS and the security chip). Each layer is a button that opens one line
-on where it stands, today and coming. It is a React component above the
-Markdown, so its words live in `en.json` (`kronk_org.stack.*`), not in
-`content/kronk/how-it-works.md`. Tal's vision, 2026-12-09.
+`how-it-works` opens with a map (`features/kronk_org/stack_map.tsx`, styles
+in `_kronk_org.scss`): Kronk in the middle with Kommons, Booth, Map and Feed
+around it, and four members on the edges, each with a pod and a shield they
+control. Links run from each shield into Kronk's spaces, and members link to
+each other directly around Kronk. It is the Kronk-side view of the picture on
+how.anthemos.org (Tal, 2026-12-09). Its words live in `en.json`
+(`kronk_org.stack.*`), not in `content/kronk/how-it-works.md`.
 
 ## Nodes in the Skeleton
 
