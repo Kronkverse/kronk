@@ -2,9 +2,13 @@
 // Avoids modifying the Immutable-based compose Redux state.
 // Cleared automatically after each successful status submission.
 
+import type { ApiAccountJSON } from 'mastodon/api_types/accounts';
+
 export interface PendingTag {
   accountId: string;
   accountName: string;
+  // For the tagged person's avatar in the Tag people list.
+  account?: Pick<ApiAccountJSON, 'id' | 'acct' | 'avatar' | 'avatar_static'>;
   x: number;
   y: number;
 }
