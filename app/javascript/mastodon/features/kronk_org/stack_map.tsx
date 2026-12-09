@@ -1,281 +1,241 @@
-// The stack map on /kronk/how-it-works: Kronk and Anthemos as one stack,
-// from the phone's security chip up to the community. Tap a layer to read
-// where it stands. Docs: docs/spaces/kronk.md (The stack map).
+// The map on /kronk/how-it-works: Kronk in the middle with its spaces
+// around it, and members arriving from their own pods, each through a
+// shield they control. Members also link to each other directly, around
+// Kronk rather than through it. The same picture, seen from the member's
+// side, is on how.anthemos.org. Docs: docs/spaces/kronk.md (The map).
 
-import { useCallback, useState } from 'react';
-
-import type { MessageDescriptor } from 'react-intl';
 import { defineMessages, useIntl } from 'react-intl';
 
-import classNames from 'classnames';
+import AustraliaIcon from '@/material-icons/400-24px/australia.svg?react';
+import ConstructionIcon from '@/material-icons/400-24px/construction.svg?react';
+import HeadphonesIcon from '@/material-icons/400-24px/headphones.svg?react';
+import HomeIcon from '@/material-icons/400-24px/home.svg?react';
 
 const messages = defineMessages({
   title: {
     id: 'kronk_org.stack.title',
-    defaultMessage: 'Where Kronk is heading',
+    defaultMessage: 'How it fits together',
   },
   intro: {
     id: 'kronk_org.stack.intro',
     defaultMessage:
-      'Kronk and Anthemos make one stack, from your phone to your community. Your data stays with you; Kronk holds only the relationships. Not all of it is built yet: tap a layer to see where it stands.',
+      'Kronk sits in the middle, with its spaces around it. Members come to it from their own pods, each through a shield they control, and they can also link to each other directly, without Kronk in between. Not all of this is built yet.',
   },
-  kronk: { id: 'kronk_org.stack.kronk', defaultMessage: 'Kronk' },
-  kronkRole: {
-    id: 'kronk_org.stack.kronk_role',
-    defaultMessage: 'Us: the relationships',
-  },
-  anthemos: { id: 'kronk_org.stack.anthemos', defaultMessage: 'Anthemos' },
-  anthemosRole: {
-    id: 'kronk_org.stack.anthemos_role',
-    defaultMessage: 'You: the self',
-  },
-
-  communityName: {
-    id: 'kronk_org.stack.community.name',
-    defaultMessage: 'Community',
-  },
-  communitySummary: {
-    id: 'kronk_org.stack.community.summary',
-    defaultMessage: 'Krews, events and places where members meet in person.',
-  },
-  communityDetail: {
-    id: 'kronk_org.stack.community.detail',
+  aria: {
+    id: 'kronk_org.stack.aria',
     defaultMessage:
-      'Kronk is for people who know each other. Krews, Kalendar events and the Map help members meet, organise and look after each other offline too.',
+      "Kronk in the middle with Kommons, Booth, Map and Feed around it; four members, each with a pod and a shield, linked into Kronk's spaces and to each other directly",
   },
-
-  kommonsName: {
-    id: 'kronk_org.stack.kommons.name',
-    defaultMessage: 'Kommons: deciding together',
+  member: { id: 'kronk_org.stack.member', defaultMessage: 'a member' },
+  kommons: { id: 'kronk_org.stack.kommons', defaultMessage: 'Kommons' },
+  kommonsSub: {
+    id: 'kronk_org.stack.kommons_sub',
+    defaultMessage: 'petitions, votes',
   },
-  kommonsSummary: {
-    id: 'kronk_org.stack.kommons.summary',
-    defaultMessage:
-      'Petitions become motions; VO₭S settles them, one signed vote per verified person.',
+  booth: { id: 'kronk_org.stack.booth', defaultMessage: 'Booth' },
+  boothSub: { id: 'kronk_org.stack.booth_sub', defaultMessage: 'audio rooms' },
+  map: { id: 'kronk_org.stack.map', defaultMessage: 'Map' },
+  mapSub: { id: 'kronk_org.stack.map_sub', defaultMessage: 'locations' },
+  feed: { id: 'kronk_org.stack.feed', defaultMessage: 'Feed' },
+  feedSub: { id: 'kronk_org.stack.feed_sub', defaultMessage: 'posts' },
+  keyKronk: {
+    id: 'kronk_org.stack.key_kronk',
+    defaultMessage: "into Kronk's spaces",
   },
-  kommonsDetail: {
-    id: 'kronk_org.stack.kommons.detail',
-    defaultMessage:
-      'Today anyone can propose a change to Kronk and back it with Koin. Coming: petitions with five fields become motions, and motions are settled by VO₭S, one public, signed vote per verified person.',
+  keyDirect: {
+    id: 'kronk_org.stack.key_direct',
+    defaultMessage: 'member to member, direct',
   },
-
-  spacesName: {
-    id: 'kronk_org.stack.spaces.name',
-    defaultMessage: 'Spaces: sharing',
-  },
-  spacesSummary: {
-    id: 'kronk_org.stack.spaces.summary',
-    defaultMessage:
-      'Feed, Map, Huddle and the other korners where members share.',
-  },
-  spacesDetail: {
-    id: 'kronk_org.stack.spaces.detail',
-    defaultMessage:
-      'Each korner is a space with one purpose: posts, places, calls, events, a marketplace, questions. Your Mates and Krews decide who sees what.',
-  },
-
-  graphName: {
-    id: 'kronk_org.stack.graph.name',
-    defaultMessage: 'The trust graph',
-  },
-  graphSummary: {
-    id: 'kronk_org.stack.graph.summary',
-    defaultMessage:
-      'Invites, in-person verification and Mates: who knows whom.',
-  },
-  graphDetail: {
-    id: 'kronk_org.stack.graph.detail',
-    defaultMessage:
-      'Today you join by invite, and every connection is a Mate that both people agree to. Coming: members verify each other in person, then that proof moves into credentials they hold themselves. No central authority verifies anyone.',
-  },
-
-  membraneName: {
-    id: 'kronk_org.stack.membrane.name',
-    defaultMessage: 'The membrane: consent',
-  },
-  membraneSummary: {
-    id: 'kronk_org.stack.membrane.summary',
-    defaultMessage:
-      'Signed grants you can withdraw. The only way anything leaves you.',
-  },
-  membraneDetail: {
-    id: 'kronk_org.stack.membrane.detail',
-    defaultMessage:
-      'Anthemos shares only what you agree to, signed by your phone, and Kronk shows it only while the grant stands. Today: live location on the Map. Coming: profiles, posts and votes, until every post and vote comes from your own pod.',
-  },
-
-  podName: { id: 'kronk_org.stack.pod.name', defaultMessage: 'Your pod' },
-  podSummary: {
-    id: 'kronk_org.stack.pod.summary',
-    defaultMessage:
-      'Your records, history and credentials, on your own server.',
-  },
-  podDetail: {
-    id: 'kronk_org.stack.pod.detail',
-    defaultMessage:
-      'Everything is sealed on your phone before it is stored, so the server holds it without reading it. Members can make a pod by signing in with Kronk.',
-  },
-
-  phoneName: {
-    id: 'kronk_org.stack.phone.name',
-    defaultMessage: 'Anthemos on the phone',
-  },
-  phoneSummary: {
-    id: 'kronk_org.stack.phone.summary',
-    defaultMessage:
-      'Speak to record or act; every entry is signed with your key.',
-  },
-  phoneDetail: {
-    id: 'kronk_org.stack.phone.detail',
-    defaultMessage:
-      'Say what you ate, where you went or how you slept, or ask it to call someone. It runs on the phone, and nothing leaves without your consent.',
-  },
-
-  osName: {
-    id: 'kronk_org.stack.os.name',
-    defaultMessage: 'GrapheneOS and the security chip',
-  },
-  osSummary: {
-    id: 'kronk_org.stack.os.summary',
-    defaultMessage:
-      'A hardened phone; your key is made in the chip and never leaves it.',
-  },
-  osDetail: {
-    id: 'kronk_org.stack.os.detail',
-    defaultMessage:
-      "Anthemos runs on GrapheneOS, a hardened Android without Google. Your key lives in the phone's security chip. Coming: Anthemos becomes part of the phone's own services.",
+  keyShield: {
+    id: 'kronk_org.stack.key_shield',
+    defaultMessage: "each member's shield",
   },
 });
 
-interface Layer {
+const POD = 'M18 46h36a12 12 0 0 0 1-23.9A17 17 0 0 0 23 18 14 14 0 0 0 18 46z';
+
+// Kronk at the centre, its spaces on the diagonals, members on the edges.
+const C = 240;
+const SPACES = {
+  kommons: { x: 169, y: 169 },
+  booth: { x: 311, y: 169 },
+  map: { x: 169, y: 311 },
+  feed: { x: 311, y: 311 },
+};
+type SpaceKey = keyof typeof SPACES;
+
+// Each member: their pod, the gate in their shield, and the two spaces
+// their links run to.
+const MEMBERS: {
   key: string;
-  name: MessageDescriptor;
-  summary: MessageDescriptor;
-  detail: MessageDescriptor;
-}
-
-// Top to bottom, as drawn.
-const KRONK_LAYERS: Layer[] = [
-  {
-    key: 'community',
-    name: messages.communityName,
-    summary: messages.communitySummary,
-    detail: messages.communityDetail,
-  },
-  {
-    key: 'kommons',
-    name: messages.kommonsName,
-    summary: messages.kommonsSummary,
-    detail: messages.kommonsDetail,
-  },
-  {
-    key: 'spaces',
-    name: messages.spacesName,
-    summary: messages.spacesSummary,
-    detail: messages.spacesDetail,
-  },
-  {
-    key: 'graph',
-    name: messages.graphName,
-    summary: messages.graphSummary,
-    detail: messages.graphDetail,
-  },
-];
-
-const ANTHEMOS_LAYERS: Layer[] = [
-  {
-    key: 'membrane',
-    name: messages.membraneName,
-    summary: messages.membraneSummary,
-    detail: messages.membraneDetail,
-  },
-  {
-    key: 'pod',
-    name: messages.podName,
-    summary: messages.podSummary,
-    detail: messages.podDetail,
-  },
-  {
-    key: 'phone',
-    name: messages.phoneName,
-    summary: messages.phoneSummary,
-    detail: messages.phoneDetail,
-  },
-  {
-    key: 'os',
-    name: messages.osName,
-    summary: messages.osSummary,
-    detail: messages.osDetail,
-  },
+  pod: [number, number];
+  gate: [number, number];
+  to: SpaceKey[];
+}[] = [
+  { key: 'top', pod: [240, 34], gate: [240, 72], to: ['kommons', 'booth'] },
+  { key: 'right', pod: [446, 240], gate: [408, 240], to: ['booth', 'feed'] },
+  { key: 'bottom', pod: [240, 446], gate: [240, 408], to: ['map', 'feed'] },
+  { key: 'left', pod: [34, 240], gate: [72, 240], to: ['kommons', 'map'] },
 ];
 
 export const StackMap: React.FC = () => {
   const intl = useIntl();
-  const [open, setOpen] = useState<string | null>(null);
 
-  const handleToggle = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
-    const key = e.currentTarget.dataset.layer ?? null;
-    setOpen((current) => (current === key ? null : key));
-  }, []);
-
-  const group = (
-    side: 'kronk' | 'anthemos',
-    label: MessageDescriptor,
-    role: MessageDescriptor,
-    layers: Layer[],
-  ) => (
-    <div className={`kronk-stack__group kronk-stack__group--${side}`}>
-      <div className='kronk-stack__side'>
-        <strong>{intl.formatMessage(label)}</strong>
-        <span>{intl.formatMessage(role)}</span>
-      </div>
-      <ol className='kronk-stack__layers'>
-        {layers.map((layer) => {
-          const isOpen = open === layer.key;
-          const detailId = `kronk-stack-${layer.key}`;
-          return (
-            <li
-              key={layer.key}
-              className={classNames('kronk-stack__layer', {
-                'kronk-stack__layer--membrane': layer.key === 'membrane',
-                'kronk-stack__layer--open': isOpen,
-              })}
-            >
-              <button
-                type='button'
-                aria-expanded={isOpen}
-                aria-controls={detailId}
-                data-layer={layer.key}
-                onClick={handleToggle}
-              >
-                <span className='kronk-stack__name'>
-                  {intl.formatMessage(layer.name)}
-                </span>
-                <span className='kronk-stack__summary'>
-                  {intl.formatMessage(layer.summary)}
-                </span>
-              </button>
-              <p id={detailId} className='kronk-stack__detail' hidden={!isOpen}>
-                {intl.formatMessage(layer.detail)}
-              </p>
-            </li>
-          );
-        })}
-      </ol>
-    </div>
-  );
+  const space = (
+    key: SpaceKey,
+    Icon: React.FC<React.SVGProps<SVGSVGElement>>,
+    name: MessageLike,
+    sub: MessageLike,
+    side: 'start' | 'end',
+  ) => {
+    const { x, y } = SPACES[key];
+    const tx = side === 'end' ? x - 28 : x + 28;
+    return (
+      <g>
+        <circle className='kronk-stack__space' cx={x} cy={y} r={20} />
+        <Icon
+          className='kronk-stack__icon'
+          x={x - 11}
+          y={y - 11}
+          width={22}
+          height={22}
+        />
+        <text className='kronk-stack__name' x={tx} y={y - 2} textAnchor={side}>
+          {intl.formatMessage(name)}
+        </text>
+        <text className='kronk-stack__sub' x={tx} y={y + 16} textAnchor={side}>
+          {intl.formatMessage(sub)}
+        </text>
+      </g>
+    );
+  };
 
   return (
     <section className='kronk-stack' aria-labelledby='kronk-stack-title'>
       <h2 id='kronk-stack-title'>{intl.formatMessage(messages.title)}</h2>
       <p>{intl.formatMessage(messages.intro)}</p>
-      {group('kronk', messages.kronk, messages.kronkRole, KRONK_LAYERS)}
-      {group(
-        'anthemos',
-        messages.anthemos,
-        messages.anthemosRole,
-        ANTHEMOS_LAYERS,
-      )}
+
+      <figure className='kronk-stack__figure'>
+        <svg
+          viewBox='0 0 480 480'
+          role='img'
+          aria-label={intl.formatMessage(messages.aria)}
+        >
+          {/* member to member, around Kronk rather than through it */}
+          <path
+            className='kronk-stack__direct'
+            d='M240 34 A206 206 0 0 1 446 240 A206 206 0 0 1 240 446 A206 206 0 0 1 34 240 A206 206 0 0 1 240 34'
+          />
+
+          {MEMBERS.map((m) => (
+            <g key={m.key}>
+              <line
+                className='kronk-stack__own'
+                x1={m.pod[0]}
+                y1={m.pod[1]}
+                x2={m.gate[0]}
+                y2={m.gate[1]}
+              />
+              {m.to.map((t) => (
+                <line
+                  key={t}
+                  className='kronk-stack__link'
+                  x1={m.gate[0]}
+                  y1={m.gate[1]}
+                  x2={SPACES[t].x}
+                  y2={SPACES[t].y}
+                />
+              ))}
+            </g>
+          ))}
+
+          {/* Kronk, and the ring its spaces sit on */}
+          <circle className='kronk-stack__orbit' cx={C} cy={C} r={100} />
+          <circle className='kronk-stack__core' cx={C} cy={C} r={42} />
+          <text
+            className='kronk-stack__glyph'
+            x={C}
+            y={C + 14}
+            textAnchor='middle'
+          >
+            Ж
+          </text>
+
+          {space(
+            'kommons',
+            ConstructionIcon,
+            messages.kommons,
+            messages.kommonsSub,
+            'end',
+          )}
+          {space(
+            'booth',
+            HeadphonesIcon,
+            messages.booth,
+            messages.boothSub,
+            'start',
+          )}
+          {space('map', AustraliaIcon, messages.map, messages.mapSub, 'end')}
+          {space('feed', HomeIcon, messages.feed, messages.feedSub, 'start')}
+
+          {/* members: a pod, and a shield between it and Kronk */}
+          {MEMBERS.map((m) => {
+            const across = m.key === 'top' || m.key === 'bottom';
+            return (
+              <g key={m.key}>
+                <rect
+                  className='kronk-stack__shield'
+                  x={across ? m.gate[0] - 36 : m.gate[0] - 4}
+                  y={across ? m.gate[1] - 4 : m.gate[1] - 36}
+                  width={across ? 72 : 8}
+                  height={across ? 8 : 72}
+                  rx={4}
+                />
+                <circle
+                  className='kronk-stack__gate'
+                  cx={m.gate[0]}
+                  cy={m.gate[1]}
+                  r={4}
+                />
+                <svg
+                  x={m.pod[0] - 22}
+                  y={m.pod[1] - 17}
+                  width={44}
+                  height={34}
+                  viewBox='0 0 72 56'
+                >
+                  <path className='kronk-stack__pod' d={POD} />
+                </svg>
+                <text
+                  className='kronk-stack__sub'
+                  x={across ? m.pod[0] + 30 : m.pod[0]}
+                  y={across ? m.pod[1] + 5 : m.pod[1] + 34}
+                  textAnchor={across ? 'start' : 'middle'}
+                >
+                  {intl.formatMessage(messages.member)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+
+        <figcaption className='kronk-stack__key'>
+          <span>
+            <i className='kronk-stack__key-kronk' />
+            {intl.formatMessage(messages.keyKronk)}
+          </span>
+          <span>
+            <i className='kronk-stack__key-direct' />
+            {intl.formatMessage(messages.keyDirect)}
+          </span>
+          <span>
+            <i className='kronk-stack__key-shield' />
+            {intl.formatMessage(messages.keyShield)}
+          </span>
+        </figcaption>
+      </figure>
     </section>
   );
 };
+
+type MessageLike = (typeof messages)[keyof typeof messages];
