@@ -43,7 +43,7 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     expect(page).to have_current_path('/hub/wachuneed/new?kind=wanted&looking=job')
     within('.compose-shell') do
       expect(page).to have_css('.compose-shell__label', text: 'Wanted ad')
-      expect(page).to have_field('By when')
+      expect(page).to have_field('Amount (in AUD)')
       click_on 'Change what you are looking for'
     end
     expect(page).to have_current_path('/hub/wachuneed/new')
@@ -87,29 +87,30 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     expect(page).to have_css('.space-card', text: 'Up to A$40.00')
   end
 
-  # docs/spaces/wachuneed.md, Prices: what an amount is for shows on the tile.
-  it 'posts a job paying by the hour, in person, for two people' do
+  # A job is its title, description and the money behind it (Tal,
+  # 2026-11-26, Kommons "Wachuneed Composer").
+  it 'posts a job with just a title, description and amount' do
     visit '/hub/wachuneed/new?kind=wanted&looking=job'
 
     within('.compose-shell') do
+      expect(page).to have_no_field("What you'll pay")
+      expect(page).to have_no_field('For')
+      expect(page).to have_no_field('Where')
+      expect(page).to have_no_field('By when')
+      expect(page).to have_no_field('How many people')
       find('input[aria-label="Title"]').fill_in with: 'A gardener'
-      fill_in 'Amount (in AUD)', with: '38'
-      select 'An hour', from: 'For'
-      select 'In person', from: 'Where'
-      fill_in 'Area (suburb or town)', with: 'Fitzroy'
-      fill_in 'How many people', with: '2'
+      find('textarea[aria-label="Description"]').fill_in with: 'Weeding the back beds'
+      fill_in 'Amount (in AUD)', with: '120'
       click_on 'Publish listing'
     end
 
-    expect(page).to have_css('.space-card', text: 'A$38.00 / hour')
-    expect(Listing.last).to have_attributes(price_cents: 3800, price_type: 'fixed', price_unit: 'hour',
-                                            looking_for: 'job', where_mode: 'in_person', location: 'Fitzroy', spots: 2)
+    expect(page).to have_css('.space-card', text: 'A$120.00')
+    expect(Listing.last).to have_attributes(price_cents: 12_000, price_type: 'fixed', price_unit: nil,
+                                            looking_for: 'job', due_on: nil, spots: 1)
 
     click_on 'A gardener'
-    expect(page).to have_css('.wachuneed-detail__price', text: 'Paying A$38.00 / hour')
+    expect(page).to have_css('.wachuneed-detail__price', text: 'Paying A$120.00')
     expect(page).to have_css('.wachuneed-detail__fact', text: 'A job done')
-    expect(page).to have_css('.wachuneed-detail__fact', text: '2 people')
-    expect(page).to have_content('Fitzroy')
   end
 
   it 'posts a wanted ad asking for quotes, with no amount' do
