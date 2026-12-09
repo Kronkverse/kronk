@@ -748,11 +748,8 @@ const WachuneedNew: React.FC<{ multiColumn?: boolean }> = () => {
     }
     // Opened from a record (`?konnect=`): back to it.
     if (returnToSource('/hub/wachuneed')) return;
-    history.replace({
-      pathname: '/hub/wachuneed',
-      search: initialKind === 'wanted' ? '?show=wanted' : '',
-    });
-  }, [editId, history, initialKind, returnToSource]);
+    history.replace('/hub/wachuneed');
+  }, [editId, history, returnToSource]);
 
   const handleDone = useCallback(
     (path: string) => {

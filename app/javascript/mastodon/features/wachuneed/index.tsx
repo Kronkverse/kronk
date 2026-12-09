@@ -26,16 +26,16 @@ const messages = defineMessages({
 });
 
 // Sections that are now part of another page. The server 301s these on a
-// full page load; this covers a link followed inside the app. Offered and
-// Desired became the one page's pills, Shops its top row, and Requests
-// part of Mine (2026-11-16); Wachumissing and Wachugot were Desired and
-// Mine until 2026-10-12.
+// full page load; this covers a link followed inside the app. Offered,
+// Desired and Shops became part of the one page, and Requests part of
+// Mine (2026-11-16); Wachumissing and Wachugot were Desired and Mine
+// until 2026-10-12.
 const HOME = '/hub/wachuneed';
 const MINE = '/hub/wachuneed/mine';
 const OLD_SECTIONS: Record<string, { pathname: string; search?: string }> = {
-  '/hub/wachuneed/offered': { pathname: HOME, search: '?show=offered' },
-  '/hub/wachuneed/desired': { pathname: HOME, search: '?show=wanted' },
-  '/hub/wachuneed/wachumissing': { pathname: HOME, search: '?show=wanted' },
+  '/hub/wachuneed/offered': { pathname: HOME },
+  '/hub/wachuneed/desired': { pathname: HOME },
+  '/hub/wachuneed/wachumissing': { pathname: HOME },
   '/hub/wachuneed/shops': { pathname: HOME },
   '/hub/wachuneed/requests': { pathname: MINE },
   '/hub/wachuneed/wachugot': { pathname: MINE },
