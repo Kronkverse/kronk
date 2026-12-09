@@ -59,18 +59,20 @@ export const SacredMoon: React.FC<{ multiColumn?: boolean }> = () => {
       <Helmet>
         <title>{title}</title>
       </Helmet>
-      <div className='scrollable klot'>
-        <SpaceViewPicker
-          views={[
-            { key: 'mine', label: intl.formatMessage(klotMessages.tabMine) },
-            {
-              key: 'circle',
-              label: intl.formatMessage(klotMessages.tabCircle),
-            },
-          ]}
-          current={current}
-          onChange={handleChange}
-        />
+      <div className='scrollable klot klot--moon'>
+        <div className='klot__views'>
+          <SpaceViewPicker
+            views={[
+              { key: 'mine', label: intl.formatMessage(klotMessages.tabMine) },
+              {
+                key: 'circle',
+                label: intl.formatMessage(klotMessages.tabCircle),
+              },
+            ]}
+            current={current}
+            onChange={handleChange}
+          />
+        </div>
         {current === 'circle' ? <KlotCircleView /> : <KlotMineView />}
         <p className='klot__sovereignty'>
           {intl.formatMessage(messages.sovereignty)}
