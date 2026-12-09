@@ -202,6 +202,9 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
   const [area, setArea] = useState('');
   const [dueOn, setDueOn] = useState('');
   const [spots, setSpots] = useState('1');
+  // A job asks for its title, description and the money behind it, and
+  // nothing else (Tal, 2026-11-26).
+  const isJob = kind === 'wanted' && lookingFor === 'job';
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
@@ -416,26 +419,29 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
     setError(null);
 
     // An amount only for a price that has one (docs/spaces/wachuneed.md,
-    // Prices); the server drops it from any other.
-    const parsedPrice = priceHasAmount(priceType) ? price.trim() : '';
+    // Prices); the server drops it from any other. A job's is a set
+    // amount for the whole thing.
+    const type = isJob ? 'fixed' : priceType;
+    const parsedPrice = priceHasAmount(type) ? price.trim() : '';
     const priceCents = parsedPrice
       ? Math.round(parseFloat(parsedPrice) * 100)
       : null;
     const priceFields = {
-      price_type: priceType,
-      price_unit: priceHasAmount(priceType) ? priceUnit : null,
+      price_type: type,
+      price_unit: priceHasAmount(type) && !isJob ? priceUnit : null,
       ...(priceCents !== null && Number.isFinite(priceCents)
         ? { price_cents: priceCents, price_currency: 'AUD' }
         : { price_cents: null }),
     };
 
-    // What a wanted ad is after, and for anything but a thing, where, by
-    // when and how many people (docs/spaces/wachuneed.md, Wanted ads).
+    // What a wanted ad is after, and for anything but a thing or a job,
+    // where, by when and how many people (docs/spaces/wachuneed.md, Wanted
+    // ads).
     const wantedFields =
       kind === 'wanted' && lookingFor
         ? {
             looking_for: lookingFor,
-            ...(lookingFor === 'thing'
+            ...(lookingFor === 'thing' || isJob
               ? {}
               : {
                   where_mode: whereMode,
@@ -511,6 +517,7 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
     priceType,
     priceUnit,
     lookingFor,
+    isJob,
     whereMode,
     area,
     dueOn,
@@ -644,6 +651,7 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
           {!comesInKinds && (
             <ListingPriceField
               wanted={kind === 'wanted'}
+              amountOnly={isJob}
               type={priceType}
               amount={price}
               unit={priceUnit}
@@ -653,19 +661,22 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
             />
           )}
 
-          {kind === 'wanted' && lookingFor && lookingFor !== 'thing' && (
-            <WantedDetailsField
-              lookingFor={lookingFor}
-              whereMode={whereMode}
-              area={area}
-              dueOn={dueOn}
-              spots={spots}
-              onWhereMode={setWhereMode}
-              onArea={setArea}
-              onDueOn={setDueOn}
-              onSpots={setSpots}
-            />
-          )}
+          {kind === 'wanted' &&
+            lookingFor &&
+            lookingFor !== 'thing' &&
+            !isJob && (
+              <WantedDetailsField
+                lookingFor={lookingFor}
+                whereMode={whereMode}
+                area={area}
+                dueOn={dueOn}
+                spots={spots}
+                onWhereMode={setWhereMode}
+                onArea={setArea}
+                onDueOn={setDueOn}
+                onSpots={setSpots}
+              />
+            )}
 
           {error && <ComposeHint error>{error}</ComposeHint>}
 

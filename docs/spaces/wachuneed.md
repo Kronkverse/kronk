@@ -74,7 +74,12 @@ Ads that have them keep them, and their pages say so.
 
 The composer is then the listing composer (photos, name, description, the
 price; see Prices), with **Change what you are looking for** (back to What are you posting?) under its
-title. For anything but a thing it also asks (`wanted_details_field.tsx`):
+title. A job asks for photos, a title, a description and the money
+behind it, **Amount (in AUD)**, a set amount for the whole job: no kind of
+price, no **For**, no where, by when or how many people (Tal, 2026-11-26,
+Kommons "Wachuneed Composer"). Saving an older job makes its price a set
+amount and leaves its where, date and people as they were. For the older
+kinds it also asks (`wanted_details_field.tsx`):
 
 - **Where** (`listings.where_mode`): Online, In person, or Online or in
   person; with in person, **Area (suburb or town)**, kept as the listing's
