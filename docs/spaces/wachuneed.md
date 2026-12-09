@@ -187,22 +187,27 @@ rotator header; Tal, 2026-11-16: everything on one page, your own, and
 Brands):
 
 - **Wachuneed** (default, `/hub/wachuneed`, `home_view.tsx`; titled All
-  until Tal, 2026-11-17): one page that scrolls down. In its top right
-  corner, **Filter**: a dropdown of All, Offered and Wanted
-  (`?show=offered|wanted`; pills until Tal asked for a dropdown on
-  2026-11-16, called Show and sitting above the grid until 2026-11-17).
-  Along the top, **Shops**: every shop with something on
-  offer, in a row that scrolls sideways, the next tile peeking in
-  (`<SpaceGrid layout='row'>`; left out when there are none). Under it, past
-  a hairline, **Listings** (headed Offered or Wanted when filtered;
-  2026-11-17): one grid of everyone's `live` listings, offered and wanted together, newest first
-  (up to 60, `INDEX_LIMIT`). Every tile says what kind of listing it is
+  until Tal, 2026-11-17): one page that scrolls down, four sections, each a
+  row that scrolls sideways with the next tile peeking in
+  (`<SpaceGrid layout='row'>`) and each left out when empty (Tal,
+  2026-11-26, Kommons "'Filter'"):
+  - **Shops**: every shop with something on offer (wide tiles).
+  - **Acquire**: what the community has on offer.
+  - **Earn**: what the community wants: jobs, and things to buy.
+  - **Offerings**: what you have shared with the community, your own live
+    listings, offered or wanted.
+
+  All from everyone's `live` listings, newest first (up to 60,
+  `INDEX_LIMIT`). Every tile says what kind of listing it is
   (`listing_card.tsx`): **Offered** (a plain chip), **Wanted** (outlined in
   the accent), **Sold out**, or **Mine** (tinted) on your own, from the
   listing's `account_id`. Mine and a shop page, where every tile has one
-  owner, keep the kind instead (`markMine={false}`). With **Wanted**
-  chosen, **Post a wanted ad** sits beside the heading. With nothing to show, the page says so and
-  offers **List something** (or **Post a wanted ad** under Wanted).
+  owner, keep the kind instead (`markMine={false}`). With nothing to show,
+  the page says so and offers **List something**. From 2026-11-16 to
+  2026-11-26 it was the shops along the top and one grid of everything
+  under them, narrowed by a **Filter** dropdown (All, Offered, Wanted;
+  `?show=`), which is gone.
+
 - **Mine** (`/hub/wachuneed/mine`, `wachugot_view.tsx`; Tal, 2026-11-16:
   "the jobs that I have going on, the things that I'm selling, the things
   that I've bought, as well as my shop front"). Top to bottom, each left
@@ -229,7 +234,7 @@ Brands):
 Until 2026-11-16 there were also **Offered**, **Desired**, **Shops** and
 **Requests** sections, and the landing was a row each of Offered, Desired
 and Shops with See all (Kommons "Home Page", 2026-10-29). Their addresses
-redirect: `/offered` and `/desired` to the pills, `/shops` to the one page,
+redirect: `/offered`, `/desired` and `/shops` to the one page,
 `/requests` to Mine (`config/routes.rb`, and `index.tsx` for links followed
 in the app). The sections were called Wachuneed, Wachumissing and Wachugot
 until 2026-10-12, and those addresses redirect too.

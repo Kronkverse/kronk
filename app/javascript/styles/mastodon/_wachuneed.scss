@@ -733,9 +733,8 @@
   }
 }
 
-// The one page (home_view.tsx): Filter in the top right corner, the shops
-// in a sideways row, then the grid of listings, each under a korner
-// section heading.
+// The one page (home_view.tsx): Shops, Acquire, Earn and Offerings, each a
+// sideways row under a korner section heading.
 .wachuneed-home {
   &__head {
     display: flex;
@@ -749,33 +748,8 @@
     }
   }
 
-  // Filter: a label and the kit's select, alone at the end of a row above
-  // everything (Tal, 2026-11-17: top right, not above the grid).
-  &__bar {
-    display: flex;
-    justify-content: flex-end;
-    margin: 0 0 0.75rem;
-  }
-
-  &__filter {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-
-    .compose-input--select {
-      inline-size: auto;
-      min-inline-size: 9rem;
-    }
-  }
-
-  &__filter-label {
-    color: var(--text-secondary);
-    font-size: var(--type-base);
-    font-weight: var(--weight-strong);
-  }
-
-  // Shops, then Listings: each section under its own heading, a hairline
-  // and some room between them (Tal, 2026-11-17).
+  // Each section under its own heading, a hairline and some room between
+  // them (Tal, 2026-11-17).
   &__row + &__row {
     margin-top: 1.75rem;
     padding-top: 1.25rem;
