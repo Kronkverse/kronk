@@ -17,6 +17,19 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-09 — Projekts back on the Hub
+
+**Decision:** Tal's Kommons proposal "Projekts in Hub": projekts should be
+reachable from the Hub, not only through Krews. `/hub/freethedream` comes
+back to the Hub and the rail as a list of every projekt you can see (All
+projekts) and the ones you're in (Mine), each opening under its Krew. A
+projekt still lives in a Krew and is still seeded from it; the list has no
+New projekt card.
+
+**Supersedes** the part of 2026-10-30 (Emergences live inside Krews) that
+took FreeTheDream off the Hub and the rail (`hub_visible: false`). The rest
+of that decision stands. docs/spaces/freethedream.md, The Krew.
+
 ## 2026-12-09 — Klot folds into Inflow as Your sacred moon
 
 **Decision:** Shan's Kommons proposal ("KLOT? WHO TF NAMED THIS")
