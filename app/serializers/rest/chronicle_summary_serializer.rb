@@ -3,9 +3,12 @@
 # Trimmed shape of a Chronicle for timeline embedding on the shared
 # Status. Mirrors REST::ArtPieceSummarySerializer.
 class REST::ChronicleSummarySerializer < ActiveModel::Serializer
+  include RoutingHelper
+
   attributes :id, :title, :kind, :visibility, :excerpt
 
   attribute :owner_acct
+  attribute :cover_url
 
   def id
     object.id.to_s
@@ -20,5 +23,13 @@ class REST::ChronicleSummarySerializer < ActiveModel::Serializer
 
   def owner_acct
     object.owner.acct
+  end
+
+  # The card's picture: the Kronikle's first picture, as its directory tile
+  # shows, or else its Series' cover. Nil when it has neither.
+  def cover_url
+    media = object.pictures.first || object.series&.cover_media_attachment
+    url = media&.file&.url(:small)
+    url.present? ? full_asset_url(url) : nil
   end
 end

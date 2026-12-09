@@ -36,6 +36,7 @@ interface KronikleSummary {
   visibility: 'public' | 'mates' | 'orbit' | 'self_only';
   excerpt: string;
   owner_acct: string;
+  cover_url?: string | null;
 }
 
 export const StatusKroniklesCard: React.FC<{ chronicle: KronikleSummary }> = ({
@@ -55,6 +56,14 @@ export const StatusKroniklesCard: React.FC<{ chronicle: KronikleSummary }> = ({
         label: intl.formatMessage(messages.badge),
       }}
     >
+      {chronicle.cover_url && (
+        <div
+          className='status-kronikles-card__cover'
+          style={{ backgroundImage: `url(${chronicle.cover_url})` }}
+          aria-hidden
+        />
+      )}
+
       <div className='status-korner-card__body status-kronikles-card__body'>
         <CardTitle className='status-kronikles-card__title'>
           {chronicle.title}
