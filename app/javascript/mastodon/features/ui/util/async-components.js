@@ -333,16 +333,16 @@ export function KrewSettings () {
   return import("../../krew/krew_settings").then(m => ({ default: m.KrewSettings }));
 }
 
-export function Klot () {
-  return import("../../klot").then(m => ({ default: m.Klot }));
+export function SacredMoon () {
+  return import("../../klot").then(m => ({ default: m.SacredMoon }));
 }
 
 export function Kommunity () {
   return import("../../kommunity").then(m => ({ default: m.Kommunity }));
 }
 
-export function KlotSettings () {
-  return import("../../klot/settings");
+export function InflowSettings () {
+  return import("../../inflow/settings");
 }
 
 export function Hub () {

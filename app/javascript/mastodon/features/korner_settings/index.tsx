@@ -328,9 +328,18 @@ const NudgeRow: React.FC<{
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
 
-export const KornerSettings: React.FC<{ multiColumn?: boolean }> = () => {
+// `slug` and `children` are for a korner whose settings page is this one
+// plus sections of its own (Inflow adds Your sacred moon's,
+// features/inflow/settings.tsx). They render after the korner's own
+// preferences, before the Kommons link.
+export const KornerSettings: React.FC<{
+  multiColumn?: boolean;
+  slug?: string;
+  children?: React.ReactNode;
+}> = ({ slug: slugProp, children }) => {
   const intl = useIntl();
-  const { slug } = useParams<{ slug: string }>();
+  const params = useParams<{ slug?: string }>();
+  const slug = slugProp ?? params.slug;
   const korner = useKorner(slug);
 
   const [state, setState] = useState<ServerSettings | null>(null);
@@ -563,6 +572,8 @@ export const KornerSettings: React.FC<{ multiColumn?: boolean }> = () => {
                   ))}
               </SettingsSection>
             )}
+
+            {children}
 
             {/* Cross-space link into Kommons — the composer accepts
                 `?space=<slug>` (see `kommons_composer.tsx`) so the

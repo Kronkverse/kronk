@@ -17,6 +17,29 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-09 — Klot folds into Inflow as Your sacred moon
+
+**Decision:** Shan's Kommons proposal ("KLOT? WHO TF NAMED THIS")
+objected to the name: a clot is pain, not the sacred flow of a cycle. Rather
+than only renaming it, the cycle tracker folds into Inflow, the space for
+being in flow with the moon and the seasons. Inflow stays as it is, with one
+button, **Your sacred moon**, that opens the tracker. The button is on
+the Inflow page only, not the veil in the feed. My cycle opens
+first.
+
+**What:** the tracker is at `/hub/inflow/moon` (My cycle) and
+`/hub/inflow/moon/circle` (Circle), switched on the page. Its settings sit
+below Inflow's on `/hub/inflow/settings`. Klot is retired as a korner: its
+manifest goes, its Hub tile with it, `/hub/klot` and everything under it 301 to
+the new addresses, `klot` is a reserved slug and `klot.index` proposals remap
+to `inflow.index`. Inflow's manifest takes Klot's resources, write permission,
+`klot_phase_viewer` scope and no-links reason. Nothing about the data
+changes: same tables, same phase-only sharing, same API (`/api/v1/klot`), so
+every log and share carries over. Detail: `docs/spaces/inflow.md` (Your sacred
+moon), which `docs/spaces/klot.md` folds into.
+
+---
+
 ## 2026-12-08 — Who sees it: five tick boxes, so a post can be for a Krew alone
 
 **Decision (Tal):** posting with a Krew ticked still went to the Kronkverse,

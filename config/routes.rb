@@ -405,11 +405,13 @@ Rails.application.routes.draw do
   # kept alive for a release. The canonical route is /hub/krew.
   get '/hub/krew', to: 'home#index'
   get '/hub/krew/*path', to: 'home#index', format: false
-  # Klot (docs/spaces/klot.md) — SPA-only, no controller. Direct/deep-link
-  # loads land on home#index which boots the SPA; the client-side
-  # router resolves /hub/klot.
-  get '/hub/klot', to: 'home#index'
-  get '/hub/klot/*path', to: 'home#index', format: false
+  # Klot folded into Inflow as Your sacred moon (decisions.md, 2026-12-09).
+  # Kept indefinitely: the old URL is in bookmarks.
+  get '/hub/klot', to: redirect('/hub/inflow/moon', status: 301)
+  get '/hub/klot/mine', to: redirect('/hub/inflow/moon', status: 301)
+  get '/hub/klot/circle', to: redirect('/hub/inflow/moon/circle', status: 301)
+  get '/hub/klot/settings', to: redirect('/hub/inflow/settings', status: 301)
+  get '/hub/klot/*path', to: redirect('/hub/inflow/moon', status: 301)
   # Framework surfaces reached from the Ж menu — SPA-only, no controller.
   # Without these, a direct load / hard-reload of the deep link 404s.
   get '/hub/search', to: 'home#index'

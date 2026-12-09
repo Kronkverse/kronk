@@ -2,8 +2,8 @@
 
 require 'rails_helper'
 
-# docs/spaces/klot.md, My cycle: log a period and how the day is, as it happens.
-RSpec.describe 'Klot, my cycle', :inline_jobs, :js, :streaming do
+# docs/spaces/inflow.md, Your sacred moon (was Klot), My cycle: log a period and how the day is, as it happens.
+RSpec.describe 'Your sacred moon, my cycle', :inline_jobs, :js, :streaming do
   include ProfileStories
 
   let(:email)               { 'test@example.com' }
@@ -18,12 +18,13 @@ RSpec.describe 'Klot, my cycle', :inline_jobs, :js, :streaming do
   end
 
   it 'starts a period, notes how the day is, and ends it' do
-    visit '/hub/klot/mine'
+    visit '/hub/inflow'
+    click_on 'Your sacred moon'
 
     expect(page).to have_content('No period logged on this day.')
     click_on 'My period started today'
     expect(page).to have_content('Day 1 of your period')
-    expect(page).to have_content('When your next period starts, Klot will know how long your cycle is.')
+    expect(page).to have_content('When your next period starts, your sacred moon will know how long your cycle is.')
 
     click_on 'Heavy'
     click_on 'Cramps'
