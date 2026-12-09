@@ -1,6 +1,12 @@
+import { useCallback } from 'react';
+
 import { defineMessages, useIntl } from 'react-intl';
 
-import { KornerShell } from 'mastodon/components/korner_shell';
+import { Helmet } from 'react-helmet';
+import { useHistory, useLocation } from 'react-router-dom';
+
+import { SpaceViewPicker } from 'mastodon/components/space_view_picker';
+import { Stage } from 'mastodon/components/stage';
 
 import { KlotCircleView } from './circle_view';
 import { KlotMineView } from './mine_view';
@@ -15,37 +21,67 @@ const messages = defineMessages({
   provisional: { id: 'klot.provisional', defaultMessage: 'provisional' },
 });
 
-// /hub/klot — cycle tracker landing. Chrome (space badge / intro /
-// view picker) is Frame-provided. The KornerShell owns the Stage
-// wrapper and URL-to-view routing; this component just declares the
-// views map + the sovereignty footer.
+// /hub/inflow/moon — Your sacred moon, the cycle tracker inside Inflow.
+// It was the Klot korner at /hub/klot until it folded into Inflow
+// (decisions.md, 2026-12-09); the Your sacred moon button on the Inflow
+// page opens it. The data, the API (/api/v1/klot/*) and the code names
+// kept `klot`.
 //
-// The view keys below MUST agree with `views:` in config/korners/klot.yaml
-// — that's the same list AutoSpaceViewPicker uses to render tabs.
+// Inflow's manifest has no `views:`, so the Frame draws no tab row here;
+// the two views are switched by this page's own SpaceViewPicker, still
+// URL-driven:
 //
-//   /hub/klot          → circle (default view — mates' phases visualised)
-//   /hub/klot/mine     → mine   (owner's own log + settings)
+//   /hub/inflow/moon         → mine   (your own log, the default)
+//   /hub/inflow/moon/circle  → circle (the phases shared with you)
 
-export const Klot: React.FC<{ multiColumn?: boolean }> = () => {
+export const SACRED_MOON_PATH = '/hub/inflow/moon';
+
+export const SacredMoon: React.FC<{ multiColumn?: boolean }> = () => {
   const intl = useIntl();
+  const history = useHistory();
+  const { pathname } = useLocation();
+  const current = pathname.startsWith(`${SACRED_MOON_PATH}/circle`)
+    ? 'circle'
+    : 'mine';
+  const title = intl.formatMessage(klotMessages.title);
+
+  const handleChange = useCallback(
+    (key: string) => {
+      history.push(
+        key === 'circle' ? `${SACRED_MOON_PATH}/circle` : SACRED_MOON_PATH,
+      );
+    },
+    [history],
+  );
 
   return (
-    <KornerShell
-      slug='klot'
-      label={intl.formatMessage(klotMessages.title)}
-      className='scrollable klot'
-      defaultView='circle'
-      views={{
-        circle: () => <KlotCircleView />,
-        mine: () => <KlotMineView />,
-      }}
-    >
-      <p className='klot__sovereignty'>
-        {intl.formatMessage(messages.sovereignty)}
-        <span className='klot__provisional'>
-          {intl.formatMessage(messages.provisional)}
-        </span>
-      </p>
-    </KornerShell>
+    <Stage label={title}>
+      <Helmet>
+        <title>{title}</title>
+      </Helmet>
+      <div className='scrollable klot'>
+        <SpaceViewPicker
+          views={[
+            { key: 'mine', label: intl.formatMessage(klotMessages.tabMine) },
+            {
+              key: 'circle',
+              label: intl.formatMessage(klotMessages.tabCircle),
+            },
+          ]}
+          current={current}
+          onChange={handleChange}
+        />
+        {current === 'circle' ? <KlotCircleView /> : <KlotMineView />}
+        <p className='klot__sovereignty'>
+          {intl.formatMessage(messages.sovereignty)}
+          <span className='klot__provisional'>
+            {intl.formatMessage(messages.provisional)}
+          </span>
+        </p>
+      </div>
+    </Stage>
   );
 };
+
+// eslint-disable-next-line import/no-default-export
+export default SacredMoon;

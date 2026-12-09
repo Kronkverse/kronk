@@ -83,7 +83,6 @@ const KORNER_SLUGS = [
   'inflow',
   'kalendar',
   'karporn',
-  'klot',
   'kommons',
   'kommunity',
   'krew',

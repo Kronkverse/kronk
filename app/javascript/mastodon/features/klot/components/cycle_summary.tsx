@@ -16,12 +16,12 @@ const messages = defineMessages({
   needsOne: {
     id: 'klot.summary.needs_first',
     defaultMessage:
-      'Log the day a period starts, today or one from the past, and Klot begins from there.',
+      'Log the day a period starts, today or one from the past, and your sacred moon begins from there.',
   },
   needsTwo: {
     id: 'klot.summary.needs_second',
     defaultMessage:
-      'When your next period starts, Klot will know how long your cycle is. Until then it goes by a typical {days} days.',
+      'When your next period starts, your sacred moon will know how long your cycle is. Until then it goes by a typical {days} days.',
   },
   cycle: { id: 'klot.summary.cycle', defaultMessage: 'Cycle' },
   cycleValue: {

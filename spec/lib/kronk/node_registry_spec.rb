@@ -87,7 +87,7 @@ RSpec.describe Kronk::NodeRegistry do
     # ship — Albutts held it, then Art, now Cinema — so rather than name
     # another one that will graduate, take whichever node still says `soon`.
     it 'reads both live and stub lifecycles off the manifests' do
-      expect(described_class.find('klot.index').lifecycle).to eq('live')
+      expect(described_class.find('inflow.index').lifecycle).to eq('live')
 
       stubs = described_class.all.select { |node| node.lifecycle == 'soon' }
       expect(stubs).to_not be_empty, 'no node declares lifecycle:soon — has the state fallen out of use?'

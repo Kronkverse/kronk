@@ -29,7 +29,8 @@
 
   // Hero + tab classes retired — the Frame provides both slots now:
   // AutoSpaceBadge is the title, AutoSpaceIntro is the tagline, and
-  // AutoSpaceViewPicker (driven by klot.yaml `views:`) is the tab row.
+  // Since the fold into Inflow (2026-12-09) the page draws its own
+  // SpaceViewPicker (features/klot/index.tsx) for My cycle / Circle.
   // The component just renders the selected view + the sovereignty
   // footer.
 

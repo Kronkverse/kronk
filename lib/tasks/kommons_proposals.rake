@@ -232,6 +232,7 @@ namespace :kommons do
         'kommons.skeleton' => 'kommons.new_korner',
         'martketplace.index' => 'wachuneed.index',
         'you.index' => 'kollection.index',
+        'klot.index' => 'inflow.index',
       }
       registered = ->(nid) { nid.present? && !Kronk::NodeRegistry.find(nid).nil? }
 

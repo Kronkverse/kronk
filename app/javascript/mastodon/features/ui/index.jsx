@@ -117,8 +117,8 @@ import {
   Krews,
   KrewDetail,
   KrewSettings,
-  Klot,
-  KlotSettings,
+  SacredMoon,
+  InflowSettings,
   Kommunity,
   KommonsSettings,
   KuestionsSettings,
@@ -295,20 +295,25 @@ class SwitchingColumnsArea extends PureComponent {
             <WrappedRoute path='/awawb' exact component={Awawb} content={children} />
             {/* Per-korner settings MUST come before any specific
                 /hub/<slug> route — otherwise non-exact korner routes
-                (e.g. /hub/klot) swallow /hub/<slug>/settings and the
+                (e.g. /hub/krew) swallow /hub/<slug>/settings and the
                 korner's default view renders instead of the settings
                 page. Standard L12 (docs/korners/korner_standard.md)
                 requires every korner reach its settings via this
                 route; placing it first here is what makes that
                 promise real. Regressed silently before this pass
-                because it originally sat after /hub/klot / /hub/krew
+                because it originally sat after /hub/krew
                 / /hub/huddle. */}
             {/* Bespoke settings pages MUST sit before the generic
                 `/hub/:slug/settings` mount below so they win the
                 match for their slug. Standard §L8 (revised alpha.254)
                 permits bespoke pages when the korner has live state
                 to render alongside its options. */}
-            {signedIn && <WrappedRoute path='/hub/klot/settings' exact component={KlotSettings} content={children} />}
+            {signedIn && <WrappedRoute path='/hub/inflow/settings' exact component={InflowSettings} content={children} />}
+            {/* Klot folded into Inflow as Your sacred moon (decisions.md,
+                2026-12-09). The server 301s these too; these catch in-app links. */}
+            <Redirect from='/hub/klot/settings' to='/hub/inflow/settings' exact />
+            <Redirect from='/hub/klot/circle' to='/hub/inflow/moon/circle' exact />
+            <Redirect from='/hub/klot' to='/hub/inflow/moon' />
             {signedIn && <WrappedRoute path='/hub/kommons/settings' exact component={KommonsSettings} content={children} />}
             {signedIn && <WrappedRoute path='/hub/kuestions/settings' exact component={KuestionsSettings} content={children} />}
             {signedIn && <WrappedRoute path='/hub/kollection/settings' exact component={KollectionSettings} content={children} />}
@@ -391,6 +396,10 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path={['/hub/kalendar/events', '/hub/kalendar/me', '/hub/kalendar/list', '/hub/kalendar/birthdays']} exact component={Kalendar} content={children} />}
             {signedIn && <WrappedRoute path={["/kalendar/:id", "/hub/kalendar/:id"]} exact component={EventDetail} content={children} />}
             {signedIn && <WrappedRoute path={["/kalendar", "/hub/kalendar"]} component={Kalendar} content={children} />}
+            {/* Your sacred moon — the cycle tracker inside Inflow (was Klot).
+                Before /hub/inflow, which is not exact. Signed-in only: it
+                reads /api/v1/klot/self straight away. */}
+            {signedIn && <WrappedRoute path='/hub/inflow/moon' component={SacredMoon} content={children} />}
             {signedIn && <WrappedRoute path="/hub/inflow" component={InflowVeil} content={children} />}
             {signedIn && <WrappedRoute path="/nudges/legacy" component={NudgesLegacyArchive} content={children} />}
             {/* Krews (docs/spaces/krew.md). Route order matters: /hub/krew/composer,
@@ -411,9 +420,6 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path={['/hub/krew/:krew/p/:id', '/hub/krew/:krew/i/:id']} component={FreeTheDream} content={children} />}
             {signedIn && <WrappedRoute path='/hub/krew/:id/settings' exact component={KrewSettings} content={children} />}
             {signedIn && <WrappedRoute path='/hub/krew/:id' component={KrewDetail} content={children} />}
-            {/* Klot — cycle tracker (docs/spaces/klot.md). Requires signed-in
-                because the client immediately hits /api/v1/klot/self. */}
-            {signedIn && <WrappedRoute path='/hub/klot' component={Klot} content={children} />}
             {/* Kommunity — whole-graph 3D orb view (docs/spaces/kommunity.md).
                 Reads the same Mates data the Kosmos background layer uses;
                 bundled synthesised edges until the Mates endpoint lands. */}

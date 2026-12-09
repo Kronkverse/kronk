@@ -296,3 +296,11 @@ body.inflow-veil-revealing .columns-area__panels__main {
     letter-spacing: 0.02em;
   }
 }
+
+// The Your sacred moon button above the sky on /hub/inflow (veil.tsx). Kept
+// above the fixed night sky (z-index 2) so the sky never paints over it.
+.inflow__actions {
+  position: relative;
+  z-index: 3;
+  padding: var(--sp-4, 16px) 0;
+}
