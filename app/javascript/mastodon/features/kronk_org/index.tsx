@@ -48,6 +48,8 @@ import {
 import type { KronkWheelSpoke } from 'mastodon/components/kronk_wheel';
 import { useKosmosPresence } from 'mastodon/features/kosmos/use_presence';
 
+import { StackMap } from './stack_map';
+
 const messages = defineMessages({
   loading: { id: 'kronk_org.loading', defaultMessage: 'Loading\u2026' },
   fallbackTitle: { id: 'kronk_org.title', defaultMessage: 'Kronk' },
@@ -193,10 +195,13 @@ export const KronkOrgSpace: React.FC = () => {
               </p>
             </>
           ) : payload ? (
-            // body_html is server-rendered from repo-versioned Markdown by
-            // Api::V1::KronkPagesController with safe_links_only. The
-            // source is trusted; the renderer strips scripts.
-            <div dangerouslySetInnerHTML={{ __html: payload.body_html }} />
+            <>
+              {activePage === 'how-it-works' && <StackMap />}
+              {/* body_html is server-rendered from repo-versioned Markdown by
+                  Api::V1::KronkPagesController with safe_links_only. The
+                  source is trusted; the renderer strips scripts. */}
+              <div dangerouslySetInnerHTML={{ __html: payload.body_html }} />
+            </>
           ) : (
             <p className='kronk-org__loading'>
               {intl.formatMessage(messages.loading)}
