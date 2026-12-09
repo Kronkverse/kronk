@@ -2,8 +2,9 @@
 
 **Manifest:** `config/korners/freethedream.yaml` · **Mount:** under its Krew, `/hub/krew/<krew>/p/<projekt>` ·
 `enforced: true` (native; live since 2026-10-13, no feed card yet) ·
-`hub_visible: false` (off the Hub and the rail since 2026-10-30: emergences
-live inside Krews and are reached from a Krew's page)
+on the Hub again since 2026-12-09 as a list of every projekt you can see
+(off it 2026-10-30 to 2026-12-09, while emergences were reached only from
+a Krew's page)
 
 **Called Projekts on screen** since 2026-10-30 (Tal): the space is
 **Projekts** and one of its records a **projekt** (`konnect.noun`), in
@@ -134,19 +135,24 @@ can't be taken off (`Kronk::ProjektLinks`), as a Krew album's can't.
 2026-10-30). Its pages are under the Krew: `/hub/krew/<krew>/p/<projekt>`
 (a gang's and a fractal's too, `…/p/<projekt>/<list>` for a list of its
 work) and `/hub/krew/<krew>/i/<item>`, so they wear the Krew's badge and
-back goes to the Krew (a gang's to its projekt). There is no list of every
-projekt and no settings page: `/hub/freethedream`, its views and
-`/hub/freethedream/settings` go to your Krews. The composer is
+back goes to the Krew (a gang's to its projekt). There is no settings
+page: `/hub/freethedream/settings` goes to your Krews. The composer is
 `/hub/krew/composer/projekt` (the manifest's `compose.route`), over the
 Krews page; the Krew page's New projekt and the Konnect picker's **Seed a
 projekt** open it with `?konnect=krew:<id>`, which is the Krew it lives in,
-and Cancel goes back there. The
-korner itself stays, out of sight (`hub_visible: false`): its manifest is
-what Konnect, link previews and search read. Addresses the server makes
+and Cancel goes back there. Addresses the server makes
 (`path:` on the primary resource, notifications) are still
 `/hub/freethedream/p/<id>` and `/i/<id>`; the page moves them under the
 Krew once it knows it (`useKrewAddress`, from `krew` on a projekt and
 `krew_slug` on an item or a list row).
+
+**The Hub lists them too** (Tal, 2026-12-09, Kommons "Projekts in Hub").
+`/hub/freethedream` is back on the Hub and the rail: **All projekts**
+(every projekt you can see: those in listed Krews, and any you're in) and
+**Mine** (the ones you're in), the manifest's two views, as a grid of cards
+(`components/projekt_list.tsx`, `projects#index` with `scope`). Each card
+opens the projekt under its Krew. Seeding stays in the Krew: the list has
+no New projekt card.
 
 Until 2026-10-30 it was the other way round: seeding an emergence made a
 Krew of its own, named after it (`Project#ensure_krew!`, still there for an
