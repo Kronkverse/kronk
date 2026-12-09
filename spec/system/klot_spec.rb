@@ -23,7 +23,7 @@ RSpec.describe 'Klot, my cycle', :inline_jobs, :js, :streaming do
     expect(page).to have_content('No period logged on this day.')
     click_on 'My period started today'
     expect(page).to have_content('Day 1 of your period')
-    expect(page).to have_content('When your next period starts, Strawberry will know how long your cycle is.')
+    expect(page).to have_content('When your next period starts, Klot will know how long your cycle is.')
 
     click_on 'Heavy'
     click_on 'Cramps'

@@ -17,21 +17,6 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
-## 2026-12-09 — Klot is called Strawberry
-
-**Decision:** Shan's Kommons proposal ("KLOT? WHO TF NAMED THIS") asked for
-the cycle tracker to lose the name Klot: a clot is pain, not the sacred
-flow of a cycle. Of the names Tal offered in the thread (Cycle, Strawberry),
-Strawberry was chosen.
-
-**What:** only the name people see changes: the manifest `name`, launch
-blurb and tree label, the page and settings titles, and the copy that says
-the name. The slug stays `klot`, so `/hub/klot`, `/api/v1/klot/*`, the
-`klot.*` message ids, tables and code names are untouched; renaming them
-would break links and saved proposals for no visible gain.
-
----
-
 ## 2026-12-08 — Who sees it: five tick boxes, so a post can be for a Krew alone
 
 **Decision (Tal):** posting with a Krew ticked still went to the Kronkverse,

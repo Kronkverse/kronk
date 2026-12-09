@@ -1,12 +1,10 @@
-# Strawberry (`klot`)
-
-Called **Klot** until 2026-12-09 (decisions.md); the slug, URL and code names keep `klot`.
+# Klot (`klot`)
 
 **Manifest:** `config/korners/klot.yaml` · **Mount:** `/hub/klot` · `enforced: true`
 
 ## Purpose
 
-Strawberry is a **private menstrual-cycle tracker** with **phase-only
+Klot is a **private menstrual-cycle tracker** with **phase-only
 sharing**: kronkers share the _phase_ of their cycle, not the data. The
 sovereignty contract is the whole point. Raw dates never leave the
 owner's account; at most a phase name reaches a viewer the owner chose.
