@@ -163,7 +163,7 @@ RSpec.describe 'Attachments across korners' do
     end
 
     it 'finds nothing in a korner that takes no links' do
-      get '/api/v1/attachments/candidates?korner=klot', headers: headers
+      get '/api/v1/attachments/candidates?korner=rose', headers: headers
       expect(response).to have_http_status(200)
       expect(response.parsed_body).to be_empty
     end
