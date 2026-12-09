@@ -26,14 +26,12 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     expect(page).to have_current_path('/hub/wachuneed/new')
   end
 
-  it 'narrows the one page to Wanted, and posts a wanted ad from there' do
+  it 'lands an old Desired link on the one page, and posts a wanted ad' do
     visit '/hub/wachuneed/desired'
 
-    expect(page).to have_current_path('/hub/wachuneed?show=wanted')
-    expect(page).to have_css('.empty-state__title', text: 'Nobody is looking for anything yet')
-    click_on 'Post a wanted ad'
+    expect(page).to have_current_path('/hub/wachuneed')
 
-    expect(page).to have_current_path('/hub/wachuneed/new?kind=wanted')
+    visit '/hub/wachuneed/new?kind=wanted'
     # What are you posting? first, with A job and Something under Looking
     # for (Tal, 2026-11-17).
     within('.compose-shell') do
@@ -158,29 +156,32 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     expect(page).to have_current_path('/hub/wachuneed')
   end
 
-  # Tal, 2026-11-16: everything on one page, offered and wanted together.
-  it 'shows everything offered and wanted in one grid, and narrows it to Offered or Wanted' do
+  # Tal, 2026-11-26 (Kommons "'Filter'"): Shops, Acquire, Earn and Offerings,
+  # each a row, with no Filter.
+  it 'shows what is on offer, what is wanted and your own in rows of their own' do
     ana = Fabricate(:account, username: 'ana')
     Listing.create!(account: ana, title: 'Clay mug', category: 'creation', state: 'live')
     Listing.create!(account: ana, title: 'A ladder', category: 'goods', kind: 'wanted', state: 'live')
+    Listing.create!(account: bob.account, title: 'Old bike', category: 'goods', state: 'live')
 
     visit '/hub/wachuneed'
 
-    expect(page).to have_css('.space-grid .space-card', text: 'Clay mug')
-    expect(page).to have_css('.space-grid .space-card', text: 'A ladder')
+    within('section[aria-label="Acquire"]') do
+      expect(page).to have_css('.space-grid--row .space-card', text: 'Clay mug')
+      expect(page).to have_no_css('.space-card', text: 'A ladder')
+      expect(page).to have_no_css('.space-card', text: 'Old bike')
+    end
+    within('section[aria-label="Earn"]') do
+      expect(page).to have_css('.space-card', text: 'A ladder')
+      expect(page).to have_no_css('.space-card', text: 'Clay mug')
+    end
+    within('section[aria-label="Offerings"]') do
+      expect(page).to have_css('.space-card', text: 'Old bike')
+      expect(page).to have_no_css('.space-card', text: 'Clay mug')
+    end
+    expect(page).to have_no_field('Filter')
     # No shop yet, so no Shops row.
     expect(page).to have_no_css('section[aria-label="Shops"]')
-    expect(page).to have_css('section[aria-label="Listings"] h2')
-
-    select 'Wanted', from: 'Filter'
-    expect(page).to have_current_path('/hub/wachuneed?show=wanted')
-    expect(page).to have_css('section[aria-label="Wanted"] h2')
-    expect(page).to have_css('.space-card', text: 'A ladder')
-    expect(page).to have_no_css('.space-card', text: 'Clay mug')
-
-    select 'Offered', from: 'Filter'
-    expect(page).to have_css('.space-card', text: 'Clay mug')
-    expect(page).to have_no_css('.space-card', text: 'A ladder')
   end
 
   it 'says on every tile what kind of listing it is, and Mine on your own' do
