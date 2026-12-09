@@ -3,8 +3,8 @@
 require 'rails_helper'
 
 # docs/spaces/freethedream.md: Projekts live inside Krews (Tal,
-# 2026-10-30). A projekt's pages sit under its Krew, and there is no list
-# of every projekt.
+# 2026-10-30). A projekt's pages sit under its Krew; the Hub lists every
+# projekt you can see (Tal, 2026-12-09).
 RSpec.describe 'Projekts', :js, :streaming do
   include ProfileStories
 
@@ -15,13 +15,25 @@ RSpec.describe 'Projekts', :js, :streaming do
 
   before { as_a_logged_in_user }
 
-  it 'sends the old list, its views and settings to your Krews' do
+  # Kommons "Projekts in Hub" (Tal, 2026-12-09): every projekt you can see,
+  # and Mine, each opening under its Krew.
+  it 'lists the projekts you can see, and yours', :aggregate_failures do
+    krew = Fabricate(:krew, seeded_by: bob.account, name: 'Mayhem')
+    Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, krew: krew)
+    other = Fabricate(:krew, name: 'Elsewhere')
+    Freethedream::Project.create!(title: 'Big Doof', owner: other.seeded_by, krew: other)
+
     visit '/hub/freethedream'
-    expect(page).to have_current_path('/hub/krew')
+    expect(page).to have_css('.space-card', text: 'Big Doof')
+    click_on 'Mini Doof'
+    expect(page).to have_current_path(%r{\A/hub/krew/#{krew.slug}/p/})
 
     visit '/hub/freethedream/mine'
-    expect(page).to have_current_path('/hub/krew')
+    expect(page).to have_css('.space-card', text: 'Mini Doof')
+    expect(page).to have_no_css('.space-card', text: 'Big Doof')
+  end
 
+  it 'sends its settings to your Krews' do
     visit '/hub/freethedream/settings'
     expect(page).to have_current_path('/hub/krew')
   end
