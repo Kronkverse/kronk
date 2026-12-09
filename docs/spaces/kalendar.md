@@ -15,7 +15,9 @@ Three faces on a rotator header (manifest `views`), mounted by
 - **Spiral** (`/hub/kalendar`, default): `KalendarSpiral`
   (`features/kalendar/spiral/`). Days run along a spiral, one turn per half
   lunation. Each day tile can carry a marker: an event, a Mate's birthday, a
-  new or full moon, or a solstice or equinox. Tapping a day, or the today
+  new or full moon, or a solstice or equinox. An event marks every day from
+  its start to its end, and the day sheet lists it on each of them
+  (`spiral/event_days.ts`; 2026-12-09, Kommons "Lineup"). Tapping a day, or the today
   badge, spins the spiral to it and opens `DayDetailsSheet`. The stage holds
   pointer capture for dragging, so a click is matched to its tile by where
   the pointer is, not by `e.target` (mouse clicks did nothing until

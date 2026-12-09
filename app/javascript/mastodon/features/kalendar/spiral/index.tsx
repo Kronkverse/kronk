@@ -34,6 +34,7 @@ import type { SeasonalMarker } from './astronomy';
 import { moonPhase, seasonalMarker } from './astronomy';
 import type { BirthdayEntry } from './day_details_sheet';
 import { DayDetailsSheet } from './day_details_sheet';
+import { eventDays, isoLocal } from './event_days';
 import type { UpcomingEvent } from './upcoming_rail';
 import { UpcomingRail } from './upcoming_rail';
 
@@ -83,11 +84,6 @@ const messages = defineMessages({
     defaultMessage: 'Return to today',
   },
 });
-
-// Date → local-day ISO string (YYYY-MM-DD). Matches what the
-// birthdays API returns for its `date` field.
-const isoLocal = (date: Date): string =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 
 export const KalendarSpiral: React.FC = () => {
   const intl = useIntl();
@@ -148,7 +144,7 @@ export const KalendarSpiral: React.FC = () => {
       .then((data) => {
         if (cancelled) return;
         eventIndexRef.current = new Set(
-          data.map((e) => isoLocal(new Date(e.start_time))),
+          data.flatMap((e) => eventDays(e.start_time, e.end_time)),
         );
         setUpcoming(data);
         rebindRef.current(true);
