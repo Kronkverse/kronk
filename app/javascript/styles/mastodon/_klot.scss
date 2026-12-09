@@ -756,3 +756,46 @@
     font-size: var(--type-sm);
   }
 }
+
+// Your sacred moon page (/hub/inflow/moon, features/klot/index.tsx):
+// everything centred (2026-12-09). The My cycle / Circle switch, card
+// headings and text, the day's buttons and chips, and the cycle facts.
+// Lists of rows (periods, people) keep their row layout. Scoped to the
+// page so the settings sections under Inflow's settings are unchanged.
+.klot--moon {
+  .klot__views {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
+  .klot-card {
+    text-align: center;
+
+    &__phase-head {
+      justify-content: center;
+    }
+
+    &__phase-tag {
+      margin-left: 0;
+    }
+  }
+
+  .klot-day__actions,
+  .klot-chips {
+    justify-content: center;
+  }
+
+  .klot-day__textarea {
+    text-align: start;
+  }
+
+  .klot-summary__fact {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+
+  .klot-summary__period {
+    text-align: start;
+  }
+}
