@@ -186,7 +186,7 @@ const Directory: React.FC<DirectoryProps> = ({ autoOpenComposer }) => {
             <SpaceCard
               key={c.id}
               to={`/hub/kronikles/${c.id}`}
-              image={c.pictures[0]?.preview_url ?? null}
+              image={c.cover_url ?? c.pictures[0]?.preview_url ?? null}
               placeholder={<Icon id='korner-kronikles' icon={kornerGlyph} />}
               title={c.title}
               meta={`@${c.owner.acct}`}

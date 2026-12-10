@@ -29,6 +29,7 @@ import {
   ComposeTitle,
 } from 'mastodon/components/compose_fields';
 import { ComposeShell } from 'mastodon/components/compose_shell';
+import { PhotoDropZone } from 'mastodon/components/media/photo_drop_zone';
 import type { ReachValue } from 'mastodon/components/reach_dropdown';
 import { REACH_ORDER, ReachDropdown } from 'mastodon/components/reach_dropdown';
 import { useAvailableKrews } from 'mastodon/hooks/useAvailableKrews';
@@ -38,6 +39,15 @@ import { useKonnect } from 'mastodon/hooks/useKonnect';
 import { useSameAs } from 'mastodon/hooks/useSameAs';
 
 const messages = defineMessages({
+  coverLabel: { id: 'kronikles.composer.cover_label', defaultMessage: 'Cover' },
+  coverHint: {
+    id: 'kronikles.composer.cover_hint',
+    defaultMessage: 'Optional. Shown on its card, its tile and above it.',
+  },
+  coverRemove: {
+    id: 'kronikles.composer.cover_remove',
+    defaultMessage: 'Remove cover',
+  },
   submit: { id: 'kronikles.composer.submit', defaultMessage: 'Publish' },
   submitting: {
     id: 'kronikles.composer.submitting',
@@ -159,6 +169,8 @@ interface ChronicleDraftParams {
   // The Series it goes in: an id, NEW_SERIES with its title, or none.
   series?: string;
   new_series_title?: string;
+  // Its cover's upload id, which also goes with the draft's uploads.
+  cover_id?: string | null;
 }
 
 interface Props {
@@ -253,6 +265,14 @@ export const ChronicleComposer: React.FC<Props> = ({
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  // The cover: an upload of its own, apart from the body's pictures.
+  const [coverId, setCoverId] = useState<string | null>(
+    editingChronicle?.cover_id ?? null,
+  );
+  const [coverPreview, setCoverPreview] = useState<string | null>(
+    editingChronicle?.cover_url ?? null,
+  );
+  const [coverUploading, setCoverUploading] = useState(false);
   const [thumbs, setThumbs] = useState<{ id: string; src: string }[]>(() =>
     (editingChronicle?.pictures ?? []).map((p) => ({
       id: p.id,
@@ -274,6 +294,9 @@ export const ChronicleComposer: React.FC<Props> = ({
       setSeries(p.series ?? '');
       setNewSeriesTitle(p.new_series_title ?? '');
       restoreKonnect(p.konnections);
+      const cover = d?.media_attachments.find((m) => m.id === p.cover_id);
+      setCoverId(cover ? cover.id : null);
+      setCoverPreview(cover ? cover.preview_url || cover.url : null);
       setThumbs(
         (d?.media_attachments ?? []).map((m) => ({
           id: m.id,
@@ -300,10 +323,14 @@ export const ChronicleComposer: React.FC<Props> = ({
         konnections: konnect.saved,
         series,
         new_series_title: newSeriesTitle,
+        cover_id: coverId,
       },
-      mediaIds: thumbs
-        .filter((t) => body.includes(`(picture:${t.id})`))
-        .map((t) => t.id),
+      mediaIds: [
+        ...thumbs
+          .filter((t) => body.includes(`(picture:${t.id})`))
+          .map((t) => t.id),
+        ...(coverId ? [coverId] : []),
+      ],
     },
     hasContent: title.trim() !== '' || body.trim() !== '',
     apply: applyDraft,
@@ -371,8 +398,9 @@ export const ChronicleComposer: React.FC<Props> = ({
       body.trim().length > 0 &&
       (series !== NEW_SERIES || newSeriesTitle.trim().length > 0) &&
       !pending &&
+      !coverUploading &&
       !deleting,
-    [title, body, series, newSeriesTitle, pending, deleting],
+    [title, body, series, newSeriesTitle, pending, coverUploading, deleting],
   );
 
   const handleTitleChange = useCallback(
@@ -421,6 +449,33 @@ export const ChronicleComposer: React.FC<Props> = ({
     }
   }, [intl, newSeriesTitle, series]);
 
+  const handleCoverFiles = useCallback(
+    (files: File[]) => {
+      const file = files[0];
+      if (!file) return;
+      setCoverUploading(true);
+      setError(null);
+      void apiUploadChroniclePicture(file)
+        .then((media) => {
+          setCoverId(media.id);
+          setCoverPreview(media.preview_url);
+          return undefined;
+        })
+        .catch(() => {
+          setError(intl.formatMessage(messages.pictureFailed));
+        })
+        .finally(() => {
+          setCoverUploading(false);
+        });
+    },
+    [intl],
+  );
+
+  const handleRemoveCover = useCallback(() => {
+    setCoverId(null);
+    setCoverPreview(null);
+  }, []);
+
   const submit = useCallback(() => {
     if (!canSubmit) return;
     setPending(true);
@@ -432,6 +487,7 @@ export const ChronicleComposer: React.FC<Props> = ({
           body,
           kind,
           series_id: await resolveSeries(),
+          cover_media_attachment_id: coverId,
         };
         if (editingChronicle) {
           // Reach is locked while editing — see the ReachDropdown below.
@@ -468,6 +524,7 @@ export const ChronicleComposer: React.FC<Props> = ({
     canSubmit,
     body,
     commitKonnect,
+    coverId,
     editingChronicle,
     finishDraft,
     kind,
@@ -570,6 +627,40 @@ export const ChronicleComposer: React.FC<Props> = ({
           />
         </ComposeField>
       )}
+
+      <ComposeField
+        label={intl.formatMessage(messages.coverLabel)}
+        hint={intl.formatMessage(messages.coverHint)}
+      >
+        {coverPreview && (
+          <img
+            className='kronikles-composer__cover-preview'
+            src={coverPreview}
+            alt=''
+          />
+        )}
+        <PhotoDropZone
+          onFiles={handleCoverFiles}
+          multiple={false}
+          accept='image/*'
+          disabled={pending || coverUploading}
+          label={
+            coverUploading
+              ? intl.formatMessage(messages.pictureUploading)
+              : undefined
+          }
+        />
+        {coverId && (
+          <button
+            type='button'
+            className='kronikles-composer__cover-remove'
+            onClick={handleRemoveCover}
+            disabled={pending}
+          >
+            {intl.formatMessage(messages.coverRemove)}
+          </button>
+        )}
+      </ComposeField>
 
       <div className='kronikles-composer__tools'>
         <button type='button' onClick={handleHeading} disabled={pending}>

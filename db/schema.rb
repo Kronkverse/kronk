@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -813,6 +813,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
     t.string "title", limit: 240, null: false
     t.datetime "updated_at", null: false
     t.integer "visibility", default: 0, null: false
+    t.bigint "cover_media_attachment_id"
+    t.index ["cover_media_attachment_id"], name: "index_chronicles_on_cover_media_attachment_id"
     t.index ["kind"], name: "index_chronicles_on_kind"
     t.index ["owner_id"], name: "index_chronicles_on_owner_id"
     t.index ["series_id", "series_position"], name: "index_chronicles_on_series_id_and_series_position"
@@ -3220,6 +3222,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
   add_foreign_key "chronicle_series", "media_attachments", column: "cover_media_attachment_id", on_delete: :nullify
   add_foreign_key "chronicles", "accounts", column: "owner_id", on_delete: :cascade
   add_foreign_key "chronicles", "chronicle_series", column: "series_id", on_delete: :nullify, validate: false
+  add_foreign_key "chronicles", "media_attachments", column: "cover_media_attachment_id", on_delete: :nullify
   add_foreign_key "chronicles", "statuses", on_delete: :nullify
   add_foreign_key "conversation_mutes", "accounts", name: "fk_225b4212bb", on_delete: :cascade
   add_foreign_key "conversation_mutes", "conversations", on_delete: :cascade
