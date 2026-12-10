@@ -5,9 +5,9 @@ require 'rails_helper'
 # docs/spaces/cinema.md, Where you see Cinema: the viewer puts the reactions
 # bar and comments on the film's Status.
 RSpec.describe REST::FilmSerializer do
-  subject { serialized_record_json(film, described_class) }
+  subject { serialized_record_json(film, described_class, options: { scope: owner.user, scope_name: :current_user }) }
 
-  let(:owner) { Fabricate(:account) }
+  let(:owner) { Fabricate(:user).account }
   let(:film) { Film.create!(owner: owner, title: 'Harvest film', visibility: :public) }
 
   it 'gives no Status before one is minted' do
