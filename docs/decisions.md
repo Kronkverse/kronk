@@ -17,6 +17,14 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-10 — Add an app moves to the Ж menu
+
+**Decided by Tal** (Kommons, "'Add an app'"). Adding an app to Kollection is
+the Ж menu's **Add an app**, like every other space's create action, not a
+pill above the grid. Supersedes the "Adding is an Add an app button on the
+Kollection page, not an entry in the Ж menu" line of 2026-11-23 below; the
+rest of that entry stands.
+
 ## 2026-12-09 — Projekts back on the Hub
 
 **Decision:** Tal's Kommons proposal "Projekts in Hub": projekts should be

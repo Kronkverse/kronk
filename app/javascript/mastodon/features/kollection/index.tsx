@@ -7,8 +7,6 @@ import { useHistory } from 'react-router-dom';
 import { apiGetKollectionApps } from 'mastodon/api/kollection';
 import type { ApiKollectionAppJSON } from 'mastodon/api/kollection';
 import { EmptyState } from 'mastodon/components/empty_state';
-import { KornerActionBar } from 'mastodon/components/korner_action_bar';
-import { KornerPill } from 'mastodon/components/korner_pill';
 import { KornerShell } from 'mastodon/components/korner_shell';
 import { LoadingState } from 'mastodon/components/loading_state';
 import { SpaceCard, SpaceGrid } from 'mastodon/components/space_grid';
@@ -21,11 +19,11 @@ import { AppLetter } from './app_letter';
 // tagline (or whether it signs in with Kronk) and whether you are connected,
 // and its icon, or its first letter when it has none. Tapping a card opens
 // the app's page (app_page.tsx), an app store style listing with Open and
-// Get the app (decisions.md, 2026-11-24, tap opens the page). The Add an app button above the grid (<KornerActionBar> +
-// a primary <KornerPill>) goes to /hub/kollection/composer, which opens the
-// composer over the list. Nothing is added to the Ж menu: the manifest has
-// no `compose:` (Tal, 2026-11-23). The apps you are connected to are also
-// on /hub/kollection/settings (settings.tsx).
+// Get the app (decisions.md, 2026-11-24, tap opens the page). Add an app
+// is in the Ж menu (the manifest's `compose:`, Tal, 2026-12-10) and goes
+// to /hub/kollection/composer, which opens the composer over the list.
+// The apps you are connected to are also on /hub/kollection/settings
+// (settings.tsx).
 
 const messages = defineMessages({
   title: { id: 'kollection.title', defaultMessage: 'Kollection' },
@@ -40,9 +38,8 @@ const messages = defineMessages({
   },
   emptyBody: {
     id: 'kollection.empty.body',
-    defaultMessage: 'Add one with Add an app.',
+    defaultMessage: 'Add one from the Ж menu.',
   },
-  add: { id: 'kollection.add', defaultMessage: 'Add an app' },
   signsIn: {
     id: 'kollection.card.signs_in',
     defaultMessage: 'Sign in with Kronk',
@@ -130,21 +127,9 @@ const Kollection: React.FC<{
     [history],
   );
 
-  const handleAdd = useCallback(() => {
-    history.push({ pathname: '/hub/kollection/composer' });
-  }, [history]);
-
-  const addLabel = intl.formatMessage(messages.add);
   const renderAll = useCallback(
-    () => (
-      <>
-        <KornerActionBar className='kollection__actions'>
-          <KornerPill variant='primary' label={addLabel} onClick={handleAdd} />
-        </KornerActionBar>
-        <AppGrid reloadKey={reloadKey} />
-      </>
-    ),
-    [reloadKey, addLabel, handleAdd],
+    () => <AppGrid reloadKey={reloadKey} />,
+    [reloadKey],
   );
 
   return (

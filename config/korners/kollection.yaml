@@ -74,9 +74,11 @@ settings:
     label: Show my mates which apps I use
     description: Your Mates see you under "Mates using it" on the pages of apps you sign in to with Kronk. Nobody else does.
 
-# No `compose:` block: nothing in the Ж menu (Tal, 2026-11-23). The
-# Kollection page has its own Add an app button, which opens the composer
-# at /hub/kollection/composer.
+# Add an app is in the Ж menu like every other space's create action
+# (Tal, 2026-12-10; it was a pill on the page from 2026-11-23).
+compose:
+  label: 'Add an app'
+  route: '/hub/kollection/composer'
 
 hub_teaser:
   static: 'Apps linked to Kronk, and what each can see of you.'
