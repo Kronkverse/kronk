@@ -19,6 +19,11 @@ class REST::ChronicleSerializer < ActiveModel::Serializer
   # `![caption](picture:<id>)` against. Never a URL from the body itself.
   attribute :pictures
 
+  # Its own cover (Chronicle#cover_media_attachment), or nil. The id goes to
+  # the owner only, for the edit form.
+  attribute :cover_url
+  attribute :cover_id, if: :owner?
+
   belongs_to :owner, serializer: REST::AccountSerializer
 
   # The Krews it is for, on top of its reach (Kronk::KrewAudience), named
@@ -88,6 +93,19 @@ class REST::ChronicleSerializer < ActiveModel::Serializer
         height: media.file.meta&.dig('original', 'height'),
       }
     end
+  end
+
+  def cover_url
+    url = object.cover_media_attachment&.file&.url(:small)
+    url.present? ? full_asset_url(url) : nil
+  end
+
+  def cover_id
+    object.cover_media_attachment_id&.to_s
+  end
+
+  def owner?
+    current_user&.account_id == object.owner_id
   end
 
   def status_id

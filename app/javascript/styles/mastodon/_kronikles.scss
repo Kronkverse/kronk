@@ -28,6 +28,15 @@
   max-inline-size: 680px;
   margin: 0 auto;
 
+  &__cover {
+    display: block;
+    inline-size: 100%;
+    max-block-size: 320px;
+    object-fit: cover;
+    border-radius: var(--radius-large);
+    margin-bottom: 16px;
+  }
+
   &__header {
     margin-bottom: 24px;
     padding-bottom: 16px;
@@ -158,6 +167,28 @@
 }
 
 // The two writing aids above the body: Heading, Add a picture.
+// The composer's cover: its preview over the drop box, and Remove under it.
+.kronikles-composer__cover-preview {
+  display: block;
+  inline-size: 100%;
+  max-block-size: 180px;
+  object-fit: cover;
+  border-radius: var(--radius-medium);
+  margin-bottom: 8px;
+}
+
+.kronikles-composer__cover-remove {
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--type-sm);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .kronikles-composer__tools {
   display: flex;
   flex-wrap: wrap;

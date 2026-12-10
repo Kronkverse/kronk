@@ -71,6 +71,9 @@ export interface ApiChronicleJSON {
   // The backing Status, for the reactions bar; null until published.
   status_id: string | null;
   pictures: ChroniclePictureJSON[];
+  // Its own cover, or null; the id is sent to the owner only (edit form).
+  cover_url: string | null;
+  cover_id?: string | null;
   created_at: string;
   owner: ApiAccountJSON;
   // The Krews it is for, on top of its reach, named where you may see them.

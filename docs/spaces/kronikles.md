@@ -50,10 +50,10 @@ All input is treated as untrusted: the renderer builds React nodes directly (no 
 
 ## Where you see Kronikles
 
-- **`/hub/kronikles` directory** — the shared tile grid (`<SpaceGrid>` + `<SpaceCard>`, two across on a phone, four from tablet width): the Kronikle's first picture, or the Kronikles glyph when it has none, over its title, the author's handle and its kind. A Series is one tile (badge "Series", chapter count and author). Rotator faces: **All / Mine / Mates'** via the shared `<AutoSpaceHeader>` rotator. (It was a column of full-width cards with an excerpt until 2026-10-27, Kommons "Better formatting for posted work".)
+- **`/hub/kronikles` directory** — the shared tile grid (`<SpaceGrid>` + `<SpaceCard>`, two across on a phone, four from tablet width): its cover, else its first picture, or the Kronikles glyph when it has neither, over its title, the author's handle and its kind. A Series is one tile (badge "Series", chapter count and author). Rotator faces: **All / Mine / Mates'** via the shared `<AutoSpaceHeader>` rotator. (It was a column of full-width cards with an excerpt until 2026-10-27, Kommons "Better formatting for posted work".)
 - **`/hub/kronikles/series/:id`** — a Series' page and contents (see Series).
 - **`/hub/kronikles/:id` reader** — title header + meta row (kind · visibility · owner), rendered markdown body, then the **shared reactions bar** every space uses (`<StatusEngagement>` on the Kronikle's Status, `status_id` on the API response): Reply, Froth, Nudge, as on an album photo, a Moment or a trek. Under the bar, the comments: the feed's comment box and replies (`<StatusReplies all>`), so a reader comments without leaving the piece (Kommons "Comment on Kronikles", 2026-11-08). Edit stays in the Ж menu (`hideEdit`). A chapter also shows its Series and Previous / Next (see Series). The author gets **Edit Kronikle** in the Ж menu, which opens the create composer in edit mode (title, kind, body; reach is shown but locked while editing). **Delete Kronikle** sits at the foot of that form, not on the page.
-- **Home feed** — one card per Kronikle lifetime. `StatusKroniklesCard` renders its first picture, or else its Series' cover (`cover_url`; nothing when it has neither), then kind badge + title + a 360-char plain-text excerpt (leading markdown syntax stripped). Later body edits do not spawn new cards.
+- **Home feed** — one card per Kronikle lifetime. `StatusKroniklesCard` renders its cover, else its first picture, else its Series' cover (`cover_url`; nothing when it has none), then kind badge + title + a 360-char plain-text excerpt (leading markdown syntax stripped). Later body edits do not spawn new cards.
 
 ## Composer
 
@@ -64,6 +64,8 @@ All input is treated as untrusted: the renderer builds React nodes directly (no 
 3. **Body** (textarea, min-height 400px, monospace-free — reads like a writing surface, not a comment box). Placeholder hints at the supported markdown syntax.
 4. **Series** (optional) — one of yours, a new one, or none (see Series).
 5. **Reach** — `<ReachDropdown>` in the compose-shell header slot.
+
+A **Cover** box (the shared `<PhotoDropZone>`: drag a picture onto it or click to choose) sets the Kronikle's own cover, with **Remove cover** under its preview. The cover shows above it in the reader, on its feed card and on its directory tile. It is one of the writer's own uploads (`chronicles.cover_media_attachment_id`, checked by `Kronk::OwnUploads` and kept from the orphaned-media sweep), and a new Kronikle's draft keeps it.
 
 Above the body are two writing aids: **Heading**, which starts the current line with `## `, and **Add a picture**, which uploads an image (`POST /api/v2/media`) and writes its `![](picture:<id>)` line where the cursor is. Thumbnails under the box show which line is which picture. A caption goes between the square brackets; deleting the line removes the picture.
 
