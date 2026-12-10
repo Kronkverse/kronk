@@ -52,14 +52,15 @@ class Listing < ApplicationRecord
 
   # How the price reads (docs/spaces/wachuneed.md, Prices). `fixed`: the
   # amount (a wanted ad's is what the poster pays). `up_to`: a wanted ad's
-  # most. `offers`, `quote`, `trade`, `free` and `donation` (a lesson open
-  # to all, with the seller asking for support) carry no amount. Null reads
-  # as `fixed`, as every older listing does.
-  PRICE_TYPES   = %w(fixed up_to offers quote trade free donation).freeze
-  PRICE_AMOUNTS = %w(fixed up_to).freeze
-  # What the amount is for: an hour of work, a day... Null is the whole
-  # thing.
-  PRICE_UNITS   = %w(hour day week month session).freeze
+  # most. `ono`: the amount, or the nearest offer (a job, Tal 2026-12-10).
+  # `offers`, `quote`, `trade`, `free` and `donation` (a lesson open to all,
+  # with the seller asking for support) carry no amount. Null reads as
+  # `fixed`, as every older listing does.
+  PRICE_TYPES   = %w(fixed up_to ono offers quote trade free donation).freeze
+  PRICE_AMOUNTS = %w(fixed up_to ono).freeze
+  # What the amount is for: an hour of work, a day, one unit (a job's
+  # $/unit)... Null is the whole thing.
+  PRICE_UNITS   = %w(hour day week month session unit).freeze
 
   # What a wanted ad is after (docs/spaces/wachuneed.md, Wanted ads),
   # picked first in its composer: a `thing` someone has, something `made`

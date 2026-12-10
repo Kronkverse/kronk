@@ -61,6 +61,10 @@ const messages = defineMessages({
     id: 'wachuneed.answer.price_session',
     defaultMessage: 'Your price a session (in AUD)',
   },
+  priceUnit: {
+    id: 'wachuneed.answer.price_unit',
+    defaultMessage: 'Your price a unit (in AUD)',
+  },
   send: { id: 'wachuneed.answer.send', defaultMessage: 'Send' },
   sending: { id: 'wachuneed.answer.sending', defaultMessage: 'Sending…' },
   cancel: { id: 'wachuneed.answer.cancel', defaultMessage: 'Cancel' },
@@ -94,6 +98,7 @@ const PRICE_LABEL = {
   week: messages.priceWeek,
   month: messages.priceMonth,
   session: messages.priceSession,
+  unit: messages.priceUnit,
 } as const;
 
 export const AnswerWanted: React.FC<{ listing: ApiListingJSON }> = ({
