@@ -75,10 +75,12 @@ Ads that have them keep them, and their pages say so.
 The composer is then the listing composer (photos, name, description, the
 price; see Prices), with **Change what you are looking for** (back to What are you posting?) under its
 title. A job asks for photos, a title, a description and the money
-behind it, **Amount (in AUD)**, a set amount for the whole job: no kind of
-price, no **For**, no where, by when or how many people (Tal, 2026-11-26,
-Kommons "Wachuneed Composer"). Saving an older job makes its price a set
-amount and leaves its where, date and people as they were. For the older
+behind it, under **$**: no kind of price, no **For**, no where, by when or
+how many people (Tal, 2026-11-26, Kommons "Wachuneed Composer"). A quiet
+chip at the end of the amount's box says what it is for (Tal, 2026-12-10):
+**AUD** (the whole job, the default), **$/hr** (`price_unit: hour`),
+**$/unit** (`unit`) or **ONO**, or nearest offer (`price_type: ono`).
+Saving an older job keeps its where, date and people as they were. For the older
 kinds it also asks (`wanted_details_field.tsx`):
 
 - **Where** (`listings.where_mode`): Online, In person, or Online or in
@@ -149,12 +151,13 @@ Tal, 2026-11-16: a job can be ongoing ("I need a gardener, $38 an hour"),
 and that should show on the card. So a listing's price has a kind
 (`listings.price_type`, `Listing::PRICE_TYPES`) and, when it has an amount,
 what the amount is for (`listings.price_unit`, `Listing::PRICE_UNITS`:
-`hour`, `day`, `week`, `month`, `session`; null is the whole thing).
+`hour`, `day`, `week`, `month`, `session`, `unit`; null is the whole thing).
 
 | `price_type` | Composer says (offer / wanted)      | Card says      |
 | ------------ | ----------------------------------- | -------------- |
 | `fixed`      | A set price / A set amount          | A$38.00 / hour |
 | `up_to`      | (wanted only) Up to                 | Up to A$500.00 |
+| `ono`        | (a job's chip) ONO                  | A$120.00 ONO   |
 | `offers`     | Open to offers                      | Open to offers |
 | `quote`      | Quote on request / Ask for quotes   | Quote          |
 | `trade`      | Trade or swap                       | Trade          |
@@ -167,7 +170,7 @@ A lesson (see Lessons) offers **A set price**, **Pay what you want** (its
 
 Null reads as `fixed`, as every older listing does; a `fixed` listing
 with no amount is still free or by arrangement and shows no price. Only
-`fixed` and `up_to` keep an amount and a unit: the model drops both from
+`fixed`, `up_to` and `ono` keep an amount (and the first two a unit): the model drops both from
 any other kind (`Listing#price_fits_type`), and a listing that comes in
 kinds has a price per kind and no type of its own. `up_to` is refused on
 something on offer. On the listing page a wanted ad's set amount reads

@@ -41,7 +41,7 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     expect(page).to have_current_path('/hub/wachuneed/new?kind=wanted&looking=job')
     within('.compose-shell') do
       expect(page).to have_css('.compose-shell__label', text: 'Wanted ad')
-      expect(page).to have_field('Amount (in AUD)')
+      expect(page).to have_field('$')
       click_on 'Change what you are looking for'
     end
     expect(page).to have_current_path('/hub/wachuneed/new')
@@ -98,7 +98,8 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
       expect(page).to have_no_field('How many people')
       find('input[aria-label="Title"]').fill_in with: 'A gardener'
       find('textarea[aria-label="Description"]').fill_in with: 'Weeding the back beds'
-      fill_in 'Amount (in AUD)', with: '120'
+      fill_in '$', with: '120'
+      expect(find('select[aria-label="What the amount is for"]').value).to eq 'whole'
       click_on 'Publish listing'
     end
 
@@ -109,6 +110,31 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     click_on 'A gardener'
     expect(page).to have_css('.wachuneed-detail__price', text: 'Paying A$120.00')
     expect(page).to have_css('.wachuneed-detail__fact', text: 'A job done')
+  end
+
+  # Tal, 2026-12-10: the amount's chip says what it is for.
+  it 'posts a job at an hourly rate, and one or nearest offer' do
+    visit '/hub/wachuneed/new?kind=wanted&looking=job'
+    within('.compose-shell') do
+      find('input[aria-label="Title"]').fill_in with: 'A gardener'
+      find('textarea[aria-label="Description"]').fill_in with: 'Weeding the back beds'
+      fill_in '$', with: '38'
+      find('select[aria-label="What the amount is for"]').select '$/hr'
+      click_on 'Publish listing'
+    end
+    expect(page).to have_css('.space-card', text: 'A$38.00 / hour')
+    expect(Listing.last).to have_attributes(price_type: 'fixed', price_unit: 'hour')
+
+    visit '/hub/wachuneed/new?kind=wanted&looking=job'
+    within('.compose-shell') do
+      find('input[aria-label="Title"]').fill_in with: 'A painter'
+      find('textarea[aria-label="Description"]').fill_in with: 'The fence'
+      fill_in '$', with: '300'
+      find('select[aria-label="What the amount is for"]').select 'ONO'
+      click_on 'Publish listing'
+    end
+    expect(page).to have_css('.space-card', text: 'A$300.00 ONO')
+    expect(Listing.last).to have_attributes(price_type: 'ono', price_unit: nil, price_cents: 30_000)
   end
 
   it 'posts a wanted ad asking for quotes, with no amount' do

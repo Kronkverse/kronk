@@ -25,6 +25,18 @@ const messages = defineMessages({
     id: 'wachuneed.price_field.amount',
     defaultMessage: 'Amount (in AUD)',
   },
+  jobAmount: { id: 'wachuneed.price_field.job_amount', defaultMessage: '$' },
+  jobUnit: {
+    id: 'wachuneed.price_field.job_unit',
+    defaultMessage: 'What the amount is for',
+  },
+  jobWhole: { id: 'wachuneed.price_field.job_whole', defaultMessage: 'AUD' },
+  jobHour: { id: 'wachuneed.price_field.job_hour', defaultMessage: '$/hr' },
+  jobPerUnit: {
+    id: 'wachuneed.price_field.job_per_unit',
+    defaultMessage: '$/unit',
+  },
+  jobOno: { id: 'wachuneed.price_field.job_ono', defaultMessage: 'ONO' },
   per: { id: 'wachuneed.price_field.per', defaultMessage: 'For' },
   fixed: { id: 'wachuneed.price_field.fixed', defaultMessage: 'A set price' },
   paying: {
@@ -60,6 +72,7 @@ const messages = defineMessages({
   week: { id: 'wachuneed.price_field.week', defaultMessage: 'A week' },
   month: { id: 'wachuneed.price_field.month', defaultMessage: 'A month' },
   session: { id: 'wachuneed.price_field.session', defaultMessage: 'A session' },
+  unit: { id: 'wachuneed.price_field.unit', defaultMessage: 'A unit' },
 });
 
 const OFFER_TYPES: ListingPriceType[] = [
@@ -88,14 +101,27 @@ const LESSON_TYPES: ListingPriceType[] = [
 const UNITS: ListingPriceUnit[] = ['hour', 'day', 'week', 'month', 'session'];
 
 export const priceHasAmount = (type: ListingPriceType) =>
-  type === 'fixed' || type === 'up_to';
+  type === 'fixed' || type === 'up_to' || type === 'ono';
 
 export const isPriceType = (value: unknown): value is ListingPriceType =>
   typeof value === 'string' &&
-  ([...WANTED_TYPES, 'donation'] as readonly string[]).includes(value);
+  ([...WANTED_TYPES, 'ono', 'donation'] as readonly string[]).includes(value);
 
 export const isPriceUnit = (value: unknown): value is ListingPriceUnit =>
-  typeof value === 'string' && (UNITS as readonly string[]).includes(value);
+  typeof value === 'string' &&
+  ([...UNITS, 'unit'] as readonly string[]).includes(value);
+
+// A job's amount is for the whole job, an hour or a unit (Tal,
+// 2026-12-10); any other unit left from another kind of ad is dropped.
+export const jobUnit = (unit: ListingPriceUnit | null) =>
+  unit === 'hour' || unit === 'unit' ? unit : null;
+
+// The chip at the end of a job's amount: AUD (the whole job), $/hr, $/unit
+// or ONO (the amount, or the nearest offer).
+type JobChip = 'whole' | 'hour' | 'unit' | 'ono';
+const JOB_CHIPS: JobChip[] = ['whole', 'hour', 'unit', 'ono'];
+const isJobChip = (value: string): value is JobChip =>
+  (JOB_CHIPS as readonly string[]).includes(value);
 
 interface Props {
   wanted: boolean;
@@ -131,6 +157,8 @@ export const ListingPriceField: React.FC<Props> = ({
         return intl.formatMessage(wanted ? messages.paying : messages.fixed);
       case 'up_to':
         return intl.formatMessage(messages.upTo);
+      case 'ono':
+        return intl.formatMessage(messages.jobOno);
       case 'offers':
         return intl.formatMessage(
           lesson ? messages.payWhatYouWant : messages.offers,
@@ -166,17 +194,49 @@ export const ListingPriceField: React.FC<Props> = ({
     },
     [onUnit],
   );
+  const handleJobChip = useCallback<
+    React.ChangeEventHandler<HTMLSelectElement>
+  >(
+    (e) => {
+      const value = e.currentTarget.value;
+      if (!isJobChip(value)) return;
+      onType(value === 'ono' ? 'ono' : 'fixed');
+      onUnit(value === 'hour' || value === 'unit' ? value : null);
+    },
+    [onType, onUnit],
+  );
 
   if (amountOnly) {
+    const chip: JobChip = type === 'ono' ? 'ono' : (jobUnit(unit) ?? 'whole');
+    const chipLabel = {
+      whole: messages.jobWhole,
+      hour: messages.jobHour,
+      unit: messages.jobPerUnit,
+      ono: messages.jobOno,
+    } as const;
     return (
-      <ComposeField label={intl.formatMessage(messages.amount)}>
-        <ComposeInput
-          type='number'
-          min={0}
-          step={0.01}
-          value={amount}
-          onChange={handleAmount}
-        />
+      <ComposeField label={intl.formatMessage(messages.jobAmount)}>
+        <div className='listing-price-field__job'>
+          <ComposeInput
+            type='number'
+            min={0}
+            step={0.01}
+            value={amount}
+            onChange={handleAmount}
+          />
+          <select
+            className='listing-price-field__chip'
+            value={chip}
+            onChange={handleJobChip}
+            aria-label={intl.formatMessage(messages.jobUnit)}
+          >
+            {JOB_CHIPS.map((value) => (
+              <option key={value} value={value}>
+                {intl.formatMessage(chipLabel[value])}
+              </option>
+            ))}
+          </select>
+        </div>
       </ComposeField>
     );
   }

@@ -46,6 +46,7 @@ import Wachuneed from './index';
 import ListingDetail from './listing_detail';
 import { ListingPhotoField, useListingPhotos } from './listing_photo_field';
 import {
+  jobUnit,
   ListingPriceField,
   isPriceType,
   isPriceUnit,
@@ -419,16 +420,21 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
     setError(null);
 
     // An amount only for a price that has one (docs/spaces/wachuneed.md,
-    // Prices); the server drops it from any other. A job's is a set
-    // amount for the whole thing.
-    const type = isJob ? 'fixed' : priceType;
+    // Prices); the server drops it from any other. A job's is the whole
+    // job, $/hr, $/unit or ONO (the amount's unit chip).
+    const type = isJob && priceType !== 'ono' ? 'fixed' : priceType;
     const parsedPrice = priceHasAmount(type) ? price.trim() : '';
     const priceCents = parsedPrice
       ? Math.round(parseFloat(parsedPrice) * 100)
       : null;
     const priceFields = {
       price_type: type,
-      price_unit: priceHasAmount(type) && !isJob ? priceUnit : null,
+      price_unit:
+        priceHasAmount(type) && type !== 'ono'
+          ? isJob
+            ? jobUnit(priceUnit)
+            : priceUnit
+          : null,
       ...(priceCents !== null && Number.isFinite(priceCents)
         ? { price_cents: priceCents, price_currency: 'AUD' }
         : { price_cents: null }),

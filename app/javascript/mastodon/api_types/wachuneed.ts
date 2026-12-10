@@ -124,13 +124,20 @@ export interface ApiLessonJSON {
 export type ListingPriceType =
   | 'fixed'
   | 'up_to'
+  | 'ono'
   | 'offers'
   | 'quote'
   | 'trade'
   | 'free'
   | 'donation';
 // What an amount is for; null is the whole thing.
-export type ListingPriceUnit = 'hour' | 'day' | 'week' | 'month' | 'session';
+export type ListingPriceUnit =
+  | 'hour'
+  | 'day'
+  | 'week'
+  | 'month'
+  | 'session'
+  | 'unit';
 
 // What a wanted ad is after (docs/spaces/wachuneed.md, Wanted ads), and
 // where the work happens.
