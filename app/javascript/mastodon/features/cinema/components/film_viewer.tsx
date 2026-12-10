@@ -1,18 +1,22 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { defineMessages, useIntl } from 'react-intl';
 
 import { useHistory } from 'react-router-dom';
 
 import EditIcon from '@/material-icons/400-24px/edit.svg?react';
+import { fetchStatus } from 'mastodon/actions/statuses';
 import { apiDeleteFilm, apiGetFilm } from 'mastodon/api/cinema';
 import type { ApiFilmJSON } from 'mastodon/api_types/cinema';
 import { AttachmentSection } from 'mastodon/components/attachment_section';
 import { Avatar } from 'mastodon/components/avatar';
 import { LinkifiedText } from 'mastodon/components/linkified_text';
+import { StatusEngagement } from 'mastodon/components/status_engagement';
+import StatusReplies from 'mastodon/components/status_replies';
 import { useRegisterPageAction } from 'mastodon/features/ui/components/page_action_context';
 import { useConfirmThen } from 'mastodon/hooks/useConfirmDialog';
 import { createAccountFromServerJSON } from 'mastodon/models/account';
+import { useAppDispatch, useAppSelector } from 'mastodon/store';
 
 import { FilmComposer } from './film_composer';
 
@@ -66,6 +70,16 @@ export const FilmViewer: React.FC<Props> = ({ film, onChange }) => {
   const history = useHistory();
   const [deleting, setDeleting] = useState(false);
   const [editing, setEditing] = useState(false);
+  const dispatch = useAppDispatch();
+
+  // The film's Status, for the shared reactions bar below.
+  const statusId = film.status_id;
+  useEffect(() => {
+    if (statusId) dispatch(fetchStatus(statusId, { alsoFetchContext: false }));
+  }, [dispatch, statusId]);
+  const status = useAppSelector((state) =>
+    statusId ? state.statuses.get(statusId) : undefined,
+  );
 
   // Edit lives in the Ж menu (docs/design.md): the owner gets an Edit
   // film moon, opening the create composer in edit mode. Delete sits at
@@ -159,6 +173,23 @@ export const FilmViewer: React.FC<Props> = ({ film, onChange }) => {
             <LinkifiedText text={film.description} />
           </p>
         </section>
+      )}
+
+      {/* The same reactions bar as every other space (StatusEngagement on
+          the film's Status): Reply, Froth, Nudge, with Edit in the Ж menu.
+          Under it the comments, as on a Kronikle (Kommons "Cinema
+          interactions", 2026-12-10). */}
+      {statusId && status && (
+        <>
+          <StatusEngagement statusId={statusId} showThread={false} hideEdit />
+          <StatusReplies
+            statusId={statusId}
+            statusAcct={film.owner.acct}
+            statusVisibility={status.get('visibility') as string}
+            repliesCount={status.get('replies_count') as number}
+            all
+          />
+        </>
       )}
 
       <AttachmentSection
