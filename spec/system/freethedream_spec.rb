@@ -586,12 +586,13 @@ RSpec.describe 'Projekts', :js, :streaming do
     click_on 'Edit'
     within('.compose-shell') do
       expect(page).to have_css('.arrange-list__label', text: 'Events')
-      click_on 'Move Activity up'
+      expect(page).to have_no_css('.arrange-list__label', text: 'Activity')
+      click_on 'Move Kronikles up'
       click_on 'Save'
     end
 
     expect(page).to have_no_css('.compose-shell')
-    expect(doof.reload.section_order).to eq %w(kalendar updates kronikles)
+    expect(doof.reload.section_order).to eq %w(kronikles kalendar)
   end
 
   # docs/spaces/freethedream.md, The threshold (Tomas's proposal

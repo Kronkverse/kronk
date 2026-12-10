@@ -517,6 +517,16 @@ const ProjectView: React.FC<{
             </button>
           </div>
         )}
+        {/* A projekt's Activity straight under its wheel, the first thing
+            below it (Kommons "Activity Section", 2026-12-10), not one of
+            the sections its owner arranges. */}
+        {project.top && (
+          <Updates
+            updates={project.updates}
+            hereId={project.id}
+            rootId={project.root.id}
+          />
+        )}
         {project.level === 'gang' && project.fractals.length > 0 && (
           <Wheel
             title={project.title}
@@ -650,12 +660,14 @@ const ProjectView: React.FC<{
               ],
               [
                 'updates',
-                <Updates
-                  key='updates'
-                  updates={project.updates}
-                  hereId={project.id}
-                  rootId={project.root.id}
-                />,
+                !project.top && (
+                  <Updates
+                    key='updates'
+                    updates={project.updates}
+                    hereId={project.id}
+                    rootId={project.root.id}
+                  />
+                ),
               ],
             ])}
             {/* A Konnected record with something to show (a Place's map)
