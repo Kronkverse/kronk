@@ -129,12 +129,10 @@ and nobody else's (`KollectionApp#disconnect!`, the same steps as
   under its keys once it does. Remove is at the foot of the details
   composer.
 - **`/hub/kollection/composer`**: the composer (`<ComposeShell>`), opened by
-  the **Add an app** button above the grid (`<KornerActionBar>` with a
-  primary `<KornerPill>`). Adding asks only the icon, name, website and Get
-  the app; the rest is added from its page, in two steps (Tal, 2026-12-01:
-  one composer with everything was too much). Kollection adds nothing to the Ж menu: the
-  manifest has no `compose:` (Tal, 2026-11-23), an exception to the
-  recipe's "the Ж menu is the one place to create things".
+  **Add an app** in the Ж menu (the manifest's `compose:`, Tal, 2026-12-10;
+  it was a pill above the grid from 2026-11-23). Adding asks only the icon,
+  name, website and Get the app; the rest is added from its page, in two
+  steps (Tal, 2026-12-01: one composer with everything was too much).
   `/hub/kollection/<name>/edit` opens the details composer over an app's
   page (everything but sign-in), `/hub/kollection/<name>/sign-in` the
   sign-in one (where Kronk sends people back, and what it may see).
