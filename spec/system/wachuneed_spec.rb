@@ -41,7 +41,7 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     expect(page).to have_current_path('/hub/wachuneed/new?kind=wanted&looking=job')
     within('.compose-shell') do
       expect(page).to have_css('.compose-shell__label', text: 'Wanted ad')
-      expect(page).to have_field('Amount (in AUD)')
+      expect(page).to have_field('$')
       click_on 'Change what you are looking for'
     end
     expect(page).to have_current_path('/hub/wachuneed/new')
