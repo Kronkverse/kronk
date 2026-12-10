@@ -5,6 +5,7 @@ import { defineMessages, useIntl } from 'react-intl';
 import type { ApiKlotSelfJSON } from 'mastodon/api/klot';
 
 import { fromIso } from '../dates';
+import { moonPattern } from '../moon';
 
 // What the log says about the cycle so far, and the periods it is drawn
 // from. Nobody is asked how long their cycle is: it is the average gap
@@ -52,6 +53,24 @@ const messages = defineMessages({
     defaultMessage:
       '{days, plural, one {# day late} other {# days late}}, expected {date}',
   },
+  moon: { id: 'klot.summary.moon', defaultMessage: 'Moon' },
+  moonQuarter: {
+    id: 'klot.summary.moon_quarter',
+    defaultMessage:
+      'Your periods start {quarter, select, new {near the new moon} waxing {as the moon waxes} full {near the full moon} other {as the moon wanes}}',
+  },
+  moonQuarterCount: {
+    id: 'klot.summary.moon_quarter_count',
+    defaultMessage: '{count} of your last {total}',
+  },
+  moonSpread: {
+    id: 'klot.summary.moon_spread',
+    defaultMessage: 'Your periods start all round the moon',
+  },
+  moonSpreadCount: {
+    id: 'klot.summary.moon_spread_count',
+    defaultMessage: 'over your last {total}',
+  },
   periods: { id: 'klot.summary.periods', defaultMessage: 'Periods logged' },
   ongoing: { id: 'klot.summary.ongoing', defaultMessage: 'still going' },
   periodLength: {
@@ -85,6 +104,7 @@ export const CycleSummary: React.FC<Props> = ({ self, onSelect }) => {
   );
 
   const next = self.next_period;
+  const moon = moonPattern(self.logs.map((log) => log.started_on));
 
   return (
     <section className='klot-card klot-summary'>
@@ -151,6 +171,28 @@ export const CycleSummary: React.FC<Props> = ({ self, onSelect }) => {
                     })}
                   </small>
                 )}
+              </dd>
+            </div>
+          )}
+          {moon && (
+            <div className='klot-summary__fact'>
+              <dt>{intl.formatMessage(messages.moon)}</dt>
+              <dd>
+                {moon.quarter
+                  ? intl.formatMessage(messages.moonQuarter, {
+                      quarter: moon.quarter,
+                    })
+                  : intl.formatMessage(messages.moonSpread)}
+                <small>
+                  {moon.quarter
+                    ? intl.formatMessage(messages.moonQuarterCount, {
+                        count: moon.count,
+                        total: moon.total,
+                      })
+                    : intl.formatMessage(messages.moonSpreadCount, {
+                        total: moon.total,
+                      })}
+                </small>
               </dd>
             </div>
           )}
