@@ -390,8 +390,9 @@ getting involved, not for doing the work itself:
   dashboard scrolls down from there (Tal, 2026-12-01: "make the komponents
   wheel the landing page, then scrolling down from there shows the
   dashboard"; for a day the wheel had a page of its own): the header (with its Krew as a
-  `PeopleRow` under the title), its threshold, the chat's **Recent
-  messages** (the last three, with Open the chat) under the wheel, Activity and its spaces'
+  `PeopleRow` under the title), **Activity** straight under the wheel
+  (Kommons "Activity Section", 2026-12-10), its threshold, the chat's
+  **Recent messages** (the last three, with Open the chat) and its spaces'
   sections. Up the left of the projekt's pages, on a phone too ("Same as
   seen on wide-screen, up the side"), is its sidebar: the korner rail's
   tiles (`.korner-sidebar__row`, icon only, named on hover;
@@ -454,7 +455,8 @@ squares`, docs/design.md): a square for each space it has, which
   Kuestions) turns it on (`POST /projects/:id/spaces`, owner only,
   `Project::SPACES`) and goes to its section; anything else is linked as
   before. Each space is a section of its own, in the order its owner set
-  in Edit's **Page order** (`section_order`, with Activity among them):
+  in Edit's **Page order** (`section_order`; a Komponent's Activity among
+  them, a projekt's sits under its wheel):
   **Events**, **Albums** and **Kronikles** (a row of cards, New and Add
   existing; Albums and Kronikles below), **Kuestions**. A projekt from
   before keeps what it had: a space it already has something in (an event,

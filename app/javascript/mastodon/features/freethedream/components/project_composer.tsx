@@ -236,11 +236,14 @@ export const ProjectComposer: React.FC<Props> = ({
     setChat(e.target.checked);
   }, []);
   // Its page's sections, in the order they show (a projekt's own, from
-  // Edit, like a Krew's Page order): its spaces and its Activity.
+  // Edit, like a Krew's Page order): its spaces, and a Komponent's
+  // Activity (a projekt's sits under its wheel, 2026-12-10).
   const [order, setOrder] = useState<string[]>(() => {
     if (!editing) return [];
-    const keys: string[] = FTD_SECTION_ORDER.filter(
-      (key) => key === 'updates' || (editing.spaces as string[]).includes(key),
+    const keys: string[] = FTD_SECTION_ORDER.filter((key) =>
+      key === 'updates'
+        ? !editing.top
+        : (editing.spaces as string[]).includes(key),
     );
     const rank = (key: string) => {
       const at = editing.section_order.indexOf(key);
