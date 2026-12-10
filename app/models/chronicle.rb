@@ -14,6 +14,7 @@ class Chronicle < ApplicationRecord
   include Kronk::AudienceBearer
   include Kronk::KrewAudience
   include Kronk::PeopleAudience
+  include Kronk::OwnUploads
 
   self.attachment_source_slug = 'kronikles'
 
@@ -23,6 +24,10 @@ class Chronicle < ApplicationRecord
   has_many :pictures, through: :chronicle_pictures, source: :media_attachment
   # A chapter of one of its owner's Series, or none (ChronicleSeries).
   belongs_to :series, class_name: 'ChronicleSeries', optional: true, inverse_of: :chapters
+  # Its cover: one of the owner's own uploads, or none.
+  belongs_to :cover_media_attachment, class_name: 'MediaAttachment', optional: true
+
+  owns_uploads :cover_media_attachment, owner: :owner_id
 
   # A picture in the body: `![caption](picture:<media id>)`, on a line of
   # its own. The id is one of the owner's own uploaded images.

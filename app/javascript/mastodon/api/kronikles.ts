@@ -21,6 +21,7 @@ interface CreateChronicleParams {
   kind?: ChronicleKind;
   visibility?: ChronicleVisibility;
   series_id?: string | null;
+  cover_media_attachment_id?: string | null;
 }
 
 interface UpdateChronicleParams {
@@ -30,6 +31,7 @@ interface UpdateChronicleParams {
   visibility?: ChronicleVisibility;
   // null takes it out of its Series.
   series_id?: string | null;
+  cover_media_attachment_id?: string | null;
 }
 
 // Directory faces on /hub/kronikles. Backend:

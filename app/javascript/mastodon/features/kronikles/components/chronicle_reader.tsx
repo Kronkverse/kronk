@@ -158,6 +158,13 @@ export const ChronicleReader: React.FC<Props> = ({ chronicle, onChange }) => {
   return (
     <article className='kronikles-reader'>
       {confirmDialog}
+      {chronicle.cover_url && (
+        <img
+          className='kronikles-reader__cover'
+          src={chronicle.cover_url}
+          alt=''
+        />
+      )}
       <header className='kronikles-reader__header'>
         <ChapterNav chronicle={chronicle} placement='head' />
         <h1 className='kronikles-reader__title'>{chronicle.title}</h1>
