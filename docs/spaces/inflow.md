@@ -129,6 +129,17 @@ owner's account; at most a phase name reaches a viewer the owner chose.
   newest period and the lengths above. The bleed of the current cycle
   counts for as long as it was logged, not the average. There is no
   `phase` column.
+- **The real moon** (mangobee's Kommons proposal, "Syncing inflow & klot
+  together"; `features/klot/moon.ts`, using Inflow's
+  `celestial_calendar.ts`, all in the browser). Tonight's moon sits just
+  outside the ring, as far round as the moon is round its month with the
+  new moon at the top, so it sits by your day when your cycle and the moon
+  are in step, and the line under the ring says so. From the third period,
+  **Your cycle so far** says which quarter of the moon most of your last
+  six periods started in (new, waxing, full, waning), or that they are
+  spread round it. On the veil, wherever it shows, a signed-in member with
+  a period logged sees their own phase and day (`inflow/own_phase.ts`,
+  the same owner-only `GET self`). Nobody else's.
 - **Share with chosen people.** The owner adds viewers to an allowlist.
   A viewer must be someone the owner follows (`ViewersController#viewable?`).
   Grants are one-way: sharing with someone does not let you see theirs.

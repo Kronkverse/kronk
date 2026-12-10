@@ -103,6 +103,11 @@
     cursor: pointer;
   }
 
+  // Tonight's moon, outside the ring (Mine view).
+  &__sky-moon {
+    opacity: 0.85;
+  }
+
   &__friend-label {
     font-family: var(--font-body);
     font-size: var(--type-xs);
