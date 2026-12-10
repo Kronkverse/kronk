@@ -453,6 +453,48 @@ deliberate act on one person, not a button beside every name in a list
 [#117481297515130656](https://kronk.info/hub/kommons/p/117481297515130656),
 2026-10-25).
 
+## Me (`/me`): the dashboard (planned)
+
+Not built. Tal, 2026-12-10. Today `/me` is a wheel
+(`features/me_hub/index.tsx`, the shared `KronkWheel`): your avatar in the
+middle with Profile, Mates, Settings, Switch, Sign out, Invite, Kronk,
+Timeline and Admin around it. The rebuild makes `/me` a dashboard of what's
+recent around you, and the wheel moves behind your avatar.
+
+```
+   [k][k][k][k][k][k]      recent or pinned korners,
+   [k][k][k][k][k][k]      two rows of small icons
+  ┌────────┐       ┌────────┐
+  │ Nudges │ (you) │ right  │
+  └────────┘       └────────┘
+  ┌──────────────────────────┐
+  │          bottom          │
+  └──────────────────────────┘
+```
+
+- **Centre: your avatar.** Tapping it opens the wheel as it is now (Profile,
+  Mates, Settings, ...). The avatar preview the centre opens today needs a new
+  home; the Profile spoke is the likely one.
+- **Top: two rows of small korner icons**, your pinned korners first, then the
+  ones you opened most recently. Each opens its korner and carries its unread
+  count, as on Hub (`Kronk::KornerSeen`). Pinning can reuse the per-user order
+  Hub already stores and doesn't use (`UserHubOrder`, `/api/v1/hub/order`).
+- **Left: a snapshot of Nudges**, in the box between the screen edge and the
+  avatar, laid out like Nudges' own list: Notifications first, then your
+  latest few chats with their newest line. A tap opens it in Nudges. A
+  glance, not a second inbox: no replying here.
+- **Right and bottom:** to decide. Suggested (Claude, 2026-12-10, not agreed):
+  - **Right, "Around you now":** Mates who are on, live Moments, open Huddles,
+    Mates sharing live location. Left is what came to you; right is who's
+    here.
+  - **Bottom, "Coming up":** your Kalendar events, Kommons votes closing soon,
+    and anything waiting on you (a Mate request, a Rose to send back).
+  - The other ideas: an activity log mostly repeats Nudges' notifications;
+    the Anthemos connection is a state more than a feed, so it could be a
+    small mark on the avatar (linked to your pod or not) instead of a panel.
+- **On a phone** the side boxes are narrow (a third of the width each), so
+  they show faces and counts more than lines of text.
+
 ## Cutover
 
 `BackfillTopKornersProfileSections` (`db/migrate/20260916100000_*`) gave each
