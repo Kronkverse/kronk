@@ -1054,3 +1054,37 @@
     @include kronk-label;
   }
 }
+
+// A job's amount: "$" over the box, and a quiet chip at the box's end for
+// what the amount is for (AUD, $/hr, $/unit, ONO).
+.listing-price-field__job {
+  position: relative;
+
+  > .compose-input {
+    padding-inline-end: 4.5rem;
+  }
+}
+
+.listing-price-field__chip {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0.5rem;
+  margin-block: auto;
+  block-size: fit-content;
+  padding: 0.125rem 0.25rem;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: var(--type-sm);
+  cursor: pointer;
+  appearance: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text-secondary);
+    outline: none;
+    background: var(--surface-primary);
+  }
+}
