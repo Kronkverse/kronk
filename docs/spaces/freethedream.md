@@ -255,10 +255,11 @@ keep their kind and work as below.
   on it. It counts as sorted once ticked.
 - **Bring** (a `need`): **Bring** (`BringControl`), with the pictures of
   whoever is bringing it beside it. For one thing, one tap; once someone
-  is bringing it, the tap reads **Back up** for everyone else: a second,
-  in case it's needed (Tal, 2026-11-26). It is the same offer as bringing
+  is bringing it, the tap reads **Bring another** for everyone else: a
+  second, in case it's needed (Tal, 2026-11-26; called Back up until
+  2026-12-10). It is the same offer as bringing
   (no new data): offers are in the order they were made, the first brings
-  it and the rest are backing them up (**Backing up ✓**), so if the first
+  it and the rest are backing them up (**Bringing another ✓**), so if the first
   takes theirs back the next one up is bringing it. For more than one,
   Bring opens the how-many stepper (below).
 - **Pay** and **Book** (decisions.md, 2026-11-11; not added since
@@ -340,7 +341,7 @@ have no headcount: "2 set-up crew" is just a title.
 **Bringing: one tap for one thing, a number for many** (Tal, 2026-10-15,
 refined 2026-10-17 to 19). A need for one thing (_Gas bottle_, _Pots_) is
 one tap: **Bring** (I'll bring it until 2026-11-26), and **Bringing ✓**
-takes it back; once someone is, it is **Back up** (The checklist, above). A
+takes it back; once someone is, it is **Bring another** (The checklist, above). A
 need with an amount ("2 gas bottles", "5 kg rice") asks **Bring** (I'll
 bring some until 2026-11-26) and opens a small − 8 + stepper, so the row can say "12
 coming · Sam 8 · Jo 4". **More is welcome only where it is**: more is

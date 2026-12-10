@@ -10,7 +10,8 @@ import { act } from './act';
 
 // Bringing something. One thing (a gas bottle, a pot) is one tap: Bring,
 // and tap again to take it back. Once someone is bringing it, the tap is
-// Back up instead: a second, in case it's needed (Tal, 2026-11-26); the
+// Bring another instead: a second, in case it's needed (Tal, 2026-11-26,
+// renamed from Back up 2026-12-10); the
 // first to say so brings it, and if they stop, the next one up does.
 // Something counted (about 20 plates, 5 kg rice) asks how many you're
 // bringing, so the list can say how many are coming; the amount it asks for
@@ -20,7 +21,7 @@ import { act } from './act';
 const messages = defineMessages({
   bring: { id: 'freethedream.bring.one_tap', defaultMessage: 'Bring' },
   bringing: { id: 'freethedream.bring.mine', defaultMessage: 'Bringing ✓' },
-  backUp: { id: 'freethedream.bring.back_up', defaultMessage: 'Back up' },
+  backUp: { id: 'freethedream.bring.back_up', defaultMessage: 'Bring another' },
   backUpTitle: {
     id: 'freethedream.bring.back_up_title',
     defaultMessage:
@@ -28,7 +29,7 @@ const messages = defineMessages({
   },
   backingUp: {
     id: 'freethedream.bring.backing_up',
-    defaultMessage: 'Backing up ✓',
+    defaultMessage: 'Bringing another ✓',
   },
   takeBack: {
     id: 'freethedream.bring.take_back',

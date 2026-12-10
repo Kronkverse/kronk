@@ -53,7 +53,7 @@ import { Section, formatAmount } from './shared';
 // 2026-11-10: "Checklist seems sensible, and then we can have variations
 // in what sort of things each entry is"). One list; each entry is a kind
 // with its own small action: a Do is marked finished, and anyone can say
-// they're on it; something to Bring is Bring, or Back up once someone is
+// they're on it; something to Bring is Bring, or Bring another once someone is
 // bringing it. Only Do and Bring are added (Tal, 2026-11-26); entries
 // added before as Pay, Book or Decide keep working as they did (Pay and
 // Book say "I'll pay it", Paid; "I'll book it", Booked, and a Decide's

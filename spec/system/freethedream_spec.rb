@@ -373,7 +373,7 @@ RSpec.describe 'Projekts', :js, :streaming do
   end
 
   # Tal, 2026-11-26: once someone is bringing the one that's needed, Bring
-  # becomes Back up, a second in case it's needed.
+  # becomes Bring another, a second in case it's needed.
   it 'backs up someone bringing the one thing needed', :aggregate_failures do
     visit_kitchen
     kitchen = Freethedream::Project.find_by(title: 'Kitchen')
@@ -386,8 +386,8 @@ RSpec.describe 'Projekts', :js, :streaming do
 
     within('.freethedream-checklist__entry', text: 'Gas bottle') do
       expect(page).to have_css(".people-row a[href='/@sam']")
-      find('button[aria-pressed]', text: 'Back up').click
-      expect(page).to have_css('button[aria-pressed=true]', text: 'Backing up')
+      find('button[aria-pressed]', text: 'Bring another').click
+      expect(page).to have_css('button[aria-pressed=true]', text: 'Bringing another')
     end
     expect(gas.offers.order(:id).pluck(:owner_id)).to eq [sam.id, bob.account.id]
   end
