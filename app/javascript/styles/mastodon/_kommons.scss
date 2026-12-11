@@ -141,8 +141,41 @@
   }
 }
 
-.kommons-plan__later > summary {
+.kommons-plan__folded > summary {
   cursor: pointer;
+}
+
+// Shipped: a release's version, then the titles it carried. A plain list,
+// not tiles: it is a record to read down, not a board to act on.
+.kommons-plan__release {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+  font-size: var(--type-sm);
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li + li {
+    margin-top: 6px;
+  }
+
+  a {
+    color: var(--text-secondary);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--accent-text);
+    }
+  }
+}
+
+.kommons-plan__version {
+  flex: 0 0 56px;
+  color: var(--text-muted);
 }
 
 // ─── Plant a seed view ─────────────────────────────────────────────────────

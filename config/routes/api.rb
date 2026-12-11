@@ -319,6 +319,7 @@ namespace :api, format: false do
     namespace :kommons do
       resources :nodes, only: [:index]
       resource :github_link, only: [:show, :destroy]
+      resources :shipped, only: [:index], controller: :shipped
     end
 
     namespace :kalendar do
