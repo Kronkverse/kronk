@@ -1,6 +1,6 @@
 # FreeTheDream (`freethedream`)
 
-**Manifest:** `config/korners/freethedream.yaml` · **Mount:** under its Krew, `/hub/krew/<krew>/p/<projekt>` ·
+**Manifest:** `config/korners/freethedream.yaml` · **Mount:** `/hub/freethedream` (a projekt at `/hub/freethedream/p/<projekt>`) ·
 `enforced: true` (native; live since 2026-10-13, no feed card yet) ·
 on the Hub again since 2026-12-09 as a list of every projekt you can see
 (off it 2026-10-30 to 2026-12-09, while emergences were reached only from
@@ -131,27 +131,29 @@ Krew you're in), and the server Konnects the two
 (`Project#join_krew_members!`, `Kronk::AttachmentEffects.link!`). That link
 can't be taken off (`Kronk::ProjektLinks`), as a Krew album's can't.
 
-**A projekt lives inside its Krew, not in a space of its own** (Tal,
-2026-10-30). Its pages are under the Krew: `/hub/krew/<krew>/p/<projekt>`
+**A projekt is its own thing, in its own korner** (Tal, 2026-12-12:
+"projekts can be associated with a krew, but i think we should move back
+to them being their own thing"). Its pages are `/hub/freethedream/p/<projekt>`
 (a gang's and a fractal's too, `…/p/<projekt>/<list>` for a list of its
-work) and `/hub/krew/<krew>/i/<item>`, so they wear the Krew's badge and
-back goes to the Krew (a gang's to its projekt). There is no settings
-page: `/hub/freethedream/settings` goes to your Krews. The composer is
-`/hub/krew/composer/projekt` (the manifest's `compose.route`), over the
-Krews page; the Krew page's New projekt and the Konnect picker's **Seed a
-projekt** open it with `?konnect=krew:<id>`, which is the Krew it lives in,
-and Cancel goes back there. Addresses the server makes
-(`path:` on the primary resource, notifications) are still
-`/hub/freethedream/p/<id>` and `/i/<id>`; the page moves them under the
-Krew once it knows it (`useKrewAddress`, from `krew` on a projekt and
-`krew_slug` on an item or a list row).
+work) and `/hub/freethedream/i/<item>`, so opening one leaves you in
+Projekts, not Krews. It still belongs to its Krew: an **In <Krew>** link under its title goes there (the badge goes back to Projekts). There is no settings page: `/hub/freethedream/settings` goes to your
+Krews. The composer is `/hub/freethedream/composer` (the manifest's
+`compose.route`), over the list; the Krew page's New projekt and the
+Konnect picker's **Seed a projekt** open it with `?konnect=krew:<id>`,
+which is the Krew it lives in, and Cancel goes back there.
+
+From 2026-10-30 to 2026-12-12 a projekt's pages sat under its Krew
+(`/hub/krew/<krew>/p/<projekt>`, `/i/<item>`, the composer at
+`/hub/krew/composer/projekt` over the Krews page), which put you in the
+Krew korner on the way to one. Those addresses forward here, query and
+all (`features/freethedream/index.tsx`).
 
 **The Hub lists them too** (Tal, 2026-12-09, Kommons "Projekts in Hub").
 `/hub/freethedream` is back on the Hub and the rail: **All projekts**
 (every projekt you can see: those in listed Krews, and any you're in) and
 **Mine** (the ones you're in), the manifest's two views, as a grid of cards
 (`components/projekt_list.tsx`, `projects#index` with `scope`). Each card
-opens the projekt under its Krew. Seeding stays in the Krew: the list has
+opens the projekt. Seeding stays in the Krew: the list has
 no New projekt card.
 
 Until 2026-10-30 it was the other way round: seeding an emergence made a

@@ -417,10 +417,10 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path='/hub/krew/composer' exact component={Krews} componentParams={{ autoOpenComposer: true }} content={children} />}
             {signedIn && <WrappedRoute path='/hub/krew/new' exact component={Krews} componentParams={{ autoOpenComposer: true }} content={children} />}
             {signedIn && <WrappedRoute path={['/hub/krew/discover', '/hub/krew']} exact component={Krews} content={children} />}
-            {/* Projekts live inside Krews (docs/spaces/freethedream.md):
-                their composer, then their pages, before /hub/krew/:id. */}
-            {signedIn && <WrappedRoute path='/hub/krew/composer/projekt' exact component={Krews} componentParams={{ autoOpenProjekt: true }} content={children} />}
-            {signedIn && <WrappedRoute path={['/hub/krew/:krew/p/:id', '/hub/krew/:krew/i/:id']} component={FreeTheDream} content={children} />}
+            {/* Projekts lived inside Krews until 2026-12-12: their old
+                composer and page addresses forward to /hub/freethedream
+                (features/freethedream), before /hub/krew/:id. */}
+            {signedIn && <WrappedRoute path={['/hub/krew/composer/projekt', '/hub/krew/:krew/p/:id', '/hub/krew/:krew/i/:id']} component={FreeTheDream} content={children} />}
             {signedIn && <WrappedRoute path='/hub/krew/:id/settings' exact component={KrewSettings} content={children} />}
             {signedIn && <WrappedRoute path='/hub/krew/:id' component={KrewDetail} content={children} />}
             {/* Kommunity — whole-graph 3D orb view (docs/spaces/kommunity.md).

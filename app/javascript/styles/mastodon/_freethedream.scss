@@ -152,6 +152,19 @@ $freethedream-wide: 1000px;
     font-size: var(--type-lg);
   }
 
+  // The Krew a projekt belongs to (project_page.tsx), a quiet link.
+  &__krew {
+    color: var(--text-secondary);
+    font-size: var(--type-sm);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--accent-text);
+      text-decoration: underline;
+    }
+  }
+
   // What the project is about, under its title.
   &__about {
     display: block;
