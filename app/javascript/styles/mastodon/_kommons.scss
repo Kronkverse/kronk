@@ -145,6 +145,43 @@
   cursor: pointer;
 }
 
+// Wide screens: a timeline read left to right. Four stops of equal width,
+// Shipped behind and Later ahead, their headings sitting on one rule; each
+// stop's tiles run down it. The stop you are in, Now, is the bright one.
+// Same breakpoint as WIDE in components/plan.tsx.
+.kommons-plan__timeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 20px;
+  margin-top: 28px;
+
+  > section > .korner-section-heading {
+    margin: 0 0 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-default);
+    color: var(--text-muted);
+  }
+
+  > .kommons-plan__now > .korner-section-heading {
+    border-bottom-color: var(--accent);
+    color: var(--accent-text);
+  }
+
+  .kommons-page__list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  // In a narrow stop a release reads version above titles, not beside.
+  .kommons-plan__release {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .kommons-plan__version {
+    flex: none;
+  }
+}
+
 // Shipped: a release's version, then the titles it carried. A plain list,
 // not tiles: it is a record to read down, not a board to act on.
 .kommons-plan__release {

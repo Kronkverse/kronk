@@ -15,6 +15,10 @@ import { ProposalCard } from './proposal_card';
 // are no counts or ranks: what you are asked to close, the Directions, what
 // is being built now and next, what has been proposed and nobody is on yet,
 // and, folded away, what is for later and what each release has shipped.
+//
+// On a wide screen the middle of it becomes a timeline read left to right:
+// Shipped behind, Now, Next, and Later ahead, side by side and all open, with
+// the Directions across the top and what is only proposed underneath.
 const messages = defineMessages({
   close: {
     id: 'governance.plan.yours_to_close',
@@ -39,14 +43,25 @@ interface Release {
 
 type SectionKey = keyof typeof messages;
 
-const ORDER: SectionKey[] = [
-  'close',
-  'ongoing',
-  'now',
-  'next',
-  'proposed',
-  'later',
-];
+// The same breakpoint as `.kommons-plan__timeline` in _kommons.scss.
+const WIDE = '(min-width: 1200px)';
+
+const useWide = () => {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+
+  useEffect(() => {
+    const query = window.matchMedia(WIDE);
+    const update = () => {
+      setWide(query.matches);
+    };
+    query.addEventListener('change', update);
+    return () => {
+      query.removeEventListener('change', update);
+    };
+  }, []);
+
+  return wide;
+};
 
 const sectionOf = (proposal: Proposal): SectionKey => {
   if (proposal.status === 'actioned') return 'close';
@@ -59,6 +74,7 @@ export const Plan: React.FC<{
   onSelect: (id: string) => void;
 }> = ({ proposals, onSelect }) => {
   const intl = useIntl();
+  const wide = useWide();
   const [releases, setReleases] = useState<Release[]>([]);
 
   useEffect(() => {
@@ -75,66 +91,99 @@ export const Plan: React.FC<{
     };
   }, []);
 
+  const tiles = (key: SectionKey) => {
+    const rows = proposals.filter((p) => sectionOf(p) === key);
+    if (rows.length === 0) return null;
+
+    return (
+      <div className='kommons-page__list'>
+        {rows.map((proposal) => (
+          <ProposalCard
+            key={proposal.id}
+            proposal={proposal}
+            onSelect={onSelect}
+          />
+        ))}
+      </div>
+    );
+  };
+
+  const shipped = releases.length > 0 && (
+    <>
+      {releases.map((release) => (
+        <div key={release.version} className='kommons-plan__release'>
+          <span className='kommons-plan__version'>{release.version}</span>
+          <ul>
+            {release.proposals.map((proposal) => (
+              <li key={proposal.id}>
+                <Link
+                  to={{
+                    pathname: `/hub/kommons/p/${proposal.id}`,
+                    state: { backTo: '/hub/kommons' },
+                  }}
+                >
+                  {proposal.title}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </>
+  );
+
+  // A section with its heading; nothing when it has no content, unless it
+  // is a stop on the timeline, which keeps its place.
+  const section = (
+    key: SectionKey | 'shipped',
+    content: React.ReactNode,
+    { folded = false, keep = false } = {},
+  ) => {
+    if (!content && !keep) return null;
+
+    const heading =
+      key === 'shipped'
+        ? intl.formatMessage(shippedMessage.shipped)
+        : intl.formatMessage(messages[key]);
+
+    return folded ? (
+      <details key={key} className='kommons-plan__folded'>
+        <summary className='korner-section-heading'>{heading}</summary>
+        {content}
+      </details>
+    ) : (
+      <section key={key} className={`kommons-plan__${key}`}>
+        <h3 className='korner-section-heading'>{heading}</h3>
+        {content}
+      </section>
+    );
+  };
+
+  if (wide) {
+    return (
+      <div className='kommons-plan'>
+        {section('close', tiles('close'))}
+        {section('ongoing', tiles('ongoing'))}
+        <div className='kommons-plan__timeline'>
+          {section('shipped', shipped, { keep: true })}
+          {section('now', tiles('now'), { keep: true })}
+          {section('next', tiles('next'), { keep: true })}
+          {section('later', tiles('later'), { keep: true })}
+        </div>
+        {section('proposed', tiles('proposed'))}
+      </div>
+    );
+  }
+
   return (
     <div className='kommons-plan'>
-      {ORDER.map((key) => {
-        const rows = proposals.filter((p) => sectionOf(p) === key);
-        if (rows.length === 0) return null;
-
-        const list = (
-          <div className='kommons-page__list'>
-            {rows.map((proposal) => (
-              <ProposalCard
-                key={proposal.id}
-                proposal={proposal}
-                onSelect={onSelect}
-              />
-            ))}
-          </div>
-        );
-
-        return key === 'later' ? (
-          <details key={key} className='kommons-plan__folded'>
-            <summary className='korner-section-heading'>
-              {intl.formatMessage(messages[key])}
-            </summary>
-            {list}
-          </details>
-        ) : (
-          <section key={key}>
-            <h3 className='korner-section-heading'>
-              {intl.formatMessage(messages[key])}
-            </h3>
-            {list}
-          </section>
-        );
-      })}
-      {releases.length > 0 && (
-        <details className='kommons-plan__folded'>
-          <summary className='korner-section-heading'>
-            {intl.formatMessage(shippedMessage.shipped)}
-          </summary>
-          {releases.map((release) => (
-            <div key={release.version} className='kommons-plan__release'>
-              <span className='kommons-plan__version'>{release.version}</span>
-              <ul>
-                {release.proposals.map((proposal) => (
-                  <li key={proposal.id}>
-                    <Link
-                      to={{
-                        pathname: `/hub/kommons/p/${proposal.id}`,
-                        state: { backTo: '/hub/kommons' },
-                      }}
-                    >
-                      {proposal.title}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </details>
-      )}
+      {section('close', tiles('close'))}
+      {section('ongoing', tiles('ongoing'))}
+      {section('now', tiles('now'))}
+      {section('next', tiles('next'))}
+      {section('proposed', tiles('proposed'))}
+      {section('later', tiles('later'), { folded: true })}
+      {section('shipped', shipped, { folded: true })}
     </div>
   );
 };
