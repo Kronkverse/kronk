@@ -42,6 +42,18 @@ close** (your own actioned proposals), **Direction**, **Now**, **Next**,
 tapped. Headings are the kit's `.korner-section-heading`; there are no counts
 or ranks, the order carries the meaning. The other faces are plain lists.
 
+A claimed tile says how far its build has got, from its pull requests
+([GitHub](#github)): **Being built** (a PR is open), **Built, being tried
+out** (merged, on shadow), **In the next release** (marked ready to ship). A
+tile under Later shows its reason instead.
+
+Last on the Plan, folded, is **Shipped**: the five most recent releases that
+carried proposals, each version with the titles it took to `main`
+(`GET /api/v1/kommons/shipped`). It reads `config/shipped_proposals.yaml`,
+which `bin/release cut` writes and which reaches a server only with the
+release itself, so it lists what members actually have. It is a list to read
+down, not tiles.
+
 Lists are **most backed** first, 40 per page (the API still takes
 `sort=newest`; the board has no sort menu). On the default list, your own
 actioned proposals are pinned to the top so a proposal waiting for your
@@ -309,7 +321,7 @@ A PR closed without merging, or edited to stop naming a proposal, is
 forgotten. Ids that are not proposals on this instance are skipped: shadow
 and production hold different proposals. A proposal's `build` (API and
 mirror) is its pull requests plus the stage of the least advanced one that
-finishes it; nothing in the app shows it yet. After a long gap, catch up with
+finishes it; the Plan's tiles show it. After a long gap, catch up with
 `Scheduler::KommonsPullRequestsScheduler.new.perform(10)` (ten pages).
 
 **Connect GitHub.** Kommons settings has a **Building** section with
@@ -650,9 +662,11 @@ whether anyone is doing it are two separate facts about it.
 what is next, what is for later (with a reason), and what has shipped, by
 release. Ongoing intentions that are never "done" (About Space, Coalesce)
 sit on it as Directions and collect the changes made under them.
-Built so far: the places themselves ([On the Plan](#on-the-plan)) and build
-state read from a proposal's PRs ([GitHub](#github)), not yet shown. Not
-built: the Plan as the home screen and the shipped trail.
+Built so far: the places themselves ([On the Plan](#on-the-plan)), the Plan
+as the home screen with build state and the Shipped trail
+([The space](#the-space)), and build state read from a proposal's PRs
+([GitHub](#github)). Not built: the wide-screen timeline layout and koin
+returning when a change ships.
 
 **Koin.**
 
