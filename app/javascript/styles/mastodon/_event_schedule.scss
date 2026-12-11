@@ -145,6 +145,54 @@
     overflow-wrap: anywhere;
   }
 
+  // Quick add: what, the day, a time and Add on one row, wrapping on a
+  // phone so the what keeps its width.
+  &__quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  &__quick-what,
+  &__quick-day,
+  &__quick-time {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-small);
+    background: var(--surface-primary);
+    color: var(--text-primary);
+    font: inherit;
+  }
+
+  &__quick-what {
+    flex: 1 1 12rem;
+    min-width: 0;
+  }
+
+  &__quick-add {
+    padding: 0.5rem 1rem;
+    border: 0;
+    border-radius: var(--radius-round);
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font: inherit;
+    font-weight: var(--weight-strong);
+    cursor: pointer;
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+  }
+
+  &__quick-error {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--warning-red);
+    font-size: var(--type-sm);
+  }
+
   &__actions {
     display: flex;
     margin-top: 0.75rem;

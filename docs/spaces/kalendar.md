@@ -172,9 +172,12 @@ everyone wherever they are.
   with "Kept by the people in {projekt}" when a projekt keeps it, and
   nothing at all when there's none and the viewer can't start one. On a
   projekt's page, under its Events (docs/spaces/freethedream.md).
-- **Editing.** **Add** (or **Add a schedule**) and a tap on a line open the
-  shared composer: what happens, day, starts, ends, note; **Take off the
-  schedule** removes a line, after asking.
+- **Editing.** A small line takes one step (Kommons "Schedule", Tal,
+  2026-12-11: "add little things, like when they're planning to arrive, or
+  leave"): a row under the grid of what, the day (when there's more than
+  one), a time, **Add**; it clears for the next. **More options** and a
+  tap on a line open the shared composer: what happens, day, starts, ends,
+  note; **Take off the schedule** removes a line, after asking.
 - **API:** `GET /api/v1/events/:id/schedule` (`lines`, `can_edit`,
   `projekt`), and `POST`/`PATCH`/`DELETE`
   `/api/v1/events/:id/schedule/lines[/:line_id]` (`day`, `start`, `end` as

@@ -31,16 +31,18 @@ import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
 
 const messages = defineMessages({
   title: { id: 'kalendar.schedule.title', defaultMessage: 'Schedule' },
-  add: { id: 'kalendar.schedule.add', defaultMessage: 'Add' },
-  addFor: {
-    id: 'kalendar.schedule.add_for',
-    defaultMessage: 'Add a schedule',
-  },
   eventStarts: {
     id: 'kalendar.schedule.event_starts',
     defaultMessage: 'Starts',
   },
   eventEnds: { id: 'kalendar.schedule.event_ends', defaultMessage: 'Ends' },
+  quickWhat: {
+    id: 'kalendar.schedule.quick_what',
+    defaultMessage: 'Arriving, leaving, anything small',
+  },
+  quickAdd: { id: 'kalendar.schedule.quick_add', defaultMessage: 'Add' },
+  quickTime: { id: 'kalendar.schedule.quick_time', defaultMessage: 'At' },
+  more: { id: 'kalendar.schedule.more', defaultMessage: 'More options' },
   keptBy: {
     id: 'kalendar.schedule.kept_by',
     defaultMessage: 'Kept by the people in {projekt}.',
@@ -458,6 +460,99 @@ const LineComposer: React.FC<{
 // One event's schedule: the grid, and for whoever keeps it, Add and a tap
 // on a line to change it. `schedule` and `onChange` are the caller's, so a
 // page can know whether there is anything to show.
+// A small line in one step (Kommons "Schedule", Tal, 2026-12-11: "add
+// little things, like when they're planning to arrive, or leave … a
+// streamline flow"): what, the day when there's more than one, a time,
+// Add. It stays open for the next; an end or a note is the full sheet's.
+const QuickAdd: React.FC<{
+  eventId: string;
+  days: string[];
+  startTime: string;
+  onSaved: (schedule: Schedule) => void;
+}> = ({ eventId, days, startTime, onSaved }) => {
+  const intl = useIntl();
+  const [title, setTitle] = useState('');
+  const [day, setDay] = useState(() => days[0] ?? dayKey(new Date(startTime)));
+  const [start, setStart] = useState(() => clockKey(new Date(startTime)));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleTitle = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setTitle(e.target.value);
+  }, []);
+  const handleDay = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
+    setDay(e.target.value);
+  }, []);
+  const handleStart = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setStart(e.target.value);
+  }, []);
+  const handleSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      const what = title.trim();
+      if (!what || !start || busy) return;
+      setBusy(true);
+      setError(null);
+      void (async () => {
+        try {
+          const { data } = await api().post<Schedule>(
+            `/api/v1/events/${eventId}/schedule/lines`,
+            { title: what, day, start, end: '', note: '' },
+          );
+          setTitle('');
+          onSaved(data);
+        } catch (err: unknown) {
+          setError(failure(err));
+        }
+        setBusy(false);
+      })();
+    },
+    [title, day, start, busy, eventId, onSaved],
+  );
+
+  return (
+    <form className='event-schedule__quick' onSubmit={handleSubmit}>
+      <input
+        className='event-schedule__quick-what'
+        value={title}
+        onChange={handleTitle}
+        placeholder={intl.formatMessage(messages.quickWhat)}
+        aria-label={intl.formatMessage(messages.what)}
+        maxLength={200}
+      />
+      {days.length > 1 && (
+        <select
+          className='event-schedule__quick-day'
+          value={day}
+          onChange={handleDay}
+          aria-label={intl.formatMessage(messages.day)}
+        >
+          {days.map((key) => (
+            <option key={key} value={key}>
+              {formatDay(intl, key)}
+            </option>
+          ))}
+        </select>
+      )}
+      <input
+        type='time'
+        className='event-schedule__quick-time'
+        value={start}
+        onChange={handleStart}
+        aria-label={intl.formatMessage(messages.quickTime)}
+      />
+      <button
+        type='submit'
+        className='event-schedule__quick-add'
+        disabled={busy || !title.trim() || !start}
+      >
+        {intl.formatMessage(messages.quickAdd)}
+      </button>
+      {error && <p className='event-schedule__quick-error'>{error}</p>}
+    </form>
+  );
+};
+
 export const ScheduleBody: React.FC<{
   eventId: string;
   startTime: string;
@@ -487,8 +582,6 @@ export const ScheduleBody: React.FC<{
     [onChange],
   );
 
-  const empty = schedule.lines.length === 0;
-
   return (
     <>
       <ScheduleGrid
@@ -499,14 +592,22 @@ export const ScheduleBody: React.FC<{
         onPick={schedule.can_edit ? setEditing : undefined}
       />
       {schedule.can_edit && showAdd && (
-        <div className='event-schedule__actions'>
-          <KornerPill
-            icon={AddIcon}
-            iconId='add'
-            label={intl.formatMessage(empty ? messages.addFor : messages.add)}
-            onClick={handleAdd}
+        <>
+          <QuickAdd
+            eventId={eventId}
+            days={days}
+            startTime={startTime}
+            onSaved={onChange}
           />
-        </div>
+          <div className='event-schedule__actions'>
+            <KornerPill
+              icon={AddIcon}
+              iconId='add'
+              label={intl.formatMessage(messages.more)}
+              onClick={handleAdd}
+            />
+          </div>
+        </>
       )}
       {editing && (
         <LineComposer
