@@ -40,6 +40,7 @@ close themselves). Built as:
   rather than closing at once, and its stakes return within the hour.
 
 Supersedes "closed … Backers are refunded" in the lifecycle. docs/spaces/kommons.md, Lifecycle.
+
 ## 2026-12-11 — Builders are paid when their work reaches main
 
 **Decided by Tal:** builders earn the same as proposers, the builder is the
