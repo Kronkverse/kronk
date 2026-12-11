@@ -44,7 +44,7 @@ RSpec.describe 'Event schedule', :js, :streaming do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = konnect_to_projekt
 
-    visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     within('.event-schedule--projekt') do
       expect(page).to have_link('Mini Doof')
       expect(page).to have_text('Nothing on the schedule yet.')

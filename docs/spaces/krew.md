@@ -235,11 +235,12 @@ All in `app/javascript/mastodon/features/krew/`.
     projekt's cover and title (no sorted count, Tal 2026-11-10; no
     people count: everyone in the Krew is in it), opening the projekt. For
     members a last card, **New projekt**, opens the projekt composer
-    (`/hub/krew/composer/projekt`) with this Krew picked
+    (`/hub/freethedream/composer`) with this Krew picked
     (`?konnect=krew:<id>`). A Krew with no projekts has no section; its
     first is seeded from Konnect (FreeTheDream, **New projekt**). A
-    projekt's pages are under its Krew (`/hub/krew/<krew>/p/<projekt>`), so
-    back from one comes here (docs/spaces/freethedream.md, The Krew).
+    projekt's pages are in Projekts (`/hub/freethedream/p/<projekt>`, since
+    2026-12-12), and its badge links back here (docs/spaces/freethedream.md,
+    The Krew).
     `GET /api/v1/freethedream/projects?krew_id=` lists them, only to people
     who could open them (an invite-only Krew's to its members). Anyone else
     sees the section on a listed Krew that has projekts, without New

@@ -46,14 +46,7 @@ import { GangInvite } from './gang_invite';
 import { Yours } from './overview';
 import { ProjectComposer } from './project_composer';
 import { ProjectSchedules } from './project_schedules';
-import {
-  itemPath,
-  Loading,
-  projectPath,
-  Section,
-  useKrewAddress,
-  useLoaded,
-} from './shared';
+import { itemPath, Loading, projectPath, Section, useLoaded } from './shared';
 import { ThresholdMeter } from './threshold_meter';
 import { Updates } from './updates';
 import { Wheel } from './wheel';
@@ -276,7 +269,6 @@ const ProjectView: React.FC<{
     ...project.sections.filter((g) => !mineById.has(g.id)),
   ].map((g) => mineById.get(g.id) ?? g);
   const cover = project.cover?.url ?? project.event?.image_url;
-  useKrewAddress(project.krew?.slug);
   // The space badge goes one layer up: a gang's to the projekt, a
   // fractal's to its gang, and a projekt's to the Krew it lives in (Tal,
   // 2026-10-30).

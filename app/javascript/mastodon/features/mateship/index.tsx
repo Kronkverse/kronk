@@ -604,11 +604,7 @@ export const Mateship: React.FC = () => {
               {mateship.projekts.map((projekt) => (
                 <SpaceCard
                   key={projekt.id}
-                  to={
-                    projekt.krew_slug
-                      ? `/hub/krew/${projekt.krew_slug}/p/${projekt.id}`
-                      : `/hub/freethedream/p/${projekt.id}`
-                  }
+                  to={`/hub/freethedream/p/${projekt.id}`}
                   image={projekt.cover_url}
                   title={projekt.title}
                 />

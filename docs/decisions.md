@@ -17,6 +17,21 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-12 — Projekts are their own korner again
+
+**Why.** Since 2026-10-30 a projekt's pages sat under its Krew
+(`/hub/krew/<krew>/p/<projekt>`). Once Projekts were back on the Hub
+(2026-12-09), opening one from there landed you in the Krew korner. Tal:
+"projekts can be associated with a krew, but i think we should move back
+to them being their own thing."
+
+**What.** Projekt and item pages, and the composer, are under
+`/hub/freethedream` again. The old Krew addresses forward with their
+query. A projekt still belongs to its Krew and links to it; seeding still
+asks for one (`own_krew`).
+
+---
+
 ## 2026-12-11 — Verification: two layers, a tick on the profile
 
 **Decided by Tal.** Verification is two layers, each shown as a small tick

@@ -164,7 +164,7 @@ konnect:
 
 compose:
   label: 'Seed a projekt'
-  route: '/hub/krew/composer/projekt'
+  route: '/hub/freethedream/composer'
 
 views:
   - { key: all, label: 'All projekts', tagline: 'Every projekt on Kronk' }

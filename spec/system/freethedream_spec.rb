@@ -26,7 +26,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     visit '/hub/freethedream'
     expect(page).to have_css('.space-card', text: 'Big Doof')
     click_on 'Mini Doof'
-    expect(page).to have_current_path(%r{\A/hub/krew/#{krew.slug}/p/})
+    expect(page).to have_current_path(%r{\A/hub/freethedream/p/})
 
     visit '/hub/freethedream/mine'
     expect(page).to have_css('.space-card', text: 'Mini Doof')
@@ -42,8 +42,9 @@ RSpec.describe 'Projekts', :js, :streaming do
   # seeded from its Krew's page, so the composer has no Krew to pick, and
   # seeding is bare: a title, what it's about and a cover.
   it 'seeds a projekt only from a Krew, with just a title' do
-    visit '/hub/freethedream/composer'
-    expect(page).to have_current_path('/hub/krew/composer/projekt')
+    # Over Projekts' own list (Tal, 2026-12-12); the old address forwards.
+    visit '/hub/krew/composer/projekt'
+    expect(page).to have_current_path('/hub/freethedream/composer')
 
     within('.compose-shell') do
       click_on 'Gathering'
@@ -79,7 +80,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     fill_in placeholder: 'Title', with: 'Mini Doof'
     click_on 'Seed'
 
-    expect(page).to have_current_path(%r{\A/hub/krew/#{krew.slug}/p/})
+    expect(page).to have_current_path(%r{\A/hub/freethedream/p/})
     doof = Freethedream::Project.find_by(title: 'Mini Doof')
     expect(doof.krew).to eq krew
     expect(doof.kind).to eq 'gathering'
@@ -91,7 +92,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, kind: 'gathering')
 
-    visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     click_on '+ Add a Komponent'
     within('.compose-shell') do
       click_on 'Kitchen'
@@ -400,9 +401,10 @@ RSpec.describe 'Projekts', :js, :streaming do
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
     krew = doof.reload.krew
 
-    # An old address (a notification, a link preview) moves under its Krew.
-    visit "/hub/freethedream/p/#{doof.slug}"
-    expect(page).to have_current_path("/hub/krew/#{krew.slug}/p/#{doof.slug}")
+    # A projekt is its own thing (Tal, 2026-12-12): an address from when it
+    # sat under its Krew comes back to Projekts.
+    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    expect(page).to have_current_path("/hub/freethedream/p/#{doof.slug}")
     # No Krew row of its own: it is part of the Krew.
     expect(page).to have_no_css('.freethedream-dreamers')
     find('.space-badge', text: krew.name).click
@@ -412,9 +414,9 @@ RSpec.describe 'Projekts', :js, :streaming do
     expect(Krew.count).to eq 1
 
     find('.krew-detail__projekts .space-card', text: 'Mini Doof').click
-    expect(page).to have_current_path("/hub/krew/#{krew.slug}/p/#{doof.slug}")
+    expect(page).to have_current_path("/hub/freethedream/p/#{doof.slug}")
 
-    # Back from a projekt is its Krew, not the list of every projekt.
+    # Its Krew is a link from it.
     expect(page).to have_css('.space-badge__name', text: krew.name)
     find('.space-badge').click
     expect(page).to have_current_path("/hub/krew/#{krew.slug}")
@@ -426,9 +428,9 @@ RSpec.describe 'Projekts', :js, :streaming do
   it 'adds a Komponent with just a name, and removes it from the menu' do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
-    krew = doof.reload.krew
+    doof.reload.krew
 
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     click_on '+ Add a Komponent'
     within('.compose-shell') do
       expect(page).to have_no_text('Fractals to start with')
@@ -445,7 +447,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     find('.kronk-menu__moon[title="Remove"]').click
     within('.confirm-dialog__panel') { click_on 'Remove' }
 
-    expect(page).to have_current_path("/hub/krew/#{krew.slug}/p/#{doof.slug}")
+    expect(page).to have_current_path("/hub/freethedream/p/#{doof.slug}")
     expect(Freethedream::Project.where(title: 'Kitchen')).to be_empty
   end
 
@@ -456,9 +458,9 @@ RSpec.describe 'Projekts', :js, :streaming do
   it 'shows Komponents on the wheel, puts their maker in them, and keeps the page plain' do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, spaces: ['kalendar'])
-    krew = doof.reload.krew
+    doof.reload.krew
 
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     within('#projekt-space-kalendar') { expect(page).to have_button('New') }
     expect(page).to have_no_text('needs met')
 
@@ -482,10 +484,10 @@ RSpec.describe 'Projekts', :js, :streaming do
   it "shows a Komponent's people as a row", :aggregate_failures do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
-    krew = doof.reload.krew
+    doof.reload.krew
     Freethedream::Project.create!(title: 'Sound', description: 'Speakers, a desk and the long cable run', parent: doof, owner: bob.account)
 
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     expect(page).to have_css('.freethedream-wheel__spoke', text: 'Sound')
 
     click_on '+ Add a Komponent'
@@ -505,10 +507,10 @@ RSpec.describe 'Projekts', :js, :streaming do
   it 'shows Kuestions on the projekt, not on its Komponents' do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, spaces: ['kuestions'])
-    krew = doof.reload.krew
+    doof.reload.krew
     Freethedream::Project.create!(owner: bob.account, title: 'Kitchen', parent: doof, root: doof)
 
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     expect(page).to have_css('.home-kuestions__card--ask')
 
     within('.freethedream-wheel') { click_link 'Kitchen' }
@@ -520,12 +522,12 @@ RSpec.describe 'Projekts', :js, :streaming do
   # same Events section as a Krew's.
   it "shows a projekt's events as a Krew's are", :aggregate_failures do
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
-    krew = doof.reload.krew
+    doof.reload.krew
     event = Event.create!(account: bob.account, title: 'Set-up day', start_time: 3.days.from_now, end_time: 3.days.from_now + 2.hours)
     KornerAttachment.create!(source_slug: 'kalendar', source_id: event.id, target_slug: 'freethedream', target_id: doof.id,
                              kind: 'link', created_by_account: bob.account)
 
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     within('#projekt-space-kalendar') do
       expect(page).to have_css('h3', text: /events/i)
       expect(page).to have_link('Set-up day')
@@ -538,9 +540,9 @@ RSpec.describe 'Projekts', :js, :streaming do
   it 'turns a space on from Konnect, with a square and a section', :aggregate_failures do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
-    krew = doof.reload.krew
+    doof.reload.krew
 
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     expect(page).to have_css('.korner-detail__title', text: 'Mini Doof')
     expect(page).to have_no_css('.space-shelf')
     within('.konnected-squares') { click_on 'Konnect' }
@@ -561,12 +563,12 @@ RSpec.describe 'Projekts', :js, :streaming do
   it 'shows what a projekt is Konnected to as squares under its title', :aggregate_failures do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
-    krew = doof.reload.krew
+    doof.reload.krew
     piece = ArtPiece.create!(owner: bob.account, title: 'Blue study')
     KornerAttachment.create!(source_slug: 'art', source_id: piece.id, target_slug: 'freethedream', target_id: doof.id,
                              kind: 'link', created_by_account: bob.account)
 
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     within('.konnected-squares') do
       expect(page).to have_css("a.konnected-square[title*='Blue study']")
       expect(page).to have_no_css('.space-tile__remove')
@@ -578,9 +580,9 @@ RSpec.describe 'Projekts', :js, :streaming do
   it "arranges a projekt's sections from Edit" do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, spaces: %w(kalendar kronikles))
-    krew = doof.reload.krew
+    doof.reload.krew
 
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     expect(page).to have_css('#projekt-space-kalendar h3', text: /events/i)
     find('.kronk-menu__trigger').click
     click_on 'Edit'
@@ -601,9 +603,9 @@ RSpec.describe 'Projekts', :js, :streaming do
   it 'sets a threshold in Edit and shows it as a meter', :aggregate_failures do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
-    krew = doof.reload.krew
+    doof.reload.krew
 
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     expect(page).to have_css('.korner-detail__title', text: 'Mini Doof')
     expect(page).to have_no_css('.freethedream-threshold')
     find('.kronk-menu__trigger').click
@@ -620,7 +622,7 @@ RSpec.describe 'Projekts', :js, :streaming do
 
     Freethedream::Membership.create!(project: doof, account: Fabricate(:account), state: :member)
     Freethedream::Membership.create!(project: doof, account: Fabricate(:account), state: :member)
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     expect(page).to have_css('.freethedream-threshold--begun', text: /Begun/)
   end
 
@@ -631,9 +633,9 @@ RSpec.describe 'Projekts', :js, :streaming do
   it 'turns its chat on from Edit and chats on its page', :aggregate_failures do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
-    krew = doof.reload.krew
+    doof.reload.krew
 
-    visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     expect(page).to have_css('.korner-detail__title', text: 'Mini Doof')
     expect(page).to have_no_css('.krew-detail__chat')
     find('.kronk-menu__trigger').click
@@ -659,8 +661,8 @@ RSpec.describe 'Projekts', :js, :streaming do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, spaces: ['nudges'])
 
-    visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}/chat"
-    expect(page).to have_current_path("/hub/krew/#{doof.krew.slug}/p/#{doof.slug}")
+    visit "/hub/freethedream/p/#{doof.slug}/chat"
+    expect(page).to have_current_path("/hub/freethedream/p/#{doof.slug}")
     within('.krew-detail__chat') do
       find('.nudges-composer textarea').fill_in(with: 'Who has the urn?')
       click_button(class: 'nudges-composer__send')
@@ -677,7 +679,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     visit_kitchen
     doof = seed_dashboard(Freethedream::Project.find_by(title: 'Kitchen'))
 
-    visit "/hub/krew/#{doof.krew.slug}/p/#{doof.slug}"
+    visit "/hub/freethedream/p/#{doof.slug}"
     within('.freethedream-wheel') { expect(page).to have_link('Kitchen') }
     expect(page).to have_no_css('.projekt-frame__nav')
     within('.freethedream-layout__aside .freethedream-dashboard') do
@@ -730,7 +732,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
     doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, kind: 'gathering')
     kitchen = Freethedream::Project.create!(title: 'Kitchen', parent: doof, owner: bob.account)
-    visit "/hub/krew/#{doof.reload.krew.slug}/p/#{kitchen.slug}"
+    visit "/hub/freethedream/p/#{kitchen.slug}"
     expect(page).to have_css('.korner-detail__title', text: 'Kitchen')
   end
 end
