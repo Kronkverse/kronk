@@ -23,7 +23,7 @@ manifest and matched by URL segment in `features/kommons/index.tsx`:
 
 | Face          | URL                      | Shows                                                     |
 | ------------- | ------------------------ | --------------------------------------------------------- |
-| **Open**      | `/hub/kommons`           | Open proposals (default face)                             |
+| **Plan**      | `/hub/kommons`           | Open and claimed proposals, in sections (default face)    |
 | **Involved**  | `/hub/kommons/involved`  | Proposals you backed, commented on or (legacy) voted on   |
 | **Drafts**    | `/hub/kommons/drafts`    | Always empty: drafts are not modelled (see [Open](#open)) |
 | **Closed**    | `/hub/kommons/closed`    | Closed proposals                                          |
@@ -33,6 +33,14 @@ The list is the landing face (Tal, 2026-10-12). The Directory led until then,
 as the way to start a proposal; that is the Ж menu's job now. It is the last
 face, so one turn back from Open. `/hub/kommons/open` still works, and pages
 opened from the tree go back to the tree.
+
+The landing face is **the Plan** (`components/plan.tsx`, 2026-12-11; its key
+and URL are still `open`). It is the same list, laid out by where each
+proposal stands, in this order and with empty sections left out: **Yours to
+close** (your own actioned proposals), **Direction**, **Now**, **Next**,
+**Proposed** (open, nobody on it yet) and **Later**, which is folded until
+tapped. Headings are the kit's `.korner-section-heading`; there are no counts
+or ranks, the order carries the meaning. The other faces are plain lists.
 
 Lists are **most backed** first, 40 per page (the API still takes
 `sort=newest`; the board has no sort menu). On the default list, your own

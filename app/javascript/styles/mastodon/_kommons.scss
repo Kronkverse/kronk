@@ -133,6 +133,18 @@
   gap: 14px;
 }
 
+// The Plan: the board in sections. The first heading sits tight under the
+// space header; Later is folded, its heading the thing you tap.
+.kommons-plan {
+  > :first-child > .korner-section-heading {
+    margin-top: 0;
+  }
+}
+
+.kommons-plan__later > summary {
+  cursor: pointer;
+}
+
 // ─── Plant a seed view ─────────────────────────────────────────────────────
 
 .kommons-plant {
