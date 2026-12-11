@@ -86,6 +86,13 @@ class REST::ProposalSerializer < ActiveModel::Serializer
     }
   end
 
+  # Where the work is, from the pull requests that name this proposal: the
+  # stage of the least advanced PR that finishes it (open, merged, ready,
+  # shipped) and the PRs themselves. nil when no PR names it.
+  attribute :build do
+    ProposalPullRequest.build_for(board ? board.pull_requests(object.id) : object.pull_requests.to_a)
+  end
+
   # Kronk::ProposalBoardStats for the whole page, when the board passes one.
   def board
     instance_options[:board_stats]

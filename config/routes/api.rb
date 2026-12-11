@@ -318,6 +318,7 @@ namespace :api, format: false do
     # item is a Kommons proposal tagged with `node_id`.
     namespace :kommons do
       resources :nodes, only: [:index]
+      resource :github_link, only: [:show, :destroy]
     end
 
     namespace :kalendar do
