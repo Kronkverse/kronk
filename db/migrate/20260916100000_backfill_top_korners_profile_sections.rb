@@ -74,8 +74,13 @@ class BackfillTopKornersProfileSections < ActiveRecord::Migration[8.0]
     # deploy does.
     [Account, Status, ProfileSection].each(&:reset_column_information)
 
+    # The manifests are read as they are today, so a korner added later
+    # can name a table this migration runs before (Library's
+    # library_reflections, 2026-12-11). Its posts can't exist yet: skip it.
     eligible = Kronk::KornerRegistry.all.select do |manifest|
-      manifest.status_association.present? || manifest.status_post_type.present?
+      next table_ready?(manifest.status_association) if manifest.status_association.present?
+
+      manifest.status_post_type.present?
     end
 
     Account.local.find_each(batch_size: 100) do |account|
@@ -119,6 +124,11 @@ class BackfillTopKornersProfileSections < ActiveRecord::Migration[8.0]
       count = scope.count
       memo[manifest.slug] = count if count.positive?
     end
+  end
+
+  def table_ready?(assoc)
+    reflection = Status.reflect_on_association(assoc.to_sym)
+    reflection.nil? || connection.table_exists?(reflection.klass.table_name)
   end
 
   # Mirrors `Api::V1::Accounts::Profile::SectionsController#korner_statuses`
