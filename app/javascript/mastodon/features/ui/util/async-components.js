@@ -252,6 +252,14 @@ export function KollectionSettings () {
   return import("../../kollection/settings");
 }
 
+export function Library () {
+  return import("../../library");
+}
+
+export function LibraryBookPage () {
+  return import("../../library/book_page");
+}
+
 
 export function Questions () {
   return import("../../questions").then(m => ({ default: m.Questions }));

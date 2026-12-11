@@ -180,12 +180,14 @@ const NudgesMessenger: React.FC = () => {
       try {
         // From a Wachuneed listing, the listing rides along: its "who can
         // message you" may take in someone who is not a Mate.
-        const listingId = (
-          location.state as { wachuneedListingId?: string } | undefined
-        )?.wachuneedListingId;
+        // Ask to borrow on a Library reflection, likewise.
+        const state = location.state as
+          | { wachuneedListingId?: string; libraryReflectionId?: string }
+          | undefined;
         const conversation = await apiOpenMateConversation(
           accountId,
-          listingId,
+          state?.wachuneedListingId,
+          state?.libraryReflectionId,
         );
         if (!cancelled)
           history.replace(`/nudges/${conversation.id}`, location.state);
