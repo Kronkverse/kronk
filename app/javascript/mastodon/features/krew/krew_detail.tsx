@@ -1115,7 +1115,15 @@ export const KrewDetail = () => {
                       })}
                     </h3>
                     {ownKuddle && (
-                      <KuddleFrame roomId={ownKuddle.id} showKind={false} />
+                      <KuddleFrame
+                        roomId={ownKuddle.id}
+                        showKind={false}
+                        notesFor={{
+                          slug: 'krew',
+                          id: krew.id,
+                          krewId: krew.id,
+                        }}
+                      />
                     )}
                     {otherKuddles.length > 0 && (
                       <SpaceShelf
