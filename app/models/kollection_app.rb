@@ -49,6 +49,20 @@ class KollectionApp < ApplicationRecord
   SHOW_MATES_SETTING = 'show_mates_apps'
   NOT_WEB_ADDRESS = 'must be a web address starting with http:// or https://'
 
+  # An Android app's own file (`apk`), served by Get the app. Any member
+  # who can edit the app may upload one and it is live at once, like the
+  # app itself; pulling the app is the remedy (Tal, 2026-12-11: open for
+  # now, a malware check may come later). Only a zip that is named .apk is
+  # taken, and it is always served as an Android package.
+  APK_LIMIT = 200.megabytes
+  APK_CONTENT_TYPE = 'application/vnd.android.package-archive'
+
+  has_attached_file :apk, validate_media_type: false
+  validates_attachment_size :apk, less_than: APK_LIMIT
+  do_not_validate_attachment_file_type :apk
+  validate :apk_is_android_package
+  before_apk_post_process :serve_apk_as_package
+
   enum :status, { live: 0, pulled: 1 }, validate: true
 
   belongs_to :keeper, class_name: 'Account', optional: true
@@ -208,5 +222,21 @@ class KollectionApp < ApplicationRecord
 
   def link_has_website
     errors.add(:website, 'is needed for an app that does not sign in with Kronk') if !signs_in? && website.blank?
+  end
+
+  # An APK is a zip: its name ends .apk and it starts with a zip's header.
+  def apk_is_android_package
+    file = apk.queued_for_write[:original]
+    return if file.nil?
+
+    package = apk_file_name.to_s.downcase.end_with?('.apk') && File.binread(file.path, 4) == "PK\x03\x04".b
+    errors.add(:apk, 'must be an Android app (.apk)') unless package
+  end
+
+  # The type a phone installs it by, whatever the browser called it. Nothing
+  # else to process.
+  def serve_apk_as_package
+    self.apk_content_type = APK_CONTENT_TYPE
+    false
   end
 end

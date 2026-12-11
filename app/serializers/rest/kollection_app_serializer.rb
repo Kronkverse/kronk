@@ -16,7 +16,7 @@
 #                  (KollectionApp.connected_application_ids)
 class REST::KollectionAppSerializer < ActiveModel::Serializer
   attributes :id, :slug, :name, :tagline, :description, :website, :download_url, :made_by,
-             :category, :platforms, :icon_url, :cover_url, :signs_in,
+             :category, :platforms, :icon_url, :cover_url, :signs_in, :apk,
              :scopes, :status, :connected, :can_manage, :keeper, :created_at
 
   attribute :screenshots, if: :detail?
@@ -43,6 +43,13 @@ class REST::KollectionAppSerializer < ActiveModel::Serializer
 
   def icon_id
     object.icon_media_attachment_id&.to_s
+  end
+
+  # Its Android file, when one was uploaded: where to get it and its size.
+  def apk
+    return if object.apk.blank?
+
+    { url: object.apk.url, file_name: object.apk_file_name, size: object.apk_file_size }
   end
 
   def cover_url

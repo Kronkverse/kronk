@@ -398,6 +398,7 @@ namespace :api, format: false do
     namespace :kollection do
       resources :apps, only: [:index, :show, :create, :update, :destroy] do
         post :disconnect, on: :member
+        resource :apk, only: [:update, :destroy], controller: 'apks'
       end
     end
 

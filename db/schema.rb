@@ -1512,6 +1512,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_130000) do
   end
 
   create_table "kollection_apps", force: :cascade do |t|
+    t.string "apk_content_type"
+    t.string "apk_file_name"
+    t.bigint "apk_file_size"
+    t.datetime "apk_updated_at"
     t.string "category"
     t.bigint "cover_media_attachment_id"
     t.datetime "created_at", null: false
