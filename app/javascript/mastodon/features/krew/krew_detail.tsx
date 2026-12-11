@@ -293,7 +293,9 @@ export const JumpSquare: React.FC<{
   slug: string;
   target: string;
   label: string;
-}> = ({ slug, target, label }) => {
+  // A tool's own icon (a projekt's Schedule), not its korner's.
+  material?: string;
+}> = ({ slug, target, label, material }) => {
   const handle = useCallback(() => {
     scrollToSection(target);
   }, [target]);
@@ -306,7 +308,11 @@ export const JumpSquare: React.FC<{
         aria-label={label}
         title={label}
       >
-        <KrewSpaceIcon slug={slug} className='konnected-square__icon' />
+        <KrewSpaceIcon
+          slug={slug}
+          material={material}
+          className='konnected-square__icon'
+        />
       </button>
     </li>
   );
