@@ -26,7 +26,7 @@ import { KoinWallet } from './components/koin_wallet';
 import type { Wallet } from './components/koin_wallet';
 
 // /hub/kommons/settings — bespoke settings page for Kommons per
-// Standard §L8 (revised) + §L12. Wallet + proposal filter + per-type
+// Standard §L8 (revised) + §L12. Wallet + per-type
 // notification toggles + sovereignty note. Reuses the framework's
 // `/api/v1/korners/kommons/settings` endpoint for the manifest
 // options and per-notification-type push preferences (same shape as
@@ -42,7 +42,7 @@ const messages = defineMessages({
   intro: {
     id: 'kommons.settings.intro',
     defaultMessage:
-      "Your ₭oin wallet, which proposals you see, and how Kommons speaks to you. Your vote and stake stay local — Kommons doesn't federate.",
+      "Your ₭oin wallet and how Kommons speaks to you. Your stake stays local — Kommons doesn't federate.",
   },
   loading: {
     id: 'kommons.settings.loading',
@@ -62,28 +62,6 @@ const messages = defineMessages({
     id: 'kommons.settings.staked_detail',
     defaultMessage:
       '{staked, plural, =0 {No ₭oin staked} one {# ₭oin staked on # proposal} other {# ₭oin staked on {seeds, plural, one {# proposal} other {# proposals}}}}',
-  },
-
-  filterTitle: {
-    id: 'kommons.settings.filter_title',
-    defaultMessage: 'Which proposals you see',
-  },
-  filterLead: {
-    id: 'kommons.settings.filter_lead',
-    defaultMessage:
-      'Filter your Kommons Hub feed by proposal size. All three ship by default; untick to hide.',
-  },
-  sizeSmall: {
-    id: 'kommons.settings.size_small',
-    defaultMessage: 'Small',
-  },
-  sizeMedium: {
-    id: 'kommons.settings.size_medium',
-    defaultMessage: 'Medium',
-  },
-  sizeLarge: {
-    id: 'kommons.settings.size_large',
-    defaultMessage: 'Large',
   },
 
   notificationsTitle: {
@@ -146,15 +124,6 @@ interface ServerSettings {
 }
 
 type SaveStatus = 'idle' | 'saving' | 'saved' | 'error';
-
-const SIZES = ['small', 'medium', 'large'] as const;
-type Size = (typeof SIZES)[number];
-
-const SIZE_LABELS: Record<Size, typeof messages.sizeSmall> = {
-  small: messages.sizeSmall,
-  medium: messages.sizeMedium,
-  large: messages.sizeLarge,
-};
 
 const PUSH_LABELS: Record<string, typeof messages.pushProposalChallenged> = {
   proposal_challenged: messages.pushProposalChallenged,
@@ -277,33 +246,6 @@ const KommonsSettings: React.FC<{ multiColumn?: boolean }> = () => {
     }, 400);
   }, []);
 
-  const currentSizes = ((): Set<Size> => {
-    const raw = state?.values.preferred_proposal_types;
-    if (Array.isArray(raw)) {
-      return new Set(raw.filter((s): s is Size => SIZES.includes(s as Size)));
-    }
-    return new Set(SIZES); // default: all three
-  })();
-
-  const handleSizeToggle = useCallback<
-    React.ChangeEventHandler<HTMLInputElement>
-  >(
-    (e) => {
-      if (!state) return;
-      const size = e.currentTarget.value as Size;
-      const next = new Set(currentSizes);
-      if (e.currentTarget.checked) next.add(size);
-      else next.delete(size);
-      const value = SIZES.filter((s) => next.has(s));
-      setState({
-        ...state,
-        values: { ...state.values, preferred_proposal_types: value },
-      });
-      save('preferred_proposal_types', value);
-    },
-    [state, currentSizes, save],
-  );
-
   const notifyOnStatusChange = state?.values.notify_on_status_change === true;
 
   const handleNotifyStateChangeToggle = useCallback<
@@ -398,25 +340,6 @@ const KommonsSettings: React.FC<{ multiColumn?: boolean }> = () => {
         {wallet && <DailyKoin wallet={wallet} onWallet={setWallet} />}
 
         <GithubLink />
-
-        <SettingsSection
-          heading={<FormattedMessage {...messages.filterTitle} />}
-          hint={<FormattedMessage {...messages.filterLead} />}
-        >
-          <div className='kommons-settings__checklist'>
-            {SIZES.map((size) => (
-              <label key={size} className='kommons-settings__checkbox'>
-                <input
-                  type='checkbox'
-                  value={size}
-                  checked={currentSizes.has(size)}
-                  onChange={handleSizeToggle}
-                />
-                <span>{intl.formatMessage(SIZE_LABELS[size])}</span>
-              </label>
-            ))}
-          </div>
-        </SettingsSection>
 
         <SettingsSection
           heading={<FormattedMessage {...messages.notificationsTitle} />}
