@@ -17,6 +17,21 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — A claimed proposal has a place: now, next, later, Direction
+
+**Why.** `claimed` meant three things at once: being built for this
+release, parked because it is big or blocked, and a long-running intention
+that will never be ticked off. The claimed list could not be cleared by a
+release, so nobody could tell what a release had left behind.
+
+**Decision.** A claimed proposal carries a `horizon`: now (where a claim
+starts), next, later (with a one-line reason) or ongoing, shown as
+Direction. The people building it set it: the claimant or anyone who
+joined, not a steward or the proposer (err syntropic, 2026-10-19; it can be
+changed back at any time). `bin/release check` leaves later and ongoing
+out of what a cut is expected to clear. This is the first built piece of
+the Plan in the entry below. docs/spaces/kommons.md, On the Plan.
+
 ## 2026-12-11 — The Kommons becomes a chain: proposal, petition, motion
 
 **Decided by Tal.** The Kommons is the early form of a complete chain of
