@@ -731,12 +731,12 @@ as the home screen with build state and the Shipped trail
   days stop receiving until they return. Built: see
   [Koin and backing](#koin-and-backing).
 
-**Votes.** One verified member, one vote, at the petition level. The first
-verified members are a small named founding circle; everyone after is
-verified by a verified member.
+**Votes.** One member, one vote, at the petition level. Every member votes,
+and each ballot shows the voter's verification tick (decisions.md,
+2026-12-11, Verification; docs/spaces/profile.md).
 
 **Not decided yet:** how much Koin makes a petition; what "enough votes" is
-and how long a vote stays open; who is in the founding circle; whether a
+and how long a vote stays open; whether a
 dormant account's share is left unreleased or shared among the rest; what
 the Plan's sections are called.
 

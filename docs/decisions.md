@@ -17,6 +17,39 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — Verification: two layers, a tick on the profile
+
+**Decided by Tal.** Verification is two layers, each shown as a small tick
+on the profile, and only there. docs/spaces/profile.md, Verification.
+
+- **Kronk layer, a purple tick.** A Mate taps **Verify** on your profile:
+  "I know this is really them". Only Mates can, since they know each other.
+- **Anthemos layer, a glaucous tick.** You and they touch your Anthemos
+  phones together (an NFC bump). Codes and QR scans were turned down
+  because they can be relayed from a distance; NFC works only within a few
+  centimetres. Both phones sign the same message with the key Kronk already
+  knows for them (`AnthemosLink`); Kronk checks both, the time and a
+  single-use nonce, and records that each has verified the other. The
+  bump's signatures and keys are kept, so it can later become a credential
+  the member holds in their pod.
+- **One is enough.** One verification on a layer gives its tick; the levels
+  are layers, not counts. Someone verified on both shows the glaucous tick
+  only.
+- **Anyone who joined by invite can verify**, from the start: a Mate on
+  Kronk, anyone they bump on Anthemos.
+- **A verification can be withdrawn** by whoever gave it, on its layer; a
+  later Verify or bump renews it.
+- **Who verified someone is open** to every member, by name and picture, as
+  every member's name and picture already is.
+- **Every member votes.** A ballot shows the voter's tick.
+- **Without an Android phone**, an Android user's phone reads an NFC card
+  the other person carries (one direction; a card that signs is better than
+  a sticker that can be copied). Not built yet.
+
+**Supersedes** two lines of "The Kommons becomes a chain" (below, the same
+day): "The first verified members are a small named founding circle" and
+"A vote is one verified member, one vote".
+
 ## 2026-12-11 — The daily Koin is built on whole-Koin wallets
 
 **Decided by Tal:** one Koin released every day, shared by all Koin held

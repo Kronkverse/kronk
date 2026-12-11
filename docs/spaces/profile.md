@@ -436,6 +436,67 @@ messages or visits between the two (decisions.md, 2026-11-19). Specs:
 `spec/requests/api/v1/accounts/mateships_spec.rb`,
 `spec/system/mateship_spec.rb`.
 
+## Verification
+
+Two layers, each a small tick on the profile, and only there (Tal,
+2026-12-11; decisions.md, Verification). One verification on a layer is
+enough for its tick; someone verified on both shows the glaucous one only.
+
+| Layer    | Tick     | How                                                       |
+| -------- | -------- | --------------------------------------------------------- |
+| Kronk    | purple   | A Mate taps **Verify** on your profile                    |
+| Anthemos | glaucous | You and they touch your Anthemos phones together (a bump) |
+
+**Verify (Kronk).** `POST /api/v1/verifications` with `account_id`. Only a
+Mate (`not_mates` otherwise, and for yourself), and not someone who has
+blocked you.
+
+**A bump (Anthemos).** One phone acts as a card, the other reads it. Both
+sign
+
+```
+kronk-bump-v1
+<reader link id>
+<card link id>
+<reader account id>
+<card account id>
+<nonce, 16 to 128 characters>
+<bumped at, epoch seconds>
+```
+
+with the key Kronk knows for each phone (`AnthemosLink`, the same keys that
+sign live location; map.md, Live location). The reader posts both
+signatures (`POST /api/v1/verifications/bump`: `link_id`, `other_link_id`,
+`nonce`, `bumped_at`, `signature`, `other_signature`). Kronk refuses:
+
+- a signature that doesn't check (`bad_signature`), including one phone
+  signing for both;
+- a time more than two minutes from its own (`stale`);
+- a nonce it has seen before (`used_nonce`);
+- a bump with yourself, with an account that is suspended or not local, or
+  where either has blocked the other (`not_available`).
+
+It then records an Anthemos verification each way, so each has verified
+the other, and keeps the bump (`InPersonBump`) with both signatures and
+both public keys as they were. That evidence still proves itself after a
+phone is unlinked, and can later become a credential the member holds in
+their pod.
+
+**Withdrawing.** `DELETE /api/v1/verifications/:account_id` (`layer`,
+default `kronk`) takes back yours of them on that layer. The row
+(`AccountVerification`) stays, marked withdrawn; verifying again renews it.
+
+**Reading it.** `GET /api/v1/accounts/:id/verifications` gives every
+signed-in member `tick` (`anthemos`, `kronk` or none), each layer's `count`
+and `verifiers` (your Mates first, then the most recent),
+`verified_by_you` per layer, and `can_verify` (you are their Mate and
+haven't verified them on Kronk). It leaves out suspended accounts and
+anyone you blocked or muted; someone who has blocked you shows none.
+
+**Not built yet:** the tick and Verify on the profile; the Verify screen in
+Anthemos; the card path for people without an Android phone (an Android
+phone reads an NFC card they carry, one direction).
+
 ## Per-person settings
 
 `/@:acct/settings` (`features/profile_settings_per/`) is your settings for one
