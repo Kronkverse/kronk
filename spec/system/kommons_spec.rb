@@ -81,8 +81,24 @@ RSpec.describe 'Kommons', :inline_jobs, :js, :streaming do
     expect(page).to have_css('.kommons-plan section', text: /Proposed.*Warmer tea/mi)
     expect(page).to have_no_css('.kommons-proposal', text: 'A new moon', visible: :visible)
 
-    find('.kommons-plan__later summary').click
-    expect(page).to have_css('.kommons-plan__later .kommons-proposal', text: 'A new moon')
+    find('.kommons-plan__folded summary', text: /Later/i).click
+    expect(page).to have_css('.kommons-plan__folded .kommons-proposal', text: 'A new moon')
+    expect(page).to have_css('.kommons-proposal', text: 'big job')
+  end
+
+  it 'says how far a build has got, and lists what each release shipped' do
+    building = Fabricate(:proposal, created_by_account: bob.account, title: 'Longer days')
+    Kronk::ProposalStates.claim!(building, by: Fabricate(:account))
+    ProposalPullRequest.create!(proposal: building, number: 7, title: 'Longer days', stage: :merged)
+    shipped = Fabricate(:proposal, created_by_account: bob.account, title: 'Warmer tea', status: :closed)
+    allow(YAML).to receive(:safe_load_file).and_call_original
+    allow(YAML).to receive(:safe_load_file).with(Api::V1::Kommons::ShippedController::SHIPPED).and_return('2.1.18' => [shipped.id.to_s])
+
+    visit '/hub/kommons'
+
+    expect(page).to have_css('.kommons-proposal', text: /Longer days.*Built, being tried out/m)
+    find('.kommons-plan__folded summary', text: /Shipped/i).click
+    expect(page).to have_css('.kommons-plan__release', text: /2\.1\.18.*Warmer tea/m)
   end
 
   it 'lands on the list of proposals, with the tree a face of its own' do
