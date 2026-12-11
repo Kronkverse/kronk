@@ -17,6 +17,30 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — Koin comes back when the work ships, and proposals close themselves
+
+**Why.** Stakes returned only when the proposer pressed Close. A proposal
+that shipped and was never closed held its backers' Koin for good; 45 sat
+that way, while the wallet said Koin "comes back to you as things ship".
+
+**Decided by Tal** (Koin returns when the change ships; actioned proposals
+close themselves). Built as:
+
+- **Actioned returns every stake**, in the same step. Backers who asked to
+  be told hear at actioned and annulled, the two moments Koin comes back,
+  no longer at closed.
+- **An actioned proposal closes itself after fourteen days** if its proposer
+  has not. Closing still pays the author, so nothing is lost by waiting and
+  nobody else is kept waiting on it. Fourteen days is a constant, not a
+  setting.
+- **No "not right" button.** With stakes already back, closing only pays the
+  proposer themself, so there is nothing for a hold to protect. A problem
+  found afterwards is still a new proposal (2026-10-07).
+- **Everything already actioned gets a fresh fourteen days** from the deploy
+  rather than closing at once, and its stakes return within the hour.
+
+Supersedes "closed … Backers are refunded" in the lifecycle. docs/spaces/kommons.md, Lifecycle.
+
 ## 2026-12-11 — Builders are paid when their work reaches main
 
 **Decided by Tal:** builders earn the same as proposers, the builder is the

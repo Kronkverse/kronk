@@ -93,6 +93,12 @@
       every: '10m'
       class: Scheduler::KommonsPullRequestsScheduler
       queue: scheduler
+    kommons_settle_scheduler:
+      # Stakes back on anything actioned, and actioned proposals close
+      # themselves after fourteen days (docs/spaces/kommons.md, Lifecycle).
+      every: '1h'
+      class: Scheduler::KommonsSettleScheduler
+      queue: scheduler
     rose_sweep_scheduler:
       # Hourly rather than once at the boundary. The Kronk day starts at
       # 3am Sydney, which is 17:00 or 16:00 UTC depending on daylight

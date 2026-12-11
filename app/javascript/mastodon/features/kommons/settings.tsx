@@ -55,7 +55,7 @@ const messages = defineMessages({
   walletLead: {
     id: 'kommons.settings.wallet_lead',
     defaultMessage:
-      "Available ₭oin backs proposals; staked ₭oin returns when the seed resolves. You can't add ₭oin — it comes back to you as things ship.",
+      'Available ₭oin backs proposals. Staked ₭oin comes back to you when the proposal is built, or if it is withdrawn. You earn more when a proposal of yours is built, or when you build one.',
   },
   stakedDetail: {
     id: 'kommons.settings.staked_detail',
@@ -101,7 +101,7 @@ const messages = defineMessages({
   notifyStateChangeHint: {
     id: 'kommons.settings.notify_state_change_hint',
     defaultMessage:
-      'Fires a nudge when a proposal you have staked ₭oin on completes or is annulled — the outcomes that return your ₭oin.',
+      'Fires a nudge when a proposal you have staked ₭oin on is built or annulled — the outcomes that return your ₭oin.',
   },
   pushProposalChallenged: {
     id: 'kommons.settings.push.proposal_challenged',
