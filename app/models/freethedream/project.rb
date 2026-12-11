@@ -34,7 +34,9 @@ module Freethedream
     # `nudges` is its chat, a Nudges group chat for its members, turned on
     # and off from Edit as a Krew's is from Settings (Tal, 2026-11-09:
     # Talk becomes the projekt's own Nudges chat).
-    SPACES = %w(kalendar albutts kronikles kuestions nudges).freeze
+    # Schedule is a Kalendar tool turned on from Konnect (Kommons "Schedule",
+    # Tal, 2026-12-11), a section of its own under Events.
+    SPACES = %w(kalendar schedule albutts kronikles kuestions nudges).freeze
     SECTION_KEYS = (SPACES + %w(updates)).freeze
 
     # A projekt's threshold (Tomas's proposal "Threshold Meter",
@@ -384,11 +386,12 @@ module Freethedream
     # The spaces its page shows: those turned on, and any it already has
     # something in (an album or Kronikle Konnected, a Kuestion asked), so
     # a projekt from before spaces keeps what it had.
-    def shown_spaces(has_events: false)
+    def shown_spaces(has_events: false, has_schedule: false)
       linked = KornerAttachment.from_source('freethedream', id).distinct.pluck(:target_slug) +
                KornerAttachment.where(target_slug: 'freethedream', target_id: id).distinct.pluck(:source_slug)
       had = linked & %w(albutts kronikles)
       had << 'kalendar' if has_events
+      had << 'schedule' if has_schedule
       had << 'kuestions' if Question.exists?(freethedream_project_id: id)
       SPACES & (spaces + had)
     end

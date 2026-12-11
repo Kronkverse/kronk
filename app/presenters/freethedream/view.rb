@@ -81,7 +81,10 @@ module Freethedream
         events: project_events,
         # Its spaces, each a section of its page, and their order
         # (Project::SPACES).
-        spaces: project.shown_spaces(has_events: project_events.any?),
+        # A projekt whose events already have a schedule keeps its Schedule
+        # section from before it was a Konnect tool.
+        spaces: project.shown_spaces(has_events: project_events.any?,
+                                     has_schedule: EventScheduleLine.exists?(event_id: project_events.pluck(:id))),
         section_order: project.section_order,
         # Its own Kuddle, once someone has Konnected one (HuddleSession space).
         kuddle_id: HuddleSession.spaces.not_retired.where(freethedream_project_id: project.id).pick(:id)&.to_s,

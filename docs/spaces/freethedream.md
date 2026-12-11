@@ -531,9 +531,15 @@ squares`, docs/design.md): a square for each space it has, which
   members** (Tal, 2026-11-11): the call is the projekt's Krew only, and the
   full composer opened from a projekt starts with that Krew as its audience
   (`?audience=krew:<id>`), which its maker can widen.
-- **Schedule** (Tal, 2026-11-18, Kommons "Schedule"): under Events, the
-  schedule of each of its events, as the event's page shows it (a grid
-  with a column for each day), headed with the event's name and date.
+- **Schedule** (Tal, 2026-11-18, Kommons "Schedule"): the schedule of
+  each of its events, as the event's page shows it (a grid with a column
+  for each day, the event's start and end marked), headed with the event's
+  name and date. Since 2026-12-11 ("some projekts dont need a schedule")
+  a projekt turns it on from Konnect, the **Schedule** tile (a Kalendar
+  tool, `konnect.tools`), which turns Events on too; it is then a section
+  of its own, arranged in Page order, and says to Konnect an event while
+  it has none. A projekt whose events already had a schedule keeps it. A
+  Komponent's schedules stay under its Events.
   Anyone in the projekt keeps it here, **Add a schedule** for an event
   with none; the lines are the event's own, so a change shows on the
   event straight away (docs/spaces/kalendar.md, Schedule;

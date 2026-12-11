@@ -34,7 +34,7 @@ RSpec.describe 'Event schedule', :js, :streaming do
   end
 
   def konnect_to_projekt
-    doof = Freethedream::Project.create!(title: 'Doof crew', owner: bob.account)
+    doof = Freethedream::Project.create!(title: 'Doof crew', owner: bob.account, spaces: %w(kalendar schedule))
     KornerAttachment.create!(source_slug: 'kalendar', source_id: event.id, target_slug: 'freethedream', target_id: doof.id,
                              kind: 'link', created_by_account: bob.account)
     doof
@@ -47,7 +47,8 @@ RSpec.describe 'Event schedule', :js, :streaming do
     visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}"
     within('.event-schedule--projekt') do
       expect(page).to have_link('Mini Doof')
-      expect(page).to have_text('Nothing on the schedule yet.')
+      # Empty, it is already the event's frame (Kommons "Schedule", 2026-12-11).
+      expect(page).to have_css('.event-schedule__bound', text: /starts/i)
       add_line('Doors', day: starts.to_date, start: '10:00')
       add_line('Long table dinner', day: starts.to_date + 1, start: '18:30', until_time: '20:00')
       expect(page).to have_css('.event-schedule__day', count: 2)
@@ -74,6 +75,24 @@ RSpec.describe 'Event schedule', :js, :streaming do
     end
     expect(page).to have_css('.event-schedule__what', text: 'Doors open')
     expect(event.schedule_lines.pluck(:title)).to contain_exactly('Doors open', 'Long table dinner')
+  end
+
+  # Kommons "Schedule" (Tal, 2026-12-11): a Kalendar tool, turned on from
+  # Konnect; a projekt doesn't have one until then.
+  it 'is turned on from Konnect on a projekt', :aggregate_failures do
+    ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
+    doof = Freethedream::Project.create!(title: 'Doof crew', owner: bob.account)
+
+    visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}"
+    expect(page).to have_css('.korner-detail__title', text: 'Doof crew')
+    expect(page).to have_no_css('.event-schedule--projekt')
+    within('.konnected-squares') { click_on 'Konnect' }
+    within('.attachment-picker') { click_on 'Schedule' }
+
+    expect(page).to have_no_css('.attachment-picker')
+    within('.event-schedule--projekt') { expect(page).to have_text('Konnect an event and its schedule is kept here.') }
+    within('.konnected-squares') { expect(page).to have_button('Schedule') }
+    expect(doof.reload.spaces).to contain_exactly('kalendar', 'schedule')
   end
 
   it 'reads as a list on a one-day event, for its host to keep' do

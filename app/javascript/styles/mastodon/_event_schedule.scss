@@ -98,6 +98,17 @@
     list-style: none;
   }
 
+  // The event's own start and end, a quiet rule across its cell: the
+  // frame the lines sit in, not a line of the schedule.
+  &__bound {
+    padding: 0.55rem 0.75rem;
+    border-top: 1px dashed var(--border-default);
+    color: var(--text-muted);
+    font-size: var(--type-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
   &__entry {
     display: flex;
     flex-direction: column;

@@ -132,6 +132,7 @@ const messages = defineMessages({
     defaultMessage: 'You hear when people talk or add things here.',
   },
   kuestions: { id: 'freethedream.kuestions', defaultMessage: 'Kuestions' },
+  schedule: { id: 'freethedream.schedule.title', defaultMessage: 'Schedule' },
   chat: { id: 'krew.detail.tile.chat', defaultMessage: 'Chat' },
   yours: { id: 'freethedream.nav.yours', defaultMessage: 'Yours' },
   addFractal: {
@@ -326,13 +327,15 @@ const ProjectView: React.FC<{
     intl.formatMessage(
       slug === 'kalendar'
         ? messages.events
-        : slug === 'albutts'
-          ? messages.albums
-          : slug === 'kronikles'
-            ? messages.kronikles
-            : slug === 'nudges'
-              ? messages.chat
-              : messages.kuestions,
+        : slug === 'schedule'
+          ? messages.schedule
+          : slug === 'albutts'
+            ? messages.albums
+            : slug === 'kronikles'
+              ? messages.kronikles
+              : slug === 'nudges'
+                ? messages.chat
+                : messages.kuestions,
     );
   // Kuestions and its chat are the projekt's own, not a Komponent's.
   const spaces = project.spaces.filter(
@@ -384,6 +387,7 @@ const ProjectView: React.FC<{
           slug={slug}
           target={spaceSectionId(slug)}
           label={spaceLabel(slug)}
+          material={slug === 'schedule' ? 'hourglass' : undefined}
         />
       ))}
       excludeSlugs={konnectedSlugs}
@@ -620,10 +624,21 @@ const ProjectView: React.FC<{
                       project={project}
                       refresh={refresh}
                     />
-                    {/* Its events' schedules, kept here by anyone in the
-                        projekt and shown on each event (Tal, 2026-11-18). */}
-                    <ProjectSchedules project={project} />
+                    {/* A Komponent's events' schedules, kept here by anyone
+                        in the projekt and shown on each event (Tal,
+                        2026-11-18); a projekt's are its Schedule section. */}
+                    {!project.top && <ProjectSchedules project={project} />}
                   </Fragment>
+                ),
+              ],
+              [
+                'schedule',
+                // Turned on from Konnect, a Kalendar tool (Kommons
+                // "Schedule", Tal, 2026-12-11).
+                project.top && hasSpace('schedule') && (
+                  <div key='schedule' id={spaceSectionId('schedule')}>
+                    <ProjectSchedules project={project} always />
+                  </div>
                 ),
               ],
               [
