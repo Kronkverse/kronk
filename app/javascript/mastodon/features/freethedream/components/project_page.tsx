@@ -604,7 +604,14 @@ const ProjectView: React.FC<{
                 space"). */}
             {project.kuddle_id && (
               <div id='projekt-kuddle'>
-                <KuddleFrame roomId={project.kuddle_id} />
+                <KuddleFrame
+                  roomId={project.kuddle_id}
+                  notesFor={{
+                    slug: 'freethedream',
+                    id: project.id,
+                    krewId: project.krew?.id ?? null,
+                  }}
+                />
               </div>
             )}
             {/* Each space it has as its own section, then its Activity, in

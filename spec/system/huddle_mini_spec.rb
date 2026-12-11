@@ -174,6 +174,33 @@ RSpec.describe 'Huddle mini window', :js, :streaming do
       expect(page.evaluate_script('window.__jitsiDisposed')).to be_nil
     end
 
+    # Kommons "Huddle note taking app" (2026-12-11): notes from the call
+    # become a Kronikle of the projekt's, for its Krew, while the call floats.
+    it "takes notes from a projekt's Kuddle into a Kronikle of the projekt's", :aggregate_failures do
+      doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
+      HuddleSession.for_space!(doof, bob.account)
+      krew = doof.reload.krew
+
+      visit "/hub/krew/#{krew.slug}/p/#{doof.slug}"
+      within('.kuddle-frame') do
+        click_on 'Join the call'
+        click_on 'Take notes'
+      end
+      expect(page).to have_css('.huddle-mini')
+      expect(find_field('Title').value).to start_with('Mini Doof notes')
+
+      find('.kronikles-composer__body').send_keys('Who has the urn? Tal.')
+      click_on 'Publish'
+
+      expect(page).to have_css('.kronikles-markdown', text: 'Who has the urn?')
+      notes = Chronicle.last
+      expect(notes.visibility).to eq 'self_only'
+      expect(notes.record_krews.pluck(:krew_id)).to eq [krew.id]
+      konnected = KornerAttachment.exists?(source_slug: 'kronikles', source_id: notes.id, target_slug: 'freethedream', target_id: doof.id) ||
+                  KornerAttachment.exists?(source_slug: 'freethedream', source_id: doof.id, target_slug: 'kronikles', target_id: notes.id)
+      expect(konnected).to be true
+    end
+
     it "shows a Krew's own Kuddle as a frame, and its projekts' as cards" do
       krew = Krew.create!(slug: 'growers', name: 'Growers', access: 'open', seeded_by: bob.account, last_activity_at: Time.current)
       krew.krew_memberships.create!(account: bob.account, role: 'seeder', source: 'direct')

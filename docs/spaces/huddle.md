@@ -187,7 +187,14 @@ when people gather; Unfollow still stops them. It shows:
   sits in the frame with Kronk's controls and follows you when you leave,
   the window's Back coming to the page; it is the same call as the
   Kuddle's own page (`use_kuddle_call.ts`), so moving between them keeps
-  it. And
+  it. **Take notes** in its head (Kommons "Huddle note taking app", Tal,
+  2026-12-11: "a way to take notes and upload them ease-fully"; on the
+  Krew's frame too) opens the Kronikle composer Konnected to the space,
+  for its Krew only (`?konnect=…&audience=krew:<id>&title=`), titled
+  "<Kuddle> notes, <date>" and kept as a draft of its own for that space,
+  while the call floats in the mini window. Published, it is one of the
+  space's Kronikles. Typed by hand: AI notes would mean recording the call
+  and sending it out, a decision of its own. And
 - on its Krew's page, under **Kuddles**: the Krew's own as a call frame,
   then its projekts' and Komponents' as cards that open their page
   (`GET /api/v1/huddle/spaces?krew_id=`).
