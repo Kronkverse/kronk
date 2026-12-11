@@ -1597,6 +1597,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.index ["account_id"], name: "index_korner_content_views_on_account_id"
   end
 
+  create_table "korner_launches", force: :cascade do |t|
+    t.string "korner_slug", null: false
+    t.bigint "status_id"
+    t.datetime "launched_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["korner_slug"], name: "index_korner_launches_on_korner_slug", unique: true
+    t.index ["status_id"], name: "index_korner_launches_on_status_id", unique: true, where: "(status_id IS NOT NULL)"
+  end
+
   create_table "korner_seen_markers", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "baseline_id", default: 0, null: false
@@ -3439,6 +3449,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
   add_foreign_key "kollection_apps", "oauth_applications", on_delete: :cascade
   add_foreign_key "korner_attachments", "accounts", column: "created_by_account_id", on_delete: :cascade
   add_foreign_key "korner_content_views", "accounts", on_delete: :cascade
+  add_foreign_key "korner_launches", "statuses", on_delete: :nullify
   add_foreign_key "korner_seen_markers", "accounts", on_delete: :cascade
   add_foreign_key "korner_tune_outs", "accounts", on_delete: :cascade
   add_foreign_key "krew_join_requests", "accounts", on_delete: :cascade
