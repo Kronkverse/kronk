@@ -542,6 +542,50 @@ entries would fail validation. See [Open](#open).
 - `tootctl kommons show <id>` and `tootctl kommons attachments <id> [--dump DIR]`
   inspect one proposal from a shell.
 
+## Direction
+
+**Not built.** Decided by Tal 2026-12-11 (docs/decisions.md); this is what the
+next Kommons is designed towards. Everything above this section describes
+what exists.
+
+**The chain.** proposal → petition → motion → needs.
+
+| Level    | Reached by                    | Who can act on it                                                       |
+| -------- | ----------------------------- | ----------------------------------------------------------------------- |
+| Proposal | any member proposing          | a dev who claims it                                                     |
+| Petition | enough Koin behind a proposal | anyone willing to take it on, probably as a projekt                     |
+| Motion   | enough votes on a petition    | later: its needs (money, skills, volunteers) are published to be filled |
+
+Acting does not wait for climbing: most proposals are small changes a dev
+builds straight away and never need Koin. How much support a thing has and
+whether anyone is doing it are two separate facts about it.
+
+**The Plan.** The Kommons opens on a timeline of what is being built now,
+what is next, what is for later (with a reason), and what has shipped, by
+release. Ongoing intentions that are never "done" (About Space, Coalesce)
+sit on it as Directions and collect the changes made under them.
+
+**Koin.**
+
+- Never votes. It signals how keen people are, and returns to the backer.
+- Lives in the Kommons only. No earning for activity elsewhere.
+- Proposer and builder each earn a tenth of the backing, at least ₭1, when
+  the proposal is actioned. The builder is the author of the PR carrying the
+  `Proposal:` line (needs a member's GitHub login linked to their account).
+  The same person doing both is paid for both.
+- One Koin is released a day, shared in proportion to all Koin held, plus
+  any Koin members gave back the day before. Accounts not signed in for 90
+  days stop receiving until they return.
+
+**Votes.** One verified member, one vote, at the petition level. The first
+verified members are a small named founding circle; everyone after is
+verified by a verified member.
+
+**Not decided yet:** how much Koin makes a petition; what "enough votes" is
+and how long a vote stays open; who is in the founding circle; whether a
+dormant account's share is left unreleased or shared among the rest; what
+the Plan's sections are called.
+
 ## Open
 
 - **Build tracker is stale.** Either rewrite `config/kommons_tracker.yaml` as
@@ -551,7 +595,8 @@ entries would fail validation. See [Open](#open).
   once the writer stage ships."
 - **Votes API.** `vote` / `unvote`, `ChallengeCondition`, `ChallengeResponse`
   and the `proposal_challenged` notification have no caller in the app.
-  Decide whether challenges come back (as comments?) or the endpoints go.
+  Votes return at the petition level (Direction); keep the tables, decide
+  then whether challenges come with them.
 - **Parameterised routes** (`/hub/kuestions/:id`, `/@:user`) are registered
   nodes but left out of the drawn tree (`url.includes(':')` in
   `kommons_tree/data/layout.ts`). They are real proposal targets with no way
@@ -562,8 +607,11 @@ entries would fail validation. See [Open](#open).
   `discussion_status_id` (dual-written with `status_id`), and unused
   `archived_at`, `decision_type`, `closes_at`, `outcome`.
 - **Koin economy.** ₭10 at signup and no other income than completion
-  payouts. If backing is the only support signal, liquidity may be too tight
-  to feel usable.
+  payouts. The answer is decided but not built: see Direction (builder
+  reward, the daily Koin, giving back).
+- **Stakes return only when the proposer closes.** Shipping makes a proposal
+  actioned, and backers' Koin stays locked until the proposer presses Close.
+  The wallet copy says it returns "as things ship". Fix one or the other.
 - **"Reflect on this page" button.** A quiet, always-present corner button
   that opens a proposal about the current page. Not built.
 - **Feed triggers.** Proposals reach the feed only as their own post.
