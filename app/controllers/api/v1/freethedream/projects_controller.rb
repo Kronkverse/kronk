@@ -65,7 +65,7 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
   end
 
   def update
-    permit!(@project.owned_by?(current_account))
+    permit!(@project.editable_by?(current_account))
 
     attrs = project_params.except(:done, :cover_media_attachment_id, :joining, :krew_id, :chat)
     attrs = attrs.except(:kind, :threshold_people, :threshold_things) unless @project.top?
@@ -106,7 +106,7 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
   end
 
   def destroy
-    permit!(@project.owned_by?(current_account) && !@project.holds_others_work?(current_account))
+    permit!(@project.editable_by?(current_account) && !@project.holds_others_work?(current_account))
     @project.remove!
     render_empty
   end
