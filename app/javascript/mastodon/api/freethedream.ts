@@ -161,6 +161,10 @@ export const apiFtdRsvp = (
   status: 'going' | 'interested' | 'remove',
 ) => apiRequestPost(`v1/events/${eventId}/rsvp`, { status });
 
+// Fold a Komponent into another of its projekt's; returns the other one.
+export const apiFtdMergeProject = (id: string, into: string) =>
+  apiRequestPost<FtdProject>(`${base}/projects/${id}/merge`, { into });
+
 export const apiFtdHandOverProject = (id: string, accountId: string) =>
   apiRequestPost<FtdProject>(`${base}/projects/${id}/hand_over`, {
     account_id: accountId,

@@ -6,9 +6,11 @@ import { Link, useHistory, useParams } from 'react-router-dom';
 
 import DeleteIcon from '@/material-icons/400-24px/delete.svg?react';
 import EditIcon from '@/material-icons/400-24px/edit.svg?react';
+import MergeIcon from '@/material-icons/400-24px/unfold_less.svg?react';
 import {
   apiFtdProject,
   apiFtdProjectAction,
+  apiFtdMergeProject,
   apiFtdRemoveProject,
   apiFtdSeen,
   apiFtdTurnOnSpace,
@@ -102,6 +104,21 @@ const messages = defineMessages({
   removeTitle: {
     id: 'freethedream.remove_project.title',
     defaultMessage: 'Remove {title}?',
+  },
+  merge: { id: 'freethedream.merge', defaultMessage: 'Merge into…' },
+  mergeTitle: {
+    id: 'freethedream.merge.title',
+    defaultMessage: 'Merge {title} into…',
+  },
+  mergeBody: {
+    id: 'freethedream.merge.body',
+    defaultMessage:
+      'Its checklist, elements, people and talk move across, and {title} goes. The one you choose keeps its own name.',
+  },
+  mergeConfirm: { id: 'freethedream.merge.confirm', defaultMessage: 'Merge' },
+  mergeChoose: {
+    id: 'freethedream.merge.choose',
+    defaultMessage: 'Choose a Komponent',
   },
   removeBody: {
     id: 'freethedream.remove_project.body',
@@ -237,6 +254,49 @@ const ProjectView: React.FC<{
     },
     askRemove,
     !project.top && project.can.remove && composer === null,
+  );
+
+  // Merge, for a Komponent, beside Remove (Kommons "Editable names of
+  // Komponents", Tal, 2026-12-10): into another of the projekt's, which
+  // takes everything in it.
+  const otherKomponents = project.all_parts.filter(
+    (p) => p.depth === 1 && p.id !== project.id,
+  );
+  const [mergeInto, setMergeInto] = useState<string | null>(null);
+  const askMerge = useCallback(() => {
+    setMergeInto('');
+  }, []);
+  const cancelMerge = useCallback(() => {
+    setMergeInto(null);
+  }, []);
+  const handleMergeChoice = useCallback(
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      setMergeInto(e.target.value);
+    },
+    [],
+  );
+  const handleMerge = useCallback(() => {
+    if (!mergeInto) return;
+    setMergeInto(null);
+    void act(
+      apiFtdMergeProject(project.id, mergeInto).then((other) => {
+        history.push(projectPath(other));
+        return undefined;
+      }),
+    );
+  }, [project.id, mergeInto, history]);
+  useRegisterPageAction(
+    {
+      key: 'merge',
+      label: intl.formatMessage(messages.merge),
+      icon: MergeIcon,
+      iconId: 'merge',
+    },
+    askMerge,
+    project.level === 'gang' &&
+      project.can.edit &&
+      otherKomponents.length > 0 &&
+      composer === null,
   );
 
   // Joining a Komponent is how you hear about it (Tal, 2026-10-30: "the
@@ -723,6 +783,38 @@ const ProjectView: React.FC<{
           editing={project}
           onCancel={close}
           onSaved={handleSaved}
+        />
+      )}
+      {mergeInto !== null && (
+        <ConfirmDialog
+          title={intl.formatMessage(messages.mergeTitle, {
+            title: project.title,
+          })}
+          message={
+            <>
+              {intl.formatMessage(messages.mergeBody, {
+                title: project.title,
+              })}
+              <select
+                className='freethedream__input'
+                value={mergeInto}
+                onChange={handleMergeChoice}
+                aria-label={intl.formatMessage(messages.mergeChoose)}
+              >
+                <option value=''>
+                  {intl.formatMessage(messages.mergeChoose)}
+                </option>
+                {otherKomponents.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+            </>
+          }
+          confirmLabel={intl.formatMessage(messages.mergeConfirm)}
+          onConfirm={handleMerge}
+          onCancel={cancelMerge}
         />
       )}
       {confirmRemove && (
