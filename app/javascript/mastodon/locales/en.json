@@ -2871,7 +2871,6 @@
   "library.book.loading": "Loading book…",
   "library.book.missing": "This book isn’t in the Library, or you can’t see it.",
   "library.book.you_can_lend": "You can lend your copy",
-  "library.composer.add_photos": "Add photos",
   "library.composer.author": "Author",
   "library.composer.body_placeholder": "What did you make of it? (optional)",
   "library.composer.clear": "Not this one",

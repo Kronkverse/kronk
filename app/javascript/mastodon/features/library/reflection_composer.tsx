@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { defineMessages, useIntl } from 'react-intl';
 
@@ -6,7 +6,6 @@ import { useHistory } from 'react-router-dom';
 
 import { isAxiosError } from 'axios';
 
-import AddPhotoAlternateIcon from '@/material-icons/400-24px/add_photo_alternate.svg?react';
 import CloseIcon from '@/material-icons/400-24px/close.svg?react';
 import DeleteIcon from '@/material-icons/400-24px/delete.svg?react';
 import {
@@ -34,6 +33,7 @@ import {
 import { ComposeShell } from 'mastodon/components/compose_shell';
 import { Icon } from 'mastodon/components/icon';
 import { KornerPill } from 'mastodon/components/korner_pill';
+import { PhotoDropZone } from 'mastodon/components/media';
 import type { ReachValue } from 'mastodon/components/reach_dropdown';
 import { REACH_ORDER, ReachDropdown } from 'mastodon/components/reach_dropdown';
 import { useAvailableKrews } from 'mastodon/hooks/useAvailableKrews';
@@ -75,10 +75,6 @@ const messages = defineMessages({
   bodyPlaceholder: {
     id: 'library.composer.body_placeholder',
     defaultMessage: 'What did you make of it? (optional)',
-  },
-  addPhotos: {
-    id: 'library.composer.add_photos',
-    defaultMessage: 'Add photos',
   },
   removePhoto: {
     id: 'library.composer.remove_photo',
@@ -174,7 +170,6 @@ export const ReflectionComposer: React.FC<Props> = ({
   const [pending, setPending] = useState(false);
   const [failedCount, setFailedCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Books already here that match the title, while none is picked.
   useEffect(() => {
@@ -242,11 +237,8 @@ export const ReflectionComposer: React.FC<Props> = ({
     );
   }, []);
 
-  const handleAddPhotos = useCallback(() => {
-    fileInputRef.current?.click();
-  }, []);
-  const handleFiles = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
+  // Dropped or chosen in the drop box (docs/design.md, PhotoDropZone).
+  const handleFiles = useCallback((files: File[]) => {
     setDrafts((prev) => [
       ...prev,
       ...files.map((file) => ({
@@ -255,7 +247,6 @@ export const ReflectionComposer: React.FC<Props> = ({
         preview: URL.createObjectURL(file),
       })),
     ]);
-    e.target.value = '';
   }, []);
   const handleRemoveDraft = useCallback(
     (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -529,21 +520,7 @@ export const ReflectionComposer: React.FC<Props> = ({
         </ul>
       )}
 
-      <KornerPill
-        label={intl.formatMessage(messages.addPhotos)}
-        icon={AddPhotoAlternateIcon}
-        iconId='add_photo_alternate'
-        disabled={pending}
-        onClick={handleAddPhotos}
-      />
-      <input
-        ref={fileInputRef}
-        type='file'
-        accept='image/*'
-        multiple
-        hidden
-        onChange={handleFiles}
-      />
+      <PhotoDropZone onFiles={handleFiles} disabled={pending} />
 
       <ComposeCheck
         label={intl.formatMessage(messages.lend)}
