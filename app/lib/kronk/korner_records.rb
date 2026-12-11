@@ -38,6 +38,9 @@ module Kronk
       'Question' => ->(question, account) { question.created_by_account_id == account.id },
       # Anyone in the Krew, not only its seeder.
       'Krew' => ->(krew, account) { krew.member?(account) },
+      # Whoever may edit it: its owner, and for a Komponent anyone in the
+      # projekt (Kommons "Editable names of Komponents", 2026-12-11).
+      'Freethedream::Project' => ->(project, account) { project.editable_by?(account) },
       # Its maker; once a Kuddle's maker is purged, anyone signed in (a
       # Kuddle isn't owned by anyone, decisions.md 2026-10-29).
       'HuddleSession' => lambda { |session, account|

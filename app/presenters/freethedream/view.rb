@@ -57,9 +57,11 @@ module Freethedream
       tree = Tree.new(top)
       member = top.member?(@viewer)
       owner = project.owned_by?(@viewer)
-      # Its owner can remove it only when nobody else has anything in it;
-      # they're told why when they can't.
-      others_inside = owner && project.holds_others_work?(@viewer)
+      # Its owner, or for a Komponent anyone in the projekt, edits it, and
+      # can remove it only when nobody else has anything in it; they're told
+      # why when they can't.
+      editor = project.editable_by?(@viewer)
+      others_inside = editor && project.holds_others_work?(@viewer)
       own_items = tree.items_in([project.id])
       project_events = events(project, tree, owner)
 
@@ -123,8 +125,8 @@ module Freethedream
         others_inside: others_inside,
         can: {
           add: member,
-          edit: owner,
-          remove: owner && !others_inside,
+          edit: editor,
+          remove: editor && !others_inside,
           take_over: member && !owner && project.up_for_grabs?,
           hand_over: owner && member,
           comment: member,
