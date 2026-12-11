@@ -58,6 +58,14 @@ accepts:
   - from: '*'
     kind: link
 
+# Konnect (adding_a_korner.md, Korner attachments §2.6): a book is a work,
+# like a kronikle or a kar. Which korners it Konnects with is not chosen
+# yet (the Konnect grid, decisions.md 2026-11-08), so it lists none.
+konnect:
+  kind: work
+  to: {}
+  noun: book
+
 feed_projection:
   card: # not-implemented — library_card, one Status per reflection
   status_association: # not-implemented — library_reflection
