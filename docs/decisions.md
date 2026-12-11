@@ -17,6 +17,26 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — A korner's tools are tiles of their own in Konnect
+
+**Chosen with the person building Tal's proposal.** Kommons "Schedule"
+(Tal): "Schedule should be a Konnect item, not its own section, some
+projekts dont need a schedule … can probably be built as a Kalendar tool".
+The Konnect grid lists korners, and a schedule is not a korner: it is a
+part of Kalendar (each event's lines).
+
+- **A korner lists its tools** in its manifest, `konnect.tools`: a `key`,
+  a `name`, an `icon` (a Material name the korner icons know) and the
+  spaces it is `to`. Each is a tile in those spaces' Konnect grid, beside
+  the korners, and picking it turns that section on (the page's
+  `turnOnSlugs` and `onTurnOnSpace`), the way Kuestions turns on.
+  Kalendar's Schedule is the first, on projekts.
+- **Not a korner of its own**, which would have put a Schedule on the Hub
+  rail for one section; **not a switch in Edit** (as Chat is), because the
+  proposal asks for it in Konnect. Another small tool (a Lineup) can be a
+  tile the same way.
+- `korners doctor` holds `tools` to its shape (`Kronk::KornerKonnect`).
+
 ## 2026-12-11 — Builders are paid when their work reaches main
 
 **Decided by Tal:** builders earn the same as proposers, the builder is the
