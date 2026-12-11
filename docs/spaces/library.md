@@ -27,6 +27,15 @@ Answers from Tal's question round (2026-12-11), which this doc follows:
 - **Photos are optional**, on every post.
 - **Author is required.**
 
+From the second round (2026-12-11):
+
+- **One reflection per person per book**, and you can edit it: on a re-read
+  you add to the reflection you already have.
+- **The title search forgives typos.** Close matches show while you type.
+- Ask to borrow uses the existing **link card in Nudges** (a shared record
+  drawn as a card in a chat).
+- The icon is Material **Import contacts** (`import_contacts`), an open book.
+
 ## What a record is
 
 Two records. A **book** is shared and holds nothing personal. A
@@ -61,8 +70,11 @@ applies to it.
 self_only`, plus Krews (`krew_ids`, `Kronk::KrewAudience`) and people by
   name on a gated tier (`audience_grant_ids` / `audience_exclude_ids`,
   `Kronk::PeopleAudience`), as Karporn and Kronikles have.
-- **One reflection per person per book.** A second post on the same book
-  edits your reflection rather than adding a new one. _(Assumed; see Open.)_
+- **One reflection per person per book**, edited rather than added to
+  (Tal, 2026-12-11: "someone can add to their read as they read it again").
+  Adding a book you already have a reflection on opens that reflection for
+  editing. An edit doesn't post to the feed again: the reflection's one feed
+  card shows the text as it is now.
 
 The first person to post a book makes it. They don't own it: anyone else's
 post on it is a reflection with the same standing as theirs.
@@ -87,7 +99,8 @@ post on it is a reflection with the same standing as theirs.
 (Ж → **Add your reflection**), it starts with that book picked.
 
 1. **Title**: as you type, books you can see that match show underneath,
-   with their authors. Picking one fills the author field and locks both
+   with their authors, close matches included, so a misspelling still finds
+   the book (see Search). Picking one fills the author field and locks both
    fields; **Clear** undoes the pick.
 2. **Author**: required.
 3. **Your reflection**: textarea, optional.
@@ -98,6 +111,20 @@ post on it is a reflection with the same standing as theirs.
 When the title and author match a book the person can't see, it is quietly
 joined to that book. The server matches on the key, so this makes no
 duplicate, and the person learns nothing they couldn't see before.
+
+### Search
+
+The matches come from **Kronk Search** (Meilisearch, `lib/kronk/search`),
+which already forgives typos: _Dispossesed_ finds _The Dispossessed_. Books
+are `Searchable` (`searchable_as :library_books`, title and author). As with
+every type there, the index holds every book and
+`Kronk::Search::PolicyFilter` drops each hit the viewer can't see: here, a
+book with no reflection they can see. So the same search finds books in
+Kronk's universal search, under the same rule. The composer asks
+`GET /api/v1/library/books?q=` and the request is debounced while typing.
+
+Exact matches on the key catch the rest (a book only someone else can see),
+quietly, as above.
 
 Submit: `POST /api/v1/library/reflections` with either `book_id` or
 `title` + `author` (the server finds or makes the book), then
@@ -111,10 +138,14 @@ that form. As in Karporn, its reach is locked after posting.
 ## Ask to borrow
 
 Shown on a reflection with **I can lend my copy** on, to anyone who can see
-that reflection, apart from its writer. It opens the direct chat with the
-writer in Nudges (`/nudges/with/:accountId`), with "Hi, could I borrow your
-copy of _<title>_ by <author>?" already in the box for the asker to edit
-before sending. After that, Kronk tracks nothing: no loan state, no due date,
+that reflection, apart from its writer. It opens the chat with the writer
+in Nudges (`/nudges/with/:accountId`) with the book attached, the way the
+Nudge button attaches a post ([`nudges.md`](nudges.md), 4. Composer): the
+book's link sits above the text box as a card, and goes as the message's
+last line. In the chat it shows as the book's `<KronkLinkCard>`, which
+`Kronk::LinkPreview` draws for any korner record shown at
+`/hub/<slug>/<id>`, only to people who can see it. The asker writes their
+own words. After that, Kronk tracks nothing: no loan state, no due date,
 no "lent out" badge. The lender switches **I can lend my copy** off while it's
 away, if they like.
 
@@ -162,20 +193,15 @@ None. Asking to borrow is a chat message, which notifies as one already.
 
 ## Open
 
-- **One reflection per person per book**: assumed above so a book page
-  doesn't fill up with one person's posts. The alternative is to let someone
-  post again on a re-read.
-- **Typos make a second book.** The match key forgives case and punctuation,
-  not spelling. With no shared description and no owner, nobody can
-  correct a book's title. Options include letting moderators merge two books,
-  or letting the person who made a book fix it while it has only their
-  reflection.
-- **Prefilled chat**: `/nudges/with/:accountId` opens the chat but can't put
-  text in the box yet. That, and the non-Mate exception above, are changes
-  to Nudges, each in its own PR.
-- **Icon**: no free book icon in `material-icons/400-24px` (Kronikles has
-  `menu_book`). The manifest keeps the template's `extension` until one is
-  added.
+- **A typo that gets past the search still makes a second book**, if
+  someone ignores the matches. Nobody can correct a book's title (it has no
+  owner). If it happens in practice: let moderators merge two books, or let
+  the person who made a book fix it while it has only their reflection.
+- **The non-Mate exception** above is a change to Nudges
+  (`POST /api/v1/nudges/conversations`), in its own PR.
+- **Who can see a book, for previews and Konnect**: `Kronk::KornerRecords`
+  needs the book's rule (at least one reflection the viewer can see), or a
+  shared book link draws only the korner's card.
 - **A "Can borrow" face**: books with a lendable reflection you can see.
   Not asked for, so it isn't in the first build.
 

@@ -18,6 +18,8 @@ import HomeIcon from '@/material-icons/400-24px/home.svg?react';
 import HourglassIcon from '@/material-icons/400-24px/hourglass.svg?react';
 import HubFillIcon from '@/material-icons/400-24px/hub-fill.svg?react';
 import HubIcon from '@/material-icons/400-24px/hub.svg?react';
+import ImportContactsFillIcon from '@/material-icons/400-24px/import_contacts-fill.svg?react';
+import ImportContactsIcon from '@/material-icons/400-24px/import_contacts.svg?react';
 import InFlowIcon from '@/material-icons/400-24px/in_flow.svg?react';
 import KarpornIcon from '@/material-icons/400-24px/karporn.svg?react';
 import KroniklesIcon from '@/material-icons/400-24px/kronikles.svg?react';
@@ -70,6 +72,7 @@ const MATERIAL_TO_ICON: Record<string, IconProp> = {
   home: HomeIcon,
   hourglass: HourglassIcon,
   hub: HubIcon,
+  import_contacts: ImportContactsIcon,
   in_flow: InFlowIcon,
   // Bespoke Kronk glyph shipped 2026-09-11 for karporn.yaml. Custom
   // drawing, not a Material Symbol. Carries an embedded C2PA
@@ -116,6 +119,7 @@ const MATERIAL_TO_ICON_FILLED: Record<string, IconProp> = {
   all_inclusive: AllInclusiveFillIcon,
   construction: ConstructionFillIcon,
   hub: HubFillIcon,
+  import_contacts: ImportContactsFillIcon,
   photo_library: PhotoLibraryFillIcon,
 };
 

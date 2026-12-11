@@ -7,7 +7,7 @@
 slug: library
 name: Library
 tagline: 'Books we have read, and what we made of them.'
-purpose: 'To share the books you have read, gather everyone''s reflections on each book on one page, and lend your copy.'
+purpose: "To share the books you have read, gather everyone's reflections on each book on one page, and lend your copy."
 about:
   what: 'A page for every book someone here has read, with their reflections on it.'
   why: 'So a book you loved can find the next person, and you can see what others made of it.'
@@ -17,7 +17,7 @@ about:
     - 'Choose who sees it, from just you to all of Kronk.'
     - 'Switch on "I can lend my copy" and people can ask to borrow it.'
 icon:
-  material: extension # not-implemented — no free book icon yet (library.md, Open)
+  material: import_contacts
 render_target: native
 version: 0.1.0
 
