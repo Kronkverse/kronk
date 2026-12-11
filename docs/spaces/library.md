@@ -116,7 +116,8 @@ post on it is a reflection with the same standing as theirs.
    this one** undoes the pick.
 2. **Author**: required.
 3. **Your reflection**: textarea, optional.
-4. **Add photos**: optional, several, `image/*`, uploaded one by one after
+4. **Photos**: drop them on the box or click it to choose (`<PhotoDropZone>`);
+   optional, several, `image/*`, uploaded one by one after
    the reflection is saved.
 5. **I can lend my copy**: a check box.
 6. **Reach**: `<ReachDropdown>` in the header slot, with Krews and people.
