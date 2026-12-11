@@ -6657,6 +6657,13 @@ a.status-card {
   text-align: center;
 }
 
+.media-modal__tagged-person {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+}
+
 .media-modal__untag-btn {
   background: none;
   border: none;

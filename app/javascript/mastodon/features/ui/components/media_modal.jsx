@@ -22,6 +22,7 @@ import ActualSizeIcon from '@/svg-icons/actual_size.svg?react';
 import { openModal } from 'mastodon/actions/modal';
 import { apiGetMediaTags, apiRemoveMediaTag } from 'mastodon/api/media_tags';
 import { getAverageFromBlurhash } from 'mastodon/blurhash';
+import { Avatar } from 'mastodon/components/avatar';
 import { GIFV } from 'mastodon/components/gifv';
 import { Icon }  from 'mastodon/components/icon';
 import { IconButton } from 'mastodon/components/icon_button';
@@ -63,7 +64,10 @@ const TaggedNames = ({ tags, mediaId, onRemove }) => {
         return (
           <span key={tag.account_id}>
             {i > 0 && ', '}
-            {name}
+            <span className='media-modal__tagged-person'>
+              <Avatar account={tag.account} size={18} />
+              {name}
+            </span>
             {isSelf && (
               <button
                 type='button'
