@@ -20,10 +20,8 @@ module Kronk
     DORMANT_AFTER = 90.days
     # Taken by a release and by a give-back, so a Koin given back while a
     # release is running is counted in exactly one release.
-    LOCK_KEY = 20_261_211
-
     def lock!
-      ActiveRecord::Base.connection.execute("SELECT pg_advisory_xact_lock(#{LOCK_KEY})")
+      ActiveRecord::Base.connection.execute('SELECT pg_advisory_xact_lock(20261211)')
     end
 
     # Release the day's Koin. nil if that day is already released, or there
@@ -66,7 +64,7 @@ module Kronk
     # the shares add up to the pool exactly.
     def shares(pool, held)
       total = held.values.sum
-      split = held.to_h { |id, koin| [id, (pool * koin).divmod(total)] }
+      split = held.transform_values { |koin| (pool * koin).divmod(total) }
       left = pool - split.values.sum(&:first)
       lucky = split.sort_by { |id, (_, remainder)| [-remainder, id] }.first(left).to_set(&:first)
       split.to_h { |id, (micro, _)| [id, micro + (lucky.include?(id) ? 1 : 0)] }

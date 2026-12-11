@@ -9,6 +9,8 @@ export interface Wallet {
   available: number;
   staked: number;
   staked_seeds: number;
+  // The fraction of a Koin building up from daily-Koin shares.
+  accruing: number;
   total: number;
 }
 

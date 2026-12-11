@@ -15,7 +15,7 @@ RSpec.describe Kronk::DailyKoin do
 
   let(:day) { Date.new(2026, 12, 12) }
 
-  before { TokenBalance.update_all(balance: 0) } # rubocop:disable Rails/SkipsModelValidations
+  before { TokenBalance.update_all(balance: 0) }
 
   it 'shares one Koin among members by how much each holds' do
     tal = member(koin: 30)
@@ -56,7 +56,7 @@ RSpec.describe Kronk::DailyKoin do
 
     described_class.release!(on: day + 1)
 
-    # 0.75 + (31 / 41 of the next Koin is not yet due: holdings unchanged at 30/10)
+    # 0.75 a day: the second day's share takes it past one whole Koin.
     expect(Kronk::Tokens.balance_of(tal)).to eq(31)
     expect(accrued(tal)).to eq(500_000)
     expect(TokenTransaction.release.sole).to have_attributes(account_id: tal.id, amount: 1)
