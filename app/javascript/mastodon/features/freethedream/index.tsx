@@ -23,9 +23,9 @@ import { WorkPage } from './components/work_page';
 //
 //   /hub/krew/:krew/p/:id        a projekt's page (a gang's, a fractal's)
 //   /hub/krew/:krew/p/:id/yours, /chat
-//                                a projekt's pages beside its wheel and
-//                                dashboard, in its sidebar (projekt_nav.tsx);
-//                                /komponents goes to the wheel
+//                                go to its page, which holds both
+//                                (projekt_pages.tsx); /komponents goes to
+//                                the wheel
 //   /hub/krew/:krew/p/:id/:list  one list of its work (needed, bring,
 //                                actualise, offers; gear, jobs and ideas
 //                                redirect)
@@ -132,7 +132,7 @@ const FreeTheDream: React.FC<{ multiColumn?: boolean }> = () => {
             ]}
             exact
           >
-            {detail(<ProjektSubPageRoute page={page} />)}
+            {detail(<ProjektSubPageRoute />)}
           </Route>
         ))}
         <Route

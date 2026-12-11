@@ -43,9 +43,9 @@ import { Checklist } from './checklist';
 import { eventMapHref, eventWhen, ProjectEvents } from './event_card';
 import { Fractals, fractalSectionId } from './fractals';
 import { GangInvite } from './gang_invite';
+import { Yours } from './overview';
 import { ProjectComposer } from './project_composer';
 import { ProjectSchedules } from './project_schedules';
-import { ProjektFrame } from './projekt_nav';
 import {
   itemPath,
   Loading,
@@ -64,9 +64,9 @@ import type { Spoke } from './wheel';
 // the middle with its Komponents as spokes, each opening its page. Its
 // dashboard is under it (Kommons "Dashboard", Tal, 2026-11-30; the wheel
 // back on top, 2026-12-01): what's going on across the whole projekt, its
-// people, its chat and its Activity, with its sidebar
-// beside it leading to its other pages (projekt_nav.tsx): what's yours,
-// its lists and its chat. No joining, and Done, Hand over and Remove are
+// people, its chat and its Activity, and what's yours in it beside them
+// on a wide screen (Kommons "Wide screen", 2026-12-11, which took away the
+// sidebar of pages it had from 2026-11-30). No joining, and Done, Hand over and Remove are
 // off the page (Tal, 2026-10-30).
 //
 // A Komponent's page leads with its wheel too: its elements (fractals in
@@ -133,6 +133,7 @@ const messages = defineMessages({
   },
   kuestions: { id: 'freethedream.kuestions', defaultMessage: 'Kuestions' },
   chat: { id: 'krew.detail.tile.chat', defaultMessage: 'Chat' },
+  yours: { id: 'freethedream.nav.yours', defaultMessage: 'Yours' },
   addFractal: {
     id: 'freethedream.add_fractal',
     defaultMessage: '+ Add an element',
@@ -185,6 +186,8 @@ const ProjectView: React.FC<{
   // Opening a project or section is looking at its talk: nothing in it is
   // new to you after that.
   const isMember = project.membership === 'member';
+  // What's yours in a projekt, beside its sections.
+  const yours = project.top && !!project.mine;
   const frameKuestions = useCallback(
     (row: React.ReactNode, title: React.ReactNode) => (
       <Section title={title}>{row}</Section>
@@ -583,9 +586,18 @@ const ProjectView: React.FC<{
           />
         )}
 
-        {/* One column, as a Krew's page is (Tal, 2026-11-09): Talk was
-            the side column's, and its chat is a section now. */}
-        <div className='freethedream-layout freethedream-layout--single'>
+        {/* A projekt spreads across a wide screen (Kommons "Wide screen",
+            Tal, 2026-12-11): its sections in the main column and what's
+            yours in it beside them, under it on a phone. It had a sidebar
+            of pages instead (2026-11-30 to 12-11). A Komponent is one
+            column, as a Krew's page is. */}
+        <div
+          className={
+            yours
+              ? 'freethedream-layout'
+              : 'freethedream-layout freethedream-layout--single'
+          }
+        >
           <div className='freethedream-layout__main'>
             {/* Its own Kuddle, a call frame at the top of the work (Tal,
                 2026-10-30: "konnecting a huddle should put a frame into the
@@ -688,6 +700,14 @@ const ProjectView: React.FC<{
             />
             {actions}
           </div>
+          {yours && (
+            <aside className='freethedream-layout__aside'>
+              <h3 className='korner-section-heading'>
+                {intl.formatMessage(messages.yours)}
+              </h3>
+              <Yours project={project} />
+            </aside>
+          )}
         </div>
       </>
 
@@ -720,11 +740,5 @@ const ProjectView: React.FC<{
     </KornerDetail>
   );
 
-  return project.top ? (
-    <ProjektFrame project={project} here='dashboard'>
-      {page}
-    </ProjektFrame>
-  ) : (
-    page
-  );
+  return page;
 };
