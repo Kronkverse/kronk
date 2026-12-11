@@ -13,7 +13,8 @@ class TokenTransaction < ApplicationRecord
   # backing — tokens committed to a proposal (negative)
   # refund  — tokens returned when a proposal completes or is annulled
   # payout  — the author's reward on completion, from the Kronk pool
-  enum :kind, { grant: 0, backing: 1, refund: 2, payout: 3 }
+  # builder_payout — the builder's reward once their pull request reaches main
+  enum :kind, { grant: 0, backing: 1, refund: 2, payout: 3, builder_payout: 4 }
 
   validates :amount, numericality: { only_integer: true }
   validate  :amount_sign_matches_kind

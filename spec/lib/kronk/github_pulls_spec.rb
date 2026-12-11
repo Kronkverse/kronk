@@ -42,7 +42,7 @@ RSpec.describe Kronk::GithubPulls do
 
       described_class.record!([release])
 
-      expect(proposal.pull_requests.sole).to have_attributes(stage: 'shipped', release: '2.1.18')
+      expect(proposal.pull_requests.sole).to have_attributes(stage: 'shipped', release: '2.1.18', shipped_at: Time.utc(2026, 12, 8))
 
       # A later read of the PR itself, without the shipped label, doesn't undo it.
       described_class.record!([pull(number: 7, body: "Proposal: #{proposal.id}", state: 'closed', merged_at: '2026-12-01T00:00:00Z')])
