@@ -189,6 +189,7 @@ module.exports = {
         'app/javascript/styles/mastodon/_status_booth_card.scss',
         'app/javascript/styles/mastodon/_status_cinema_card.scss',
         'app/javascript/styles/mastodon/_status_karporn_card.scss',
+        'app/javascript/styles/mastodon/_status_korner_launch_card.scss',
         'app/javascript/styles/mastodon/_status_library_card.scss',
         'app/javascript/styles/mastodon/_status_kronikles_card.scss',
         'app/javascript/styles/mastodon/_status_kommons_card.scss',

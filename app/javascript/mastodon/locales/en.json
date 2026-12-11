@@ -4297,6 +4297,7 @@
   "status_karporn_card.badge": "KAR",
   "status_karporn_card.photos": "{count, plural, one {# photo} other {# photos}}",
   "status_kommons_card.badge": "PROPOSAL",
+  "status_korner_launch_card.badge": "NEW ON THE HUB",
   "status_kronikles_card.badge": "KRONIKLE",
   "status_kuestions_card.answer": "Answer",
   "status_kuestions_card.answers": "{count, plural, one {# answer} other {# answers}}",

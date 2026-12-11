@@ -657,11 +657,15 @@ class Status extends ImmutablePureComponent {
               </Link>
 
               <div className='status__identity'>
-                <LinkedDisplayName displayProps={{account: displayAccount ?? status.get('account')}} className='status__display-name'>
-                  <div className='status__avatar'>
-                    {statusAvatar}
-                  </div>
-                </LinkedDisplayName>
+                {/* A card that speaks for Kronk itself (New on the Hub) shows
+                    no author; the timestamp above still opens the post. */}
+                {!pickKornerCard(status)?.hideAuthor && (
+                  <LinkedDisplayName displayProps={{account: displayAccount ?? status.get('account')}} className='status__display-name'>
+                    <div className='status__avatar'>
+                      {statusAvatar}
+                    </div>
+                  </LinkedDisplayName>
+                )}
 
                 {!!status.get('event') && (
                   <StatusSpaceBar hasEvent inline />

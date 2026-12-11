@@ -153,6 +153,7 @@ class Status < ApplicationRecord
   has_one :chronicle, dependent: :nullify, inverse_of: :status
   has_one :film, dependent: :nullify, inverse_of: :status
   has_one :kar, dependent: :nullify, inverse_of: :status
+  has_one :korner_launch, dependent: :nullify, inverse_of: :status
   has_one :library_reflection, dependent: :nullify, inverse_of: :status
 
   # `post_type`'s column is added by a 2026 migration (add_post_type_to_statuses),

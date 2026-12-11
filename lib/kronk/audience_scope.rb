@@ -37,7 +37,9 @@ module Kronk
       when 'mates'
         allowed = mate_ids_within(viewer, statuses)
         allowed << viewer.id
-        statuses.select { |status| allowed.include?(status.account_id) }
+        # New on the Hub reaches every member, whatever their feed width
+        # (docs/spaces/hub.md; decisions.md, 2026-12-11).
+        statuses.select { |status| allowed.include?(status.account_id) || status.source_korner == 'hub' }
       else
         statuses
       end
