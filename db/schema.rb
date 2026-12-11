@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -2941,12 +2941,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_140000) do
     t.index ["proposal_id"], name: "index_tasks_on_proposal_id"
   end
 
+  create_table "token_accruals", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "micro", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_token_accruals_on_account_id", unique: true
+  end
+
   create_table "token_balances", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.integer "balance", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_token_balances_on_account_id", unique: true
+  end
+
+  create_table "token_releases", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "holders", null: false
+    t.bigint "pool_micro", null: false
+    t.date "released_on", null: false
+    t.bigint "through_transaction_id", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["released_on"], name: "index_token_releases_on_released_on", unique: true
   end
 
   create_table "token_transactions", force: :cascade do |t|
@@ -3546,6 +3564,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_140000) do
   add_foreign_key "tag_trends", "tags", on_delete: :cascade
   add_foreign_key "tasks", "accounts", column: "assigned_to_account_id", on_delete: :nullify, validate: false
   add_foreign_key "tasks", "proposals", on_delete: :cascade, validate: false
+  add_foreign_key "token_accruals", "accounts", on_delete: :cascade
   add_foreign_key "token_balances", "accounts", on_delete: :cascade, validate: false
   add_foreign_key "token_transactions", "accounts", on_delete: :cascade, validate: false
   add_foreign_key "token_transactions", "proposals", on_delete: :nullify, validate: false

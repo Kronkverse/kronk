@@ -20,6 +20,7 @@ import { Stage } from 'mastodon/components/stage';
 import { SettingsSection } from 'mastodon/features/settings/section';
 import { SettingsSpaceHeader } from 'mastodon/features/settings/space_header';
 
+import { DailyKoin } from './components/daily_koin';
 import { GithubLink } from './components/github_link';
 import { KoinWallet } from './components/koin_wallet';
 import type { Wallet } from './components/koin_wallet';
@@ -393,6 +394,8 @@ const KommonsSettings: React.FC<{ multiColumn?: boolean }> = () => {
             </p>
           )}
         </SettingsSection>
+
+        {wallet && <DailyKoin wallet={wallet} onWallet={setWallet} />}
 
         <GithubLink />
 

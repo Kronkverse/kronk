@@ -440,6 +440,24 @@ and tables say `token_*`.
   wallet's "staked" counts open and claimed proposals only.
 - **The author is paid** on completion, from a Kronk pool, not from the
   backers: `max(1, floor(total_backed / 10))`. ₭80 backed pays ₭8.
+- **The daily Koin** (`Kronk::DailyKoin`, built 2026-12-11). One Koin is
+  released every day, plus whatever members gave back since the last
+  release, and shared among members in proportion to what each holds:
+  balance plus stakes on open and claimed proposals, the starting ₭10
+  included. `Scheduler::KommonsDailyKoinScheduler` runs hourly and a day
+  (UTC) releases once (`token_releases`).
+  - A share is a fraction of a Koin and the ledger is whole Koin, so shares
+    build up per member in millionths (`token_accruals`) and move into the
+    balance one whole Koin at a time, as a `release` transaction. The
+    millionths handed out add up to the pool exactly.
+  - Someone not signed in for 90 days (`DORMANT_AFTER`), disabled or
+    suspended is left out; their share goes to everyone else, and they keep
+    what they hold.
+  - **Giving back** (`POST /api/v1/token_balance/give_back`,
+    `Kronk::Tokens.give_back!`): whole Koin out of your balance, for good,
+    into the next release's pool. Kommons settings has it under **The daily
+    ₭oin**, beside what you have building up.
+  - With nobody to share among, nothing is released and the give-backs wait.
 
 Why Koin instead of a count: it is scarce, so backing means choosing. A stake
 is a commitment, not a click.
@@ -449,7 +467,7 @@ is a commitment, not a click.
 - `TokenBalance`: one row per account, stored. `#reconciles?` checks it
   against the sum of its transactions.
 - `TokenTransaction`: append-only, signed amounts, kinds `grant`, `backing`,
-  `refund`, `payout`, `builder_payout`.
+  `refund`, `payout`, `builder_payout`, `release`, `given_back`.
 - `ProposalBacking`: one row per stake.
 - `Kronk::Tokens` (`app/lib/kronk/tokens.rb`) is the only mutation path. It
   row-locks the balance and writes the change and its transaction together,
@@ -710,7 +728,8 @@ as the home screen with build state and the Shipped trail
   The same person doing both is paid for both.
 - One Koin is released a day, shared in proportion to all Koin held, plus
   any Koin members gave back the day before. Accounts not signed in for 90
-  days stop receiving until they return.
+  days stop receiving until they return. Built: see
+  [Koin and backing](#koin-and-backing).
 
 **Votes.** One verified member, one vote, at the petition level. The first
 verified members are a small named founding circle; everyone after is
