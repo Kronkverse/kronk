@@ -14,7 +14,10 @@ class TokenTransaction < ApplicationRecord
   # refund  — tokens returned when a proposal completes or is annulled
   # payout  — the author's reward on completion, from the Kronk pool
   # builder_payout — the builder's reward once their pull request reaches main
-  enum :kind, { grant: 0, backing: 1, refund: 2, payout: 3, builder_payout: 4 }
+  # release    — a whole Koin of the member's daily-Koin shares landing
+  # given_back — Koin a member returned to Kronk, to be shared out in the
+  #              next daily release (negative)
+  enum :kind, { grant: 0, backing: 1, refund: 2, payout: 3, builder_payout: 4, release: 5, given_back: 6 }
 
   validates :amount, numericality: { only_integer: true }
   validate  :amount_sign_matches_kind
@@ -26,8 +29,8 @@ class TokenTransaction < ApplicationRecord
   def amount_sign_matches_kind
     return if amount.nil?
 
-    if backing?
-      errors.add(:amount, 'must be negative for a backing') unless amount.negative?
+    if backing? || given_back?
+      errors.add(:amount, "must be negative for a #{kind}") unless amount.negative?
     elsif amount.negative?
       errors.add(:amount, "must not be negative for a #{kind}")
     end

@@ -98,7 +98,9 @@ namespace :api, format: false do
       post 'recordings/:id/complete', to: 'recording_uploads#complete', as: :recording_upload_complete
       resources :recordings, only: [:index]
     end
-    resource :token_balance, only: [:show]
+    resource :token_balance, only: [:show] do
+      post :give_back
+    end
 
     # FreeTheDream's shared map (docs/spaces/freethedream.md): the page's
     # JSON endpoints, called same-origin from its iframe.

@@ -17,6 +17,32 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — The daily Koin is built on whole-Koin wallets
+
+**Decided by Tal:** one Koin released every day, shared by all Koin held
+(the starting ₭10 included), plus whatever members gave back the day
+before; accounts not signed in for 90 days stop receiving.
+
+**How it is built, and why.** A daily share is a hundredth of a Koin or
+less, and the ledger, backing and every balance on screen are whole Koin.
+Rather than turn the whole ledger into fractions, shares build up beside it
+in millionths and move into the wallet one whole Koin at a time. Backing,
+refunds and payouts are untouched, and the wallet stays a number people can
+hold in their head, with "₭0.37 building up" under it.
+
+**Calls made in the build, to confirm or change:**
+
+- A dormant member's share goes to everyone else, so a whole Koin is still
+  released each day.
+- "Held" counts Koin staked on open and claimed proposals, or backing a
+  proposal would cost you your share.
+- What is building up (the part under one Koin) does not itself count as
+  held.
+- The day is the UTC day.
+- Giving back is whole Koin only, and cannot be undone.
+
+docs/spaces/kommons.md, Koin and backing.
+
 ## 2026-12-11 — Koin comes back when the work ships, and proposals close themselves
 
 **Why.** Stakes returned only when the proposer pressed Close. A proposal
