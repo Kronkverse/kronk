@@ -1,0 +1,43 @@
+// Verification — the tick beside a name on a profile, and /@acct/verified.
+// See docs/spaces/profile.md, Verification. Purple for Kronk, glaucous for
+// Anthemos; both are semantic tokens (tokens.yaml, verified-*).
+
+.verification-tick {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  margin-inline-start: 0.3em;
+
+  .icon {
+    width: 0.8em;
+    height: 0.8em;
+  }
+
+  &--kronk {
+    color: var(--verified-kronk);
+  }
+
+  &--anthemos {
+    color: var(--verified-anthemos);
+  }
+}
+
+// On /@acct/verified the section headings carry a dot of the layer's colour.
+.verified {
+  .korner-section-heading .verification-tick {
+    width: 0.6em;
+    height: 0.6em;
+    margin-inline: 0 0.4em;
+    border-radius: var(--radius-round);
+    background: currentcolor;
+  }
+
+  &__layer + &__layer {
+    margin-top: 1.5rem;
+  }
+
+  &__hint {
+    color: var(--text-secondary);
+    font-size: var(--type-sm);
+  }
+}

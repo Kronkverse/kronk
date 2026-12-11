@@ -301,6 +301,10 @@ export function Mateship () {
   return import("../../mateship");
 }
 
+export function Verified () {
+  return import("../../verified");
+}
+
 export function NudgesLegacyArchive () {
   return import("../../nudges_legacy").then(m => ({ default: m.NudgesLegacyArchive }));
 }

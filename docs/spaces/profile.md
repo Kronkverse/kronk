@@ -493,9 +493,18 @@ and `verifiers` (your Mates first, then the most recent),
 haven't verified them on Kronk). It leaves out suspended accounts and
 anyone you blocked or muted; someone who has blocked you shows none.
 
-**Not built yet:** the tick and Verify on the profile; the Verify screen in
-Anthemos; the card path for people without an Android phone (an Android
-phone reads an NFC card they carry, one direction).
+**On the profile.** The tick sits after the name in the profile block's
+heading (`components/verification_tick.tsx`): purple (`--verified-kronk`,
+Kronk purple itself, not the member's accent) or glaucous
+(`--verified-anthemos`), nothing when unverified. It opens
+`/@acct/verified` (`features/verified/`), who verified them in two lists,
+With Anthemos and On Kronk, where a verification you gave can be withdrawn.
+**Verify** is a pill on the Mateship page, since only a Mate can give it;
+once given it reads **You verified them** and opens that page.
+
+**Not built yet:** the Verify screen in Anthemos; the card path for people
+without an Android phone (an Android phone reads an NFC card they carry, one
+direction).
 
 ## Per-person settings
 
