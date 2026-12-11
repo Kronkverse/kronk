@@ -73,6 +73,8 @@ namespace :kommons do
             node_id: p.node_id,
             seeder: p.created_by_account&.username,
             claimed_by: p.claimed_by_account&.username,
+            horizon: p.horizon,
+            horizon_note: p.horizon_note,
             parent_proposal_id: p.parent_proposal_id&.to_s,
             categories: p.categories,
             backing: {
@@ -145,6 +147,7 @@ namespace :kommons do
           seeder = r[:seeder] ? " · @#{r[:seeder]}" : ''
           node = r[:node_id].present? ? " · `#{r[:node_id]}`" : ''
           claimant = r[:claimed_by] ? " · claimed by @#{r[:claimed_by]}" : ''
+          claimant += " · #{r[:horizon]}#{" (#{r[:horizon_note]})" if r[:horizon_note].present?}" if r[:horizon]
           comments = r[:comments].any? ? " · #{r[:comments].size} comment(s)" : ''
           md << "- **[#{r[:title]}](#{r[:detail_file]})** (##{r[:id]}, #{r[:type]})#{seeder}#{node}#{claimant}#{comments}\n"
           md << "  - ₭#{b[:total]} backed · #{b[:backers]} backer(s)#{rank}#{steps}\n"
@@ -163,6 +166,7 @@ namespace :kommons do
         page << "- **Status:** #{r[:status]} · **Type:** #{r[:type]}\n"
         page << "- **Proposed by:** @#{r[:seeder]} on #{r[:created_at][0, 10]}\n" if r[:seeder]
         page << "- **Claimed by:** @#{r[:claimed_by]}\n" if r[:claimed_by]
+        page << "- **On the Plan:** #{r[:horizon]}#{" — #{r[:horizon_note]}" if r[:horizon_note].present?}\n" if r[:horizon]
         page << "- **Space:** `#{r[:node_id]}`\n" if r[:node_id].present?
         page << "- **Categories:** #{r[:categories].join(', ')}\n" if r[:categories].present?
         page << "- **Backing:** ₭#{r.dig(:backing, :total)} from #{r.dig(:backing, :backers)} backer(s)\n"
