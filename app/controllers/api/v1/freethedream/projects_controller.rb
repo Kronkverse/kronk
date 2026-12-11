@@ -189,6 +189,15 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
     render_empty
   end
 
+  # Fold this Komponent into another of the projekt's (Kommons "Editable
+  # names of Komponents"): whoever can edit both can.
+  def merge
+    other = Freethedream::Project.by_link!(params.require(:into))
+    permit!(@project.gang? && other.gang? && other.id != @project.id && other.root_id == @project.root_id &&
+            @project.editable_by?(current_account) && other.editable_by?(current_account))
+    render json: view.project(@project.merge_into!(other))
+  end
+
   def take_over
     take_over!(@project, @project.top)
     render json: view.project(@project)
