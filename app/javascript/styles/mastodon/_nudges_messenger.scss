@@ -497,6 +497,19 @@ body.layout-single-column:has(.nudges-messenger) {
   background: var(--surface-primary);
 }
 
+// Extra-wide: Notifications as a third column beside an open chat
+// (Kommons "Wide wide screen", 2026-12-11). Only drawn at 1400px and up
+// (`EXTRA_WIDE_QUERY` in index.tsx).
+.nudges-messenger__beside {
+  flex: 0 0 24rem;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--border-subtle);
+  background: var(--surface-primary);
+}
+
 // Notifications open in the pane: its own head row (the name, and on a
 // phone the way back to the list), then the list, which scrolls in its
 // `.stage-column`. Already on the pane's surface, so the list's own box
