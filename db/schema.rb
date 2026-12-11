@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_223000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -129,6 +129,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
     t.integer "min_status_age", default: 1209600, null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_account_statuses_cleanup_policies_on_account_id"
+  end
+
+  create_table "account_verifications", force: :cascade do |t|
+    t.bigint "verifier_account_id", null: false
+    t.bigint "verified_account_id", null: false
+    t.string "layer", null: false
+    t.bigint "in_person_bump_id"
+    t.datetime "verified_at", null: false
+    t.datetime "withdrawn_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["in_person_bump_id"], name: "index_account_verifications_on_in_person_bump_id"
+    t.index ["verified_account_id"], name: "index_account_verifications_on_verified_account_id"
+    t.index ["verifier_account_id", "verified_account_id", "layer"], name: "index_account_verifications_on_pair_and_layer", unique: true
+    t.index ["verifier_account_id"], name: "index_account_verifications_on_verifier_account_id"
   end
 
   create_table "account_warning_presets", force: :cascade do |t|
@@ -1432,6 +1447,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
     t.bigint "user_id"
     t.index ["uid", "provider"], name: "index_identities_on_uid_and_provider", unique: true
     t.index ["user_id"], name: "index_identities_on_user_id"
+  end
+
+  create_table "in_person_bumps", force: :cascade do |t|
+    t.bigint "reader_account_id", null: false
+    t.bigint "card_account_id", null: false
+    t.string "nonce", null: false
+    t.datetime "bumped_at", null: false
+    t.text "reader_public_key", null: false
+    t.text "card_public_key", null: false
+    t.text "reader_signature", null: false
+    t.text "card_signature", null: false
+    t.datetime "created_at", null: false
+    t.index ["card_account_id"], name: "index_in_person_bumps_on_card_account_id"
+    t.index ["nonce"], name: "index_in_person_bumps_on_nonce", unique: true
+    t.index ["reader_account_id"], name: "index_in_person_bumps_on_reader_account_id"
   end
 
   create_table "instance_moderation_notes", force: :cascade do |t|
@@ -3201,6 +3231,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
   add_foreign_key "account_relationship_severance_events", "relationship_severance_events", on_delete: :cascade
   add_foreign_key "account_stats", "accounts", on_delete: :cascade
   add_foreign_key "account_statuses_cleanup_policies", "accounts", on_delete: :cascade
+  add_foreign_key "account_verifications", "accounts", column: "verified_account_id", on_delete: :cascade
+  add_foreign_key "account_verifications", "accounts", column: "verifier_account_id", on_delete: :cascade
+  add_foreign_key "account_verifications", "in_person_bumps", on_delete: :cascade
   add_foreign_key "account_warnings", "accounts", column: "target_account_id", on_delete: :cascade
   add_foreign_key "account_warnings", "accounts", on_delete: :nullify
   add_foreign_key "account_warnings", "reports", on_delete: :cascade
@@ -3381,6 +3414,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
   add_foreign_key "huddle_sessions", "freethedream_projects", on_delete: :nullify
   add_foreign_key "huddle_sessions", "krews", on_delete: :nullify
   add_foreign_key "identities", "users", name: "fk_bea040f377", on_delete: :cascade
+  add_foreign_key "in_person_bumps", "accounts", column: "card_account_id", on_delete: :cascade
+  add_foreign_key "in_person_bumps", "accounts", column: "reader_account_id", on_delete: :cascade
   add_foreign_key "instance_moderation_notes", "accounts", on_delete: :cascade
   add_foreign_key "invites", "users", on_delete: :cascade
   add_foreign_key "kar_photos", "kars", on_delete: :cascade
