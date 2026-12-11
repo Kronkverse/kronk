@@ -803,6 +803,14 @@ namespace :api, format: false do
       resources :familiar_followers, only: :index
     end
 
+    # Verification, in two layers: Verify a Mate (Kronk), a bump between two
+    # Anthemos phones (Anthemos), and withdrawing yours (docs/spaces/profile.md).
+    resources :verifications, only: [:create, :destroy] do
+      collection do
+        post :bump
+      end
+    end
+
     resources :accounts, only: [:index, :create, :show] do
       scope module: :accounts do
         resources :statuses, only: :index
@@ -816,6 +824,8 @@ namespace :api, format: false do
         # /@:acct/mates); `matuals` is the viewer's mates in common with them.
         resources :mates, only: :index
         resources :matuals, only: :index
+        # Their verification, for the tick on their profile (docs/spaces/profile.md).
+        resources :verifications, only: :index
         # What the viewer and this Mate share (Mates only; decisions.md 2026-11-19).
         resource :mateship, only: [:show, :update]
 
