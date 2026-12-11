@@ -17,6 +17,32 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — Builders are paid when their work reaches main
+
+**Decided by Tal:** builders earn the same as proposers, the builder is the
+author of the pull request, they must have GitHub connected, and "it needs
+to be centered around what merges actually reach main".
+
+**Built as.** A reward of a tenth of the backing, at least ₭1, is owed once
+the pull request that finished a proposal has shipped in a release into
+`main` and the proposal is actioned or closed. It is paid by the ten-minute
+sync, so someone who connects GitHub later is paid then. Proposing and
+building the same proposal pays both rewards.
+
+**Three calls made in the build, to confirm or change:**
+
+- One reward per proposal, to the author of the earliest finishing pull
+  request. Authors of `Part of proposal:` PRs get none. Splitting a reward
+  between several builders would need fractions of a Koin, which the ledger
+  does not have yet.
+- Nothing for work that shipped before today. Paying the whole history
+  would mint a Koin or more for each of about 170 shipped proposals, nearly
+  all to one account, ahead of a daily Koin shared by holdings.
+- Builders are not told when they are paid; the wallet just grows. A nudge
+  is a later addition.
+
+docs/spaces/kommons.md, GitHub.
+
 ## 2026-12-11 — Builders are known by a connected GitHub account
 
 **Decided by Tal.** People contribute code only through GitHub, so a

@@ -16,5 +16,9 @@ class Scheduler::KommonsPullRequestsScheduler
 
       Kronk::GithubPulls.record!(pulls)
     end
+
+    # Every run, not only when GitHub answered: someone may have connected
+    # their GitHub since the last one.
+    Kronk::BuilderRewards.pay_owed!
   end
 end

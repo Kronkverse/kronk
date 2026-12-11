@@ -324,9 +324,24 @@ hidden unless the server has `GITHUB_LINK_CLIENT_ID` and
 `<host>/auth/github_link/callback`; one app per host).
 
 The two meet at `author_uid`: a pull request's builder is the member whose
-connected GitHub id opened it. Paying builders from that is not built yet;
-because the id is kept on the pull request, someone who connects after their
-work shipped can still be matched to it.
+connected GitHub id opened it.
+
+**Builders are paid** (`Kronk::BuilderRewards`, run after every sync). A
+reward is owed once the pull request that finished a proposal has reached
+`main` and the proposal is actioned or closed, so its backing is final. It is
+the same size as the author's: a tenth of the total backed, at least ₭1
+(`Kronk::Tokens.pay_builder!`, ledger kind `builder_payout`).
+
+- **One reward per proposal**, to whoever opened the earliest pull request
+  that finished it. A `Part of proposal:` PR carries none.
+- **Only with GitHub connected.** Until then the reward waits; it is paid on
+  the first run after the builder connects, however much later.
+- **The same person proposing and building is paid for both** (Tal,
+  2026-12-11): the author's payout on close, the builder's on shipping.
+- **Not for work that shipped before 2026-12-11**, when builder rewards were
+  decided (`BuilderRewards::SINCE`, against the release's merge date kept in
+  `shipped_at`).
+- Nothing is paid for an annulled proposal, or for work still on shadow.
 
 ### Dev workflow (v0)
 
@@ -404,7 +419,7 @@ is a commitment, not a click.
 - `TokenBalance`: one row per account, stored. `#reconciles?` checks it
   against the sum of its transactions.
 - `TokenTransaction`: append-only, signed amounts, kinds `grant`, `backing`,
-  `refund`, `payout`.
+  `refund`, `payout`, `builder_payout`.
 - `ProposalBacking`: one row per stake.
 - `Kronk::Tokens` (`app/lib/kronk/tokens.rb`) is the only mutation path. It
   row-locks the balance and writes the change and its transaction together,
