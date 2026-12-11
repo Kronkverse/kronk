@@ -8,6 +8,7 @@ import { Redirect, useHistory, useParams } from 'react-router-dom';
 
 import { isAxiosError } from 'axios';
 
+import VerifiedIcon from '@/material-icons/400-24px/verified-fill.svg?react';
 import {
   blockAccount,
   fetchAccount,
@@ -17,6 +18,8 @@ import {
 } from 'mastodon/actions/accounts';
 import { initReport } from 'mastodon/actions/reports';
 import { apiRequestGet, apiRequestPatch } from 'mastodon/api';
+import { apiGetVerification, apiVerify } from 'mastodon/api/verifications';
+import type { ApiVerificationJSON } from 'mastodon/api/verifications';
 import type { ApiAccountJSON } from 'mastodon/api_types/accounts';
 import { Avatar } from 'mastodon/components/avatar';
 import { EmptyState } from 'mastodon/components/empty_state';
@@ -174,6 +177,12 @@ const messages = defineMessages({
     defaultMessage: 'Krews, events and projekts you’re both in will show here.',
   },
   nudge: { id: 'mateship.nudge', defaultMessage: 'Nudge' },
+  verify: { id: 'mateship.verify', defaultMessage: 'Verify' },
+  verifyLabel: {
+    id: 'mateship.verify_label',
+    defaultMessage: 'Verify that {name} is really them',
+  },
+  verified: { id: 'mateship.verified', defaultMessage: 'You verified them' },
 
   seeTitle: {
     id: 'mateship.see.title',
@@ -332,6 +341,36 @@ export const Mateship: React.FC = () => {
   const handleNudge = useCallback(() => {
     if (accountId) history.push(`/nudges/with/${accountId}`);
   }, [accountId, history]);
+
+  // Verify on the Kronk layer is a Mate's to give, so it lives here
+  // (docs/spaces/profile.md, Verification). Once given, the pill opens who
+  // verified them, where it can be withdrawn.
+  const [verification, setVerification] = useState<ApiVerificationJSON | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!accountId) return;
+    let cancelled = false;
+    apiGetVerification(accountId)
+      .then((v) => {
+        if (!cancelled) setVerification(v);
+        return undefined;
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [accountId]);
+  const handleVerify = useCallback(() => {
+    if (!accountId) return;
+    apiVerify(accountId)
+      .then(() => apiGetVerification(accountId))
+      .then(setVerification)
+      .catch(() => undefined);
+  }, [accountId]);
+  const handleVerified = useCallback(() => {
+    if (account) history.push(`/@${account.acct}/verified`);
+  }, [account, history]);
 
   // One change at a time to the server; the toggle moves at once and goes
   // back if the change doesn't stick.
@@ -511,6 +550,24 @@ export const Mateship: React.FC = () => {
               label={intl.formatMessage(messages.nudge)}
               onClick={handleNudge}
             />
+            {verification?.can_verify && (
+              <KornerPill
+                icon={VerifiedIcon}
+                iconId='verified'
+                label={intl.formatMessage(messages.verify)}
+                ariaLabel={intl.formatMessage(messages.verifyLabel, { name })}
+                onClick={handleVerify}
+              />
+            )}
+            {verification?.verified_by_you.kronk && (
+              <KornerPill
+                icon={VerifiedIcon}
+                iconId='verified'
+                label={intl.formatMessage(messages.verified)}
+                active
+                onClick={handleVerified}
+              />
+            )}
           </KornerActionBar>
         }
       >
