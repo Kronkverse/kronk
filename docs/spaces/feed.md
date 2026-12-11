@@ -236,6 +236,8 @@ The API reads width from the `scope` parameter, defaulting to Orbit
 showing. With `feed_scope_enforced` on (in production, per
 `config/feature_flags.yaml`), the timeline is narrowed through
 `Kronk::AudienceScope`. Kommunity width reads the local timeline.
+A New on the Hub post (`source_korner: 'hub'`) passes the Mates width too:
+it is meant for everyone ([`hub.md`](hub.md), New on the Hub).
 **Me** reads the viewer's own posts (no replies, no Just me) from the
 database rather than the home feed, which keeps only the latest 800 entries
 from everyone.

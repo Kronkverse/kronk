@@ -105,6 +105,12 @@
       every: '1h'
       class: Scheduler::KommonsSettleScheduler
       queue: scheduler
+    korner_launch_scheduler:
+      # New on the Hub (docs/spaces/hub.md): a korner that went live with
+      # a deploy is announced within ten minutes.
+      every: '10m'
+      class: Scheduler::KornerLaunchScheduler
+      queue: scheduler
     rose_sweep_scheduler:
       # Hourly rather than once at the boundary. The Kronk day starts at
       # 3am Sydney, which is 17:00 or 16:00 UTC depending on daylight
