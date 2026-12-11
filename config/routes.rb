@@ -464,6 +464,9 @@ Rails.application.routes.draw do
   # Karporn (2026-09-11): single-author korner for car posts.
   get '/hub/karporn', to: 'home#index'
   get '/hub/karporn/*path', to: 'home#index', format: false
+  # Library (2026-12-11): books people have read, and their reflections.
+  get '/hub/library', to: 'home#index'
+  get '/hub/library/*path', to: 'home#index', format: false
   # Rose (2026-09-15): today's roses, gone at 3am Sydney.
   get '/hub/rose', to: 'home#index'
   get '/hub/rose/*path', to: 'home#index', format: false
