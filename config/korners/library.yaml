@@ -1,8 +1,7 @@
 # Library — books people have read, one page per book, and everyone's
 # reflections on it. Skeleton manifest from docs/korners/template/
-# (2026-12-11); the shape is in docs/spaces/library.md. Nothing is built
-# yet, so resources, storage and the feed card stay empty until their
-# layers land.
+# (2026-12-11); the shape is in docs/spaces/library.md. The data and API
+# are built; the web pages and the feed card are not yet.
 
 slug: library
 name: Library
@@ -34,16 +33,16 @@ security:
     - moderator
   federates: false
 
-resources: []
-# Once built:
-#   - name: books
-#     primary: true
-#     path: /hub/library/:id
-#   - name: reflections
+resources:
+  - name: library_books
+    primary: true
+    path: /hub/library/:id
+  - name: library_reflections
+  - name: library_reflection_photos
 
 storage:
-  db_namespace: # not-implemented — library_ (library_books, library_reflections, library_reflection_photos)
-  media_prefix: # not-implemented
+  db_namespace: library_ # tables: library_books, library_reflections, library_reflection_photos
+  media_prefix: # not-applicable — photos are ordinary MediaAttachments
   redis_prefix: # not-applicable
 
 emits: []
@@ -67,8 +66,8 @@ konnect:
   noun: book
 
 feed_projection:
-  card: # not-implemented — library_card, one Status per reflection
-  status_association: # not-implemented — library_reflection
+  card: # not-implemented — library_card, one Status per reflection (the web card is next)
+  status_association: library_reflection # Library::PublishReflection
 
 notifications:
   types: [] # asking to borrow is a chat message

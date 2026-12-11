@@ -34,6 +34,8 @@ class Api::V1::Nudges::MessagesController < Api::BaseController
     # A first message let through by a listing carries that listing, so the
     # poster sees what it is about (docs/spaces/wachuneed.md, Enquiries).
     body = with_listing_link(body, @enquiry_listing) if @enquiry_listing
+    # Ask to borrow, likewise, carries the book (docs/spaces/library.md).
+    body = with_book_link(body, @borrow_reflection) if @borrow_reflection
 
     message = @conversation.messages.create!(
       author_account: current_account,
@@ -82,6 +84,12 @@ class Api::V1::Nudges::MessagesController < Api::BaseController
     return true if @conversation.messages.exists?
     return false if other.nil?
     return true if current_account.mate?(other)
+
+    # Ask to borrow: who can see that lendable reflection decides.
+    if params[:library_reflection_id].present?
+      @borrow_reflection = LibraryReflection.borrow_ask_from(params[:library_reflection_id], sender: current_account, lender: other)
+      return @borrow_reflection.present?
+    end
     return ListingShop.messageable?(other, sender: current_account) || BoothCollab.messageable?(other, sender: current_account) if params[:listing_id].blank?
 
     # About a listing, who can see the listing decides, as when opening.
@@ -91,6 +99,13 @@ class Api::V1::Nudges::MessagesController < Api::BaseController
 
   def with_listing_link(body, listing)
     link = "#{root_url}hub/wachuneed/listings/#{listing.slug}"
+    return body if body.include?(link)
+
+    [body.presence, link].compact.join("\n\n")
+  end
+
+  def with_book_link(body, reflection)
+    link = "#{root_url}hub/library/#{reflection.library_book_id}"
     return body if body.include?(link)
 
     [body.presence, link].compact.join("\n\n")

@@ -428,6 +428,17 @@ namespace :api, format: false do
       resources :kar_photos, only: [:update, :destroy], path: 'photos', controller: 'photos'
     end
 
+    # Library — books (no audience of their own; seen through the
+    # reflections on them), reflections and their photos
+    # (docs/spaces/library.md).
+    namespace :library do
+      resources :books, only: [:index, :show]
+      resources :reflections, only: [:create, :update, :destroy] do
+        resources :photos, only: [:create], controller: 'photos'
+      end
+      resources :reflection_photos, only: [:destroy], path: 'photos', controller: 'photos'
+    end
+
     # Rose — today's stack (index) and the tap that sends one (create).
     # No show, no destroy: a rose cannot be taken back, and there is
     # nothing inside one to open.
