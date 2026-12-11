@@ -5,8 +5,8 @@ require 'rails_helper'
 # docs/spaces/kollection.md, an Android app's own file.
 RSpec.describe 'Kollection app APK API' do
   let(:keeper) { Fabricate(:user) }
-  let(:app)    { Kollection::SaveApp.new(KollectionApp.new(keeper: keeper.account), actor: keeper.account, params: { name: 'Anthemos', website: 'https://anthemos.example' }).call }
-  let(:url)    { "/api/v1/kollection/apps/#{app.id}/apk" }
+  let(:anthemos) { Kollection::SaveApp.new(KollectionApp.new(keeper: keeper.account), actor: keeper.account, params: { name: 'Anthemos', website: 'https://anthemos.example' }).call }
+  let(:url) { "/api/v1/kollection/apps/#{anthemos.id}/apk" }
 
   def headers_for(someone)
     token = Fabricate(:accessible_access_token, resource_owner_id: someone.id, scopes: 'read write')
@@ -18,14 +18,14 @@ RSpec.describe 'Kollection app APK API' do
 
     expect(response).to have_http_status(200)
     expect(response.parsed_body['apk']).to include('file_name' => 'app.apk', 'url' => be_present)
-    expect(app.reload.apk_content_type).to eq 'application/vnd.android.package-archive'
+    expect(anthemos.reload.apk_content_type).to eq 'application/vnd.android.package-archive'
   end
 
   it 'refuses a file that is not an APK' do
     put url, headers: headers_for(keeper), params: { file: fixture_file_upload('attachment.jpg', 'image/jpeg') }
 
     expect(response).to have_http_status(422)
-    expect(app.reload.apk).to_not be_present
+    expect(anthemos.reload.apk).to_not be_present
   end
 
   it 'takes it off again' do
