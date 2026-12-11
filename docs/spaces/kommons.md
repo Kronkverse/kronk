@@ -41,7 +41,10 @@ sign-off never gets lost.
 
 The proposal faces show **tiles** in an even grid (`components/proposal_card.tsx`,
 on `<StandardCard>`), with no toolbar between the face header and the tiles
-(Tal 2026-10-10). Each tile: the space's icon and name, ₭ backed and backers
+(Tal 2026-10-10). The board is wider than the reading column
+(`.kommons-page--board`), so a wide screen holds up to five tiles across and
+a phone one (Kommons "Wide wide screen", 2026-12-11); the Directory and a
+proposal's page keep the reading width. Each tile: the space's icon and name, ₭ backed and backers
 (only when backed), the title, a two-line summary, then only what's real —
 the latest comment as a quote, "@x is building this", a non-open state — and
 a footer with the proposer, comment count and attachment count. Node and

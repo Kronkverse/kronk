@@ -94,6 +94,12 @@
 
   // Scroll is owned by the Frame's Stage (.kronk-stage); this is a plain
   // centred content block, not its own scroll container.
+
+  // The proposal faces: as many tiles across as a wide screen holds (Tal,
+  // Kommons "Wide wide screen"), up to five.
+  &--board {
+    max-width: 1320px;
+  }
 }
 
 // ─── Toolbar: count · koin · sort ───────────────────────────────────────────
@@ -119,7 +125,7 @@
   font-size: var(--type-base);
 }
 
-// The board's tiles: three across on a wide Stage, down to one on a phone,
+// The board's tiles: up to five across on a wide Stage, down to one on a phone,
 // all the same size (Tal 2026-10-10: no bento).
 .kommons-page__list {
   display: grid;

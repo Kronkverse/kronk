@@ -215,7 +215,15 @@ const Kommons: React.FC<KommonsProps> = ({ autoOpenComposer }) => {
         <title>{intl.formatMessage(messages.title)}</title>
       </Helmet>
 
-      <div className='kommons-page'>
+      {/* The proposal faces widen to show more tiles across a wide screen;
+          the Directory keeps the reading width. */}
+      <div
+        className={
+          face === 'directory'
+            ? 'kommons-page'
+            : 'kommons-page kommons-page--board'
+        }
+      >
         {/* No toolbar between the header and the tiles (Tal
             2026-10-10): the count, Koin glance and sort menu were noise
             between the face and its proposals. Order is the server
