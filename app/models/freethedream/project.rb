@@ -350,15 +350,26 @@ module Freethedream
       found
     end
 
-    # Parts or items under here that belong to someone else. A project can
-    # only be removed by its owner, and only when nobody else has anything
-    # in it: removing it must not take anyone else's work with it.
+    # Parts or items under here that belong to someone else. A project is
+    # removed only when nobody else has anything in it: removing it must
+    # not take anyone else's work with it. The project itself doesn't
+    # count, so a Komponent anyone in the projekt may remove (`editable_by?`)
+    # can go when what is in it is only theirs.
     def holds_others_work?(account)
-      subtree_ids = [id] + descendants.map(&:id)
+      inside_ids = descendants.map(&:id)
       others = ->(relation) { relation.where.not(owner_id: account.id).or(relation.where(owner_id: nil)) }
 
-      others.call(Project.where(id: subtree_ids)).exists? ||
-        others.call(Item.where(id: item_ids_within(subtree_ids))).exists?
+      others.call(Project.where(id: inside_ids)).exists? ||
+        others.call(Item.where(id: item_ids_within([id] + inside_ids))).exists?
+    end
+
+    # Who may edit it, and remove it while nothing in it is anyone else's:
+    # its owner, and for a Komponent anyone in the projekt (Kommons
+    # "Editable names of Komponents", Tal, 2026-12-11: "Anyone should be
+    # able to edit the name and description of any component, and also be
+    # able to remove it").
+    def editable_by?(account)
+      owned_by?(account) || (gang? && member?(account))
     end
 
     # Remove this part and everything in it. Items that are also placed

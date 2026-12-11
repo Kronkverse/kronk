@@ -476,9 +476,14 @@ squares`, docs/design.md): a square for each space it has, which
   (`/p/:id/needed`, `/bring`, `/actualise`, `/offers`) stay; with the
   sidebar gone (2026-12-11) they are reached by their address and from
   what links to them.
-  Done, Hand over and Remove are off the page too. A Komponent or a
-  fractal can still be removed, by whoever made it, from the Ж menu beside
-  Edit (Tal, 2026-10-31).
+  Done, Hand over and Remove are off the page too. A fractal can still be
+  removed, by whoever made it, from the Ж menu beside Edit (Tal,
+  2026-10-31). **A Komponent is anyone's to edit**: anyone in the projekt
+  edits its name, description and the rest, looks after what it's
+  Konnected to, and removes it from the Ж menu, as its maker can
+  (`Project#editable_by?`, Kommons "Editable names of Komponents",
+  2026-12-11). Removing still needs nothing inside it (a fractal, a thing
+  on its lists) to be anyone else's, so no one's work goes with it.
 - **Its own Kuddle** (Konnect → Kuddle, on a Komponent too; Tal,
   2026-11-10) is a call frame at the top of the work, not a tile: join the
   call in the page, and it floats with you when you leave. Members only
