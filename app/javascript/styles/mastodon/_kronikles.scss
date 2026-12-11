@@ -222,6 +222,20 @@
   display: none;
 }
 
+// The tools and the writing: one drop target for pictures, spaced like the
+// composer's other fields.
+.kronikles-composer__write {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.kronikles-composer__drop-hint {
+  align-self: center;
+  color: var(--text-muted);
+  font-size: var(--type-sm);
+}
+
 // Which line is which picture.
 .kronikles-composer__pictures {
   color: var(--text-muted);
