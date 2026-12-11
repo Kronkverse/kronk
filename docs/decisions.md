@@ -17,6 +17,46 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — The Kommons becomes a chain: proposal, petition, motion
+
+**Decided by Tal.** The Kommons is the early form of a complete chain of
+syntocracy. Nothing below is built yet; it is the direction the next Kommons
+is designed towards. docs/spaces/kommons.md, Direction.
+
+- **The chain.** Any member proposes a change. With enough Koin behind it a
+  proposal becomes a **petition**. With enough votes a petition becomes a
+  **motion**. A motion becomes needs to be filled (money, skills,
+  volunteers). Each can be acted on at the level it has reached: a proposal
+  by a dev, a petition by anyone willing to take it on (probably as a
+  projekt), a motion later. Petitions and motions are not being built yet.
+- **Koin never votes.** A vote is one verified member, one vote. Koin only
+  signals how keen the community is on a proposal, and it comes back to the
+  backer; it does not change hands.
+- **Koin stays in the Kommons.** The system rewards people for contributing
+  to the system. Nothing is earned for posts, Nudges or other activity.
+- **Proposers and builders both earn** when a proposal is actioned: each a
+  tenth of the backing, at least ₭1. The builder is the author of the PR
+  that carries the `Proposal:` line. Someone who proposes and builds is paid
+  for both.
+- **One Koin is released every day**, shared among members in proportion to
+  all the Koin they hold, the starting ₭10 included. A member can give Koin
+  back to Kronk; it joins the next day's release. An account that has not
+  signed in for 90 days stops receiving, keeps what it holds, and resumes
+  when it returns.
+- **The first verified members are a small named founding circle.** Later
+  members are verified by an already-verified member, so every voter has a
+  chain back to it.
+- **Directions.** Some proposals are not tickable ("About Space", "Coalesce"):
+  they are ongoing intentions. They get their own standing on a public
+  **Plan**, the timeline of what is being built now, next and later, and
+  what has shipped.
+
+**Supersedes** "Votes are retired. Support is backing." (kommons.md) as the
+long-term position: backing stays the support signal for proposals, and
+votes return at the petition level. Makes true the line in
+`content/kronk/governance.md` that structural proposals need demonstrated
+support.
+
 ## 2026-12-10 — Add an app moves to the Ж menu
 
 **Decided by Tal** (Kommons, "'Add an app'"). Adding an app to Kollection is
