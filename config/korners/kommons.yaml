@@ -134,7 +134,11 @@ settings:
 # last face at `/hub/kommons/directory`, one turn back from Open.
 # `/hub/kommons/lattice` still resolves for external links.
 views:
-  - { key: open, label: 'Open', tagline: 'Proposals under consideration' }
+  - {
+      key: open,
+      label: 'Plan',
+      tagline: 'What is being built now, what is next, and what is proposed',
+    }
   - {
       key: involved,
       label: 'Involved',
