@@ -32,6 +32,9 @@ export interface Proposal {
   // who built it.
   claimed_by_account: ProposalAccount | null;
   claimed_at: string | null;
+  // Where it sits on the Plan while claimed; null otherwise.
+  horizon: 'now' | 'next' | 'later' | 'ongoing' | null;
+  horizon_note: string | null;
   // Everyone who has joined the claimant on it, in the order they joined.
   joined_accounts: ProposalAccount[];
 }

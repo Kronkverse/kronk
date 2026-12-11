@@ -6,9 +6,9 @@ class Api::V1::ProposalsController < Api::BaseController
   SHARE_NOTE_MAX = 500
 
   before_action -> { doorkeeper_authorize! :read, :'read:statuses' }, only: [:index, :show]
-  before_action -> { doorkeeper_authorize! :write, :'write:statuses' }, only: [:create, :update, :vote, :unvote, :back, :claim, :unclaim, :join, :leave, :mark_actioned, :close, :withdraw, :share]
+  before_action -> { doorkeeper_authorize! :write, :'write:statuses' }, only: [:create, :update, :vote, :unvote, :back, :claim, :unclaim, :place, :join, :leave, :mark_actioned, :close, :withdraw, :share]
   before_action :require_user!
-  before_action :set_proposal, only: [:show, :share, :vote, :unvote, :back, :claim, :unclaim, :join, :leave, :mark_actioned, :close, :withdraw, :update]
+  before_action :set_proposal, only: [:show, :share, :vote, :unvote, :back, :claim, :unclaim, :place, :join, :leave, :mark_actioned, :close, :withdraw, :update]
   before_action :require_creator_or_steward!, only: [:update]
 
   def index
@@ -174,6 +174,19 @@ class Api::V1::ProposalsController < Api::BaseController
   rescue Kronk::ProposalStates::NotTheClaimant
     render json: { error: 'Only the dev who claimed this proposal can unclaim it.' }, status: 403 # rubocop:disable I18n/RailsI18n/DecorateString
   rescue Kronk::ProposalStates::InvalidTransition => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
+  # Where it sits on the Plan: now, next, later (with a reason) or ongoing.
+  # The claimant or anyone who joined.
+  def place
+    return render json: { error: 'Unknown horizon.' }, status: :unprocessable_entity unless Proposal.horizons.key?(params[:horizon].to_s) # rubocop:disable I18n/RailsI18n/DecorateString
+
+    Kronk::ProposalStates.place!(@proposal, by: current_account, horizon: params[:horizon], note: params[:note])
+    render json: @proposal.reload, serializer: REST::ProposalSerializer
+  rescue Kronk::ProposalStates::NotTheClaimant
+    render json: { error: 'Only the people building this proposal can place it.' }, status: 403 # rubocop:disable I18n/RailsI18n/DecorateString
+  rescue Kronk::ProposalStates::InvalidTransition, ActiveRecord::RecordInvalid => e
     render json: { error: e.message }, status: :unprocessable_entity
   end
 

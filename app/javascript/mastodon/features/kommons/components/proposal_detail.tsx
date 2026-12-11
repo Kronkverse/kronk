@@ -25,6 +25,7 @@ import type { Proposal } from '../types';
 import { ProposalAttachments } from './proposal_attachments';
 import { ProposalBacking } from './proposal_backing';
 import { ProposalComments } from './proposal_comments';
+import { ProposalPlace } from './proposal_place';
 import { ProposalShareForm } from './proposal_share_form';
 
 const messages = defineMessages({
@@ -679,6 +680,11 @@ export const ProposalDetail: React.FC<{
                   </>
                 )}
               </ProposalAttachments>
+              <ProposalPlace
+                proposal={proposal}
+                canPlace={isClaimant || hasJoined}
+                onUpdate={onVoteUpdate}
+              />
               {claimError && (
                 <p className='kommons-form__error'>{claimError}</p>
               )}
