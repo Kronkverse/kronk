@@ -22,7 +22,7 @@ relying on it.
 ### Korners
 
 Slug matches `config/korners/<slug>.yaml`. Every korner below is
-`enforced: true` and live at `/hub/<slug>`.
+`enforced: true` and live at `/hub/<slug>`, except Library, which is not built yet.
 
 | Doc                                  | Manifest                           | What it is                                                                     |
 | ------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------ |
@@ -42,6 +42,7 @@ Slug matches `config/korners/<slug>.yaml`. Every korner below is
 | [`groups.md`](groups.md)             | `config/korners/krew.yaml`         | Krew: the rationale (code began as `Group`)                                    |
 | [`kronikles.md`](kronikles.md)       | `config/korners/kronikles.yaml`    | Single-author long-form writing (markdown)                                     |
 | [`kuestions.md`](kuestions.md)       | `config/korners/kuestions.yaml`    | Ask and answer; answer to unlock. Plus a daily prompt                          |
+| [`library.md`](library.md)           | `config/korners/library.yaml`      | Books people have read: a page per book, reflections, lending. Not built yet   |
 | [`map.md`](map.md)                   | `config/korners/map.yaml`          | Mates-only presence pins and treks                                             |
 | [`moments.md`](moments.md)           | `config/korners/moments.yaml`      | Ephemeral posts, gone by morning                                               |
 | [`rose.md`](rose.md)                 | `config/korners/rose.yaml`         | A wordless daily gesture to a Mate, cleared at 3am Sydney                      |

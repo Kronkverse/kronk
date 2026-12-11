@@ -1,0 +1,87 @@
+# Library — books people have read, one page per book, and everyone's
+# reflections on it. Skeleton manifest from docs/korners/template/
+# (2026-12-11); the shape is in docs/spaces/library.md. Nothing is built
+# yet, so resources, storage and the feed card stay empty until their
+# layers land.
+
+slug: library
+name: Library
+tagline: 'Books we have read, and what we made of them.'
+purpose: 'To share the books you have read, gather everyone''s reflections on each book on one page, and lend your copy.'
+about:
+  what: 'A page for every book someone here has read, with their reflections on it.'
+  why: 'So a book you loved can find the next person, and you can see what others made of it.'
+  how:
+    - 'Add a book from the Ж menu: its title, its author, a photo if you like, and your reflection.'
+    - 'If the book is already here, your reflection joins its page.'
+    - 'Choose who sees it, from just you to all of Kronk.'
+    - 'Switch on "I can lend my copy" and people can ask to borrow it.'
+icon:
+  material: extension # not-implemented — no free book icon yet (library.md, Open)
+render_target: native
+version: 0.1.0
+
+security:
+  permissions:
+    - read:statuses
+    - write:statuses
+  visibility_scopes:
+    - public
+    - orbit
+    - mates
+    - self_only
+  maintainers:
+    - moderator
+  federates: false
+
+resources: []
+# Once built:
+#   - name: books
+#     primary: true
+#     path: /hub/library/:id
+#   - name: reflections
+
+storage:
+  db_namespace: # not-implemented — library_ (library_books, library_reflections, library_reflection_photos)
+  media_prefix: # not-implemented
+  redis_prefix: # not-applicable
+
+emits: []
+listens: []
+
+attaches:
+  - to: '*'
+    kind: link
+    trigger: user
+    lifecycle: keep
+accepts:
+  - from: '*'
+    kind: link
+
+feed_projection:
+  card: # not-implemented — library_card, one Status per reflection
+  status_association: # not-implemented — library_reflection
+
+notifications:
+  types: [] # asking to borrow is a chat message
+
+settings: []
+
+views:
+  - { key: all, label: 'All books', tagline: 'Every book you can see' }
+  - { key: mine, label: 'Mine', tagline: "Books you've added or reflected on" }
+  - { key: mates, label: "Mates'", tagline: 'Books your mates have read' }
+
+launch:
+  blurb: 'Library — books we have read, and what we made of them.'
+  cta: 'Add a book'
+
+feature_flag: # not-implemented
+enforced: false
+
+nodes:
+  - id: library.index
+    label: Library
+    url: /hub/library
+    lifecycle: soon
+    spa: true
