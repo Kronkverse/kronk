@@ -242,6 +242,28 @@ notifies backers who opted in (`config/initializers/nudges_event_bus.rb`).
 remapped them to open). `vetoed` was only ever a cached "has a block vote"
 flag; `in_progress` had no producer.
 
+### On the Plan
+
+A claimed proposal has a place, `horizon` on the proposal (built 2026-12-11):
+
+| Place                     | Means                                                                   |
+| ------------------------- | ----------------------------------------------------------------------- |
+| **Now**                   | being built for the coming release. Where a claim starts.               |
+| **Next**                  | soon, not this release.                                                 |
+| **Later**                 | a big job, or waiting on something. Carries a one-line reason.          |
+| **Direction** (`ongoing`) | an intention refined over months, never "done" (About Space, Coalesce). |
+
+The people building it set it, the claimant or anyone who joined, from **On
+the Plan** in the builder row of the proposal page
+(`POST /api/v1/proposals/:id/place`, `Kronk::ProposalStates.place!`).
+Everyone else reads it there when it is not Now. Unclaiming clears it. The
+mirror carries `horizon` and `horizon_note`, and `bin/release check` lists
+Later and Direction proposals on their own, without counting them against
+the cut: after a release, nothing should be left in Now.
+
+The Plan itself, the Kommons home laid out by these places, is not built yet
+(see [Direction](#direction)).
+
 ### Dev workflow (v0)
 
 > **Status:** built (2026-10-07): the `claimed` state, Claim/Unclaim, the
@@ -564,6 +586,9 @@ whether anyone is doing it are two separate facts about it.
 what is next, what is for later (with a reason), and what has shipped, by
 release. Ongoing intentions that are never "done" (About Space, Coalesce)
 sit on it as Directions and collect the changes made under them.
+Built so far: the places themselves ([On the Plan](#on-the-plan)). Not
+built: the Plan as the home screen, build state read from a proposal's PR,
+and the shipped trail.
 
 **Koin.**
 

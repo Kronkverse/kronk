@@ -123,8 +123,15 @@ class Proposal < ApplicationRecord
   ACTIVE_STATES = %w(open claimed).freeze
   enum :proposal_type, { small: 0, medium: 1, large: 2 }, prefix: :type
 
+  # Where a claimed proposal sits on the Plan. `now` is the coming release,
+  # `later` carries a reason in horizon_note, and `ongoing` is a Direction:
+  # an intention that is refined for months and never "done". Nil unless
+  # claimed (set by claim!, cleared by unclaim!).
+  enum :horizon, { now: 0, next: 1, later: 2, ongoing: 3 }, prefix: :horizon
+
   validates :title, presence: true, length: { maximum: 240 }
   validates :body,  presence: true
+  validates :horizon_note, length: { maximum: 140 }
   validate  :categories_within_allowed_values
   validate  :node_id_registered, if: :node_id_changed?
 

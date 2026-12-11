@@ -4,7 +4,7 @@ class REST::ProposalSerializer < ActiveModel::Serializer
   attributes :id, :title, :body, :summary, :status, :node_id,
              :proposal_type, :categories,
              :parent_proposal_id, :status_id, :discussion_status_id,
-             :outcome_notes, :opens_at, :claimed_at,
+             :outcome_notes, :opens_at, :claimed_at, :horizon, :horizon_note,
              :support_count, :challenge_count, :participation_count,
              :created_at
 

@@ -301,6 +301,7 @@ namespace :api, format: false do
         post :back
         post :claim
         post :unclaim
+        post :place
         post :join
         post :leave
         post :action, action: :mark_actioned

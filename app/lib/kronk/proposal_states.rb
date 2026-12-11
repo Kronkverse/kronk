@@ -40,7 +40,7 @@ module Kronk
     def claim!(proposal, by:)
       proposal.with_lock do
         require_state!(proposal, 'open', 'claim')
-        proposal.update!(status: :claimed, claimed_by_account_id: by.id, claimed_at: Time.now.utc)
+        proposal.update!(status: :claimed, claimed_by_account_id: by.id, claimed_at: Time.now.utc, horizon: :now)
       end
 
       Kronk::KornerEvents.publish(
@@ -65,7 +65,7 @@ module Kronk
           proposal.update!(claimed_by_account_id: heir.account_id, claimed_at: Time.now.utc)
           heir.destroy!
         else
-          proposal.update!(status: :open, claimed_by_account_id: nil, claimed_at: nil)
+          proposal.update!(status: :open, claimed_by_account_id: nil, claimed_at: nil, horizon: nil, horizon_note: nil)
         end
       end
       proposal
@@ -92,6 +92,24 @@ module Kronk
         )
       end
       proposal
+    end
+
+    # Where a claimed proposal sits on the Plan: now, next, later or ongoing.
+    # The people building it say: the claimant or anyone who joined. The note
+    # is the reason for later ("big job", "waiting on Anthemos") and is
+    # dropped when the proposal comes back to now.
+    def place!(proposal, by:, horizon:, note: nil)
+      proposal.with_lock do
+        require_state!(proposal, 'claimed', 'place')
+        raise NotTheClaimant, 'only the people building a proposal can place it' unless building?(proposal, by)
+
+        proposal.update!(horizon: horizon, horizon_note: horizon.to_s == 'now' ? nil : note.presence)
+      end
+      proposal
+    end
+
+    def building?(proposal, account)
+      account.id == proposal.claimed_by_account_id || proposal.joins.exists?(account_id: account.id)
     end
 
     # Stepping back from a proposal you joined. The claimant uses unclaim!.

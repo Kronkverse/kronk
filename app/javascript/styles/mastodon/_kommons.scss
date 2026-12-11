@@ -753,6 +753,23 @@
   color: var(--text-muted);
 }
 
+.kommons-detail__place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+
+  .kommons-detail__link-btn[aria-pressed='true'] {
+    color: var(--accent-text);
+    text-decoration-color: currentcolor;
+  }
+
+  .kommons-form__input {
+    flex: 1 1 200px;
+  }
+}
+
 .kommons-detail__builder-note {
   margin: 8px 0 0;
   line-height: 1.5;
