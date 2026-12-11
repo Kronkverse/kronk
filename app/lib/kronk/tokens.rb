@@ -99,6 +99,16 @@ module Kronk
       amount
     end
 
+    # The builder's reward, the same size as the author's. Once per
+    # proposal: a second call pays nothing.
+    def pay_builder!(proposal, account)
+      return 0 if TokenTransaction.for_proposal(proposal.id).exists?(kind: :builder_payout)
+
+      amount = author_payout_for(ProposalBacking.total_for(proposal.id))
+      apply!(account, amount, kind: :builder_payout, proposal: proposal)
+      amount
+    end
+
     def author_payout_for(total_backed)
       [1, total_backed.to_i / 10].max
     end

@@ -52,7 +52,7 @@ module Kronk
     # the release its title names.
     def record_release!(pull)
       numbers = pull['body'].to_s[RELEASE_PRS, 1].to_s.split(',')
-      ProposalPullRequest.where(number: numbers).update_all(stage: :shipped, release: pull['title'].to_s, updated_at: Time.now.utc)
+      ProposalPullRequest.where(number: numbers).update_all(stage: :shipped, release: pull['title'].to_s, shipped_at: pull['merged_at'], updated_at: Time.now.utc)
     end
 
     # Takes pull requests as GitHub's REST API lists them. Ids that are not
