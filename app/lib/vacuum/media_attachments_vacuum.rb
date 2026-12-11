@@ -29,6 +29,7 @@ class Vacuum::MediaAttachmentsVacuum
     'kollection_app_screenshots' => %w(media_attachment_id),
     'kollection_apps' => %w(icon_media_attachment_id cover_media_attachment_id),
     'kars' => %w(cover_media_attachment_id),
+    'library_reflection_photos' => %w(media_attachment_id),
     'listing_lesson_media' => %w(media_attachment_id),
     'listing_photos' => %w(media_attachment_id),
     'listing_shops' => %w(media_attachment_id),

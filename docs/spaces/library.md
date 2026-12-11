@@ -67,9 +67,14 @@ applies to it.
 - **I can lend my copy**: boolean, off by default. The writer can switch it
   on or off at any time (when the book is lent out, for example).
 - **Visibility**: the usual reach ladder, `public / orbit / mates /
-self_only`, plus Krews (`krew_ids`, `Kronk::KrewAudience`) and people by
-  name on a gated tier (`audience_grant_ids` / `audience_exclude_ids`,
-  `Kronk::PeopleAudience`), as Karporn and Kronikles have.
+self_only`, plus Krews (`krew_ids`) and people by name on a gated tier
+  (`audience_grant_ids` / `audience_exclude_ids`). They all go onto the
+  reflection's **feed post**, which is its audience, as a Kalendar event's
+  is: `LibraryReflection#visible_to?` asks `StatusPolicy` about that post.
+  (The `record_krews` / `record_people` tables other korners use name a
+  record by korner and id, which here would be the book, not the
+  reflection.) Reach is fixed once posted. If the feed post is deleted on
+  its own, only the writer sees the reflection.
 - **One reflection per person per book**, edited rather than added to
   (Tal, 2026-12-11: "someone can add to their read as they read it again").
   Adding a book you already have a reflection on opens that reflection for
@@ -116,24 +121,31 @@ duplicate, and the person learns nothing they couldn't see before.
 
 The matches come from **Kronk Search** (Meilisearch, `lib/kronk/search`),
 which already forgives typos: _Dispossesed_ finds _The Dispossessed_. Books
-are `Searchable` (`searchable_as :library_books`, title and author). As with
-every type there, the index holds every book and
-`Kronk::Search::PolicyFilter` drops each hit the viewer can't see: here, a
-book with no reflection they can see. So the same search finds books in
-Kronk's universal search, under the same rule. The composer asks
-`GET /api/v1/library/books?q=` and the request is debounced while typing.
+are `Searchable` (`searchable_as :library_books`, title and author only). The
+index holds every book; `Api::V1::Library::BooksController` then drops each
+hit the viewer can't see (a book with no reflection they can see). When
+Kronk Search has nothing (a development box runs the null adapter, or
+Meilisearch is down) it falls back to a plain match on part of the title or
+author, which doesn't forgive typos. The composer asks
+`GET /api/v1/library/books?q=`, debounced while typing.
 
 Exact matches on the key catch the rest (a book only someone else can see),
 quietly, as above.
 
-Submit: `POST /api/v1/library/reflections` with either `book_id` or
-`title` + `author` (the server finds or makes the book), then
-`POST /api/v1/media` → `POST /api/v1/library/reflections/:id/photos` for each
-photo.
+Submit: `POST /api/v1/library/reflections` with either `book_id` (a book
+the writer can see) or `book: { title, author }` (the server finds or makes
+the book), `reflection: { body, lendable }`, and the reach control's
+`visibility`, `krew_ids`, `audience_grant_ids`, `audience_exclude_ids`. A
+second reflection on the same book is refused (422, `already_reflected`,
+with the first one's `reflection_id`) so the composer can open that one
+instead. Then `POST /api/v1/media` →
+`POST /api/v1/library/reflections/:id/photos` (`photo: { media_id }`, the
+writer's own uploads only) for each photo.
 
 Editing a reflection (Ж → **Edit reflection** on the book page) changes its
 text, photos and lend switch. **Delete reflection** sits at the foot of
-that form. As in Karporn, its reach is locked after posting.
+that form. Its reach is locked after posting. Deleting it removes its feed
+post too, and the book with it if it was the last reflection.
 
 ## Ask to borrow
 
@@ -157,6 +169,12 @@ see a lendable reflection can write to its writer about it. The reach the
 writer chose still limits who sees it, and so who can ask. Switching it off
 withdraws the invitation for new chats.
 
+In the API this is `library_reflection_id`, sent both when opening the
+chat (`POST /api/v1/nudges/conversations`) and with the first message,
+as Wachuneed's `listing_id` is (`LibraryReflection.borrow_ask_from`). It
+opens a chat about that reflection only, not general messaging. The first
+message carries the book's link, so the lender sees which book.
+
 ## Feed projection
 
 - `Library::PublishReflection` makes one Status per reflection when it is
@@ -170,12 +188,29 @@ withdraws the invitation for new chats.
 
 - `library_books`: `title / author / match_key (unique) / timestamps`.
 - `library_reflections`: `library_book_id / account_id / body / lendable
-(bool, default false) / visibility / status_id / timestamps`, unique on
-  `(library_book_id, account_id)`.
+(bool, default false) / status_id / timestamps`, unique on
+  `(library_book_id, account_id)`. No visibility column: the feed post holds
+  it.
 - `library_reflection_photos`: `library_reflection_id / media_attachment_id
 / position / timestamps`.
 
-`db_namespace: library_`.
+`db_namespace: library_`. Migration `db/migrate/20261211100000_create_library.rb`.
+
+API (`config/routes/api.rb`, `namespace :library`):
+
+| Route                                            | What                                                          |
+| ------------------------------------------------ | ------------------------------------------------------------- |
+| `GET /api/v1/library/books?scope=all/mine/mates` | The directory: books with a reflection you can see            |
+| `GET /api/v1/library/books?q=`                   | The composer's matches                                        |
+| `GET /api/v1/library/books/:id`                  | A book and the reflections you can see; 404 if there are none |
+| `POST /api/v1/library/reflections`               | Add a book, or your reflection on one                         |
+| `PATCH/DELETE /api/v1/library/reflections/:id`   | Edit (text, lending) or delete your reflection                |
+| `POST /api/v1/library/reflections/:id/photos`    | Add a photo                                                   |
+| `DELETE /api/v1/library/photos/:id`              | Remove one                                                    |
+
+Each list checks the newest 200 reflections (or search hits) one by one
+for the viewer, as `Kronk::KornerRecords.findable` does. Spec:
+`spec/requests/api/v1/library/library_spec.rb`.
 
 ## Notifications
 
@@ -183,9 +218,12 @@ None. Asking to borrow is a chat message, which notifies as one already.
 
 ## Connections
 
-- Attaching is on by default: a book can be Konnected to anything that takes
-  links (a Kalendar book club, a Krew).
-- Konnect noun: **book**.
+- A shared link to a book draws its card (`Kronk::LinkPreview`) for whoever
+  can see it (`LibraryBook#visible_to?`), in a post or a chat.
+- Konnect: kind **work**, noun **book**. Which korners a book Konnects with
+  (a Kalendar book club, a Krew) isn't chosen yet, so `konnect.to` is empty
+  (the Konnect grid, decisions.md 2026-11-08). Once it is, anyone who has
+  reflected on a book can Konnect it (`Kronk::KornerRecords`, `LibraryBook`).
 
 ## Nodes
 
@@ -197,11 +235,10 @@ None. Asking to borrow is a chat message, which notifies as one already.
   someone ignores the matches. Nobody can correct a book's title (it has no
   owner). If it happens in practice: let moderators merge two books, or let
   the person who made a book fix it while it has only their reflection.
-- **The non-Mate exception** above is a change to Nudges
-  (`POST /api/v1/nudges/conversations`), in its own PR.
-- **Who can see a book, for previews and Konnect**: `Kronk::KornerRecords`
-  needs the book's rule (at least one reflection the viewer can see), or a
-  shared book link draws only the korner's card.
+- **Universal search**: books are indexed, but Kronk's search page doesn't
+  show them yet (`Kronk::Search::PolicyFilter` has no `library_books`).
+- **Not built yet**: the web pages (`/hub/library` is mounted but has no
+  client route), the composer and the feed card.
 - **A "Can borrow" face**: books with a lendable reflection you can see.
   Not asked for, so it isn't in the first build.
 

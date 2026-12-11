@@ -142,9 +142,12 @@ class Api::V1::Nudges::ConversationsController < Api::BaseController
   # the shop's reach: each is its own.
   # A musician open to collab in the Booth has invited a first message from
   # anyone (docs/spaces/booth.md, Open to collab).
+  # Ask to borrow on a lendable Library reflection goes by who can see that
+  # reflection (docs/spaces/library.md, Ask to borrow).
   def may_open_with?(target)
     return true if mates?(current_account, target)
     return Listing.enquiry_from(params[:listing_id], sender: current_account, poster: target).present? if params[:listing_id].present?
+    return LibraryReflection.borrow_ask_from(params[:library_reflection_id], sender: current_account, lender: target).present? if params[:library_reflection_id].present?
 
     ListingShop.messageable?(target, sender: current_account) || BoothCollab.messageable?(target, sender: current_account)
   end

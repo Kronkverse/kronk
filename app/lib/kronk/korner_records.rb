@@ -31,6 +31,8 @@ module Kronk
     # `account_id`. They can attach it to things, and take off what others
     # attached to it.
     LOOKED_AFTER_BY = {
+      # A book has no owner: anyone who has reflected on it.
+      'LibraryBook' => ->(book, account) { book.reflections.exists?(account_id: account.id) },
       # Whoever proposed it, and whoever has claimed it to build.
       'Proposal' => ->(proposal, account) { account.id.in?([proposal.created_by_account_id, proposal.claimed_by_account_id]) },
       'Question' => ->(question, account) { question.created_by_account_id == account.id },

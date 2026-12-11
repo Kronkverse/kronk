@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1667,6 +1667,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
     t.index ["last_activity_at"], name: "index_krews_on_last_activity_at", order: :desc
     t.index ["seeded_by_account_id"], name: "index_krews_on_seeded_by_account_id"
     t.index ["slug"], name: "index_krews_on_slug", unique: true
+  end
+
+  create_table "library_books", force: :cascade do |t|
+    t.string "title", limit: 240, null: false
+    t.string "author", limit: 240, null: false
+    t.string "match_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["match_key"], name: "index_library_books_on_match_key", unique: true
+  end
+
+  create_table "library_reflection_photos", force: :cascade do |t|
+    t.bigint "library_reflection_id", null: false
+    t.bigint "media_attachment_id"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["library_reflection_id", "position"], name: "index_library_reflection_photos_on_reflection_and_position"
+    t.index ["library_reflection_id"], name: "index_library_reflection_photos_on_library_reflection_id"
+    t.index ["media_attachment_id"], name: "index_library_reflection_photos_on_media_attachment_id"
+  end
+
+  create_table "library_reflections", force: :cascade do |t|
+    t.bigint "library_book_id", null: false
+    t.bigint "account_id", null: false
+    t.text "body"
+    t.boolean "lendable", default: false, null: false
+    t.bigint "status_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_library_reflections_on_account_id"
+    t.index ["library_book_id", "account_id"], name: "index_library_reflections_on_book_and_account", unique: true
+    t.index ["library_book_id"], name: "index_library_reflections_on_library_book_id"
+    t.index ["status_id"], name: "index_library_reflections_on_status_id_unique", unique: true, where: "(status_id IS NOT NULL)"
   end
 
   create_table "link_redirects", force: :cascade do |t|
@@ -3335,6 +3369,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_100000) do
   add_foreign_key "krew_requirements", "events", on_delete: :cascade
   add_foreign_key "krew_requirements", "krews", on_delete: :cascade
   add_foreign_key "krews", "accounts", column: "seeded_by_account_id", on_delete: :nullify
+  add_foreign_key "library_reflection_photos", "library_reflections", on_delete: :cascade
+  add_foreign_key "library_reflection_photos", "media_attachments", on_delete: :nullify
+  add_foreign_key "library_reflections", "accounts", on_delete: :cascade
+  add_foreign_key "library_reflections", "library_books", on_delete: :cascade
+  add_foreign_key "library_reflections", "statuses", on_delete: :nullify
   add_foreign_key "list_accounts", "accounts", on_delete: :cascade
   add_foreign_key "list_accounts", "follow_requests", on_delete: :cascade
   add_foreign_key "list_accounts", "follows", on_delete: :cascade
