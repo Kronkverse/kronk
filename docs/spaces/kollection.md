@@ -27,7 +27,8 @@ A `KollectionApp` (`app/models/kollection_app.rb`, table `kollection_apps`):
   (`KollectionApp::CATEGORIES`: wellbeing, social, creative, learning,
   tools, games, other), the **platforms** it runs on (`PLATFORMS`: web,
   Android, iOS), its **website**, a **download link** for a phone app (an
-  app store page or the file itself; its page's Get the app), an optional
+  app store page or the file itself; its page's Get the app), its own
+  **.apk** for Android (below), an optional
   **icon** (without one the app shows its first letter, `app_letter.tsx`) and
   **cover**, and up to six **screenshots** in order
   (`kollection_app_screenshots`). Made by starts as the adder's name in the
@@ -35,6 +36,15 @@ A `KollectionApp` (`app/models/kollection_app.rb`, table `kollection_apps`):
   for an app added on someone's behalf (YOU, by Kashka). The
   pictures are the keeper's own uploads, through the normal upload path,
   kept from the media vacuum by `Vacuum::MediaAttachmentsVacuum::KEEPERS`.
+- **apk** (Paperclip, `apk_*` columns): the Android app's own file, up to
+  200 MB, uploaded from the composer under Get the app and served by Get
+  the app ahead of the download link. `PUT` / `DELETE
+/api/v1/kollection/apps/:app_id/apk` (`ApksController`), keeper or
+  admin. Only a zip named `.apk` is taken, and it is always served as
+  `application/vnd.android.package-archive`. Nothing checks what is inside:
+  like the app itself it is live at once, and pulling the app is the
+  remedy (decisions.md, 2026-12-11). A pulled app's file stays at its
+  address until the app is removed.
 - **keeper** (`keeper_id`, an account; nullified when the account row goes).
   A keeper whose account is suspended or deleted keeps nothing
   (`current_keeper` is nil), and the app stays.

@@ -17,6 +17,17 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — Kollection apps take an uploaded .apk, unchecked for now
+
+An app in Kollection can carry its own Android file, uploaded by whoever can
+edit it and served by Get the app. Any member can add an app and it is live
+at once, so this lets any member publish installable software from Kronk.
+Tal chose to keep it open, the same as adding an app: no approval step, and
+pulling the app is the remedy. The upload is held to a zip named `.apk`,
+200 MB at most. Scanning the file for malware is left for later, when it is
+needed. The other options were keeper-only uploads that an admin makes live,
+or keeping the link field and showing which site the file comes from.
+
 ## 2026-12-11 — Builders are paid when their work reaches main
 
 **Decided by Tal:** builders earn the same as proposers, the builder is the
