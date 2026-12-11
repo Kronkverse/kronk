@@ -123,6 +123,7 @@ namespace :api, format: false do
           post :seen
           post :take_over
           post :hand_over
+          post :merge
           post :spaces, action: :turn_on_space
           get :chat
         end
