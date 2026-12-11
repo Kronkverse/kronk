@@ -54,6 +54,15 @@ which `bin/release cut` writes and which reaches a server only with the
 release itself, so it lists what members actually have. It is a list to read
 down, not tiles.
 
+**On a wide screen** (1200px and up) the middle of the Plan is a timeline
+read left to right: **Shipped** behind, **Now**, **Next**, and **Later**
+ahead, four stops of equal width whose headings sit on one rule, each
+stop's tiles running down it. All four are open and keep their place even
+when empty; Now's heading is the bright one. **Direction** (and Yours to
+close) run across the top, and **Proposed** sits underneath as a grid. On a
+phone the page only scrolls down, so the same sections stack, with Later and
+Shipped folded.
+
 Lists are **most backed** first, 40 per page (the API still takes
 `sort=newest`; the board has no sort menu). On the default list, your own
 actioned proposals are pinned to the top so a proposal waiting for your
@@ -680,8 +689,7 @@ sit on it as Directions and collect the changes made under them.
 Built so far: the places themselves ([On the Plan](#on-the-plan)), the Plan
 as the home screen with build state and the Shipped trail
 ([The space](#the-space)), and build state read from a proposal's PRs
-([GitHub](#github)). Not built: the wide-screen timeline layout and koin
-returning when a change ships.
+([GitHub](#github)). Not built: koin returning when a change ships.
 
 **Koin.**
 
