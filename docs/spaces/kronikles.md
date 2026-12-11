@@ -67,7 +67,7 @@ All input is treated as untrusted: the renderer builds React nodes directly (no 
 
 A **Cover** box (the shared `<PhotoDropZone>`: drag a picture onto it or click to choose) sets the Kronikle's own cover, with **Remove cover** under its preview. The cover shows above it in the reader, on its feed card and on its directory tile. It is one of the writer's own uploads (`chronicles.cover_media_attachment_id`, checked by `Kronk::OwnUploads` and kept from the orphaned-media sweep), and a new Kronikle's draft keeps it.
 
-Above the body are two writing aids: **Heading**, which starts the current line with `## `, and **Add a picture**, which uploads an image (`POST /api/v2/media`) and writes its `![](picture:<id>)` line where the cursor is. Thumbnails under the box show which line is which picture. A caption goes between the square brackets; deleting the line removes the picture.
+Above the body are two writing aids: **Heading**, which starts the current line with `## `, and **Add a picture**, which uploads an image (`POST /api/v2/media`) and writes its `![](picture:<id>)` line where the cursor is. Pictures can also be dropped onto the writing (a `<PhotoDropTarget>` around the tools and the body, so a drop there goes in at the cursor rather than to the Cover box; Kommons "Composer", 2026-12-11), and several can go in at once, in order. Thumbnails under the box show which line is which picture. A caption goes between the square brackets; deleting the line removes the picture.
 
 On submit: `POST /api/v1/kronikles/chronicles`. The body is still the whole Kronikle: pictures ride in it by id.
 
