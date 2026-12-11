@@ -24,14 +24,19 @@ export const apiListNudgeMates = (q?: string) =>
 // `listingId`: the Wachuneed listing the chat is about, from "Message the
 // poster". A poster who is not your Mate can still be written to when that
 // listing's "who can message you" takes you in (docs/spaces/wachuneed.md,
-// Enquiries).
+// Enquiries). `libraryReflectionId`: likewise, Ask to borrow on a Library
+// reflection whose writer can lend their copy (docs/spaces/library.md).
 export const apiOpenMateConversation = (
   accountId: string,
   listingId?: string,
+  libraryReflectionId?: string,
 ) =>
   apiRequestPost<ApiNudgeConversationJSON>('v1/nudges/conversations', {
     account_id: accountId,
     ...(listingId ? { listing_id: listingId } : {}),
+    ...(libraryReflectionId
+      ? { library_reflection_id: libraryReflectionId }
+      : {}),
   });
 
 export const apiGetNudgeConversation = (id: string) =>
@@ -50,12 +55,14 @@ export const apiGetNudgeConversationPage = (id: string, before: string) =>
   );
 
 // `listingId` rides along on a chat opened from a Wachuneed listing: the
-// first message to a poster who is not your Mate carries it.
+// first message to a poster who is not your Mate carries it, as
+// `libraryReflectionId` does from Ask to borrow.
 export const apiSendNudgeMessage = (
   conversationId: string,
   body: string,
   mediaAttachmentIds: string[] = [],
   listingId?: string,
+  libraryReflectionId?: string,
 ) =>
   apiRequestPost<ApiNudgeMessageJSON>(
     `v1/nudges/conversations/${conversationId}/messages`,
@@ -63,6 +70,9 @@ export const apiSendNudgeMessage = (
       body,
       media_attachment_ids: mediaAttachmentIds,
       ...(listingId ? { listing_id: listingId } : {}),
+      ...(libraryReflectionId
+        ? { library_reflection_id: libraryReflectionId }
+        : {}),
     },
   );
 

@@ -1,0 +1,126 @@
+// Library — /hub/library. Books people have read, and their reflections.
+// See docs/spaces/library.md. The grid, the book's page and the composer are
+// the kit's (SpaceGrid, KornerDetail, ComposeShell); this sizes only what is
+// the Library's own: a book with no photo, a reflection, its photos, and the
+// composer's matches and photo tiles.
+
+// A book with no photo you can see: its title, set like a cover.
+.library__spine {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 1rem;
+  font-family: var(--font-display);
+  font-size: var(--type-md);
+  line-height: 1.25;
+  text-align: center;
+  color: var(--text-primary);
+  background: color-mix(in oklab, var(--accent), transparent 85%);
+}
+
+.library-book__cover {
+  display: block;
+  width: 100%;
+  max-height: 24rem;
+  object-fit: cover;
+  border-radius: var(--radius-large);
+}
+
+.library-reflection {
+  padding: 1rem 0;
+  border-top: 1px solid var(--border-default);
+
+  &__body {
+    margin-top: 0.5rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--text-primary);
+  }
+
+  &__photos {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    overflow-x: auto;
+
+    img {
+      display: block;
+      height: 10rem;
+      border-radius: var(--radius-medium);
+    }
+  }
+
+  &__error {
+    font-size: var(--type-sm);
+    color: var(--warning-red);
+  }
+}
+
+.library-composer {
+  &__matches ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__match {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    text-align: start;
+    color: var(--text-primary);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-small);
+    cursor: pointer;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--accent);
+    }
+  }
+
+  &__match-title {
+    font-family: var(--font-display);
+  }
+
+  &__match-author {
+    font-size: var(--type-sm);
+    color: var(--text-secondary);
+  }
+
+  &__photos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  &__photo {
+    position: relative;
+
+    img {
+      display: block;
+      width: 5rem;
+      height: 5rem;
+      object-fit: cover;
+      border-radius: var(--radius-small);
+    }
+  }
+
+  &__photo-remove {
+    position: absolute;
+    inset-block-start: 0.25rem;
+    inset-inline-end: 0.25rem;
+    display: flex;
+    padding: 0.125rem;
+    color: var(--text-primary);
+    background: var(--surface-primary);
+    border: 0;
+    border-radius: var(--radius-round);
+    cursor: pointer;
+  }
+}

@@ -31,6 +31,7 @@ import { StatusKarpornCard } from './status_karporn_card';
 import { StatusKommonsCard } from './status_kommons_card';
 import { StatusKroniklesCard } from './status_kronikles_card';
 import { StatusKuestionsCard } from './status_kuestions_card';
+import { StatusLibraryCard } from './status_library_card';
 import { StatusTrekCard } from './status_trek_card';
 import { StatusWachuneedCard } from './status_wachuneed_card';
 
@@ -128,6 +129,13 @@ export const KORNER_CARDS: KornerCardEntry[] = [
     slug: 'karporn',
     assocField: 'kar',
     card: (s) => <StatusKarpornCard kar={dataFrom(s, 'kar')} />,
+  },
+  {
+    slug: 'library',
+    assocField: 'library_reflection',
+    card: (s) => (
+      <StatusLibraryCard reflection={dataFrom(s, 'library_reflection')} />
+    ),
   },
 ];
 

@@ -1,7 +1,6 @@
 # Library — books people have read, one page per book, and everyone's
 # reflections on it. Skeleton manifest from docs/korners/template/
-# (2026-12-11); the shape is in docs/spaces/library.md. The data and API
-# are built; the web pages and the feed card are not yet.
+# (2026-12-11); the shape is in docs/spaces/library.md.
 
 slug: library
 name: Library
@@ -48,25 +47,12 @@ storage:
 emits: []
 listens: []
 
-attaches:
-  - to: '*'
-    kind: link
-    trigger: user
-    lifecycle: keep
-accepts:
-  - from: '*'
-    kind: link
-
-# Konnect (adding_a_korner.md, Korner attachments §2.6): a book is a work,
-# like a kronikle or a kar. Which korners it Konnects with is not chosen
-# yet (the Konnect grid, decisions.md 2026-11-08), so it lists none.
-konnect:
-  kind: work
-  to: {}
-  noun: book
+# Tal, 2026-12-11: "books in the library don't need to be konnected at this
+# point". A shared link to a book still draws its card (Kronk::LinkPreview).
+no_attachments: 'Books are not Konnected for now (Tal, 2026-12-11); a link to one still shows its card.'
 
 feed_projection:
-  card: # not-implemented — library_card, one Status per reflection (the web card is next)
+  card: library_card # StatusLibraryCard, one per reflection
   status_association: library_reflection # Library::PublishReflection
 
 notifications:
@@ -74,10 +60,19 @@ notifications:
 
 settings: []
 
+compose:
+  label: 'Add a book'
+  route: '/hub/library/composer'
+
+hub_teaser:
+  static: 'Books we have read, and what we made of them.'
+
 views:
   - { key: all, label: 'All books', tagline: 'Every book you can see' }
   - { key: mine, label: 'Mine', tagline: "Books you've added or reflected on" }
   - { key: mates, label: "Mates'", tagline: 'Books your mates have read' }
+header:
+  rotator: true
 
 launch:
   blurb: 'Library — books we have read, and what we made of them.'

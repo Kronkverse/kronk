@@ -236,8 +236,13 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
   // A chat opened from "Message the poster" on a Wachuneed listing carries
   // the listing, so a poster who is not your Mate can still be written to
   // when the listing takes you in (docs/spaces/wachuneed.md, Enquiries).
-  const location = useLocation<{ wachuneedListingId?: string } | undefined>();
+  // Ask to borrow on a Library reflection carries that reflection the same
+  // way (docs/spaces/library.md, Ask to borrow).
+  const location = useLocation<
+    { wachuneedListingId?: string; libraryReflectionId?: string } | undefined
+  >();
   const listingId = location.state?.wachuneedListingId;
+  const libraryReflectionId = location.state?.libraryReflectionId;
   const streamRef = useRef<HTMLDivElement>(null);
   // A ref keeps the latest detail visible to stream handlers without
   // re-subscribing every re-render.
@@ -514,6 +519,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
           trimmed,
           mediaAttachmentIds,
           listingId,
+          libraryReflectionId,
         );
         commitFor(conversationId, (current) =>
           replaceOptimistic(current, tempId, created),
@@ -524,7 +530,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
         );
       }
     },
-    [conversationId, commit, commitFor, listingId],
+    [conversationId, commit, commitFor, listingId, libraryReflectionId],
   );
 
   const handleRetry = useCallback(
@@ -544,6 +550,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
           failed.body ?? '',
           [],
           listingId,
+          libraryReflectionId,
         );
         commitFor(conversationId, (current) =>
           replaceOptimistic(current, tempId, created),
@@ -554,7 +561,7 @@ export const ConversationView: React.FC<ConversationViewProps> = ({
         );
       }
     },
-    [conversationId, commit, commitFor, listingId],
+    [conversationId, commit, commitFor, listingId, libraryReflectionId],
   );
 
   const handleDismissFailed = useCallback(
