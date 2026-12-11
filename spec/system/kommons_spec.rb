@@ -64,6 +64,27 @@ RSpec.describe 'Kommons', :inline_jobs, :js, :streaming do
     expect(Proposal.find_by(title: 'More roses')).to be_present
   end
 
+  it 'lays the home out as the Plan: now, next, proposed, and later folded away' do
+    dev = Fabricate(:account)
+    { 'Longer days' => 'now', 'Shorter nights' => 'next', 'A new moon' => 'later', 'A kinder About' => 'ongoing' }.each do |title, horizon|
+      proposal = Fabricate(:proposal, created_by_account: bob.account, title: title)
+      Kronk::ProposalStates.claim!(proposal, by: dev)
+      Kronk::ProposalStates.place!(proposal, by: dev, horizon: horizon, note: 'big job')
+    end
+    Fabricate(:proposal, created_by_account: bob.account, title: 'Warmer tea')
+
+    visit '/hub/kommons'
+
+    expect(page).to have_css('.kommons-plan section:nth-child(1)', text: /Direction.*A kinder About/mi)
+    expect(page).to have_css('.kommons-plan section', text: /Now.*Longer days/mi)
+    expect(page).to have_css('.kommons-plan section', text: /Next.*Shorter nights/mi)
+    expect(page).to have_css('.kommons-plan section', text: /Proposed.*Warmer tea/mi)
+    expect(page).to have_no_css('.kommons-proposal', text: 'A new moon', visible: :visible)
+
+    find('.kommons-plan__later summary').click
+    expect(page).to have_css('.kommons-plan__later .kommons-proposal', text: 'A new moon')
+  end
+
   it 'lands on the list of proposals, with the tree a face of its own' do
     Fabricate(:proposal, created_by_account: bob.account, title: 'Longer days')
 

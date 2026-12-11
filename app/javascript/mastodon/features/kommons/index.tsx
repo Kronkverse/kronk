@@ -13,6 +13,7 @@ import { Lattice } from 'mastodon/features/kommons_lattice/components/lattice';
 import { fromApiNodes } from 'mastodon/features/kommons_tree/data/nodes';
 import type { KommonsNode } from 'mastodon/features/kommons_tree/data/nodes';
 
+import { Plan } from './components/plan';
 import { ProposalCard } from './components/proposal_card';
 import { KommonsComposer } from './kommons_composer';
 import type { Proposal } from './types';
@@ -23,8 +24,8 @@ const messages = defineMessages({
 
 // Manifest `views:` are the source of truth for face order (see
 // kommons.yaml). This keys off the URL segment the Frame produces:
-// bare `/hub/kommons` = the default face (`open`, the proposal list, since
-// 2026-10-12); the rest map to `/hub/kommons/<key>`. Kept in sync with the
+// bare `/hub/kommons` = the default face (`open`, shown as the Plan since
+// 2026-12-11); the rest map to `/hub/kommons/<key>`. Kept in sync with the
 // manifest — a mismatch silently falls through to `open`.
 const FACE_KEYS = [
   'open',
@@ -266,6 +267,8 @@ const Kommons: React.FC<KommonsProps> = ({ autoOpenComposer }) => {
             <div className='kommons-page__empty'>
               {intl.formatMessage(emptyMessages[face])}
             </div>
+          ) : face === 'open' ? (
+            <Plan proposals={proposals} onSelect={handleSelectProposal} />
           ) : (
             <div className='kommons-page__list'>
               {proposals.map((proposal) => (
