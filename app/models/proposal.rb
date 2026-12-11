@@ -106,10 +106,10 @@ class Proposal < ApplicationRecord
   #   claimed   — a dev has claimed it (claimed_by_account). Still accepting
   #               backing; the dev can unclaim it back to open.
   #   actioned  — the work is built: the claimant marked it in the app, or a
-  #               steward/the shell did. Backing is closed. The proposer is
-  #               notified and is the only one who can move it on.
-  #   closed    — the proposer confirmed it. Backers are refunded and the
-  #               author is paid. Terminal.
+  #               steward/the shell did. Backing is closed and backers are
+  #               refunded. The proposer is notified and can close it.
+  #   closed    — the proposer confirmed it, or it closed itself fourteen
+  #               days after being actioned. The author is paid. Terminal.
   #   annulled  — a dev released it from the back end. Backers are refunded,
   #               the author is paid nothing. Terminal.
   #

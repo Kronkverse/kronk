@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -2506,6 +2506,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_130000) do
   end
 
   create_table "proposals", id: :bigint, default: -> { "timestamp_id('proposals'::text)" }, force: :cascade do |t|
+    t.datetime "actioned_at"
     t.datetime "archived_at"
     t.text "body", null: false
     t.string "categories", default: [], array: true

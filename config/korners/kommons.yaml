@@ -15,7 +15,7 @@ about:
     - 'Propose a change from the Ж menu on any page. The proposal is about the space you were in.'
     - 'Back the proposals you want with Koin (₭). Everyone starts with ₭10, so backing means choosing.'
     - 'Someone claims a proposal and builds it, and others can join them.'
-    - 'When it is built, the proposer confirms it. Backers get their Koin back and the proposer is paid.'
+    - 'When it is built, backers get their Koin back. The proposer confirms it, or it closes by itself after fourteen days, and is paid.'
 icon:
   material: construction
 render_target: native # web-native React; §9 render_target semantics not enforced yet
@@ -116,7 +116,7 @@ settings:
     default: false
     scope: user
     label: Notify me when a proposal I backed changes state
-    description: Fires a nudge when a proposal you've backed advances, gets vetoed, or delivers.
+    description: Fires a nudge when a proposal you've backed is built or annulled.
 
 # SpaceNav view switcher (first entry = default, bare /hub/kommons).
 # Kommons is a public space — no reach filters — so the top-level

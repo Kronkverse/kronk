@@ -200,15 +200,19 @@ Who can do what:
   claimant can mark it actioned. **Claim** and **Join** are on the tile in
   every list as well as on the proposal (Tal, 2026-10-12), inside the
   card's frame along its bottom edge, as is **Close proposal**.
-- **actioned:** the work is built. Backing closes. The proposer is notified
-  and is the only person who can move it on.
-- **closed:** the proposer confirmed it. Backers are refunded and the author is
-  paid. Terminal.
+- **actioned:** the work is built. Backing closes and **every stake goes
+  back to its backer there and then** (2026-12-11): the Koin's job is done
+  when the work ships, not when someone presses a button. The proposer is
+  notified and can close it; backers who asked to be told are told.
+- **closed:** the proposer confirmed it, or fourteen days passed since it was
+  actioned and it closed itself (`ProposalStates::AUTO_CLOSE_AFTER`). The
+  author is paid. Terminal.
 - **annulled:** released without the work. Backers are refunded, the author is
   paid nothing. Terminal.
 
 ```
-open ──anyone claims──> claimed ──claimant──> actioned ──proposer──> closed   refund + payout
+open ──anyone claims──> claimed ──claimant──> actioned ──proposer, or 14 days──> closed
+ │                                            refund                              payout
  │  <──claimant unclaims──┘ │
  │                         │
  └──dev or proposer──> annulled <──dev─┘                                            refund, no payout
@@ -377,8 +381,9 @@ The workflow for building a proposal:
    actioned", `docs/spaces/nudges.md`, Grouped notices). A proposal whose
    PR carried no line is marked by hand: **Mark actioned** for the claimant,
    or `tootctl kommons action <id>`.
-5. **The proposer closes it,** which returns backers' stakes and pays the
-   author.
+5. **The proposer closes it,** which pays the author. If they don't, it
+   closes itself fourteen days after it was actioned. Backers had their
+   stakes back when it was actioned.
 
 **Clarity before claiming is the culture.** A dev reading an open proposal
 engages first as a regular Kronk user — a comment on the proposal thread
@@ -419,7 +424,11 @@ and tables say `token_*`.
 - **Backing** stakes any amount from 1 up to your balance on an open proposal
   (`POST /api/v1/proposals/:id/back`). You can top up; each top-up is its own
   row. There is no un-back.
-- **Stakes come back** in full when the proposal completes or is annulled.
+- **Stakes come back** in full when the proposal is actioned or annulled.
+  `Scheduler::KommonsSettleScheduler` runs hourly: it returns any stake still
+  held on an actioned proposal (those actioned before 2026-12-11, or a
+  refund that failed part-way) and closes the ones fourteen days old. The
+  wallet's "staked" counts open and claimed proposals only.
 - **The author is paid** on completion, from a Kronk pool, not from the
   backers: `max(1, floor(total_backed / 10))`. ₭80 backed pays ₭8.
 
@@ -727,9 +736,6 @@ the Plan's sections are called.
 - **Koin economy.** ₭10 at signup and no other income than completion
   payouts. The answer is decided but not built: see Direction (builder
   reward, the daily Koin, giving back).
-- **Stakes return only when the proposer closes.** Shipping makes a proposal
-  actioned, and backers' Koin stays locked until the proposer presses Close.
-  The wallet copy says it returns "as things ship". Fix one or the other.
 - **"Reflect on this page" button.** A quiet, always-present corner button
   that opens a proposal about the current page. Not built.
 - **Feed triggers.** Proposals reach the feed only as their own post.
