@@ -17,6 +17,28 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — Builders are known by a connected GitHub account
+
+**Decided by Tal.** People contribute code only through GitHub, so a
+builder earns only when their GitHub account is connected to their Kronk
+account. "Keep it simple with standard GitHub linking."
+
+- **A link flow of its own, not a sign-in provider.** Kronk has
+  devise/omniauth providers, but switching GitHub on there would put "sign
+  in with GitHub" on the login page and could create accounts, and Kronk is
+  invite-only. `Auth::GithubLinksController` only ever attaches GitHub to a
+  member who is already signed in. It asks for no scopes, keeps GitHub's
+  numeric id (it survives a rename) and the login, and throws the token away.
+- **Pull request state is pulled, not pushed.** The repo is public, so Kronk
+  reads its pull requests itself every ten minutes. Nothing pushes to Kronk,
+  and no session or script needs a token for a member's account. Shadow and
+  production each read for themselves and skip ids that are not theirs.
+- **The builder's GitHub id is kept on the pull request**, so someone who
+  connects after their work shipped can still be matched to it (Tal's
+  default: they are paid when they connect). Paying builders is not built.
+
+docs/spaces/kommons.md, GitHub.
+
 ## 2026-12-11 — A claimed proposal has a place: now, next, later, Direction
 
 **Why.** `claimed` meant three things at once: being built for this

@@ -267,6 +267,59 @@ the cut: after a release, nothing should be left in Now.
 The Plan itself, the Kommons home laid out by these places, is not built yet
 (see [Direction](#direction)).
 
+### GitHub
+
+Building a proposal is a pull request, so Kronk reads the repo and knows who
+its builders are (built 2026-12-11).
+
+**Pull requests.** Every ten minutes `Scheduler::KommonsPullRequestsScheduler`
+reads the 50 most recently updated pull requests of the public repo
+(`KOMMONS_GITHUB_REPO`, unauthenticated unless `GITHUB_TOKEN` is set) and
+`Kronk::GithubPulls` records the ones into `shadow` that name a proposal, by
+`bin/release`'s rules: a `Proposal:` line or any link to a proposal finishes
+it, `Part of proposal:` is one PR of several. Each row in
+`proposal_pull_requests` holds the PR's number and title, GitHub's numeric id
+and login for whoever opened it, whether it is partial, and its stage:
+
+| Stage     | Means                                                    |
+| --------- | -------------------------------------------------------- |
+| `open`    | open on GitHub                                           |
+| `merged`  | merged, so on shadow                                     |
+| `ready`   | merged and labelled `ready to ship`                      |
+| `shipped` | reached `main`: a merged release PR into `main` lists it |
+
+**What counts is what reaches `main`** (Tal, 2026-12-11). The first three
+stages are progress on shadow; only `shipped` means members have it, and it
+is read from `main`'s side, not from anyone remembering a step: the sync
+also reads merged PRs into `main`, and a release PR's body lists the PRs it
+took (`bin/release cut` writes `release-prs:`). Those rows become `shipped`
+and keep the release's version in `release`. Once shipped, a row stays
+shipped. The `shipped` label is only a fallback for a release the sync never
+saw. Anything paid or counted for building a proposal keys off `shipped`.
+
+A PR closed without merging, or edited to stop naming a proposal, is
+forgotten. Ids that are not proposals on this instance are skipped: shadow
+and production hold different proposals. A proposal's `build` (API and
+mirror) is its pull requests plus the stage of the least advanced one that
+finishes it; nothing in the app shows it yet. After a long gap, catch up with
+`Scheduler::KommonsPullRequestsScheduler.new.perform(10)` (ten pages).
+
+**Connect GitHub.** Kommons settings has a **Building** section with
+**Connect GitHub**: out to GitHub, back, and the member's GitHub id and login
+are kept as an `identities` row (`provider: 'github'`). Kronk asks GitHub
+for no scopes and does not keep the access token. One GitHub account connects
+to one member; **Disconnect** removes the row. It is a link flow of its own
+(`Auth::GithubLinksController`, `Kronk::GithubLink`), not a sign-in provider:
+it only ever attaches GitHub to someone already signed in. The section is
+hidden unless the server has `GITHUB_LINK_CLIENT_ID` and
+`GITHUB_LINK_CLIENT_SECRET` (a GitHub OAuth app whose callback is
+`<host>/auth/github_link/callback`; one app per host).
+
+The two meet at `author_uid`: a pull request's builder is the member whose
+connected GitHub id opened it. Paying builders from that is not built yet;
+because the id is kept on the pull request, someone who connects after their
+work shipped can still be matched to it.
+
 ### Dev workflow (v0)
 
 > **Status:** built (2026-10-07): the `claimed` state, Claim/Unclaim, the
@@ -589,9 +642,9 @@ whether anyone is doing it are two separate facts about it.
 what is next, what is for later (with a reason), and what has shipped, by
 release. Ongoing intentions that are never "done" (About Space, Coalesce)
 sit on it as Directions and collect the changes made under them.
-Built so far: the places themselves ([On the Plan](#on-the-plan)). Not
-built: the Plan as the home screen, build state read from a proposal's PR,
-and the shipped trail.
+Built so far: the places themselves ([On the Plan](#on-the-plan)) and build
+state read from a proposal's PRs ([GitHub](#github)), not yet shown. Not
+built: the Plan as the home screen and the shipped trail.
 
 **Koin.**
 

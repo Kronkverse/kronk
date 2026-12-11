@@ -60,7 +60,7 @@ namespace :kommons do
 
       records =
         Proposal
-        .includes(:created_by_account, :claimed_by_account, proposal_comments: :account, tasks: :assigned_to_account)
+        .includes(:created_by_account, :claimed_by_account, :pull_requests, proposal_comments: :account, tasks: :assigned_to_account)
         .order(created_at: :desc)
         .map do |p|
           tasks = p.tasks.group(:status).count
@@ -75,6 +75,7 @@ namespace :kommons do
             claimed_by: p.claimed_by_account&.username,
             horizon: p.horizon,
             horizon_note: p.horizon_note,
+            build: ProposalPullRequest.build_for(p.pull_requests.to_a),
             parent_proposal_id: p.parent_proposal_id&.to_s,
             categories: p.categories,
             backing: {

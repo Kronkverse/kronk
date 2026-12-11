@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1425,6 +1425,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
 
   create_table "identities", force: :cascade do |t|
     t.datetime "created_at", precision: nil, null: false
+    t.string "login"
     t.string "provider", default: "", null: false
     t.string "uid", default: "", null: false
     t.datetime "updated_at", precision: nil, null: false
@@ -2476,6 +2477,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
     t.index ["proposal_id", "account_id"], name: "index_proposal_joins_on_proposal_id_and_account_id", unique: true
   end
 
+  create_table "proposal_pull_requests", force: :cascade do |t|
+    t.string "author_login"
+    t.string "author_uid"
+    t.datetime "created_at", null: false
+    t.integer "number", null: false
+    t.boolean "partial", default: false, null: false
+    t.bigint "proposal_id", null: false
+    t.string "release"
+    t.integer "stage", default: 0, null: false
+    t.string "title", default: "", null: false
+    t.datetime "updated_at", null: false
+    t.index ["number"], name: "index_proposal_pull_requests_on_number"
+    t.index ["proposal_id", "number"], name: "index_proposal_pull_requests_on_proposal_id_and_number", unique: true
+  end
+
   create_table "proposal_votes", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.datetime "created_at", null: false
@@ -3470,6 +3486,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_110000) do
   add_foreign_key "proposal_comments", "proposals", on_delete: :cascade, validate: false
   add_foreign_key "proposal_joins", "accounts", on_delete: :cascade
   add_foreign_key "proposal_joins", "proposals", on_delete: :cascade
+  add_foreign_key "proposal_pull_requests", "proposals", on_delete: :cascade
   add_foreign_key "proposal_votes", "accounts", on_delete: :cascade, validate: false
   add_foreign_key "proposal_votes", "proposals", on_delete: :cascade, validate: false
   add_foreign_key "proposals", "accounts", column: "created_by_account_id", on_delete: :cascade, validate: false
