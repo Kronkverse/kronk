@@ -45,13 +45,16 @@ export interface Proposal {
       url: string;
       stage: ProposalBuildStage;
       partial: boolean;
+      // The release that carried it to main; null until it ships.
+      release: string | null;
     }[];
   } | null;
   // Everyone who has joined the claimant on it, in the order they joined.
   joined_accounts: ProposalAccount[];
 }
 
-// open on GitHub → merged (on shadow) → marked ready to ship → shipped.
+// open on GitHub → merged (on shadow) → marked ready to ship → shipped
+// (reached main in a release).
 export type ProposalBuildStage = 'open' | 'merged' | 'ready' | 'shipped';
 
 interface ProposalAccount {

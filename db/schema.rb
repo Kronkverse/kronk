@@ -2484,6 +2484,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_120000) do
     t.integer "number", null: false
     t.boolean "partial", default: false, null: false
     t.bigint "proposal_id", null: false
+    t.string "release"
     t.integer "stage", default: 0, null: false
     t.string "title", default: "", null: false
     t.datetime "updated_at", null: false

@@ -9,7 +9,8 @@ class ProposalPullRequest < ApplicationRecord
   belongs_to :proposal
 
   # In the order the work moves: open on GitHub, merged (so on shadow),
-  # marked ready to ship, shipped in a release.
+  # marked ready to ship, shipped. Shipped means it reached main: a merged
+  # release PR lists it, and `release` is that release's version.
   enum :stage, { open: 0, merged: 1, ready: 2, shipped: 3 }, prefix: :stage
 
   def url
@@ -25,7 +26,7 @@ class ProposalPullRequest < ApplicationRecord
     {
       stage: finishing.min_by { |pr| stages[pr.stage] }&.stage,
       pull_requests: pull_requests.sort_by(&:number).map do |pr|
-        { number: pr.number, title: pr.title, url: pr.url, stage: pr.stage, partial: pr.partial }
+        { number: pr.number, title: pr.title, url: pr.url, stage: pr.stage, partial: pr.partial, release: pr.release }
       end,
     }
   end

@@ -281,12 +281,21 @@ it, `Part of proposal:` is one PR of several. Each row in
 `proposal_pull_requests` holds the PR's number and title, GitHub's numeric id
 and login for whoever opened it, whether it is partial, and its stage:
 
-| Stage     | Means                                   |
-| --------- | --------------------------------------- |
-| `open`    | open on GitHub                          |
-| `merged`  | merged, so on shadow                    |
-| `ready`   | merged and labelled `ready to ship`     |
-| `shipped` | labelled `shipped` (`bin/release done`) |
+| Stage     | Means                                                    |
+| --------- | -------------------------------------------------------- |
+| `open`    | open on GitHub                                           |
+| `merged`  | merged, so on shadow                                     |
+| `ready`   | merged and labelled `ready to ship`                      |
+| `shipped` | reached `main`: a merged release PR into `main` lists it |
+
+**What counts is what reaches `main`** (Tal, 2026-12-11). The first three
+stages are progress on shadow; only `shipped` means members have it, and it
+is read from `main`'s side, not from anyone remembering a step: the sync
+also reads merged PRs into `main`, and a release PR's body lists the PRs it
+took (`bin/release cut` writes `release-prs:`). Those rows become `shipped`
+and keep the release's version in `release`. Once shipped, a row stays
+shipped. The `shipped` label is only a fallback for a release the sync never
+saw. Anything paid or counted for building a proposal keys off `shipped`.
 
 A PR closed without merging, or edited to stop naming a proposal, is
 forgotten. Ids that are not proposals on this instance are skipped: shadow

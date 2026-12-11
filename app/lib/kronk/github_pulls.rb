@@ -15,9 +15,12 @@ module Kronk
     PROPOSAL_LINK = %r{/hub/kommons/p/(\d{6,})}
     READY_LABEL   = 'ready to ship'
     SHIPPED_LABEL = 'shipped'
-    # Work lands on shadow. A release PR into main quotes the Proposal lines
-    # of everything it carries and is not itself the build of any of them.
+    # Work lands on shadow, and a build is a PR into it. But what counts is
+    # what reaches main: a PR is shipped when a merged release PR into main
+    # lists it (bin/release cut writes the list into the release PR's body).
     BASE = 'shadow'
+    RELEASE_BASE = 'main'
+    RELEASE_PRS = /release-prs: ([\d,]*)/
 
     def repo
       ENV.fetch('KOMMONS_GITHUB_REPO', 'Kronkverse/kronk')
@@ -33,7 +36,10 @@ module Kronk
       [finishes, part - finishes]
     end
 
-    # nil for a PR closed without merging: it built nothing.
+    # How far a PR into shadow has got, short of main. nil for one closed
+    # without merging: it built nothing. The `shipped` label is the fallback
+    # for a release whose PR this run didn't see; main itself is the source
+    # (record_release!).
     def stage_of(pull)
       labels = pull['labels'].to_a.pluck('name')
       if labels.include?(SHIPPED_LABEL) then 'shipped'
@@ -42,10 +48,19 @@ module Kronk
       end
     end
 
+    # A merged release PR into main: every PR it lists has reached main, in
+    # the release its title names.
+    def record_release!(pull)
+      numbers = pull['body'].to_s[RELEASE_PRS, 1].to_s.split(',')
+      ProposalPullRequest.where(number: numbers).update_all(stage: :shipped, release: pull['title'].to_s, updated_at: Time.now.utc)
+    end
+
     # Takes pull requests as GitHub's REST API lists them. Ids that are not
     # proposals here are skipped: shadow and production have different ones.
     def record!(pulls)
-      pulls.each do |pull|
+      releases, builds = pulls.partition { |pull| pull.dig('base', 'ref') == RELEASE_BASE }
+
+      builds.each do |pull|
         next unless pull.dig('base', 'ref') == BASE
 
         stage = stage_of(pull)
@@ -60,10 +75,14 @@ module Kronk
             author_uid: pull.dig('user', 'id')&.to_s,
             author_login: pull.dig('user', 'login'),
             partial: part.include?(id.to_s),
-            stage: stage
+            # Reaching main is not undone by a label coming off.
+            stage: row.stage_shipped? ? 'shipped' : stage
           )
         end
       end
+
+      # After the builds, so a release and its PRs in one page still meet.
+      releases.select { |pull| pull['merged_at'].present? }.each { |pull| record_release!(pull) }
     end
 
     # The most recently updated pull requests, 50 a page. nil when GitHub

@@ -19,6 +19,7 @@ class CreateProposalPullRequests < ActiveRecord::Migration[8.0]
       t.string :author_login
       t.boolean :partial, null: false, default: false
       t.integer :stage, null: false, default: 0
+      t.string :release
       t.timestamps
     end
 

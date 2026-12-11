@@ -35,6 +35,29 @@ RSpec.describe Kronk::GithubPulls do
   end
 
   describe '.record!' do
+    it 'marks a pull request shipped, with the release, once a merged release into main lists it' do
+      described_class.record!([pull(number: 7, body: "Proposal: #{proposal.id}", state: 'closed', merged_at: '2026-12-01T00:00:00Z')])
+      release = pull(number: 9, base: 'main', state: 'closed', merged_at: '2026-12-08T00:00:00Z', body: "notes\n<!-- release-prs: 7,8 -->")
+                .merge('title' => '2.1.18')
+
+      described_class.record!([release])
+
+      expect(proposal.pull_requests.sole).to have_attributes(stage: 'shipped', release: '2.1.18')
+
+      # A later read of the PR itself, without the shipped label, doesn't undo it.
+      described_class.record!([pull(number: 7, body: "Proposal: #{proposal.id}", state: 'closed', merged_at: '2026-12-01T00:00:00Z')])
+      expect(proposal.pull_requests.sole).to have_attributes(stage: 'shipped', release: '2.1.18')
+    end
+
+    it 'does not ship anything for a release into main that has not merged' do
+      described_class.record!([
+                                pull(number: 7, body: "Proposal: #{proposal.id}", state: 'closed', merged_at: '2026-12-01T00:00:00Z'),
+                                pull(number: 9, base: 'main', body: '<!-- release-prs: 7 -->'),
+                              ])
+
+      expect(proposal.pull_requests.sole).to have_attributes(stage: 'merged', release: nil)
+    end
+
     it 'records an open pull request against the proposal it names, with who opened it' do
       described_class.record!([pull(body: "Proposal: #{proposal.id}")])
 
