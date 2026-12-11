@@ -84,6 +84,7 @@ const spaceSectionId = (slug: FtdSpace) => `projekt-space-${slug}`;
 const noop = () => undefined;
 
 const messages = defineMessages({
+  inKrew: { id: 'freethedream.detail.in_krew', defaultMessage: 'In {krew}' },
   events: { id: 'freethedream.events.title', defaultMessage: 'Events' },
   albums: { id: 'freethedream.albums.title', defaultMessage: 'Albums' },
   kronikles: {
@@ -484,6 +485,18 @@ const ProjectView: React.FC<{
       meta={
         <>
           {meta}
+          {/* The Krew it belongs to: a projekt has its own korner since
+              2026-12-12, so the way to its Krew is here, not the badge. */}
+          {project.top && project.krew && (
+            <Link
+              className='freethedream-detail__krew'
+              to={`/hub/krew/${project.krew.slug}`}
+            >
+              {intl.formatMessage(messages.inKrew, {
+                krew: project.krew.name,
+              })}
+            </Link>
+          )}
           {/* Who's in it, at a glance (Tal, 2026-11-10); a projekt's
               Krew on its dashboard (2026-11-30). */}
           <PeopleRow

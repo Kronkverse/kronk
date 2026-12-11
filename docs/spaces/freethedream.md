@@ -136,8 +136,7 @@ can't be taken off (`Kronk::ProjektLinks`), as a Krew album's can't.
 to them being their own thing"). Its pages are `/hub/freethedream/p/<projekt>`
 (a gang's and a fractal's too, `…/p/<projekt>/<list>` for a list of its
 work) and `/hub/freethedream/i/<item>`, so opening one leaves you in
-Projekts, not Krews. It still belongs to its Krew, which its badge links
-to. There is no settings page: `/hub/freethedream/settings` goes to your
+Projekts, not Krews. It still belongs to its Krew: an **In <Krew>** link under its title goes there (the badge goes back to Projekts). There is no settings page: `/hub/freethedream/settings` goes to your
 Krews. The composer is `/hub/freethedream/composer` (the manifest's
 `compose.route`), over the list; the Krew page's New projekt and the
 Konnect picker's **Seed a projekt** open it with `?konnect=krew:<id>`,

@@ -239,7 +239,7 @@ All in `app/javascript/mastodon/features/krew/`.
     (`?konnect=krew:<id>`). A Krew with no projekts has no section; its
     first is seeded from Konnect (FreeTheDream, **New projekt**). A
     projekt's pages are in Projekts (`/hub/freethedream/p/<projekt>`, since
-    2026-12-12), and its badge links back here (docs/spaces/freethedream.md,
+    2026-12-12), and an **In <Krew>** link under its title leads back here (docs/spaces/freethedream.md,
     The Krew).
     `GET /api/v1/freethedream/projects?krew_id=` lists them, only to people
     who could open them (an invite-only Krew's to its members). Anyone else
