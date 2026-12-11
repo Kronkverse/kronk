@@ -1,7 +1,11 @@
 // /me — the "Me" hub. Sits between the HubSwitcher's Me pillar and
-// the user's public profile at `/@{username}`. A radial menu of
-// self-related functions arrayed around the viewer's own avatar in
-// the middle. Follows Tal's 2026-08-05 mockup.
+// the user's public profile at `/@{username}`. Since 2026-12-11 it is a
+// dashboard of what's recent around you (docs/spaces/profile.md, Me: the
+// dashboard): your korners along the top (korner_rows.tsx), Nudges,
+// Around you now and Coming up around your avatar (dashboard_boxes.tsx).
+// Tapping your avatar opens the wheel below over it: a radial menu of
+// self-related functions around your avatar, from Tal's 2026-08-05
+// mockup.
 //
 // All eight slots on the ring are live now — no `?` placeholder.
 // Clockwise from 12:
@@ -78,6 +82,9 @@ import { me } from 'mastodon/initial_state';
 import { canManageReports, canViewAdminDashboard } from 'mastodon/permissions';
 import { useAppDispatch, useAppSelector } from 'mastodon/store';
 
+import { AroundBox, ComingUpBox, NudgesBox } from './dashboard_boxes';
+import { KornerRows } from './korner_rows';
+
 const messages = defineMessages({
   title: { id: 'me_hub.title', defaultMessage: 'Me' },
   // Shown in the space header when a signed-in account is available:
@@ -93,6 +100,10 @@ const messages = defineMessages({
     defaultMessage: 'Your Kronk, at a glance.',
   },
   profile: { id: 'me_hub.profile', defaultMessage: 'Profile' },
+  openWheel: {
+    id: 'me_hub.open_wheel',
+    defaultMessage: 'You: profile, Mates, settings and more',
+  },
   timeline: { id: 'me_hub.timeline', defaultMessage: 'Timeline' },
   mates: { id: 'me_hub.mates', defaultMessage: 'Mates' },
   invite: { id: 'me_hub.invite', defaultMessage: 'Invite' },
@@ -168,6 +179,24 @@ export const MeHub: React.FC<MeHubProps> = () => {
   const matesPath = username ? `/@${username}/mates` : '/getting-started';
 
   const [avatarOpen, setAvatarOpen] = useState(false);
+  const [wheelOpen, setWheelOpen] = useState(false);
+  const openWheel = useCallback(() => {
+    setWheelOpen(true);
+  }, []);
+  // Only a tap on the dimmed space around the wheel closes it.
+  const closeWheelOutside = useCallback((e: React.MouseEvent) => {
+    if (e.target === e.currentTarget) setWheelOpen(false);
+  }, []);
+  useEffect(() => {
+    if (!wheelOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setWheelOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [wheelOpen]);
   const openAvatar = useCallback(() => {
     setAvatarOpen(true);
   }, []);
@@ -292,7 +321,7 @@ export const MeHub: React.FC<MeHubProps> = () => {
         <meta name='robots' content='noindex' />
       </Helmet>
 
-      <div className='me-hub' role='navigation' aria-label={title}>
+      <div className='me-hub me-dash' aria-label={title}>
         {/* Background is the global <KronkKosmos> ambient canvas
             (mounted at Frame level in features/ui/index.jsx) — the
             .me-hub background is transparent so that sky shows
@@ -320,32 +349,61 @@ export const MeHub: React.FC<MeHubProps> = () => {
           </p>
         </header>
 
-        {/* Row 2 — wheel-mount. Positioning inherited from the shared
-            `.kronk-wheel-mount`, so this wheel sits at the same
-            absolute Y as /settings and /kronk. */}
-        <div className='kronk-wheel-mount'>
-          <KronkWheel spokes={spokes} label={title}>
-            {/* Centre: avatar or initial. Tapping opens the avatar
-                preview overlay (below) — the Profile spoke is the
-                affordance for navigating to the profile page. */}
-            <KronkWheelCentre
-              onClick={openAvatar}
-              ariaLabel={intl.formatMessage(messages.profile)}
-            >
-              {myAccount?.avatar ? (
-                <img
-                  src={myAccount.avatar}
-                  alt=''
-                  aria-hidden
-                  className='kronk-wheel__centre-avatar'
-                />
-              ) : (
-                <KronkWheelCentreGlyph>{displayGlyph}</KronkWheelCentreGlyph>
-              )}
-            </KronkWheelCentre>
-          </KronkWheel>
+        {/* The dashboard (docs/spaces/profile.md, Me: the dashboard):
+            your korners along the top, Nudges on the left, you in the
+            middle, what's around you on the right, what's coming up
+            below. Your avatar opens the wheel. */}
+        <KornerRows />
+
+        <div className='me-dash__middle'>
+          <NudgesBox />
+          <button
+            type='button'
+            className='me-dash__you'
+            onClick={openWheel}
+            aria-label={intl.formatMessage(messages.openWheel)}
+          >
+            {myAccount?.avatar ? (
+              <img src={myAccount.avatar} alt='' aria-hidden />
+            ) : (
+              <span className='kronk-wheel__centre-glyph' aria-hidden>
+                {displayGlyph}
+              </span>
+            )}
+          </button>
+          {me && <AroundBox myId={me} />}
         </div>
+
+        <ComingUpBox />
       </div>
+
+      {/* The wheel, as /me was before the dashboard, over it. Tapping
+          outside it or Esc closes it; its centre still opens your
+          avatar preview. */}
+      {wheelOpen && (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+        <div className='me-dash__wheel' onClick={closeWheelOutside}>
+          <div className='kronk-wheel-mount'>
+            <KronkWheel spokes={spokes} label={title}>
+              <KronkWheelCentre
+                onClick={openAvatar}
+                ariaLabel={intl.formatMessage(messages.profile)}
+              >
+                {myAccount?.avatar ? (
+                  <img
+                    src={myAccount.avatar}
+                    alt=''
+                    aria-hidden
+                    className='kronk-wheel__centre-avatar'
+                  />
+                ) : (
+                  <KronkWheelCentreGlyph>{displayGlyph}</KronkWheelCentreGlyph>
+                )}
+              </KronkWheelCentre>
+            </KronkWheel>
+          </div>
+        </div>
+      )}
 
       {avatarOpen && (
         <AvatarPreview

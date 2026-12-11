@@ -453,6 +453,50 @@ deliberate act on one person, not a button beside every name in a list
 [#117481297515130656](https://kronk.info/hub/kommons/p/117481297515130656),
 2026-10-25).
 
+## Me (`/me`): the dashboard
+
+`/me` is a dashboard of what's recent around you (Tal, 2026-12-10 and
+2026-12-11), and the wheel it used to be opens from your avatar
+(`features/me_hub/`).
+
+```
+   [k][k][k][k][k][k]      pinned, then recent korners,
+   [k][k][k][k][k][k]      two rows of small icons
+  ┌────────┐       ┌────────────────┐
+  │ Nudges │ (you) │ Around you now │
+  └────────┘       └────────────────┘
+  ┌──────────────────────────────────┐
+  │            Coming up             │
+  └──────────────────────────────────┘
+```
+
+- **Centre: your avatar.** Tapping it opens the wheel over the dashboard
+  (Profile, Mates, Settings, Switch, Sign out, Invite, Kronk, Timeline and
+  Admin; the shared `KronkWheel`). Its centre still opens your avatar
+  preview, where you change your photo. Tapping outside the wheel, or Esc,
+  closes it.
+- **Top: your korners** (`korner_rows.tsx`), up to twelve in two rows of
+  six: pinned ones first, then the ones you opened most recently (the
+  recency the sidebar keeps in the browser, `kronk:korner-recency`). Each
+  opens its korner and carries its unread count, as on the Hub. **Hold an
+  icon** (or right-click it) to pin or unpin it. Pins are the per-person
+  Hub order (`UserHubOrder`, `/api/v1/hub/order`), which nothing else
+  reads.
+- **Left: Nudges**: how many new notifications, then your latest four
+  chats with their newest line. A tap opens it in Nudges; nothing is
+  answered here.
+- **Right: Around you now**: Mates' Moments that are live now, the Huddle
+  when people are in it, Kuddles with people in them, and Mates sharing
+  their live location with you. There is no "who's online": Kronk keeps no
+  presence signal ([`nudges.md`](nudges.md)).
+- **Bottom: Coming up**: events you're Going to, Mate requests waiting for
+  you, and Roses you got today from someone you haven't sent one back to.
+
+Each box reads APIs the app already has (`dashboard_data.ts`), and a
+source that fails leaves its rows out, not the box. **On a phone** the side
+boxes are a third of the width each, so they show faces and icons rather
+than lines of text.
+
 ## Cutover
 
 `BackfillTopKornersProfileSections` (`db/migrate/20260916100000_*`) gave each
