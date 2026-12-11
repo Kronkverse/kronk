@@ -29,6 +29,7 @@ import {
   ComposeTitle,
 } from 'mastodon/components/compose_fields';
 import { ComposeShell } from 'mastodon/components/compose_shell';
+import { PhotoDropTarget } from 'mastodon/components/media/photo_drop_target';
 import { PhotoDropZone } from 'mastodon/components/media/photo_drop_zone';
 import type { ReachValue } from 'mastodon/components/reach_dropdown';
 import { REACH_ORDER, ReachDropdown } from 'mastodon/components/reach_dropdown';
@@ -87,6 +88,10 @@ const messages = defineMessages({
   pictureUploading: {
     id: 'kronikles.composer.picture_uploading',
     defaultMessage: 'Uploading…',
+  },
+  pictureDrop: {
+    id: 'kronikles.composer.picture_drop',
+    defaultMessage: 'or drop pictures into the writing',
   },
   pictureFailed: {
     id: 'kronikles.composer.picture_failed',
@@ -366,28 +371,34 @@ export const ChronicleComposer: React.FC<Props> = ({
     fileRef.current?.click();
   }, []);
 
+  // Picked or dropped onto the writing: each picture goes in at the
+  // cursor, in the order given.
   const handlePictureChosen = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0];
+      const files = Array.from(e.target.files ?? []);
       e.target.value = '';
-      if (!file) return;
+      if (files.length === 0) return;
       setUploading(true);
       setError(null);
-      apiUploadChroniclePicture(file)
-        .then((media) => {
-          insertAtCursor(`![](picture:${media.id})`, true);
-          if (media.preview_url) {
-            const src = media.preview_url;
-            setThumbs((prev) => [...prev, { id: media.id, src }]);
+      void (async () => {
+        // All of them go in together, since the cursor moves to the end
+        // once the writing changes.
+        const lines: string[] = [];
+        for (const file of files) {
+          try {
+            const media = await apiUploadChroniclePicture(file);
+            lines.push(`![](picture:${media.id})`);
+            if (media.preview_url) {
+              const src = media.preview_url;
+              setThumbs((prev) => [...prev, { id: media.id, src }]);
+            }
+          } catch {
+            setError(intl.formatMessage(messages.pictureFailed));
           }
-          return undefined;
-        })
-        .catch(() => {
-          setError(intl.formatMessage(messages.pictureFailed));
-        })
-        .finally(() => {
-          setUploading(false);
-        });
+        }
+        if (lines.length > 0) insertAtCursor(lines.join('\n\n'), true);
+        setUploading(false);
+      })();
     },
     [insertAtCursor, intl],
   );
@@ -662,37 +673,48 @@ export const ChronicleComposer: React.FC<Props> = ({
         )}
       </ComposeField>
 
-      <div className='kronikles-composer__tools'>
-        <button type='button' onClick={handleHeading} disabled={pending}>
-          {intl.formatMessage(messages.headingTool)}
-        </button>
-        <button
-          type='button'
-          onClick={handlePickPicture}
-          disabled={pending || uploading}
-        >
-          {intl.formatMessage(
-            uploading ? messages.pictureUploading : messages.picture,
-          )}
-        </button>
-        <input
-          ref={fileRef}
-          type='file'
-          accept='image/*'
-          className='kronikles-composer__file'
-          aria-label={intl.formatMessage(messages.picture)}
-          onChange={handlePictureChosen}
-        />
-      </div>
+      {/* Pictures dropped on the writing go in at the cursor, not to the
+          cover: this takes the drop before the composer around it. */}
+      <PhotoDropTarget
+        className='kronikles-composer__write'
+        disabled={pending || uploading}
+      >
+        <div className='kronikles-composer__tools'>
+          <button type='button' onClick={handleHeading} disabled={pending}>
+            {intl.formatMessage(messages.headingTool)}
+          </button>
+          <button
+            type='button'
+            onClick={handlePickPicture}
+            disabled={pending || uploading}
+          >
+            {intl.formatMessage(
+              uploading ? messages.pictureUploading : messages.picture,
+            )}
+          </button>
+          <input
+            ref={fileRef}
+            type='file'
+            accept='image/*'
+            multiple
+            className='kronikles-composer__file'
+            aria-label={intl.formatMessage(messages.picture)}
+            onChange={handlePictureChosen}
+          />
+          <span className='kronikles-composer__drop-hint'>
+            {intl.formatMessage(messages.pictureDrop)}
+          </span>
+        </div>
 
-      <ComposeBody
-        ref={bodyRef}
-        className='kronikles-composer__body'
-        value={body}
-        onChange={handleBodyChange}
-        placeholder={intl.formatMessage(messages.bodyPlaceholder)}
-        disabled={pending}
-      />
+        <ComposeBody
+          ref={bodyRef}
+          className='kronikles-composer__body'
+          value={body}
+          onChange={handleBodyChange}
+          placeholder={intl.formatMessage(messages.bodyPlaceholder)}
+          disabled={pending}
+        />
+      </PhotoDropTarget>
 
       {thumbs.some((t) => body.includes(`(picture:${t.id})`)) && (
         <div className='kronikles-composer__pictures'>
