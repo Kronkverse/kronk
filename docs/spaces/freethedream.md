@@ -391,8 +391,10 @@ getting involved, not for doing the work itself:
   wheel the landing page, then scrolling down from there shows the
   dashboard"; for a day the wheel had a page of its own): the header (with its Krew as a
   `PeopleRow` under the title), **Activity** straight under the wheel
-  (Kommons "Activity Section", 2026-12-10), its threshold, the chat's
-  **Recent messages** (the last three, with Open the chat) and its spaces'
+  (Kommons "Activity Section", 2026-12-10), its threshold, its **Chat** (the Nudges chat itself in a window,
+  read and written there, with Open in Nudges: `KrewChat`, as on a Krew's
+  page; Kommons "Recent Messages", 2026-12-11, replacing the last three
+  messages) and its spaces'
   sections. Up the left of the projekt's pages, on a phone too ("Same as
   seen on wide-screen, up the side"), is its sidebar: the korner rail's
   tiles (`.korner-sidebar__row`, icon only, named on hover;

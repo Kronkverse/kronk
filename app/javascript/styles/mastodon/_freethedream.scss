@@ -2110,25 +2110,3 @@ $freethedream-wide: 1000px;
     }
   }
 }
-
-// The chat's latest messages on a projekt's dashboard.
-.projekt-messages {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-
-  &__row {
-    font-size: var(--type-base);
-    line-height: 1.5;
-    padding-block: 0.35rem;
-    overflow-wrap: anywhere;
-  }
-
-  &__who {
-    font-weight: var(--weight-strong);
-  }
-
-  &__body {
-    color: var(--text-secondary);
-  }
-}

@@ -27,6 +27,7 @@ import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { PeopleRow } from 'mastodon/components/people_row';
 import { useSpaceBack } from 'mastodon/components/space_back';
 import { SpaceShelf } from 'mastodon/components/space_shelf';
+import { KrewChat } from 'mastodon/features/krew/krew_chat';
 import {
   arrangeSections,
   JumpSquare,
@@ -44,7 +45,7 @@ import { Fractals, fractalSectionId } from './fractals';
 import { GangInvite } from './gang_invite';
 import { ProjectComposer } from './project_composer';
 import { ProjectSchedules } from './project_schedules';
-import { ProjektFrame, RecentMessages } from './projekt_nav';
+import { ProjektFrame } from './projekt_nav';
 import {
   itemPath,
   Loading,
@@ -63,7 +64,7 @@ import type { Spoke } from './wheel';
 // the middle with its Komponents as spokes, each opening its page. Its
 // dashboard is under it (Kommons "Dashboard", Tal, 2026-11-30; the wheel
 // back on top, 2026-12-01): what's going on across the whole projekt, its
-// people, the chat's latest messages and its Activity, with its sidebar
+// people, its chat and its Activity, with its sidebar
 // beside it leading to its other pages (projekt_nav.tsx): what's yours,
 // its lists and its chat. No joining, and Done, Hand over and Remove are
 // off the page (Tal, 2026-10-30).
@@ -84,6 +85,10 @@ import type { Spoke } from './wheel';
 // to it, and each is a section of its own, in the order its owner arranged
 // in Edit. Only the projekt turns spaces on; a Komponent shows what it has.
 const spaceSectionId = (slug: FtdSpace) => `projekt-space-${slug}`;
+
+// The projekt home's chat is read-marked by its own view; nothing else
+// here counts it.
+const noop = () => undefined;
 
 const messages = defineMessages({
   events: { id: 'freethedream.events.title', defaultMessage: 'Events' },
@@ -653,8 +658,9 @@ const ProjectView: React.FC<{
                 'nudges',
                 chat && (
                   <div key='nudges' id={spaceSectionId('nudges')}>
-                    {/* Its latest messages; the chat is its own page. */}
-                    <RecentMessages conversationId={chat} project={project} />
+                    {/* The chat itself, read and written here, as on a
+                        Krew's page (Kommons "Recent Messages", 2026-12-11). */}
+                    <KrewChat conversationId={chat} onRead={noop} />
                   </div>
                 ),
               ],
