@@ -5,20 +5,17 @@
 # this only reports the current picture:
 #
 #   available    — spendable balance right now
-#   staked       — tokens currently locked behind still-open proposals
+#   staked       — tokens currently behind open or claimed proposals
 #   staked_seeds — how many proposals those tokens are spread across
-#   total        — available + staked (what returns to you once seeds resolve)
+#   total        — available + staked (what returns to you as those ship)
 #
 # Backings are never deleted (a refund is a TokenTransaction), so "staked" is
-# derived from backings whose proposal is still live (anything not terminal:
-# open, claimed, actioned) — terminal proposals have already returned their
-# stakes to `available`. Defined as "not terminal" rather than a list of live
-# states so a new state can't silently drop stakes out of the wallet (claimed
-# did, briefly, on shadow).
+# derived from backings whose proposal still holds its stakes: open or
+# claimed. Stakes go back when a proposal is actioned or annulled.
 class Api::V1::TokenBalancesController < Api::BaseController
   before_action :require_user!
 
-  TERMINAL_STATUSES = Proposal.statuses.values_at(*Proposal::TERMINAL_STATES).freeze
+  HOLDING_STATUSES = Proposal.statuses.values_at(*Proposal::ACTIVE_STATES).freeze
 
   def show
     available = Kronk::Tokens.balance_of(current_account)
@@ -26,7 +23,7 @@ class Api::V1::TokenBalancesController < Api::BaseController
     live = ProposalBacking
            .for_account(current_account.id)
            .joins(:proposal)
-           .where.not(proposals: { status: TERMINAL_STATUSES })
+           .where(proposals: { status: HOLDING_STATUSES })
 
     staked = live.sum(:amount)
     staked_seeds = live.distinct.count(:proposal_id)
