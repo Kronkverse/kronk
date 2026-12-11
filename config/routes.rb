@@ -96,6 +96,11 @@ Rails.application.routes.draw do
     end
   end
 
+  # Connecting GitHub to a signed-in member (Kronk::GithubLink). Not a
+  # devise provider: it never signs anyone in.
+  get '/auth/github_link', to: 'auth/github_links#new', as: :auth_github_link
+  get '/auth/github_link/callback', to: 'auth/github_links#callback', as: :auth_github_link_callback
+
   scope module: :auth do
     devise_for :users, path: 'auth', format: false
   end

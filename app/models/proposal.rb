@@ -89,6 +89,8 @@ class Proposal < ApplicationRecord
   end
   has_many :proposal_votes, dependent: :destroy
   has_many :proposal_backings, dependent: :destroy
+  # The GitHub pull requests that name it (Kronk::GithubPulls).
+  has_many :pull_requests, class_name: 'ProposalPullRequest', inverse_of: :proposal, dependent: :delete_all
   has_many :proposal_attachments, dependent: :destroy
   has_many :proposal_comments, dependent: :destroy
   has_many :token_transactions, dependent: :nullify
