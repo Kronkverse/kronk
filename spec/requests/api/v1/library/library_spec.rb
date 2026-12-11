@@ -56,7 +56,7 @@ RSpec.describe 'Library' do
       reflect(alice, title: 'THE DISPOSSESSED')
 
       expect(response).to have_http_status(422)
-      expect(response.parsed_body).to include('error' => 'already_reflected', 'reflection_id' => first['id'])
+      expect(response.parsed_body).to include('error' => 'already_reflected', 'reflection_id' => first['id'], 'book_id' => first['book_id'])
     end
 
     it 'needs an author' do

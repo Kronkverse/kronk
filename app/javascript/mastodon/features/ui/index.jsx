@@ -105,6 +105,8 @@ import {
   Kollection,
   KollectionAppPage,
   KollectionSettings,
+  Library,
+  LibraryBookPage,
   Questions,
   BoothSetPage,
   BoothSamplePage,
@@ -514,6 +516,11 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path='/hub/kollection/composer' exact component={Kollection} componentParams={{ autoOpenComposer: true }} content={children} />}
             {signedIn && <WrappedRoute path={['/hub/kollection/:id/edit', '/hub/kollection/:id/sign-in', '/hub/kollection/:id']} exact component={KollectionAppPage} content={children} />}
             {signedIn && <WrappedRoute path='/hub/kollection' exact component={Kollection} content={children} />}
+            {/* Library (docs/spaces/library.md), members only: the faces,
+                the composer over them, and a book's page. */}
+            {signedIn && <WrappedRoute path='/hub/library/composer' exact component={Library} componentParams={{ autoOpenComposer: true }} content={children} />}
+            {signedIn && <WrappedRoute path={['/hub/library', '/hub/library/all', '/hub/library/mine', '/hub/library/mates']} exact component={Library} content={children} />}
+            {signedIn && <WrappedRoute path='/hub/library/:id' exact component={LibraryBookPage} content={children} />}
             {signedIn && <WrappedRoute path='/hub/freethedream' component={FreeTheDream} content={children} />}
             <WrappedRoute path={['/publish', '/statuses/new']} component={Compose} content={children} />
 

@@ -1,0 +1,9 @@
+// Feed card for a Library reflection: the first photo, then the book.
+
+.status-library-card__cover img {
+  display: block;
+  width: 100%;
+  max-height: 16rem;
+  object-fit: cover;
+  border-radius: var(--radius-medium);
+}

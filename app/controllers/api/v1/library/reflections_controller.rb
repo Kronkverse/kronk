@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 # Library reflections (docs/spaces/library.md, Composer). One per person per
-# book; a second one on the same book is refused with the first's id, so
-# the composer can open it for editing instead.
+# book; a second one on the same book is refused with the first's id and
+# its book's, so the composer can open it for editing instead.
 #
 # Create takes `book_id` (a book the writer can see) or `book: { title,
 # author }` (found by its match key, even one only others can see, or
@@ -43,7 +43,7 @@ class Api::V1::Library::ReflectionsController < Api::BaseController
 
     render json: reflection.reload, serializer: REST::LibraryReflectionSerializer, status: 201
   rescue AlreadyReflected => e
-    render json: { error: 'already_reflected', reflection_id: e.reflection.id.to_s }, status: 422
+    render json: { error: 'already_reflected', reflection_id: e.reflection.id.to_s, book_id: e.reflection.library_book_id.to_s }, status: 422
   rescue ActiveRecord::RecordInvalid => e
     render json: { error: e.record.errors.full_messages.to_sentence }, status: 422
   rescue ActiveRecord::RecordNotUnique

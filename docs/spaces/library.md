@@ -1,6 +1,6 @@
 # Library (`library`)
 
-**Manifest:** `config/korners/library.yaml` · **Mount:** `/hub/library` · `enforced: false` (not built yet)
+**Manifest:** `config/korners/library.yaml` · **Mount:** `/hub/library` · `enforced: false`
 
 ## Purpose
 
@@ -86,15 +86,19 @@ post on it is a reflection with the same standing as theirs.
 
 ## Where you see it
 
-- **`/hub/library` directory**: a grid of the books you can see. Each shows a
-  cover (the newest photo you can see on it, or a plain title card if there is
-  none), title, author, and how many reflections you can see. Rotator faces
-  are **All books / Mine / Mates'**.
-- **`/hub/library/:id` book page**: title and author, then a strip of the
-  photos you can see. Then the reflections you can see, newest first: the
-  writer, the date, the text, their photos and their reach. A lendable one
-  carries **Ask to borrow** (not shown to its own writer). Counts only ever
-  count what you can see.
+- **`/hub/library` directory** (`features/library/index.tsx`, `<KornerShell>`
+  - `<SpaceGrid>`): a grid of the books you can see. Each shows a
+    cover (the newest photo you can see on it, or a plain title card if there is
+    none), title, author, and how many reflections you can see. Rotator faces
+    are **All books / Mine / Mates'**.
+- **`/hub/library/:id` book page** (`features/library/book_page.tsx`, on
+  `<Stage>` + `<KornerDetail>`): the newest photo you can see as its cover,
+  the title, "by" the author, and how many reflections you can see. Then
+  those reflections, newest first: the writer (`<PersonRow>`), the date,
+  whether they can lend their copy, the text and their photos. A lendable
+  one carries **Ask to borrow** (not shown to its own writer). The Ж menu
+  offers **Add your reflection** in place of Add a book, or **Edit your
+  reflection** once you have one. A book you can't see is not found.
 - **Home feed**: one card per reflection, the first one included (see Feed
   projection).
 
@@ -103,15 +107,22 @@ post on it is a reflection with the same standing as theirs.
 Ж → **Add a book**, or `/hub/library/composer`. Opened from a book's page
 (Ж → **Add your reflection**), it starts with that book picked.
 
-1. **Title**: as you type, books you can see that match show underneath,
-   with their authors, close matches included, so a misspelling still finds
-   the book (see Search). Picking one fills the author field and locks both
-   fields; **Clear** undoes the pick.
+`features/library/reflection_composer.tsx`, in `<ComposeShell>`:
+
+1. **Title**: as you type, books you can see that match show underneath
+   ("Already in the Library"), with their authors, close matches included,
+   so a misspelling still finds the book (see Search). Picking one puts it
+   in the composer's subtitle and hides the title and author fields; **Not
+   this one** undoes the pick.
 2. **Author**: required.
 3. **Your reflection**: textarea, optional.
-4. **Add photos**: optional, multiple, `image/*`, the same as Karporn.
-5. **I can lend my copy**: switch.
-6. **Reach**: `<ReachDropdown>` in the header slot.
+4. **Add photos**: optional, several, `image/*`, uploaded one by one after
+   the reflection is saved.
+5. **I can lend my copy**: a check box.
+6. **Reach**: `<ReachDropdown>` in the header slot, with Krews and people.
+
+If you already have a reflection on the book, posting opens the book's page
+with your reflection's editor instead.
 
 When the title and author match a book the person can't see, it is quietly
 joined to that book. The server matches on the key, so this makes no
@@ -151,14 +162,12 @@ post too, and the book with it if it was the last reflection.
 
 Shown on a reflection with **I can lend my copy** on, to anyone who can see
 that reflection, apart from its writer. It opens the chat with the writer
-in Nudges (`/nudges/with/:accountId`) with the book attached, the way the
-Nudge button attaches a post ([`nudges.md`](nudges.md), 4. Composer): the
-book's link sits above the text box as a card, and goes as the message's
-last line. In the chat it shows as the book's `<KronkLinkCard>`, which
-`Kronk::LinkPreview` draws for any korner record shown at
-`/hub/<slug>/<id>`, only to people who can see it. The asker writes their
-own words. After that, Kronk tracks nothing: no loan state, no due date,
-no "lent out" badge. The lender switches **I can lend my copy** off while it's
+in Nudges with "Hi, could I borrow your copy of _<title>_?" already in the
+box, as Wachuneed's "Message the poster" does (`writeComposerDraft`); the
+asker can change it before sending. The first message carries the book's
+link, which shows in the chat as the book's `<KronkLinkCard>`
+(`Kronk::LinkPreview`), only to people who can see it. After that, Kronk
+tracks nothing: no loan state, no due date, no "lent out" badge. The lender switches **I can lend my copy** off while it's
 away, if they like.
 
 **Non-Mates.** Normally only Mates can start a chat
@@ -171,7 +180,9 @@ withdraws the invitation for new chats.
 
 In the API this is `library_reflection_id`, sent both when opening the
 chat (`POST /api/v1/nudges/conversations`) and with the first message,
-as Wachuneed's `listing_id` is (`LibraryReflection.borrow_ask_from`). It
+as Wachuneed's `listing_id` is (`LibraryReflection.borrow_ask_from`). The
+web carries it from the book page to the chat in history state
+(`libraryReflectionId`, beside `wachuneedListingId`). It
 opens a chat about that reflection only, not general messaging. The first
 message carries the book's link, so the lender sees which book.
 
@@ -179,8 +190,10 @@ message carries the book's link, so the lender sees which book.
 
 - `Library::PublishReflection` makes one Status per reflection when it is
   created, at the reflection's reach, stamped `source_korner='library'`.
-- The card shows the first photo if there is one, the title, the author, and
-  the start of the reflection text. Tapping it opens the book page.
+- `StatusLibraryCard` (`components/status_library_card.tsx`, on
+  `<StatusKornerCard>`) shows the first photo if there is one, the title,
+  "by" the author, and the start of the reflection text. Tapping it opens
+  the book page.
 - `StatusSerializer` gets `has_one :library_reflection` with a visibility
   gate, as Karporn's `kar` has.
 
@@ -220,10 +233,11 @@ None. Asking to borrow is a chat message, which notifies as one already.
 
 - A shared link to a book draws its card (`Kronk::LinkPreview`) for whoever
   can see it (`LibraryBook#visible_to?`), in a post or a chat.
-- Konnect: kind **work**, noun **book**. Which korners a book Konnects with
-  (a Kalendar book club, a Krew) isn't chosen yet, so `konnect.to` is empty
-  (the Konnect grid, decisions.md 2026-11-08). Once it is, anyone who has
-  reflected on a book can Konnect it (`Kronk::KornerRecords`, `LibraryBook`).
+- **No Konnections** for now (Tal, 2026-12-11: "books in the library don't
+  need to be konnected at this point"): the manifest says `no_attachments`,
+  and a book's page has no Konnected block. If that changes, anyone who has
+  reflected on a book would look after it (`Kronk::KornerRecords`,
+  `LibraryBook`).
 
 ## Nodes
 
@@ -237,8 +251,10 @@ None. Asking to borrow is a chat message, which notifies as one already.
   the person who made a book fix it while it has only their reflection.
 - **Universal search**: books are indexed, but Kronk's search page doesn't
   show them yet (`Kronk::Search::PolicyFilter` has no `library_books`).
-- **Not built yet**: the web pages (`/hub/library` is mounted but has no
-  client route), the composer and the feed card.
+- **Going live**: the korner is still `enforced: false` with its node at
+  `lifecycle: soon`, so the Hub lists it under Coming soon, though
+  `/hub/library` works for every member. Before `enforced: true` it needs a
+  `/hub/library/settings` page (Standard L8) and a look in both themes.
 - **A "Can borrow" face**: books with a lendable reflection you can see.
   Not asked for, so it isn't in the first build.
 
