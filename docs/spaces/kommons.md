@@ -597,10 +597,9 @@ whether anyone is doing it are two separate facts about it.
 what is next, what is for later (with a reason), and what has shipped, by
 release. Ongoing intentions that are never "done" (About Space, Coalesce)
 sit on it as Directions and collect the changes made under them.
-Built so far: the places themselves ([On the Plan](#on-the-plan)) and the
-Plan as the home screen ([The space](#the-space)). Not built: build state
-read from a proposal's PR, the shipped trail, and the wide-screen timeline
-layout.
+Built so far: the places themselves ([On the Plan](#on-the-plan)). Not
+built: the Plan as the home screen, build state read from a proposal's PR,
+and the shipped trail.
 
 **Koin.**
 
