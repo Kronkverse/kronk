@@ -592,8 +592,11 @@ class Status extends ImmutablePureComponent {
     let tagCaption = null;
     const mediaAttachments = status.get('media_attachments');
     if (mediaAttachments?.size > 0) {
+      // Who is tagged in the photos, each with their avatar, as the photo
+      // viewer shows them (#2743; Tal, 2026-12-12: the feed still said
+      // names only).
       const seen = new Set();
-      const names = [];
+      const people = [];
       mediaAttachments.forEach((a) => {
         const tags = a.get('tags');
         if (!tags) return;
@@ -603,12 +606,25 @@ class Status extends ImmutablePureComponent {
             seen.add(id);
             const acct = tag.get('account');
             const name = acct?.get('display_name') || acct?.get('username');
-            if (name) names.push(name);
+            if (name) people.push({ id, name, account: acct.toJS() });
           }
         });
       });
-      if (names.length > 0) {
-        tagCaption = <div className='status__media-tags'>With: {names.join(', ')}</div>;
+      if (people.length > 0) {
+        tagCaption = (
+          <div className='status__media-tags'>
+            {'With: '}
+            {people.map((person, i) => (
+              <span key={person.id}>
+                {i > 0 && ', '}
+                <span className='media-modal__tagged-person'>
+                  <Avatar account={person.account} size={18} />
+                  {person.name}
+                </span>
+              </span>
+            ))}
+          </div>
+        );
       }
     }
 
