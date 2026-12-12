@@ -17,13 +17,18 @@ export const OFFERINGS: readonly ListingOffering[] = [
   'lesson',
 ];
 
+// A job is on offer too (Sell → A job, 2026-12-11), on the plain listing
+// composer, so it isn't one of OFFERINGS' own composers.
 export const isOffering = (value: unknown): value is ListingOffering =>
-  typeof value === 'string' && (OFFERINGS as readonly string[]).includes(value);
+  typeof value === 'string' &&
+  (value === 'job' || (OFFERINGS as readonly string[]).includes(value));
 
 export const offeringMessages = defineMessages({
+  // "Something to buy" read as a wanted ad on the Sell side (Tal,
+  // 2026-12-11).
   product: {
     id: 'wachuneed.offering.product',
-    defaultMessage: 'Something to buy',
+    defaultMessage: 'Something',
   },
   productHint: {
     id: 'wachuneed.offering.product_hint',
@@ -61,6 +66,11 @@ export const offeringMessages = defineMessages({
     defaultMessage: 'Change what you are offering',
   },
   lesson: { id: 'wachuneed.offering.lesson', defaultMessage: 'A lesson' },
+  job: { id: 'wachuneed.offering.job', defaultMessage: 'A job' },
+  jobHint: {
+    id: 'wachuneed.offering.job_hint',
+    defaultMessage: 'Work you will do: gardening, design, repairs',
+  },
   lessonHint: {
     id: 'wachuneed.offering.lesson_hint',
     defaultMessage:
@@ -90,10 +100,14 @@ export const OFFERING_LABEL: Record<
     hint: offeringMessages.ticketsHint,
   },
   lesson: { label: offeringMessages.lesson, hint: offeringMessages.lessonHint },
+  job: { label: offeringMessages.job, hint: offeringMessages.jobHint },
 };
 
 // Line glyphs for each, in the space purple (--signal).
 const GLYPHS: Record<ListingOffering, React.ReactNode> = {
+  job: (
+    <path d='M14.5 6.5a4 4 0 0 0-5 5L4 17l3 3 5.5-5.5a4 4 0 0 0 5-5l-2.5 2.5-3-3z' />
+  ),
   product: (
     <>
       <path d='M4 9h16l-1.5 10h-13z' />

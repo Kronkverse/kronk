@@ -177,6 +177,8 @@ interface ListingComposerProps {
   // way back to that choice.
   lookingFor?: ListingLookingFor;
   onChangeLookingFor?: () => void;
+  // A new offer of a job (Sell → A job): the plain listing, saved as one.
+  offering?: ListingOffering;
 }
 
 export const ListingComposer: React.FC<ListingComposerProps> = ({
@@ -187,6 +189,7 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
   onChangeOffering,
   lookingFor: initialLookingFor,
   onChangeLookingFor,
+  offering: initialOffering,
 }) => {
   const intl = useIntl();
   const editing = !!editId;
@@ -203,9 +206,14 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
   const [area, setArea] = useState('');
   const [dueOn, setDueOn] = useState('');
   const [spots, setSpots] = useState('1');
+  const [offering, setOffering] = useState<ListingOffering | null>(
+    initialOffering ?? null,
+  );
   // A job asks for its title, description and the money behind it, and
-  // nothing else (Tal, 2026-11-26).
-  const isJob = kind === 'wanted' && lookingFor === 'job';
+  // nothing else (Tal, 2026-11-26), wanted or on offer.
+  const isJob =
+    (kind === 'wanted' && lookingFor === 'job') ||
+    (kind === 'offer' && offering === 'job');
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
@@ -256,6 +264,7 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
         );
         setPriceType(listing.price_type ?? 'fixed');
         setLookingFor(listing.looking_for ?? null);
+        setOffering(listing.offering ?? null);
         setWhereMode(listing.where_mode ?? 'online');
         setArea(listing.location ?? '');
         setDueOn(listing.due_on ?? '');
@@ -493,6 +502,9 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
           // Nothing asks for a category (decisions.md, 2026-11-08).
           category: 'goods',
           kind,
+          ...(kind === 'offer' && offering === 'job'
+            ? { offering: 'job' as const }
+            : {}),
           state: 'live',
           ...priceFields,
           ...wantedFields,
@@ -515,6 +527,7 @@ export const ListingComposer: React.FC<ListingComposerProps> = ({
     })();
   }, [
     editId,
+    offering,
     photoState,
     title,
     description,
@@ -831,6 +844,7 @@ const WachuneedNew: React.FC<{ multiColumn?: boolean }> = () => {
           onOffer={goOffering}
           onLookFor={goLooking}
           onCancel={handleCancel}
+          initialSide={initialKind === 'wanted' ? 'buy' : undefined}
         />
       </>
     );
@@ -839,7 +853,7 @@ const WachuneedNew: React.FC<{ multiColumn?: boolean }> = () => {
   // Only a new offer chooses, and it has been asked above.
   if (offering === 'choose') return page;
 
-  if (offering !== 'product' && initialKind === 'offer') {
+  if (offering !== 'product' && offering !== 'job' && initialKind === 'offer') {
     return (
       <>
         {page}
@@ -860,7 +874,7 @@ const WachuneedNew: React.FC<{ multiColumn?: boolean }> = () => {
     <>
       {page}
       <ListingComposer
-        key={editId ?? `new-${initialKind}-${lookingFor ?? ''}`}
+        key={editId ?? `new-${initialKind}-${lookingFor ?? offering}`}
         editId={editId}
         initialKind={initialKind}
         onCancel={handleCancel}
@@ -869,6 +883,7 @@ const WachuneedNew: React.FC<{ multiColumn?: boolean }> = () => {
           !editId && initialKind === 'offer' ? handleChoose : undefined
         }
         lookingFor={editId ? undefined : (lookingFor ?? undefined)}
+        offering={!editId && offering === 'job' ? 'job' : undefined}
         onChangeLookingFor={
           !editId && initialKind === 'wanted' ? handleChooseLooking : undefined
         }

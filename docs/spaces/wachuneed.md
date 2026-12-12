@@ -43,7 +43,8 @@ wanted-ad proposals (Kommons #117396143164043201 and #116512978534279538):
 
 Rows from before the column read as `offer`. A wanted listing has a category
 like any other, carries a "Wanted" chip on its tile and detail page (it read
-"Looking for" until 2026-11-16; something on offer says "Offered"), and
+"Looking for" until 2026-11-16); something on offer says "For sale" on both
+(Offered, and nothing on its page, until 2026-12-11), and
 its feed card badge reads WANTED instead of LISTING (LOOKING FOR until
 2026-11-16). Answering one works
 the same way: "Message the poster".
@@ -54,27 +55,36 @@ Tal, 2026-11-16: members post jobs and things they want to buy, with money
 attached, for others in the community to take on ("record how to play a
 song on guitar", design work, architecture, a gardener at $38 an hour). A
 new listing, from **+** or **Post a wanted ad** (`/hub/wachuneed/new`,
-`?kind=wanted`), asks **What are you posting?** first
-(`posting_chooser.tsx`; Tal, 2026-11-17: + only offered things, "maybe we
-can work that in so there's only one type though, like, post a 'job'").
-It is What are you offering?'s five choices, then, under a rule and a
-**Looking for** heading, the two kinds of wanted ad, the same large
-choices (`KindChooser` in `offering_chooser.tsx`). The choice goes in the
-address (`?kind=wanted&looking=`):
+`?kind=wanted`), asks **Are you buying or selling?** first
+(`posting_chooser.tsx`; Tal, 2026-12-11: "The first should be options of
+Buy and Sell … the categories should be the same if you're buying or
+selling, but they'll get presented differently"). Then the same kinds on
+either side, the same large choices (`KindChooser` in
+`offering_chooser.tsx`), with **Back to Buy or Sell** under them:
+**Something**, **Appointment**, **Service**, **Trip or delivery**,
+**Tickets**, **A lesson** and **A job**. `?kind=wanted` opens on Buy.
+Sell makes a listing on offer (What are you offering?, below; Sell → A job
+is `offering: job`, on the job composer). Buy makes a wanted ad, the
+choice in the address (`?kind=wanted&looking=`):
 
-| `looking_for` | In the chooser | Its line                                          | On the ad's page |
-| ------------- | -------------- | ------------------------------------------------- | ---------------- |
-| `job`         | A job          | Someone to do work: a gardener, a design, repairs | A job done       |
-| `thing`       | Something      | To buy or borrow: a bike, a trailer, a tent       | Something to buy |
+| On Buy          | `looking_for`                                                        |
+| --------------- | -------------------------------------------------------------------- |
+| Something       | `thing`                                                              |
+| A job           | `job`                                                                |
+| Everything else | the same name: `appointment`, `service`, `trip`, `tickets`, `lesson` |
 
-Two more kinds were asked for between 2026-11-16 and 2026-11-17 and are
-no longer offered: `made` (Something made: a video, a design, a painting)
-and `help` (Someone for a time: a photographer, a band, a hand moving).
-Ads that have them keep them, and their pages say so.
+From 2026-11-17 to 2026-12-11 it was one **What are you posting?** list:
+the things on offer, then a **Looking for** heading with A job and
+Something; the product read "Something to buy" on the Sell side, which
+read as a wanted ad. `made` (Something made) and `help` (Someone for a
+time), asked for between 2026-11-16 and 2026-11-17, are no longer offered;
+ads that have them keep them, and their pages say so. The kinds Buy gained
+on 2026-12-11 ask what the older non-thing ones do (where, by when, how
+many people) until each is refined.
 
 The composer is then the listing composer (photos, name, description, the
-price; see Prices), with **Change what you are looking for** (back to What are you posting?) under its
-title. A job asks for photos, a title, a description and the money
+price; see Prices), with **Change what you are looking for** (back to Buy or Sell) under its
+title. A job, wanted or on offer, asks for photos, a title, a description and the money
 behind it, under **$**: no kind of price, no **For**, no where, by when or
 how many people (Tal, 2026-11-26, Kommons "Wachuneed Composer"). A quiet
 chip at the end of the amount's box says what it is for (Tal, 2026-12-10):
@@ -202,9 +212,9 @@ Brands):
 
   All from everyone's `live` listings, newest first (up to 60,
   `INDEX_LIMIT`). Every tile says what kind of listing it is
-  (`listing_card.tsx`): **Offered** (a plain chip), **Wanted** (outlined in
-  the accent), **Sold out**, or **Mine** (tinted) on your own, from the
-  listing's `account_id`. Mine and a shop page, where every tile has one
+  (`listing_card.tsx`): **For sale** (a plain chip), **Wanted** (outlined in
+  the accent), **Sold out**, or **Mine · For sale** / **Mine · Wanted**
+  (tinted) on your own, from the listing's `account_id`. Mine and a shop page, where every tile has one
   owner, keep the kind instead (`markMine={false}`). With nothing to show,
   the page says so and offers **List something**. From 2026-11-16 to
   2026-11-26 it was the shops along the top and one grid of everything
@@ -331,19 +341,19 @@ production, a delivery service and retreats, with a composer that is
 offer is picked first, and each kind has a short composer of its own
 (`offering_chooser.tsx`, `offering_composer.tsx`). What it offers is
 stored on the listing (`listings.offering`: `product`, `appointment`,
-`service`, `trip`, `tickets`; null is a product, as every older listing is), so
+`service`, `trip`, `tickets`, `lesson`, `job`; null is a product, as every older listing is), so
 **Edit** opens the same composer again.
 
-- **Where it is asked.** **+** opens **What are you posting?** (Wanted
-  ads, above), which starts with these five. **Add an item** in a shop
+- **Where it is asked.** **+** opens **Are you buying or selling?** (Wanted
+  ads, above); **Sell** lists these, and **A job**. **Add an item** in a shop
   opens **What are you
   offering?** first: five large choices, each with a line saying what it is
   for (`/hub/wachuneed/my-shop?item=new`, then `&offering=`). The quick
   **New listing** (+ on the Ж menu, or **List something**) asks the same
   question first (Tal, 2026-11-09): `/hub/wachuneed/new` is the picker, and
-  a choice sets `?offering=` (`product` for **Something to buy**, the
+  a choice sets `?offering=` (`product` for **Something**, the
   four-field form). A wanted ad is never asked. Every kind's composer carries the same link while new.
-- **Something to buy** is the product form as before: the shop item
+- **Something** (Something to buy until 2026-12-11) is the product form as before: the shop item
   composer in a shop, the listing composer elsewhere.
 - **Appointment** (consultations, sessions): **Lengths and prices**, a row
   each (how long, an optional name, a price). One length is the listing's
