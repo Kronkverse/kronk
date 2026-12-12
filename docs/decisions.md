@@ -17,6 +17,16 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — Proposals have no sizes
+
+**Decided by Tal:** "remove the options of small, medium and large for the
+proposals, not necessary." Every proposal made in the app was already
+`small`: the composer never offered a size, so the "Which proposals you
+see" filter in Kommons settings filtered nothing. The setting, the filter
+on the board and the size in the mirror's digest are gone. How big a job is
+shows in where it sits on the Plan (Now, Next, Later, Direction). The
+`proposal_type` column stays until the legacy-column cleanup.
+
 ## 2026-12-11 — New on the Hub: a post when a korner goes live
 
 **Decided by Tal.** When a korner goes live on the Hub, a post announces it

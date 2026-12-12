@@ -150,7 +150,7 @@ namespace :kommons do
           claimant = r[:claimed_by] ? " · claimed by @#{r[:claimed_by]}" : ''
           claimant += " · #{r[:horizon]}#{" (#{r[:horizon_note]})" if r[:horizon_note].present?}" if r[:horizon]
           comments = r[:comments].any? ? " · #{r[:comments].size} comment(s)" : ''
-          md << "- **[#{r[:title]}](#{r[:detail_file]})** (##{r[:id]}, #{r[:type]})#{seeder}#{node}#{claimant}#{comments}\n"
+          md << "- **[#{r[:title]}](#{r[:detail_file]})** (##{r[:id]})#{seeder}#{node}#{claimant}#{comments}\n"
           md << "  - ₭#{b[:total]} backed · #{b[:backers]} backer(s)#{rank}#{steps}\n"
           md << "  - #{r[:summary]}\n" if r[:summary].present?
         end
@@ -164,7 +164,7 @@ namespace :kommons do
 
       records.each do |r|
         page = "# #{r[:title]}\n\n"
-        page << "- **Status:** #{r[:status]} · **Type:** #{r[:type]}\n"
+        page << "- **Status:** #{r[:status]}\n"
         page << "- **Proposed by:** @#{r[:seeder]} on #{r[:created_at][0, 10]}\n" if r[:seeder]
         page << "- **Claimed by:** @#{r[:claimed_by]}\n" if r[:claimed_by]
         page << "- **On the Plan:** #{r[:horizon]}#{" — #{r[:horizon_note]}" if r[:horizon_note].present?}\n" if r[:horizon]
