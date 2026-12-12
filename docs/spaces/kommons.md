@@ -112,10 +112,8 @@ and you are where you were. Once the proposal is open, inside Kommons you
 land on it; anywhere else you stay put and are told it is open
 (2026-10-12).
 
-**Settings** (manifest `settings:`): `preferred_proposal_types` filters the
-board lists by size (small/medium/large; not applied on node or Space pages),
-and `notify_on_status_change` (off by default) nudges you when a proposal you
-backed completes or is annulled.
+**Settings** (manifest `settings:`): `notify_on_status_change` (off by
+default) nudges you when a proposal you backed completes or is annulled.
 
 **Feed:** creating a proposal also posts a Status (`post_type: proposal`,
 `source_korner: kommons`, the author's default visibility). It renders as
@@ -175,7 +173,8 @@ demand.
 `proposal_` namespace:
 
 - `proposals`: `title`, `body`, `summary`, `status`, `proposal_type`
-  (small/medium/large), `node_id`, `parent_proposal_id` (nesting),
+  (a legacy size column: nothing sets or reads it since 2026-12-11, see
+  [Open](#open)), `node_id`, `parent_proposal_id` (nesting),
   `status_id` (the feed Status, Ruby association `discussion`),
   `created_by_account_id`. That Status reaches a feed only for people tuned
   in to Kommons, which is opt-in (2026-10-11, `docs/spaces/feed.md`, How
@@ -756,7 +755,9 @@ the Plan's sections are called.
   `kommons_tree/data/layout.ts`). They are real proposal targets with no way
   to reach them from the map. Either make them reachable or stop making them
   nodes.
-- **Legacy columns** due for a cleanup migration: `categories` (with
+- **Legacy columns** due for a cleanup migration: `proposal_type` (sizes
+  were removed 2026-12-11; only the stale tracker seeder still writes it),
+  `categories` (with
   `CATEGORY_VALUES` and its validator; `node_id` replaced it),
   `discussion_status_id` (dual-written with `status_id`), and unused
   `archived_at`, `decision_type`, `closes_at`, `outcome`.

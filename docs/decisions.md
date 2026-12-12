@@ -17,6 +17,35 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-11 — Proposals have no sizes
+
+**Decided by Tal:** "remove the options of small, medium and large for the
+proposals, not necessary." Every proposal made in the app was already
+`small`: the composer never offered a size, so the "Which proposals you
+see" filter in Kommons settings filtered nothing. The setting, the filter
+on the board and the size in the mirror's digest are gone. How big a job is
+shows in where it sits on the Plan (Now, Next, Later, Direction). The
+`proposal_type` column stays until the legacy-column cleanup.
+
+## 2026-12-11 — New on the Hub: a post when a korner goes live
+
+**Decided by Tal.** When a korner goes live on the Hub, a post announces it
+and pops up once in every member's home feed. docs/spaces/hub.md, New on
+the Hub.
+
+- **No author shown.** The card shows the korner (its icon, name, tagline
+  and `launch.blurb`), not who posted it. It is still a real post, from a
+  quiet Kronk service account, so people can froth and reply to it.
+- **Everyone, once.** It is pushed into every active member's home feed and
+  passes the Mates width, as a narrow exception for these posts only.
+- **On deploy, automatically.** A scheduled job notices a korner that has
+  newly gone live; the korners already live when this shipped were recorded
+  without posts.
+
+**Supersedes** "Launch card retired (no producer, no in-feed announcement)"
+(2026-08-04). The manifests' `launch:` blocks, kept since then, are what the
+card shows.
+
 ## 2026-12-11 — Verification: two layers, a tick on the profile
 
 **Decided by Tal.** Verification is two layers, each shown as a small tick
