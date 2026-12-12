@@ -106,7 +106,7 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
       click_on 'Publish listing'
     end
 
-    expect(page).to have_css('.space-card', text: 'For sale')
+    expect(page).to have_css('.space-card', text: /for sale/i)
     expect(Listing.last).to have_attributes(kind: 'offer', offering: 'job', price_cents: 8_000, looking_for: nil)
   end
 
@@ -246,8 +246,8 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     visit '/hub/wachuneed'
 
     expect(page).to have_css('.space-card__tag--wanted', text: /wanted/i, count: 1)
-    expect(page).to have_css('.space-card__tag--offered', text: /offered/i, count: 1)
-    expect(page).to have_css('.space-card__tag--mine', text: /mine/i, count: 1)
+    expect(page).to have_css('.space-card__tag--offered', text: /for sale/i, count: 1)
+    expect(page).to have_css('.space-card__tag--mine', text: /mine · for sale/i, count: 1)
 
     visit '/hub/wachuneed/mine'
     expect(page).to have_css('.space-card', text: 'Old bike')
