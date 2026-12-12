@@ -1,105 +1,172 @@
+import { useCallback, useState } from 'react';
+
 import { defineMessages, useIntl } from 'react-intl';
-import type { MessageDescriptor } from 'react-intl';
 
 import type {
   ListingLookingFor,
   ListingOffering,
 } from 'mastodon/api_types/wachuneed';
 
-import { OFFERINGS, OFFERING_LABEL, OfferingGlyph } from './offering';
+import { OFFERING_LABEL, OfferingGlyph } from './offering';
 import type { KindChoice } from './offering_chooser';
-import { KindChoices, KindChooser } from './offering_chooser';
-import { WantedGlyph } from './wanted';
+import { KindChooser } from './offering_chooser';
+import { LOOKING_FOR_LABEL } from './wanted';
 
-// What + opens (Tal, 2026-11-17: + only offered things; "maybe we can work
-// that in so there's only one type though, like, post a 'job'"): What are
-// you offering?'s choices, then, under Looking for, the two kinds of wanted
-// ad a new one can be. A job is someone to do work; Something is a thing
-// to buy or borrow. Wanted ads that were made, or someone for a time, from
-// before stay as they are.
+// What + opens (Tal, 2026-12-11: "the composer needs a flow to it. The
+// first should be options of Buy and Sell … the categories should be the
+// same if you're buying or selling"). First Buy or Sell, then the same
+// kinds either way, each said for its side: Sell makes a listing on offer
+// (What are you offering?, 2026-11-09), Buy a wanted ad of that kind. A
+// thing is Sell's product and Buy's thing; the rest share their names.
 
-export const POSTING_LOOKING_FOR: readonly ListingLookingFor[] = [
+export type PostingSide = 'sell' | 'buy';
+
+export const POSTING_KINDS = [
+  'product',
+  'appointment',
+  'service',
+  'trip',
+  'tickets',
+  'lesson',
   'job',
-  'thing',
-];
+] as const;
+type PostingKind = (typeof POSTING_KINDS)[number];
+
+// What a kind is wanted as: a thing, or the kind itself.
+const lookingForOf = (kind: PostingKind): ListingLookingFor =>
+  kind === 'product' ? 'thing' : kind;
 
 const messages = defineMessages({
+  label: { id: 'wachuneed.post.label', defaultMessage: 'New listing' },
   question: {
-    id: 'wachuneed.post.question',
-    defaultMessage: 'What are you posting?',
+    id: 'wachuneed.post.side_question',
+    defaultMessage: 'Are you buying or selling?',
   },
-  lookingFor: {
-    id: 'wachuneed.post.looking_for',
-    defaultMessage: 'Looking for',
+  sell: { id: 'wachuneed.post.sell', defaultMessage: 'Sell' },
+  sellHint: {
+    id: 'wachuneed.post.sell_hint',
+    defaultMessage: 'Something of yours on offer: a thing, your time, a seat',
   },
-  job: { id: 'wachuneed.post.job', defaultMessage: 'A job' },
-  jobHint: {
-    id: 'wachuneed.post.job_hint',
-    defaultMessage: 'Someone to do work: a gardener, a design, repairs',
+  buy: { id: 'wachuneed.post.buy', defaultMessage: 'Buy' },
+  buyHint: {
+    id: 'wachuneed.post.buy_hint',
+    defaultMessage: 'Something you are after: a wanted ad others answer',
   },
-  thing: { id: 'wachuneed.post.something', defaultMessage: 'Something' },
-  thingHint: {
-    id: 'wachuneed.post.something_hint',
-    defaultMessage: 'To buy or borrow: a bike, a trailer, a tent',
+  sellQuestion: {
+    id: 'wachuneed.post.sell_question',
+    defaultMessage: 'What are you selling?',
   },
+  buyQuestion: {
+    id: 'wachuneed.post.buy_question',
+    defaultMessage: 'What are you looking to buy?',
+  },
+  back: { id: 'wachuneed.post.back', defaultMessage: 'Back to Buy or Sell' },
 });
 
-const LABELS: Partial<
-  Record<
-    ListingLookingFor,
-    { label: MessageDescriptor; hint: MessageDescriptor }
+const SideGlyph: React.FC<{ side: PostingSide }> = ({ side }) => (
+  <svg
+    viewBox='0 0 24 24'
+    width={26}
+    height={26}
+    fill='none'
+    stroke='currentColor'
+    strokeWidth='1.6'
+    strokeLinecap='round'
+    strokeLinejoin='round'
+    aria-hidden='true'
   >
-> = {
-  job: { label: messages.job, hint: messages.jobHint },
-  thing: { label: messages.thing, hint: messages.thingHint },
-};
+    {side === 'sell' ? (
+      <>
+        <path d='M3 12l9-9h7v7l-9 9z' />
+        <circle cx='15.5' cy='8.5' r='1.5' />
+      </>
+    ) : (
+      <>
+        <circle cx='11' cy='11' r='6' />
+        <path d='M20 20l-4.5-4.5' />
+      </>
+    )}
+  </svg>
+);
 
 export const PostingChooser: React.FC<{
   onOffer: (offering: ListingOffering) => void;
   onLookFor: (lookingFor: ListingLookingFor) => void;
   onCancel: () => void;
-}> = ({ onOffer, onLookFor, onCancel }) => {
+  // `?kind=wanted` (a wanted ad asked for by name) opens on Buy.
+  initialSide?: PostingSide;
+}> = ({ onOffer, onLookFor, onCancel, initialSide }) => {
   const intl = useIntl();
-  const question = intl.formatMessage(messages.question);
-  const offers: KindChoice<ListingOffering>[] = OFFERINGS.map((offering) => ({
-    key: offering,
-    name: intl.formatMessage(OFFERING_LABEL[offering].label),
-    hint: intl.formatMessage(OFFERING_LABEL[offering].hint),
-    glyph: <OfferingGlyph offering={offering} size={26} />,
-  }));
-  const wanted: KindChoice<ListingLookingFor>[] = POSTING_LOOKING_FOR.flatMap(
-    (lookingFor) => {
-      const label = LABELS[lookingFor];
-      return label
-        ? [
-            {
-              key: lookingFor,
-              name: intl.formatMessage(label.label),
-              hint: intl.formatMessage(label.hint),
-              glyph: <WantedGlyph lookingFor={lookingFor} size={26} />,
-            },
-          ]
-        : [];
+  const [side, setSide] = useState<PostingSide | null>(initialSide ?? null);
+
+  const handleSide = useCallback((next: PostingSide) => {
+    setSide(next);
+  }, []);
+  const handleBack = useCallback(() => {
+    setSide(null);
+  }, []);
+  const handleKind = useCallback(
+    (kind: PostingKind) => {
+      if (side === 'buy') onLookFor(lookingForOf(kind));
+      else onOffer(kind);
     },
+    [side, onOffer, onLookFor],
   );
+
+  const label = intl.formatMessage(messages.label);
+
+  if (!side) {
+    const sides: KindChoice<PostingSide>[] = (['sell', 'buy'] as const).map(
+      (key) => ({
+        key,
+        name: intl.formatMessage(messages[key]),
+        hint: intl.formatMessage(
+          key === 'sell' ? messages.sellHint : messages.buyHint,
+        ),
+        glyph: <SideGlyph side={key} />,
+      }),
+    );
+    return (
+      <KindChooser
+        label={label}
+        question={intl.formatMessage(messages.question)}
+        choices={sides}
+        onPick={handleSide}
+        onCancel={onCancel}
+      />
+    );
+  }
+
+  const kinds: KindChoice<PostingKind>[] = POSTING_KINDS.map((kind) => {
+    const { label: name, hint } =
+      side === 'buy'
+        ? LOOKING_FOR_LABEL[lookingForOf(kind)]
+        : OFFERING_LABEL[kind];
+    return {
+      key: kind,
+      name: intl.formatMessage(name),
+      hint: intl.formatMessage(hint),
+      glyph: <OfferingGlyph offering={kind} size={26} />,
+    };
+  });
 
   return (
     <KindChooser
-      label={question}
-      question={question}
-      choices={offers}
-      onPick={onOffer}
+      label={label}
+      question={intl.formatMessage(
+        side === 'buy' ? messages.buyQuestion : messages.sellQuestion,
+      )}
+      choices={kinds}
+      onPick={handleKind}
       onCancel={onCancel}
     >
-      <section
-        className='wachuneed-offering-group'
-        aria-label={intl.formatMessage(messages.lookingFor)}
+      <button
+        type='button'
+        className='wachuneed-offering-change'
+        onClick={handleBack}
       >
-        <h3 className='wachuneed-offering-group__heading'>
-          {intl.formatMessage(messages.lookingFor)}
-        </h3>
-        <KindChoices choices={wanted} onPick={onLookFor} />
-      </section>
+        {intl.formatMessage(messages.back)}
+      </button>
     </KindChooser>
   );
 };
