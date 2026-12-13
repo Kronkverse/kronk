@@ -101,7 +101,8 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
     slug = params.require(:korner).to_s
     return render json: { error: 'unknown_space' }, status: 422 unless Freethedream::Project::SPACES.include?(slug)
 
-    @project.update!(spaces: @project.spaces | [slug])
+    # A schedule is its events', so Schedule brings Events with it.
+    @project.update!(spaces: @project.spaces | (slug == 'schedule' ? %w(kalendar schedule) : [slug]))
     render json: view.project(@project)
   end
 

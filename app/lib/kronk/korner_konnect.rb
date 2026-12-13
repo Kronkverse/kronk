@@ -16,6 +16,11 @@
 #     effects:              # what a Konnection with a space does beyond the link
 #       - with: krew
 #         does: "The Krew joins the event's audience."
+#     tools:                # a tile of its own in these spaces' Konnect
+#       - key: schedule     # grid, turning that section on there
+#         name: Schedule
+#         icon: hourglass
+#         to: [freethedream]
 #
 # `korners doctor` and the korners spec hold it to the code, so the manifest
 # stays the true list:
@@ -32,7 +37,8 @@ module Kronk
   module KornerKonnect
     module_function
 
-    KEYS = %w(noun make route label effects kind to).freeze
+    KEYS = %w(noun make route label effects kind to tools).freeze
+    TOOL_KEYS = %w(key name icon to).freeze
     EFFECT_KEYS = %w(with does).freeze
 
     def issues(manifests)
@@ -53,7 +59,23 @@ module Kronk
       issues.concat(make_issues(manifest, raw))
       issues.concat(grid_issues(manifest, raw, by_slug))
       issues.concat(effects_issues(manifest, raw, by_slug))
+      issues.concat(tools_issues(manifest, raw, by_slug))
       issues
+    end
+
+    # Each tool is a mapping of a `key`, a `name`, an `icon` and the spaces
+    # it's `to`, every one a korner.
+    def tools_issues(manifest, raw, by_slug)
+      return [] unless raw.key?('tools')
+      return ["#{manifest.slug}: `konnect.tools` must be a list"] unless raw['tools'].is_a?(Array)
+
+      raw['tools'].flat_map do |tool|
+        where = "#{manifest.slug}: `konnect.tools`"
+        next ["#{where} entries must be mappings of #{TOOL_KEYS.join(', ')}"] unless tool.is_a?(Hash) && tool.keys.map(&:to_s).sort == TOOL_KEYS.sort
+        next ["#{where} `#{tool['key']}` needs a key, a name and an icon"] unless (TOOL_KEYS - %w(to)).all? { |k| tool[k].is_a?(String) && tool[k].strip.present? }
+
+        Array(tool['to']).reject { |slug| by_slug.key?(slug.to_s) }.map { |slug| "#{where} `#{tool['key']}` is to `#{slug}`, which is not a korner" }
+      end
     end
 
     # A korner whose records can be Konnected names them (`noun: event`), so a
