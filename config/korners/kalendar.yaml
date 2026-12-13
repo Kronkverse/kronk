@@ -144,6 +144,16 @@ konnect:
     krew: space
     freethedream: space
     map: link
+  # Its tools, each a tile of its own in the Konnect grid of the spaces
+  # it names, turning that section on there rather than linking (Kommons
+  # "Schedule", Tal, 2026-12-11: "Schedule should be a Konnect item, not
+  # its own section, some projekts dont need a schedule"). `icon` is a
+  # Material name the korner icons know.
+  tools:
+    - key: schedule
+      name: Schedule
+      icon: hourglass
+      to: [freethedream]
   # What one of its records is called wherever Kronk names it beside
   # its title ("the Ember event"), so records that share a title can be
   # told apart (decisions.md, 2026-10-26).

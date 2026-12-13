@@ -854,7 +854,21 @@ konnect:
   effects:
     - with: krew
       does: "The Krew joins the event's audience and the Krew page lists it under Kalendar; …"
+  # Its tools: a tile each in these spaces' Konnect grid, turning that
+  # section on there.
+  tools:
+    - key: schedule
+      name: Schedule
+      icon: hourglass
+      to: [freethedream]
 ```
+
+- **`tools`** are parts of a korner that a page turns on as a section of
+  its own, rather than records to link (decisions.md, 2026-12-11). Each is a
+  tile in the Konnect grid of the spaces it's `to`, beside the korners,
+  shown where the page lists its `key` in `turnOnSlugs` and handles
+  `onTurnOnSpace` (`components/attachment_picker.tsx`). Kalendar's
+  Schedule on a projekt is the first.
 
 - **`kind`** and **`to`** are the korner's row in the Konnect grid. A
   pair is offered (the picker, `hooks/useAttachTargets.ts`) and accepted

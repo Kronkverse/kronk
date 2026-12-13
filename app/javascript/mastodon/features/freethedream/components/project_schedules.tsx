@@ -19,14 +19,21 @@ import { eventWhen } from './event_card';
 // page shows the same ones (Kronk::EventSchedule). Under Events, a block
 // for each event with one, and for members an Add for those without.
 // Nothing at all when there's no schedule and nobody here can start one.
+// A projekt's turned on from Konnect (`always`, Kommons "Schedule", Tal,
+// 2026-12-11) stays, saying how to start when it has no events yet.
 
 const messages = defineMessages({
   title: { id: 'freethedream.schedule.title', defaultMessage: 'Schedule' },
+  noEvents: {
+    id: 'freethedream.schedule.no_events',
+    defaultMessage: 'Konnect an event and its schedule is kept here.',
+  },
 });
 
-export const ProjectSchedules: React.FC<{ project: FtdProject }> = ({
-  project,
-}) => {
+export const ProjectSchedules: React.FC<{
+  project: FtdProject;
+  always?: boolean;
+}> = ({ project, always = false }) => {
   const intl = useIntl();
   const [schedules, setSchedules] = useState<Record<string, Schedule>>({});
 
@@ -57,13 +64,18 @@ export const ProjectSchedules: React.FC<{ project: FtdProject }> = ({
     const schedule = schedules[event.id];
     return schedule && (schedule.lines.length > 0 || schedule.can_edit);
   });
-  if (shown.length === 0) return null;
+  if (shown.length === 0 && !always) return null;
 
   return (
     <section className='event-schedule event-schedule--projekt'>
       <h3 className='korner-section-heading'>
         {intl.formatMessage(messages.title)}
       </h3>
+      {project.events.length === 0 && (
+        <p className='event-schedule__empty'>
+          {intl.formatMessage(messages.noEvents)}
+        </p>
+      )}
       {shown.map((event) => (
         <EventBlock
           key={event.id}
