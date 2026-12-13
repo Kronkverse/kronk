@@ -13,6 +13,9 @@ class LibraryReflection < ApplicationRecord
   belongs_to :account
   belongs_to :status, optional: true, inverse_of: :library_reflection
 
+  # The book's photos, as its writer added them with the book: kept with
+  # the reflection so they share its audience, and shown as the book's,
+  # never as the reflection's own (docs/spaces/library.md, Photos).
   has_many :photos, class_name: 'LibraryReflectionPhoto',
                     dependent: :destroy, inverse_of: :reflection
 

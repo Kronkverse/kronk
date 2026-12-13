@@ -25,12 +25,17 @@ Nudges**.
   manifests client-side.
 - **Order.** Alphabetical by name. Tune-in count was the order until
   2026-08-14; it made the grid reshuffle, so it was dropped.
-- **Two boards.** Live korners first, then "coming soon". A korner is live
-  if it is `enforced: true` or is a portal with a `portal.url` (YOU).
+- **Two boards.** The korners you are tuned in to, then, under the label
+  "Tuned out", the ones you are not, dimmed. Nothing on the Hub is "coming
+  soon": a korner that isn't finished stays on shadow (Tal, 2026-12-13).
+  `enforced` no longer changes how a tile looks.
 - **Tiles.** Square tile with the manifest icon (via `kornerIcon(slug)`),
-  a hover-only settings gear, a tuned-in dot, and an unread count (see
-  Updates). The hover tip is the manifest `tagline`.
-- **"+" tile.** Always last on the live board. It opens the Kommons
+  a tune-in toggle top-right, a hover-only settings gear, and an unread
+  count (see Updates). The hover tip is the manifest `tagline`. The toggle
+  (`useTuneToggle`, shared with Settings and Setup) moves the tile to the
+  other board at once. A tuned-out tile still opens its korner: tuning out
+  only keeps a korner out of your feed and Nudges.
+- **"+" tile.** Always last on the tuned-in board. It opens the Kommons
   proposer in new-korner mode.
 - **Layout.** 3 columns on mobile, 4 from 890px wide.
 

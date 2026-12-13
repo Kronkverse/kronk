@@ -155,7 +155,7 @@ RSpec.describe 'Huddle mini window', :js, :streaming do
     it "shows a projekt's own Kuddle as a frame, and its call comes back there" do
       doof = Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account)
       HuddleSession.for_space!(doof, bob.account)
-      projekt = "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}"
+      projekt = "/hub/freethedream/p/#{doof.slug}"
 
       visit projekt
       within('.kuddle-frame') do

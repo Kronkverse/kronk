@@ -4,8 +4,8 @@
 // The aesthetic is the prototype at public/hub-arrangeable-preview.html
 // (retired 2.0.0-alpha.204): chunky aspect-ratio-1 tiles with a chunky
 // multi-layer shadow that "sits" on the sunken surface, hand-drawn
-// line-art glyphs, hover-only settings gear + tip, tuned-in dot
-// bottom-left. Off state (coming-soon korners) reads as a dimmed twin.
+// line-art glyphs, hover-only settings gear + tip, tune-in toggle
+// top-right. Off state (korners you tuned out of) reads as a dimmed twin.
 
 // Tile-shell hex — the chunky depth palette from the prototype. Not
 // tokenised because the tile is theme-invariant (dark aesthetic in
@@ -65,7 +65,7 @@ $tile-shadow-2: #17151f;
     }
   }
 
-  &__board--soon {
+  &__board--out {
     opacity: 0.94;
   }
 
@@ -175,23 +175,45 @@ $tile-shadow-2: #17151f;
     }
   }
 
-  // Tuned-in indicator — a small purple dot bottom-left, mirroring
-  // the prototype's `.dot`. Off tiles never render one.
-  &__tile-dot {
+  // Tune in or out — a small toggle top-right, always showing (a phone
+  // has no hover). Not along the bottom: at phone width a long name
+  // ("Wachuneed") reaches the tile's bottom corners. A sibling of the
+  // tile's link, above it, so pressing it never opens the korner. The glyph is small; the button around it is
+  // the size of a fingertip.
+  &__tile-tune {
     position: absolute;
-    left: 9px;
-    bottom: 9px;
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: var(--tile-glyph-on);
-    box-shadow: 0 0 6px
-      color-mix(in oklab, var(--tile-glyph-on) 80%, transparent);
-    pointer-events: none;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 0 20px 0 12px;
+    background: none;
+    color: var(--tile-glyph-on);
+    cursor: pointer;
+
+    svg {
+      width: 24px;
+      height: 24px;
+      fill: currentcolor;
+    }
+
+    &:hover {
+      background: rgb(0 0 0 / 25%);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--kronk-purple-bright);
+      outline-offset: -2px;
+    }
   }
 
   // New-content count badge — top-left, so it never collides with the
-  // hover-only settings gear (top-right) or the tuned-in dot (bottom-left).
+  // tune-in toggle (top-right) or the hover-only settings gear (bottom-right).
   // Rendered only when the korner has unseen, feed-visible content for the
   // viewer (unread_count > 0). See lib/kronk/korner_seen.rb.
   &__tile-badge {
@@ -263,11 +285,11 @@ $tile-shadow-2: #17151f;
     }
   }
 
-  // Settings gear — hover-only, top-right. Sits above the tile's link
+  // Settings gear — hover-only, bottom-right. Sits above the tile's link
   // as a sibling so click handling stays out of the link's path.
   &__tile-gear {
     position: absolute;
-    top: 7px;
+    bottom: 7px;
     right: 7px;
     width: 22px;
     height: 22px;
@@ -341,7 +363,7 @@ $tile-shadow-2: #17151f;
     }
   }
 
-  // ── off state (coming-soon) ─────────────────────────────────────
+  // ── off state (tuned out) ───────────────────────────────────────
   // stylelint-disable color-no-hex -- same theme-invariant tile chrome as above, off-state variant.
   &__tile--off {
     background: linear-gradient(160deg, #26253a, #1f1e2d);
@@ -373,6 +395,10 @@ $tile-shadow-2: #17151f;
 
     .hub-page__tile-name {
       color: color-mix(in oklab, var(--tile-text) 55%, transparent);
+    }
+
+    .hub-page__tile-tune {
+      color: var(--tile-glyph-off);
     }
   }
 

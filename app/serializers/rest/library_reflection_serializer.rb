@@ -10,7 +10,6 @@ class REST::LibraryReflectionSerializer < ActiveModel::Serializer
   end
 
   belongs_to :account, serializer: REST::AccountSerializer
-  has_many :photos, serializer: REST::LibraryReflectionPhotoSerializer
 
   def id
     object.id.to_s
@@ -27,9 +26,5 @@ class REST::LibraryReflectionSerializer < ActiveModel::Serializer
 
   def status_id
     object.status_id&.to_s
-  end
-
-  def photos
-    object.photos.ordered
   end
 end

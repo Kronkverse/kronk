@@ -173,11 +173,12 @@ module Kronk
         feed_projection&.dig('status_post_type')
       end
 
-      # `feed_projection.tuned_in_by_default: false` starts new accounts
-      # tuned out, so the korner reaches a feed only for those who tune in
-      # (Kommons, 2026-10-11). Absent means tuned in, the usual default.
+      # `feed_projection.tuned_in_by_default: true` starts new accounts
+      # tuned in. Absent means tuned out: a new member starts with a few
+      # korners and tunes in to the rest as they find them (Tal 2026-12-13;
+      # until then every korner but Kommons started tuned in).
       def tuned_in_by_default?
-        feed_projection&.dig('tuned_in_by_default') != false
+        feed_projection&.dig('tuned_in_by_default') == true
       end
 
       def maintainers

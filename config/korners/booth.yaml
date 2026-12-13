@@ -94,6 +94,8 @@ attaches:
     lifecycle: keep
 
 feed_projection:
+  # One of the korners a new member starts tuned in to (Tal 2026-12-13).
+  tuned_in_by_default: true
   card: booth_card # StatusBoothCard — landed on feature/korner-cards
   title_from: title
   summary_from: artist_name

@@ -28,6 +28,45 @@ pulling the app is the remedy. The upload is held to a zip named `.apk`,
 needed. The other options were keeper-only uploads that an admin makes live,
 or keeping the link field and showing which site the file comes from.
 
+## 2026-12-13 — The Hub shows tuned in and tuned out; new members start with seven korners
+
+**Decided by Tal.** The Hub's second board was "Coming to Kronk", for
+korners not yet live. It is now "Tuned out": the korners you have tuned out
+of, dimmed, each still opening when tapped. Every tile carries a toggle to
+tune in or out. "There won't be any not-yet-live korners, if they're not
+ready to ship, they'll just live as a live korner in shadow", so the Hub no
+longer treats `enforced: false` as "coming soon".
+
+A new member starts tuned in to Huddle, Wachuneed, Krew, Booth, Map, Albutts
+and In Flow, and tuned out of the rest ("hard to pick at the moment given
+everyone is tuned into everything"). The signup step lists those seven first.
+
+**Calls made in the build, to confirm or change:**
+
+- The default flipped: a korner is opt-in unless its manifest says
+  `feed_projection.tuned_in_by_default: true`, so a korner added later
+  starts tuned out for new members too.
+- Members who already have an account keep what they are tuned in to.
+- Settings → Korners and the signup step still leave out a korner at
+  `enforced: false` (Library, today); only the Hub changed.
+
+docs/spaces/hub.md, The grid; docs/spaces/feed.md, How korners reach the feed.
+
+## 2026-12-12 — Projekts are their own korner again
+
+**Why.** Since 2026-10-30 a projekt's pages sat under its Krew
+(`/hub/krew/<krew>/p/<projekt>`). Once Projekts were back on the Hub
+(2026-12-09), opening one from there landed you in the Krew korner. Tal:
+"projekts can be associated with a krew, but i think we should move back
+to them being their own thing."
+
+**What.** Projekt and item pages, and the composer, are under
+`/hub/freethedream` again. The old Krew addresses forward with their
+query. A projekt still belongs to its Krew and links to it; seeding still
+asks for one (`own_krew`).
+
+---
+
 ## 2026-12-11 — A korner's tools are tiles of their own in Konnect
 
 **Chosen with the person building Tal's proposal.** Kommons "Schedule"

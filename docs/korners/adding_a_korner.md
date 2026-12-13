@@ -338,8 +338,8 @@ All three read the korner registry (`GET /api/v1/korners`), so the manifest is
 enough:
 
 - **The Hub** (`/hub`, `features/hub/`) shows every non-core korner as a tile,
-  alphabetically. Enforced korners (and portals like YOU) are live tiles; the
-  rest sit under "Coming soon". The tile text is `hub_teaser.static`.
+  alphabetically: the ones the member is tuned in to, then the rest under
+  "Tuned out". The tile text is `hub_teaser.static`.
 - **The sidebar** (`features/ui/components/korner_sidebar.tsx`) lists
   enforced korners the viewer is tuned in to, most recently visited first.
 - **The Kommons Directory** (the default face of `/hub/kommons`) builds
@@ -626,7 +626,7 @@ What happens on a load:
 When a korner "isn't showing up", the cause is almost always one of the
 declarations: no `routes.rb` mount (direct loads 404), an icon key missing
 from `MATERIAL_TO_ICON` (default glyph), no `nodes:` (not on the Directory), or
-`enforced: false` (a "Coming soon" tile and no sidebar row).
+`enforced: false` (no sidebar row, and no row in Settings → Korners).
 
 ### Feed projection
 
@@ -1249,7 +1249,7 @@ documentation only.
 | `konnect` (`make`, `effects`)                                                                                                                                                                 | The Konnect picker's New …; doctor (Korner attachments §2.6).                                                                                            |
 | `nodes`                                                                                                                                                                                       | `Kronk::NodeRegistry`: the Directory and doctor L6.                                                                                                      |
 | `mount`, `core`, `portal`                                                                                                                                                                     | Routing, Hub and doctor (see above).                                                                                                                     |
-| `enforced`                                                                                                                                                                                    | Hub (live vs Coming soon), sidebar, and which doctor checks apply.                                                                                       |
+| `enforced`                                                                                                                                                                                    | Sidebar, Settings → Korners, and which doctor checks apply.                                                                                              |
 | `steward`                                                                                                                                                                                     | The Kommons space page.                                                                                                                                  |
 | `render_target`, `storage.media_prefix`, `storage.redis_prefix`, `aesthetic`, `feature_flag`, `launch.cta`, `feed_projection.title_from` / `summary_from` / `links_to` / `default_visibility` | Nothing. Parsed or served, never acted on.                                                                                                               |
 | `subscription`                                                                                                                                                                                | Not even parsed. Tune-in is opt-out by default (§8.6).                                                                                                   |
@@ -1393,9 +1393,9 @@ Never let tune-in stand in for permission. Tune-in is
 `Kronk::TuneInGate`, on Home and the public timelines, behind
 `tune_in_enforced` (on in production since 2026-10-11). It finds a korner's
 cards by `feed_projection.status_post_type`, else `status_association`, so
-declare one of them. A korner that should be opt-in sets
-`feed_projection.tuned_in_by_default: false`: new accounts start tuned out
-(Kommons does). Detail: `docs/spaces/feed.md` (How korners reach the feed).
+declare one of them. New accounts start tuned out of a korner unless its
+manifest sets `feed_projection.tuned_in_by_default: true` (seven do; a new
+korner should not without Tal's say). Detail: `docs/spaces/feed.md` (How korners reach the feed).
 
 #### 8.5 Per-post reach
 

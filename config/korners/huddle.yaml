@@ -93,6 +93,8 @@ compose:
   route: '/hub/huddle/composer'
 
 feed_projection:
+  # One of the korners a new member starts tuned in to (Tal 2026-12-13).
+  tuned_in_by_default: true
   card: huddle_card
   planned: true # backend unbuilt — no session create/projection path yet
   title_from: title

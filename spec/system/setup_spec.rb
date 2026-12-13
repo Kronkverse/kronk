@@ -43,22 +43,23 @@ RSpec.describe 'Setup after signup', :js, :streaming do
     visit '/setup'
     within('#spaces') do
       expect(page).to have_css('.setup__heading', text: 'Your spaces')
-      row = find('.setup__space', text: 'Karporn')
-      expect(row).to have_css('.settings-nav__row-desc', text: 'Photos of cars')
+      row = find('.setup__space', text: 'The Booth')
+      expect(row).to have_css('.settings-nav__row-desc')
       expect(row).to have_css('.settings-nav__toggle[aria-pressed="true"]')
-      # Kommons is opt-in: a new member starts tuned out of it.
-      expect(find('.setup__space', text: 'Kommons')).to have_css('.settings-nav__toggle[aria-pressed="false"]')
+      # A new member starts with a few korners; the rest wait to be tuned in to.
+      expect(find('.setup__space', text: 'Karporn')).to have_css('.settings-nav__toggle[aria-pressed="false"]')
+      expect(first('.setup__space')).to have_css('.settings-nav__toggle[aria-pressed="true"]')
 
       row.find('.settings-nav__toggle').click
       expect(row).to have_css('.settings-nav__toggle[aria-pressed="false"]')
     end
     Timeout.timeout(Capybara.default_max_wait_time) do
-      sleep 0.1 until bob.account.korner_tune_outs.exists?(korner_slug: 'karporn')
+      sleep 0.1 until bob.account.korner_tune_outs.exists?(korner_slug: 'booth')
     end
 
-    within('#spaces') { find('.setup__space', text: 'Karporn').find('.settings-nav__toggle').click }
+    within('#spaces') { find('.setup__space', text: 'The Booth').find('.settings-nav__toggle').click }
     Timeout.timeout(Capybara.default_max_wait_time) do
-      sleep 0.1 until bob.account.tuned_in_to?('karporn')
+      sleep 0.1 until bob.account.tuned_in_to?('booth')
     end
   end
 
