@@ -28,6 +28,19 @@ pulling the app is the remedy. The upload is held to a zip named `.apk`,
 needed. The other options were keeper-only uploads that an admin makes live,
 or keeping the link field and showing which site the file comes from.
 
+## 2026-12-13 — Bold, italic and bullets in posts
+
+**Decided by Tal:** "bold in posts as well, with ctrl B, and also lets add
+some other standard formatting too", then picked bold, italic and bulleted
+lists, nothing else (no headings, quotes, strikethrough, numbered lists or
+code). Posts stay plain text with markdown markers, rendered on the server
+from the stored text, so editing shows the markers and every surface that
+reads the post's HTML gets the formatting for free. The syntax is kept strict
+so ordinary text is not mangled; plain-text summaries drop the markers.
+Ctrl/Cmd+B and +I wrap the selection; no toolbar buttons. Kronikles keep their
+own fuller markdown and gain the same shortcuts. docs/spaces/feed.md,
+Formatting.
+
 ## 2026-12-11 — Proposals have no sizes
 
 **Decided by Tal:** "remove the options of small, medium and large for the

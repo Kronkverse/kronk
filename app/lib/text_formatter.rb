@@ -20,6 +20,7 @@ class TextFormatter
   # @option options [Boolean] :multiline
   # @option options [Boolean] :with_domains
   # @option options [Boolean] :with_rel_me
+  # @option options [Boolean] :markdown Kronk: a post's bold, italic and lists
   # @option options [Array<Account>] :preloaded_accounts
   def initialize(text, options = {})
     @text    = text
@@ -45,7 +46,13 @@ class TextFormatter
       end
     end
 
-    html = simple_format(html, {}, sanitize: false).delete("\n") if multiline?
+    html = if multiline? && markdown? && Kronk::PostMarkdown.list?(text)
+             Kronk::PostMarkdown.blocks(html)
+           elsif multiline?
+             simple_format(html, {}, sanitize: false).delete("\n")
+           else
+             html
+           end
     html = add_quote_fallback(html) if options[:quoted_status].present?
 
     html.html_safe # rubocop:disable Rails/OutputSafety
@@ -91,14 +98,23 @@ class TextFormatter
 
     last_index = entities.reduce(0) do |index, entity|
       indices = entity[:indices]
-      result << h(text[index...indices.first])
+      result << plain(index, indices.first)
       result << yield(entity)
       indices.last
     end
 
-    result << h(text[last_index..])
+    result << plain(last_index, text.length)
 
     result
+  end
+
+  # Kronk: a post's **bold** and *italic* markers become tags
+  # (Kronk::PostMarkdown); everything else is escaped as before.
+  def plain(from, to)
+    return h(text[from...to]) unless markdown?
+
+    @markers ||= Kronk::PostMarkdown.markers(text, entities)
+    Kronk::PostMarkdown.escape_with_markers(text, from, to, @markers)
   end
 
   def link_to_url(entity)
@@ -174,6 +190,10 @@ class TextFormatter
 
   def multiline?
     options[:multiline]
+  end
+
+  def markdown?
+    options[:markdown]
   end
 
   def with_domains?
