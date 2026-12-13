@@ -21,7 +21,8 @@ import {
 export interface KindChoice<K extends string> {
   key: K;
   name: string;
-  hint: string;
+  // Left out where the names say enough (+'s Buy or Sell, Tal, 2026-12-13).
+  hint?: string;
   glyph: React.ReactNode;
 }
 
@@ -46,7 +47,11 @@ const Choice = <K extends string>({
         <span className='wachuneed-offering-choice__glyph'>{choice.glyph}</span>
         <span className='wachuneed-offering-choice__text'>
           <span className='wachuneed-offering-choice__name'>{choice.name}</span>
-          <span className='wachuneed-offering-choice__hint'>{choice.hint}</span>
+          {choice.hint && (
+            <span className='wachuneed-offering-choice__hint'>
+              {choice.hint}
+            </span>
+          )}
         </span>
       </button>
     </li>
@@ -77,7 +82,7 @@ export const KindChooser = <K extends string>({
   children,
 }: {
   label: string;
-  question: string;
+  question?: string;
   choices: KindChoice<K>[];
   onPick: (key: K) => void;
   onCancel: () => void;
@@ -92,7 +97,7 @@ export const KindChooser = <K extends string>({
     onCancel={onCancel}
     konnect={null}
   >
-    <p className='wachuneed-offering-question'>{question}</p>
+    {question && <p className='wachuneed-offering-question'>{question}</p>}
     <KindChoices choices={choices} onPick={onPick} />
     {children}
   </ComposeShell>

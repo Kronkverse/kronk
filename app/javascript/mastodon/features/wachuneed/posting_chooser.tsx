@@ -18,6 +18,8 @@ import { LOOKING_FOR_LABEL } from './wanted';
 // kinds either way, each said for its side: Sell makes a listing on offer
 // (What are you offering?, 2026-11-09), Buy a wanted ad of that kind. A
 // thing is Sell's product and Buy's thing; the rest share their names.
+// Names only, no question over Buy and Sell and no line under any choice
+// (Tal, 2026-12-13).
 
 export type PostingSide = 'sell' | 'buy';
 
@@ -38,20 +40,8 @@ const lookingForOf = (kind: PostingKind): ListingLookingFor =>
 
 const messages = defineMessages({
   label: { id: 'wachuneed.post.label', defaultMessage: 'New listing' },
-  question: {
-    id: 'wachuneed.post.side_question',
-    defaultMessage: 'Are you buying or selling?',
-  },
   sell: { id: 'wachuneed.post.sell', defaultMessage: 'Sell' },
-  sellHint: {
-    id: 'wachuneed.post.sell_hint',
-    defaultMessage: 'Something of yours on offer: a thing, your time, a seat',
-  },
   buy: { id: 'wachuneed.post.buy', defaultMessage: 'Buy' },
-  buyHint: {
-    id: 'wachuneed.post.buy_hint',
-    defaultMessage: 'Something you are after: a wanted ad others answer',
-  },
   sellQuestion: {
     id: 'wachuneed.post.sell_question',
     defaultMessage: 'What are you selling?',
@@ -120,16 +110,12 @@ export const PostingChooser: React.FC<{
       (key) => ({
         key,
         name: intl.formatMessage(messages[key]),
-        hint: intl.formatMessage(
-          key === 'sell' ? messages.sellHint : messages.buyHint,
-        ),
         glyph: <SideGlyph side={key} />,
       }),
     );
     return (
       <KindChooser
         label={label}
-        question={intl.formatMessage(messages.question)}
         choices={sides}
         onPick={handleSide}
         onCancel={onCancel}
@@ -138,14 +124,13 @@ export const PostingChooser: React.FC<{
   }
 
   const kinds: KindChoice<PostingKind>[] = POSTING_KINDS.map((kind) => {
-    const { label: name, hint } =
+    const { label: name } =
       side === 'buy'
         ? LOOKING_FOR_LABEL[lookingForOf(kind)]
         : OFFERING_LABEL[kind];
     return {
       key: kind,
       name: intl.formatMessage(name),
-      hint: intl.formatMessage(hint),
       glyph: <OfferingGlyph offering={kind} size={26} />,
     };
   });
