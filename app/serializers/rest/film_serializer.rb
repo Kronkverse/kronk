@@ -4,7 +4,7 @@
 # (index/show/create/update). Trimmed shape for feed embedding lives
 # in REST::FilmSummarySerializer.
 class REST::FilmSerializer < ActiveModel::Serializer
-  attributes :id, :title, :description, :visibility, :created_at
+  attributes :id, :slug, :title, :description, :visibility, :created_at
 
   attribute :video_url
   attribute :is_owner

@@ -32,7 +32,7 @@ No location block in the composer: where the car was is its Konnected Place, fro
 ## Where you see Karporn
 
 - **`/hub/karporn` directory** — a grid of kar cards (cover + title + "year make model" + photo count · optional location label). Rotator faces: **All / Mine / Mates'**.
-- **`/hub/karporn/:id` viewer** — title + meta row (`year make model` · photo count · visibility) + optional location chip with an "Open in Map" link when coords are set + owner attribution + cover + photo grid + description. The owner gets **Edit car** in the Ж menu, which opens the create composer in edit mode (title, description, year/make/model; no photo picker; reach is shown but locked while editing). **Delete post** sits at the foot of that form, not on the page.
+- **`/hub/karporn/:name` viewer** (by name, `Kronk::NamedLink`: `/hub/karporn/the-ute`, and an old number still opens it) — title + meta row (`year make model` · photo count · visibility) + optional location chip with an "Open in Map" link when coords are set + owner attribution + cover + photo grid + description. The owner gets **Edit car** in the Ж menu, which opens the create composer in edit mode (title, description, year/make/model; no photo picker; reach is shown but locked while editing). **Delete post** sits at the foot of that form, not on the page.
 - **Home feed** — one card per kar lifetime. `StatusKarpornCard` renders cover + title + `year make model` + photo count + optional location label.
 
 ## Composer

@@ -31,7 +31,9 @@ class Api::V1::Kronikles::ChroniclesController < Api::BaseController
   end
 
   def show
-    raise Mastodon::NotPermittedError unless @chronicle.visible_to?(current_account)
+    # One you can't see is not found, as if it weren't there (decisions.md,
+    # 2026-10-22).
+    raise ActiveRecord::RecordNotFound unless @chronicle.visible_to?(current_account)
 
     render json: @chronicle, serializer: REST::ChronicleSerializer
   end
@@ -68,7 +70,7 @@ class Api::V1::Kronikles::ChroniclesController < Api::BaseController
   private
 
   def set_chronicle
-    @chronicle = Chronicle.find(params[:id])
+    @chronicle = Chronicle.by_link!(params[:id])
   end
 
   def clamp_limit

@@ -3,7 +3,7 @@
 # Trimmed shape of a Film for timeline embedding on the shared Status.
 # Mirrors REST::ArtPieceSummarySerializer / REST::ChronicleSummarySerializer.
 class REST::FilmSummarySerializer < ActiveModel::Serializer
-  attributes :id, :title, :visibility
+  attributes :id, :slug, :title, :visibility
 
   attribute :video_url
   attribute :owner_acct

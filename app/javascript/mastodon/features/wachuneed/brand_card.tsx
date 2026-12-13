@@ -57,7 +57,7 @@ export const BrandCard: React.FC<{ brand: ApiBrandJSON }> = ({ brand }) => {
 
   return (
     <SpaceCard
-      to={`/hub/wachuneed/brands/${brand.id}`}
+      to={`/hub/wachuneed/brands/${brand.slug}`}
       image={brand.picture_url}
       placeholder={brand.name.charAt(0).toUpperCase()}
       title={brand.name}

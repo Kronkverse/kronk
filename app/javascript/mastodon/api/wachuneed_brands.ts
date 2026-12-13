@@ -37,6 +37,8 @@ export interface ApiBrandFaceJSON {
 
 export interface ApiBrandJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   name: string;
   url: string;
   why: string;

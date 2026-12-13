@@ -145,6 +145,17 @@ them or pick another.
   (Kronikles: `has_many :owned_chronicles, … dependent: :destroy`).
 - **Ids** are ordinary bigint sequences. Snowflake ids for korner records are
   not adopted (see [Open](#open)).
+- **A record's page is reached by its name** (`docs/decisions.md`,
+  2026-10-22). A record with a title gets a `slug` column (string, not null,
+  unique index; fill it for existing rows in the same migration, as
+  `20261213100000_name_films_books_and_more.rb` does) and
+  `include Kronk::NamedLink`. Set `self.named_link_reserved` to the words
+  your korner already uses at the same depth (`composer`, `mine`, `mates`,
+  `settings`), so a record called "Mine" becomes `mine-1`. A model whose
+  title column is called something else defines `title` and
+  `will_save_change_to_title?` (`KollectionApp`, `WachuneedBrand`). The
+  doctor flags a page `path:` taking `:id` whose model doesn't include it; a
+  record with no title says why on its resource (`numbered: <why>`).
 
 ### 2. API controllers
 
@@ -155,9 +166,11 @@ Copy `Api::V1::Kronikles::ChroniclesController`:
 
 - `doorkeeper_authorize!` with `read`/`read:statuses` on reads and
   `write`/`write:statuses` on writes, plus `require_user!` on writes.
-- Lists go through `Model.visible_to(current_account)`. `show` raises
-  `Mastodon::NotPermittedError` unless `visible_to?`. Update and destroy check
-  ownership.
+- Lists go through `Model.visible_to(current_account)`. The record is found
+  with `Model.by_link!(params[:id])`, which takes its name, an old name or its
+  number. `show` raises `ActiveRecord::RecordNotFound` unless `visible_to?`:
+  something you can't see answers 404, the same as something that isn't
+  there. Update and destroy check ownership.
 - Keep controllers thin. Put the feed post in a service
   (`app/services/<slug>/publish_<noun>.rb`, step 11).
 
@@ -195,7 +208,8 @@ the post fails, which the person can retry.
 own API) and, if you post to the feed, `rest/<noun>_summary_serializer.rb`
 (a thin slice for the feed card, so timeline JSON stays small). Kronikles has
 `REST::ChronicleSerializer` and `REST::ChronicleSummarySerializer`. Return
-ids as strings.
+ids as strings, and the record's `slug` beside its `id` in both: cards and
+links build its address from it (step 1).
 
 ### 4. Frontend module
 
@@ -1272,9 +1286,14 @@ them.
 - **Settings** are at `/hub/<slug>/settings`; the **composer** at
   `/hub/<slug>/composer`.
 - **Items** have a permalink under the korner. Two shapes are in use:
-  `/hub/<slug>/<id>` (Kronikles, Cinema, Karporn, Kuestions) and
-  `/hub/<slug>/<resource>/<id>` (Albutts, Art, Map, Wachuneed). The id is the
-  record's id, not its status's.
+  `/hub/<slug>/<name>` (Kronikles, Cinema, Karporn, Library, Kalendar) and
+  `/hub/<slug>/<resource>/<name>` (Albutts, Art, Wachuneed). The name is the
+  record's `slug` (`Kronk::NamedLink`, step 1); its number still opens it,
+  and the page calls `useNamedLink(param, record.slug)` to put the name in
+  the address bar. Every link the client builds (cards, lists, "open" after
+  saving) uses the slug, and the server's `Kronk::KornerRecords.path_for`
+  fills `:id` with it. Kuestions, Kommons, Huddle, Booth and Map Places still
+  use numbers, each saying why in its manifest (`numbered:`).
 - **Renames keep the old URL working** with a 301 in `config/routes.rb`
   (`/hub/in-flow`, `/market`, `/hub/marketplace`, …). Feed cards and
   bookmarks hold old URLs.

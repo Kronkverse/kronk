@@ -26,6 +26,7 @@ import { LoadingState } from 'mastodon/components/loading_state';
 import { SpaceCard, SpaceGrid } from 'mastodon/components/space_grid';
 import { Stage } from 'mastodon/components/stage';
 import { useKonnectReturn } from 'mastodon/hooks/useKonnectReturn';
+import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 import { useIdentity } from 'mastodon/identity_context';
 import { useAppSelector } from 'mastodon/store';
 
@@ -177,7 +178,7 @@ const Directory: React.FC<DirectoryProps> = ({ autoOpenComposer }) => {
     (created: ApiArtPieceJSON) => {
       setComposerOpen(false);
       setPieces((prev) => (prev ? [created, ...prev] : [created]));
-      history.push(`/hub/art/pieces/${created.id}`);
+      history.push(`/hub/art/pieces/${created.slug}`);
     },
     [history],
   );
@@ -204,7 +205,7 @@ const Directory: React.FC<DirectoryProps> = ({ autoOpenComposer }) => {
         {pieces.map((p) => (
           <SpaceCard
             key={p.id}
-            to={`/hub/art/pieces/${p.id}`}
+            to={`/hub/art/pieces/${p.slug}`}
             image={p.cover_url}
             title={p.title}
             meta={pieceCardLine(intl, p)}
@@ -244,6 +245,9 @@ interface RouteParams {
 const PieceDetailRoute: React.FC = () => {
   const match = useRouteMatch<RouteParams>();
   const [piece, setPiece] = useState<ApiArtPieceJSON | null>(null);
+  // Opened by its number or an old name: show its name (decisions.md,
+  // 2026-10-22).
+  useNamedLink(match.params.id, piece?.slug);
   const staleRef = useRef({ stale: false });
 
   useEffect(() => {

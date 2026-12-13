@@ -28,7 +28,9 @@ class Api::V1::Cinema::FilmsController < Api::BaseController
   end
 
   def show
-    raise Mastodon::NotPermittedError unless @film.visible_to?(current_account)
+    # One you can't see is not found, as if it weren't there (decisions.md,
+    # 2026-10-22).
+    raise ActiveRecord::RecordNotFound unless @film.visible_to?(current_account)
 
     render json: @film, serializer: REST::FilmSerializer
   end
@@ -71,7 +73,7 @@ class Api::V1::Cinema::FilmsController < Api::BaseController
   private
 
   def set_film
-    @film = Film.find(params[:id])
+    @film = Film.by_link!(params[:id])
   end
 
   def clamp_limit

@@ -69,6 +69,8 @@ export interface ApiArtPiecePhotoJSON {
 
 export interface ApiArtPieceJSON extends ArtPieceDetailsJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   description: string | null;
   kind: ArtKind;
@@ -87,6 +89,8 @@ export interface ApiArtPieceJSON extends ArtPieceDetailsJSON {
 
 export interface ArtPieceSummaryJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   medium?: string | null;
   mediums?: string[];
   availability?: ArtAvailability;

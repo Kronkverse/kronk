@@ -5,7 +5,7 @@
 class REST::ChronicleSummarySerializer < ActiveModel::Serializer
   include RoutingHelper
 
-  attributes :id, :title, :kind, :visibility, :excerpt
+  attributes :id, :slug, :title, :kind, :visibility, :excerpt
 
   attribute :owner_acct
   attribute :cover_url
