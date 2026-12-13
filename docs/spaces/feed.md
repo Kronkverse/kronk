@@ -207,6 +207,9 @@ to tag their mates").
   refuses anyone but yourself or a Mate (422, "You can only tag your
   Mates."). Tags made before 2026-10-29 stay. Albutts tags with an @name in
   a caption, so it follows the rules above (albutts.md, Tagging people).
+- **Who is tagged shows as faces** (Tal, 2026-12-13), under the post and in
+  the photo viewer alike: `<PeopleRow named>`, no "With:" and no names.
+  Hover or tap a face for the name. In the viewer your own tag keeps its x.
 
 ### The composer's draft
 
