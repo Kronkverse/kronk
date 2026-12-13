@@ -436,6 +436,76 @@ messages or visits between the two (decisions.md, 2026-11-19). Specs:
 `spec/requests/api/v1/accounts/mateships_spec.rb`,
 `spec/system/mateship_spec.rb`.
 
+## Verification
+
+Two layers, each a small tick on the profile, and only there (Tal,
+2026-12-11; decisions.md, Verification). One verification on a layer is
+enough for its tick; someone verified on both shows the glaucous one only.
+
+| Layer    | Tick     | How                                                       |
+| -------- | -------- | --------------------------------------------------------- |
+| Kronk    | purple   | A Mate taps **Verify** on your profile                    |
+| Anthemos | glaucous | You and they touch your Anthemos phones together (a bump) |
+
+**Verify (Kronk).** `POST /api/v1/verifications` with `account_id`. Only a
+Mate (`not_mates` otherwise, and for yourself), and not someone who has
+blocked you.
+
+**A bump (Anthemos).** One phone acts as a card, the other reads it. Both
+sign
+
+```
+kronk-bump-v1
+<reader link id>
+<card link id>
+<reader account id>
+<card account id>
+<nonce, 16 to 128 characters>
+<bumped at, epoch seconds>
+```
+
+with the key Kronk knows for each phone (`AnthemosLink`, the same keys that
+sign live location; map.md, Live location). The reader posts both
+signatures (`POST /api/v1/verifications/bump`: `link_id`, `other_link_id`,
+`nonce`, `bumped_at`, `signature`, `other_signature`). Kronk refuses:
+
+- a signature that doesn't check (`bad_signature`), including one phone
+  signing for both;
+- a time more than two minutes from its own (`stale`);
+- a nonce it has seen before (`used_nonce`);
+- a bump with yourself, with an account that is suspended or not local, or
+  where either has blocked the other (`not_available`).
+
+It then records an Anthemos verification each way, so each has verified
+the other, and keeps the bump (`InPersonBump`) with both signatures and
+both public keys as they were. That evidence still proves itself after a
+phone is unlinked, and can later become a credential the member holds in
+their pod.
+
+**Withdrawing.** `DELETE /api/v1/verifications/:account_id` (`layer`,
+default `kronk`) takes back yours of them on that layer. The row
+(`AccountVerification`) stays, marked withdrawn; verifying again renews it.
+
+**Reading it.** `GET /api/v1/accounts/:id/verifications` gives every
+signed-in member `tick` (`anthemos`, `kronk` or none), each layer's `count`
+and `verifiers` (your Mates first, then the most recent),
+`verified_by_you` per layer, and `can_verify` (you are their Mate and
+haven't verified them on Kronk). It leaves out suspended accounts and
+anyone you blocked or muted; someone who has blocked you shows none.
+
+**On the profile.** The tick sits after the name in the profile block's
+heading (`components/verification_tick.tsx`): purple (`--verified-kronk`,
+Kronk purple itself, not the member's accent) or glaucous
+(`--verified-anthemos`), nothing when unverified. It opens
+`/@acct/verified` (`features/verified/`), who verified them in two lists,
+With Anthemos and On Kronk, where a verification you gave can be withdrawn.
+**Verify** is a pill on the Mateship page, since only a Mate can give it;
+once given it reads **You verified them** and opens that page.
+
+**Not built yet:** the Verify screen in Anthemos; the card path for people
+without an Android phone (an Android phone reads an NFC card they carry, one
+direction).
+
 ## Per-person settings
 
 `/@:acct/settings` (`features/profile_settings_per/`) is your settings for one
@@ -452,6 +522,55 @@ deliberate act on one person, not a button beside every name in a list
 (Kommons proposal
 [#117481297515130656](https://kronk.info/hub/kommons/p/117481297515130656),
 2026-10-25).
+
+## Me (`/me`): the dashboard
+
+`/me` is a dashboard of what's recent around you (Tal, 2026-12-10 and
+2026-12-11), with the wheel it used to be still round your avatar in the
+middle (Tal, 2026-12-13; `features/me_hub/`).
+
+```
+   [k][k][k][k][k][k]      pinned, then recent korners,
+   [k][k][k][k][k][k]      two rows of small icons
+  ┌────────┐    o  o    ┌────────────────┐
+  │ Nudges │  o (you) o │ Around you now │
+  └────────┘    o  o    └────────────────┘
+  ┌──────────────────────────────────┐
+  │            Coming up             │
+  └──────────────────────────────────┘
+```
+
+- **Centre: your avatar, with the wheel round it**, always showing (the
+  shared `KronkWheel`): Mates, Settings, Switch, Sign out, Invite, Kronk,
+  Timeline, and Admin for admins and moderators. Tapping your avatar opens
+  your own profile, `/@{username}`, the page others reach, so there is no
+  Profile spoke. It is still your own view of it (Design your profile in
+  the Ж menu, no Mate button); "See it as others do", while designing,
+  shows it as they would. Your photo changes there too, in Design your
+  profile.
+- **Top: your korners** (`korner_rows.tsx`), up to twelve in two rows of
+  six: pinned ones first, then the ones you opened most recently (the
+  recency the sidebar keeps in the browser, `kronk:korner-recency`). Each
+  opens its korner and carries its unread count, as on the Hub. **Hold an
+  icon** (or right-click it) to pin or unpin it. Pins are the per-person
+  Hub order (`UserHubOrder`, `/api/v1/hub/order`), which nothing else
+  reads.
+- **Left: Nudges**: how many new notifications, then your latest four
+  chats with their newest line. A tap opens it in Nudges; nothing is
+  answered here.
+- **Right: Around you now**: Mates' Moments that are live now, the Huddle
+  when people are in it, Kuddles with people in them, and Mates sharing
+  their live location with you. There is no "who's online": Kronk keeps no
+  presence signal ([`nudges.md`](nudges.md)).
+- **Bottom: Coming up**: events you're Going to, Mate requests waiting for
+  you, and Roses you got today from someone you haven't sent one back to.
+
+Each box reads APIs the app already has (`dashboard_data.ts`), and a
+source that fails leaves its rows out, not the box. **When there isn't
+room** for the boxes beside the wheel (a phone, or a narrow window), the
+wheel takes its own row and Nudges and Around you now sit side by side
+under it. **On a phone** they show faces and icons rather than lines of
+text.
 
 ## Cutover
 

@@ -10,7 +10,7 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { defineMessages, useIntl } from 'react-intl';
 
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useHistory, useLocation } from 'react-router-dom';
 
 import { apiRequestGet } from 'mastodon/api';
 import { CallControls } from 'mastodon/components/call_controls';
@@ -35,6 +35,11 @@ const messages = defineMessages({
       '{count, plural, =0 {Nobody here yet} one {# here now} other {# here now}}',
   },
   open: { id: 'huddle.frame.open', defaultMessage: 'Open the Kuddle' },
+  notes: { id: 'huddle.frame.notes', defaultMessage: 'Take notes' },
+  notesTitle: {
+    id: 'huddle.frame.notes_title',
+    defaultMessage: '{name} notes, {date}',
+  },
   diskonnect: { id: 'huddle.frame.diskonnect', defaultMessage: 'Diskonnect' },
   leave: { id: 'huddle.room.leave', defaultMessage: 'Unhuddle' },
   joinFailed: {
@@ -69,8 +74,13 @@ export const KuddleFrame: React.FC<{
   onDiskonnect?: (link: string) => void;
   // Off where the page already heads the frame "Kuddle" (the Krew page).
   showKind?: boolean;
-}> = ({ roomId, link, onDiskonnect, showKind = true }) => {
+  // Take notes (Kommons "Huddle note taking app", 2026-12-11): a Kronikle
+  // Konnected to the space the Kuddle is in, for its Krew only, written by
+  // hand while the call floats beside it.
+  notesFor?: { slug: string; id: string; krewId: string | null };
+}> = ({ roomId, link, onDiskonnect, showKind = true, notesFor }) => {
   const intl = useIntl();
+  const history = useHistory();
   const { pathname } = useLocation();
   const [room, setRoom] = useState<KuddleJSON | null>(null);
   const [gone, setGone] = useState(false);
@@ -100,6 +110,22 @@ export const KuddleFrame: React.FC<{
   const handleJoin = useCallback(() => {
     join();
   }, [join]);
+  const roomName = room?.name ?? '';
+  const handleNotes = useCallback(() => {
+    if (!notesFor) return;
+    const params = new URLSearchParams({
+      konnect: `${notesFor.slug}:${notesFor.id}`,
+      title: intl.formatMessage(messages.notesTitle, {
+        name: roomName,
+        date: intl.formatDate(new Date(), { day: 'numeric', month: 'short' }),
+      }),
+    });
+    if (notesFor.krewId) params.set('audience', `krew:${notesFor.krewId}`);
+    history.push({
+      pathname: '/hub/kronikles/composer',
+      search: `?${params.toString()}`,
+    });
+  }, [notesFor, roomName, intl, history]);
   const handleDiskonnect = useCallback(() => {
     if (link) onDiskonnect?.(link);
   }, [link, onDiskonnect]);
@@ -126,6 +152,15 @@ export const KuddleFrame: React.FC<{
           <span className='kuddle-frame__here'>
             {intl.formatMessage(messages.here, { count: room.occupancy })}
           </span>
+        )}
+        {notesFor && (
+          <button
+            type='button'
+            className='kuddle-frame__notes'
+            onClick={handleNotes}
+          >
+            {intl.formatMessage(messages.notes)}
+          </button>
         )}
         {onDiskonnect && link && !call && (
           <button

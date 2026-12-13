@@ -7,6 +7,7 @@ import api, {
 import { withAudienceKrews } from 'mastodon/api/krew';
 import type { ApiAccountJSON } from 'mastodon/api_types/accounts';
 import type { AudiencePeople } from 'mastodon/components/audience_people_panel';
+import type { PeopleRowPerson } from 'mastodon/components/people_row';
 import type { ReachValue } from 'mastodon/components/reach_dropdown';
 
 // The Library's API (docs/spaces/library.md, Data): books, seen only
@@ -38,6 +39,8 @@ export interface ApiLibraryBookJSON {
   title: string;
   author: string;
   reflection_count: number;
+  // The first few who reflected, newest first, of those you can see.
+  reflectors: PeopleRowPerson[];
   cover_url: string | null;
   created_at: string;
   updated_at: string;

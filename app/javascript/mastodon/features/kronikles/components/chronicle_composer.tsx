@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { defineMessages, useIntl } from 'react-intl';
 
+import { useLocation } from 'react-router-dom';
+
 import {
   apiCreateChronicle,
   apiCreateSeries,
@@ -178,6 +180,24 @@ interface ChronicleDraftParams {
   cover_id?: string | null;
 }
 
+// Notes from a Kuddle (Kommons "Huddle note taking app", 2026-12-11) open
+// here with a title and the space's Krew as the audience:
+// `?konnect=freethedream:<id>&audience=krew:<id>&title=…`. They're kept as
+// a draft of their own for that space, so notes from two calls don't mix
+// with a Kronikle you were already writing.
+const presetFrom = (search: string) => {
+  const params = new URLSearchParams(search);
+  const audience = params.get('audience');
+  const krew = audience?.startsWith('krew:') ? audience.slice(5) : null;
+  const title = params.get('title') ?? '';
+  return {
+    title,
+    visibility: (krew ? 'self_only' : 'public') as ReachValue,
+    krewIds: krew ? [krew] : [],
+    context: title ? `notes:${params.get('konnect') ?? ''}` : null,
+  };
+};
+
 interface Props {
   onCancel: () => void;
   onCreated?: (chronicle: ApiChronicleJSON) => void;
@@ -199,19 +219,23 @@ export const ChronicleComposer: React.FC<Props> = ({
 }) => {
   const intl = useIntl();
   const isEdit = !!editingChronicle;
-  const [title, setTitle] = useState(editingChronicle?.title ?? '');
+  const { search } = useLocation();
+  const [preset] = useState(() =>
+    isEdit ? presetFrom('') : presetFrom(search),
+  );
+  const [title, setTitle] = useState(editingChronicle?.title ?? preset.title);
   const [body, setBody] = useState(editingChronicle?.body ?? '');
   const [kind, setKind] = useState<ChronicleKind>(
     editingChronicle?.kind ?? 'essay',
   );
   const [visibility, setVisibility] = useState<ReachValue>(
-    editingChronicle?.visibility ?? 'public',
+    editingChronicle?.visibility ?? preset.visibility,
   );
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // The Krews it's for, on top of its reach (decisions.md, 2026-10-25).
   const [krewIds, setKrewIds] = useState<string[]>(
-    editingChronicle?.krews?.map((k) => k.id) ?? [],
+    editingChronicle?.krews?.map((k) => k.id) ?? preset.krewIds,
   );
   // The people it's for, or kept from, by name (decisions.md, 2026-11-19).
   const [people, setPeople] = useState<AudiencePeople>(
@@ -290,11 +314,11 @@ export const ChronicleComposer: React.FC<Props> = ({
   const applyDraft = useCallback(
     (d: ApiComposerDraftJSON<ChronicleDraftParams> | null) => {
       const p = d?.params ?? {};
-      setTitle(p.title ?? '');
+      setTitle(p.title ?? preset.title);
       setBody(p.body ?? '');
       setKind(p.kind ?? 'essay');
-      setVisibility(p.visibility ?? 'public');
-      setKrewIds(p.krew_ids ?? []);
+      setVisibility(p.visibility ?? preset.visibility);
+      setKrewIds(p.krew_ids ?? preset.krewIds);
       setPeople(p.people ?? NO_PEOPLE);
       setSeries(p.series ?? '');
       setNewSeriesTitle(p.new_series_title ?? '');
@@ -310,13 +334,13 @@ export const ChronicleComposer: React.FC<Props> = ({
       );
       setError(null);
     },
-    [restoreKonnect],
+    [restoreKonnect, preset],
   );
 
   const draft = useDraft<ChronicleDraftParams>({
     korner: 'kronikles',
     kind: 'chronicle',
-    context: null,
+    context: preset.context,
     snapshot: {
       params: {
         title,
@@ -337,7 +361,9 @@ export const ChronicleComposer: React.FC<Props> = ({
         ...(coverId ? [coverId] : []),
       ],
     },
-    hasContent: title.trim() !== '' || body.trim() !== '',
+    // A notes title alone isn't anything written yet.
+    hasContent:
+      (title.trim() !== '' && title !== preset.title) || body.trim() !== '',
     apply: applyDraft,
     describe: (d) => d.params.title,
     active: !isEdit,

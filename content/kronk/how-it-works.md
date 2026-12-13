@@ -77,6 +77,26 @@ The 2.0.0 rebuild is itself tracked this way — the work still to
 do lives as proposals on this page and across the korners they
 touch. The platform is, increasingly, built by using the platform.
 
+### Koin
+
+**Koin** (₭) is how the community shows what it wants built. It is
+only used in Kommons, and it never buys a vote.
+
+- Everyone starts with ₭10.
+- **Backing** a proposal puts some of your Koin behind it. The most
+  backed proposals sit highest. You get that Koin back when the
+  proposal is built, or if it is withdrawn.
+- **You earn Koin** when a proposal of yours is built, and when you
+  build one: a tenth of what was backed, at least ₭1 each.
+- **One Koin is released every day** and shared among everyone, by
+  how much Koin each of us holds. Your share builds up and lands in
+  your wallet a whole Koin at a time. If you are away for ninety
+  days it pauses until you are back.
+- You can **give Koin back** to Kronk, and it is shared among
+  everyone in the next day's release.
+
+Your wallet is in Kommons settings.
+
 ## Federation and privacy
 
 Kronk speaks ActivityPub: you can follow Kronk accounts from any

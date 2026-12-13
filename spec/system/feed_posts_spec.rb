@@ -73,6 +73,47 @@ RSpec.describe 'Feed posts', :inline_jobs, :js, :streaming do
     expect(Status.where(in_reply_to_id: listing.reload.status_id).pick(:text)).to eq 'Still going?'
   end
 
+  # Who is tagged in a photo shows as faces only; a tap names them (Tal, 2026-12-13).
+  describe 'people tagged in a photo' do
+    let(:sam)    { Fabricate(:account, username: 'sam', display_name: 'Sam Rivers') }
+    let(:media)  { Fabricate(:media_attachment, account: bob.account) }
+    let(:status) { Fabricate(:status, account: bob.account, text: 'At the lake', media_attachments: [media]) }
+
+    before do
+      ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
+      MediaTag.create!(media_attachment: media, account: sam, created_by_account: bob.account, x: 0.5, y: 0.5)
+      MediaTag.create!(media_attachment: media, account: bob.account, created_by_account: bob.account, x: 0.2, y: 0.2)
+    end
+
+    it 'shows their faces under the post, and the name on a tap' do
+      visit "/@#{bob.account.username}/#{status.id}"
+
+      within('.status__media-tags') do
+        expect(page).to have_no_content('With:')
+        expect(page).to have_no_content('Sam Rivers')
+
+        find('button[aria-label="Sam Rivers"]').click
+
+        expect(page).to have_css('.people-row__name', text: 'Sam Rivers', visible: :visible)
+      end
+    end
+
+    it 'shows the faces in the photo viewer too, with your own tag\'s x' do
+      visit "/@#{bob.account.username}/#{status.id}"
+      find('.media-gallery__item-thumbnail').click
+
+      within('.media-modal__tagged-names') do
+        expect(page).to have_css('button[aria-label="Sam Rivers"]')
+        expect(page).to have_no_content('With:')
+
+        find('.media-modal__untag-btn').click
+      end
+
+      wait_until { !MediaTag.exists?(media_attachment: media, account: bob.account) }
+      expect(MediaTag.where(media_attachment: media).pluck(:account_id)).to eq [sam.id]
+    end
+  end
+
   # The draft used to outlive a composer emptied by hand, and came back,
   # attachments and reply target included, the next time it opened.
   it 'forgets the saved draft once the composer is emptied' do

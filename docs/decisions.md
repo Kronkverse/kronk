@@ -37,6 +37,118 @@ part of Kalendar (each event's lines).
   tile the same way.
 - `korners doctor` holds `tools` to its shape (`Kronk::KornerKonnect`).
 
+## 2026-12-11 — Proposals have no sizes
+
+**Decided by Tal:** "remove the options of small, medium and large for the
+proposals, not necessary." Every proposal made in the app was already
+`small`: the composer never offered a size, so the "Which proposals you
+see" filter in Kommons settings filtered nothing. The setting, the filter
+on the board and the size in the mirror's digest are gone. How big a job is
+shows in where it sits on the Plan (Now, Next, Later, Direction). The
+`proposal_type` column stays until the legacy-column cleanup.
+
+## 2026-12-11 — New on the Hub: a post when a korner goes live
+
+**Decided by Tal.** When a korner goes live on the Hub, a post announces it
+and pops up once in every member's home feed. docs/spaces/hub.md, New on
+the Hub.
+
+- **No author shown.** The card shows the korner (its icon, name, tagline
+  and `launch.blurb`), not who posted it. It is still a real post, from a
+  quiet Kronk service account, so people can froth and reply to it.
+- **Everyone, once.** It is pushed into every active member's home feed and
+  passes the Mates width, as a narrow exception for these posts only.
+- **On deploy, automatically.** A scheduled job notices a korner that has
+  newly gone live; the korners already live when this shipped were recorded
+  without posts.
+
+**Supersedes** "Launch card retired (no producer, no in-feed announcement)"
+(2026-08-04). The manifests' `launch:` blocks, kept since then, are what the
+card shows.
+
+## 2026-12-11 — Verification: two layers, a tick on the profile
+
+**Decided by Tal.** Verification is two layers, each shown as a small tick
+on the profile, and only there. docs/spaces/profile.md, Verification.
+
+- **Kronk layer, a purple tick.** A Mate taps **Verify** on your profile:
+  "I know this is really them". Only Mates can, since they know each other.
+- **Anthemos layer, a glaucous tick.** You and they touch your Anthemos
+  phones together (an NFC bump). Codes and QR scans were turned down
+  because they can be relayed from a distance; NFC works only within a few
+  centimetres. Both phones sign the same message with the key Kronk already
+  knows for them (`AnthemosLink`); Kronk checks both, the time and a
+  single-use nonce, and records that each has verified the other. The
+  bump's signatures and keys are kept, so it can later become a credential
+  the member holds in their pod.
+- **One is enough.** One verification on a layer gives its tick; the levels
+  are layers, not counts. Someone verified on both shows the glaucous tick
+  only.
+- **Anyone who joined by invite can verify**, from the start: a Mate on
+  Kronk, anyone they bump on Anthemos.
+- **A verification can be withdrawn** by whoever gave it, on its layer; a
+  later Verify or bump renews it.
+- **Who verified someone is open** to every member, by name and picture, as
+  every member's name and picture already is.
+- **Every member votes.** A ballot shows the voter's tick.
+- **Without an Android phone**, an Android user's phone reads an NFC card
+  the other person carries (one direction; a card that signs is better than
+  a sticker that can be copied). Not built yet.
+
+**Supersedes** two lines of "The Kommons becomes a chain" (below, the same
+day): "The first verified members are a small named founding circle" and
+"A vote is one verified member, one vote".
+
+## 2026-12-11 — The daily Koin is built on whole-Koin wallets
+
+**Decided by Tal:** one Koin released every day, shared by all Koin held
+(the starting ₭10 included), plus whatever members gave back the day
+before; accounts not signed in for 90 days stop receiving.
+
+**How it is built, and why.** A daily share is a hundredth of a Koin or
+less, and the ledger, backing and every balance on screen are whole Koin.
+Rather than turn the whole ledger into fractions, shares build up beside it
+in millionths and move into the wallet one whole Koin at a time. Backing,
+refunds and payouts are untouched, and the wallet stays a number people can
+hold in their head, with "₭0.37 building up" under it.
+
+**Calls made in the build, to confirm or change:**
+
+- A dormant member's share goes to everyone else, so a whole Koin is still
+  released each day.
+- "Held" counts Koin staked on open and claimed proposals, or backing a
+  proposal would cost you your share.
+- What is building up (the part under one Koin) does not itself count as
+  held.
+- The day is the UTC day.
+- Giving back is whole Koin only, and cannot be undone.
+
+docs/spaces/kommons.md, Koin and backing.
+
+## 2026-12-11 — Koin comes back when the work ships, and proposals close themselves
+
+**Why.** Stakes returned only when the proposer pressed Close. A proposal
+that shipped and was never closed held its backers' Koin for good; 45 sat
+that way, while the wallet said Koin "comes back to you as things ship".
+
+**Decided by Tal** (Koin returns when the change ships; actioned proposals
+close themselves). Built as:
+
+- **Actioned returns every stake**, in the same step. Backers who asked to
+  be told hear at actioned and annulled, the two moments Koin comes back,
+  no longer at closed.
+- **An actioned proposal closes itself after fourteen days** if its proposer
+  has not. Closing still pays the author, so nothing is lost by waiting and
+  nobody else is kept waiting on it. Fourteen days is a constant, not a
+  setting.
+- **No "not right" button.** With stakes already back, closing only pays the
+  proposer themself, so there is nothing for a hold to protect. A problem
+  found afterwards is still a new proposal (2026-10-07).
+- **Everything already actioned gets a fresh fourteen days** from the deploy
+  rather than closing at once, and its stakes return within the hour.
+
+Supersedes "closed … Backers are refunded" in the lifecycle. docs/spaces/kommons.md, Lifecycle.
+
 ## 2026-12-11 — Builders are paid when their work reaches main
 
 **Decided by Tal:** builders earn the same as proposers, the builder is the

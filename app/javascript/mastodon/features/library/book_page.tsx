@@ -20,6 +20,7 @@ import { KornerMeta } from 'mastodon/components/korner_meta';
 import { KornerPill } from 'mastodon/components/korner_pill';
 import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { LoadingState } from 'mastodon/components/loading_state';
+import { PeopleRow } from 'mastodon/components/people_row';
 import { PersonRow } from 'mastodon/components/person_row';
 import { Stage } from 'mastodon/components/stage';
 import { useRegisterPageAction } from 'mastodon/features/ui/components/page_action_context';
@@ -46,10 +47,6 @@ const messages = defineMessages({
     defaultMessage: 'This book isn’t in the Library, or you can’t see it.',
   },
   by: { id: 'library.book.by', defaultMessage: 'by {author}' },
-  reflections: {
-    id: 'library.reflections',
-    defaultMessage: '{count, plural, one {# reflection} other {# reflections}}',
-  },
   addReflection: {
     id: 'library.book.add_reflection',
     defaultMessage: 'Add your reflection',
@@ -277,12 +274,12 @@ export const LibraryBookPage: React.FC<{ multiColumn?: boolean }> = () => {
         title={book.title}
         subtitle={intl.formatMessage(messages.by, { author: book.author })}
         meta={
-          <KornerMeta
-            items={[
-              intl.formatMessage(messages.reflections, {
-                count: book.reflection_count,
-              }),
-            ]}
+          // Who reflected, as faces; hover or tap one for the name (Tal,
+          // 2026-12-13).
+          <PeopleRow
+            people={book.reflectors}
+            total={book.reflection_count}
+            named
           />
         }
       >

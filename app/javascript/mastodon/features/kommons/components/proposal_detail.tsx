@@ -381,7 +381,7 @@ export const ProposalDetail: React.FC<{
             <p className='kommons-form__hint'>
               <FormattedMessage
                 id='governance.close.hint'
-                defaultMessage='Happy with the work? Closing returns backers’ stakes and pays the author. Optionally add outcome notes.'
+                defaultMessage='Happy with the work? Backers already have their Koin back; closing pays you for proposing it. It closes by itself fourteen days after it was built. Optionally add outcome notes.'
               />
             </p>
             {closeError && <p className='kommons-form__error'>{closeError}</p>}
@@ -696,7 +696,7 @@ export const ProposalDetail: React.FC<{
                   <p className='kommons-detail__confirm-text'>
                     <FormattedMessage
                       id='governance.detail.action_confirm'
-                      defaultMessage='Has your work merged to main? Marking it actioned asks @{name} to close it. This can’t be undone.'
+                      defaultMessage='Has your work merged to main? Marking it actioned returns backers’ Koin and asks @{name} to close it. This can’t be undone.'
                       values={{ name: proposal.created_by_account.username }}
                     />
                   </p>

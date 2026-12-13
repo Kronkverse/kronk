@@ -54,6 +54,15 @@ which `bin/release cut` writes and which reaches a server only with the
 release itself, so it lists what members actually have. It is a list to read
 down, not tiles.
 
+**On a wide screen** (1200px and up) the middle of the Plan is a timeline
+read left to right: **Shipped** behind, **Now**, **Next**, and **Later**
+ahead, four stops of equal width whose headings sit on one rule, each
+stop's tiles running down it. All four are open and keep their place even
+when empty; Now's heading is the bright one. **Direction** (and Yours to
+close) run across the top, and **Proposed** sits underneath as a grid. On a
+phone the page only scrolls down, so the same sections stack, with Later and
+Shipped folded.
+
 Lists are **most backed** first, 40 per page (the API still takes
 `sort=newest`; the board has no sort menu). On the default list, your own
 actioned proposals are pinned to the top so a proposal waiting for your
@@ -103,10 +112,8 @@ and you are where you were. Once the proposal is open, inside Kommons you
 land on it; anywhere else you stay put and are told it is open
 (2026-10-12).
 
-**Settings** (manifest `settings:`): `preferred_proposal_types` filters the
-board lists by size (small/medium/large; not applied on node or Space pages),
-and `notify_on_status_change` (off by default) nudges you when a proposal you
-backed completes or is annulled.
+**Settings** (manifest `settings:`): `notify_on_status_change` (off by
+default) nudges you when a proposal you backed completes or is annulled.
 
 **Feed:** creating a proposal also posts a Status (`post_type: proposal`,
 `source_korner: kommons`, the author's default visibility). It renders as
@@ -166,7 +173,8 @@ demand.
 `proposal_` namespace:
 
 - `proposals`: `title`, `body`, `summary`, `status`, `proposal_type`
-  (small/medium/large), `node_id`, `parent_proposal_id` (nesting),
+  (a legacy size column: nothing sets or reads it since 2026-12-11, see
+  [Open](#open)), `node_id`, `parent_proposal_id` (nesting),
   `status_id` (the feed Status, Ruby association `discussion`),
   `created_by_account_id`. That Status reaches a feed only for people tuned
   in to Kommons, which is opt-in (2026-10-11, `docs/spaces/feed.md`, How
@@ -200,15 +208,19 @@ Who can do what:
   claimant can mark it actioned. **Claim** and **Join** are on the tile in
   every list as well as on the proposal (Tal, 2026-10-12), inside the
   card's frame along its bottom edge, as is **Close proposal**.
-- **actioned:** the work is built. Backing closes. The proposer is notified
-  and is the only person who can move it on.
-- **closed:** the proposer confirmed it. Backers are refunded and the author is
-  paid. Terminal.
+- **actioned:** the work is built. Backing closes and **every stake goes
+  back to its backer there and then** (2026-12-11): the Koin's job is done
+  when the work ships, not when someone presses a button. The proposer is
+  notified and can close it; backers who asked to be told are told.
+- **closed:** the proposer confirmed it, or fourteen days passed since it was
+  actioned and it closed itself (`ProposalStates::AUTO_CLOSE_AFTER`). The
+  author is paid. Terminal.
 - **annulled:** released without the work. Backers are refunded, the author is
   paid nothing. Terminal.
 
 ```
-open ──anyone claims──> claimed ──claimant──> actioned ──proposer──> closed   refund + payout
+open ──anyone claims──> claimed ──claimant──> actioned ──proposer, or 14 days──> closed
+ │                                            refund                              payout
  │  <──claimant unclaims──┘ │
  │                         │
  └──dev or proposer──> annulled <──dev─┘                                            refund, no payout
@@ -377,8 +389,9 @@ The workflow for building a proposal:
    actioned", `docs/spaces/nudges.md`, Grouped notices). A proposal whose
    PR carried no line is marked by hand: **Mark actioned** for the claimant,
    or `tootctl kommons action <id>`.
-5. **The proposer closes it,** which returns backers' stakes and pays the
-   author.
+5. **The proposer closes it,** which pays the author. If they don't, it
+   closes itself fourteen days after it was actioned. Backers had their
+   stakes back when it was actioned.
 
 **Clarity before claiming is the culture.** A dev reading an open proposal
 engages first as a regular Kronk user — a comment on the proposal thread
@@ -419,9 +432,31 @@ and tables say `token_*`.
 - **Backing** stakes any amount from 1 up to your balance on an open proposal
   (`POST /api/v1/proposals/:id/back`). You can top up; each top-up is its own
   row. There is no un-back.
-- **Stakes come back** in full when the proposal completes or is annulled.
+- **Stakes come back** in full when the proposal is actioned or annulled.
+  `Scheduler::KommonsSettleScheduler` runs hourly: it returns any stake still
+  held on an actioned proposal (those actioned before 2026-12-11, or a
+  refund that failed part-way) and closes the ones fourteen days old. The
+  wallet's "staked" counts open and claimed proposals only.
 - **The author is paid** on completion, from a Kronk pool, not from the
   backers: `max(1, floor(total_backed / 10))`. ₭80 backed pays ₭8.
+- **The daily Koin** (`Kronk::DailyKoin`, built 2026-12-11). One Koin is
+  released every day, plus whatever members gave back since the last
+  release, and shared among members in proportion to what each holds:
+  balance plus stakes on open and claimed proposals, the starting ₭10
+  included. `Scheduler::KommonsDailyKoinScheduler` runs hourly and a day
+  (UTC) releases once (`token_releases`).
+  - A share is a fraction of a Koin and the ledger is whole Koin, so shares
+    build up per member in millionths (`token_accruals`) and move into the
+    balance one whole Koin at a time, as a `release` transaction. The
+    millionths handed out add up to the pool exactly.
+  - Someone not signed in for 90 days (`DORMANT_AFTER`), disabled or
+    suspended is left out; their share goes to everyone else, and they keep
+    what they hold.
+  - **Giving back** (`POST /api/v1/token_balance/give_back`,
+    `Kronk::Tokens.give_back!`): whole Koin out of your balance, for good,
+    into the next release's pool. Kommons settings has it under **The daily
+    ₭oin**, beside what you have building up.
+  - With nobody to share among, nothing is released and the give-backs wait.
 
 Why Koin instead of a count: it is scarce, so backing means choosing. A stake
 is a commitment, not a click.
@@ -431,7 +466,7 @@ is a commitment, not a click.
 - `TokenBalance`: one row per account, stored. `#reconciles?` checks it
   against the sum of its transactions.
 - `TokenTransaction`: append-only, signed amounts, kinds `grant`, `backing`,
-  `refund`, `payout`, `builder_payout`.
+  `refund`, `payout`, `builder_payout`, `release`, `given_back`.
 - `ProposalBacking`: one row per stake.
 - `Kronk::Tokens` (`app/lib/kronk/tokens.rb`) is the only mutation path. It
   row-locks the balance and writes the change and its transaction together,
@@ -680,8 +715,7 @@ sit on it as Directions and collect the changes made under them.
 Built so far: the places themselves ([On the Plan](#on-the-plan)), the Plan
 as the home screen with build state and the Shipped trail
 ([The space](#the-space)), and build state read from a proposal's PRs
-([GitHub](#github)). Not built: the wide-screen timeline layout and koin
-returning when a change ships.
+([GitHub](#github)). Not built: koin returning when a change ships.
 
 **Koin.**
 
@@ -693,14 +727,15 @@ returning when a change ships.
   The same person doing both is paid for both.
 - One Koin is released a day, shared in proportion to all Koin held, plus
   any Koin members gave back the day before. Accounts not signed in for 90
-  days stop receiving until they return.
+  days stop receiving until they return. Built: see
+  [Koin and backing](#koin-and-backing).
 
-**Votes.** One verified member, one vote, at the petition level. The first
-verified members are a small named founding circle; everyone after is
-verified by a verified member.
+**Votes.** One member, one vote, at the petition level. Every member votes,
+and each ballot shows the voter's verification tick (decisions.md,
+2026-12-11, Verification; docs/spaces/profile.md).
 
 **Not decided yet:** how much Koin makes a petition; what "enough votes" is
-and how long a vote stays open; who is in the founding circle; whether a
+and how long a vote stays open; whether a
 dormant account's share is left unreleased or shared among the rest; what
 the Plan's sections are called.
 
@@ -720,16 +755,15 @@ the Plan's sections are called.
   `kommons_tree/data/layout.ts`). They are real proposal targets with no way
   to reach them from the map. Either make them reachable or stop making them
   nodes.
-- **Legacy columns** due for a cleanup migration: `categories` (with
+- **Legacy columns** due for a cleanup migration: `proposal_type` (sizes
+  were removed 2026-12-11; only the stale tracker seeder still writes it),
+  `categories` (with
   `CATEGORY_VALUES` and its validator; `node_id` replaced it),
   `discussion_status_id` (dual-written with `status_id`), and unused
   `archived_at`, `decision_type`, `closes_at`, `outcome`.
 - **Koin economy.** ₭10 at signup and no other income than completion
   payouts. The answer is decided but not built: see Direction (builder
   reward, the daily Koin, giving back).
-- **Stakes return only when the proposer closes.** Shipping makes a proposal
-  actioned, and backers' Koin stays locked until the proposer presses Close.
-  The wallet copy says it returns "as things ship". Fix one or the other.
 - **"Reflect on this page" button.** A quiet, always-present corner button
   that opens a proposal about the current page. Not built.
 - **Feed triggers.** Proposals reach the feed only as their own post.

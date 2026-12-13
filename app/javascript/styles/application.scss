@@ -60,6 +60,7 @@
 @use 'mastodon/kprofile';
 @use 'mastodon/profile_board';
 @use 'mastodon/profile_block';
+@use 'mastodon/verification';
 @use 'mastodon/profile_shelves';
 @use 'mastodon/groups';
 @use 'mastodon/krew';
@@ -125,6 +126,7 @@
 @use 'mastodon/status_art_card';
 @use 'mastodon/status_cinema_card';
 @use 'mastodon/status_karporn_card';
+@use 'mastodon/status_korner_launch_card';
 @use 'mastodon/status_library_card';
 @use 'mastodon/status_kronikles_card';
 @use 'mastodon/status_trek_card';

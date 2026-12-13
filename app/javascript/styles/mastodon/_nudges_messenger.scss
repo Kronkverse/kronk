@@ -510,6 +510,14 @@ body.layout-single-column:has(.nudges-messenger) {
   background: var(--surface-primary);
 }
 
+// There Notifications is always open on the right, so its row in the list
+// would open nothing new: the list is chats only (Tal, 2026-12-13).
+@media (width >= 1400px) {
+  .nudges-messenger .nudges-row--notifications {
+    display: none;
+  }
+}
+
 // Notifications open in the pane: its own head row (the name, and on a
 // phone the way back to the list), then the list, which scrolls in its
 // `.stage-column`. Already on the pane's surface, so the list's own box

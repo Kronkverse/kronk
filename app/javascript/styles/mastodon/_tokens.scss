@@ -27,6 +27,8 @@
   --semantic-warning-red: #ef4444;
   --semantic-destructive: #c75d6e;
   --semantic-success-green: #4b9160;
+  --semantic-verified-kronk: var(--kronk-purple-bright);
+  --semantic-verified-anthemos: #6082b6;
   --semantic-decision-agree: #22c55e;
   --semantic-decision-abstain: #94a3b8;
   --semantic-decision-block: #ef4444;
@@ -53,6 +55,8 @@
   --warning-red: var(--semantic-warning-red);
   --destructive: var(--semantic-destructive);
   --success-green: var(--semantic-success-green);
+  --verified-kronk: var(--semantic-verified-kronk);
+  --verified-anthemos: var(--semantic-verified-anthemos);
   --decision-agree: var(--semantic-decision-agree);
   --decision-abstain: var(--semantic-decision-abstain);
   --decision-block: var(--semantic-decision-block);
@@ -139,6 +143,8 @@
   --semantic-warning-red: #c53030;
   --semantic-destructive: #c75d6e;
   --semantic-success-green: #276749;
+  --semantic-verified-kronk: var(--kronk-purple-accent);
+  --semantic-verified-anthemos: #6082b6;
   --semantic-decision-agree: #16a34a;
   --semantic-decision-abstain: #64748b;
   --semantic-decision-block: #c53030;
