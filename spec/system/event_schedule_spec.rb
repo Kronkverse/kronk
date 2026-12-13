@@ -42,6 +42,18 @@ RSpec.describe 'Event schedule', :js, :streaming do
     JS
   end
 
+  # The full sheet, its day and time set as typed (set_time).
+  def add_line_as_typed(what, day:, start:)
+    click_on 'More options'
+    within(page.document.find('.compose-shell')) do
+      fill_in placeholder: 'What happens', with: what
+      set_time(find_field('Day'), day.iso8601)
+      set_time(find_field('Starts'), start)
+      click_on 'Save'
+    end
+    expect(page.document).to have_no_css('.compose-shell')
+  end
+
   def konnect_to_projekt
     doof = Freethedream::Project.create!(title: 'Doof crew', owner: bob.account, spaces: %w(kalendar schedule))
     KornerAttachment.create!(source_slug: 'kalendar', source_id: event.id, target_slug: 'freethedream', target_id: doof.id,
@@ -123,15 +135,9 @@ RSpec.describe 'Event schedule', :js, :streaming do
       # No event to frame it: no Starts or Ends, and the day has its date.
       expect(page).to have_no_css('.event-schedule__bound')
       expect(page).to have_css('.event-schedule__day', count: 1)
-      click_on 'More options'
+      add_line_as_typed('Long table dinner', day: day + 1, start: '18:30')
+      expect(page).to have_css('.event-schedule__day', count: 2)
     end
-    within(page.document.find('.compose-shell')) do
-      fill_in placeholder: 'What happens', with: 'Long table dinner'
-      set_time(find_field('Day'), (day + 1).iso8601)
-      set_time(find_field('Starts'), '18:30')
-      click_on 'Save'
-    end
-    within('.event-schedule--projekt') { expect(page).to have_css('.event-schedule__day', count: 2) }
     expect(doof.schedule_lines.pluck(:title, :start_minute)).to contain_exactly(['Tal arrives', 960], ['Long table dinner', 1110])
     expect(Event.count).to eq 0
   end
