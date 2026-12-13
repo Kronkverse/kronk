@@ -173,9 +173,10 @@ interface Props {
   onSameAs?: (key: string) => void;
   // Says the `self_only` rung another way (see SelfRung).
   selfRung?: SelfRung;
-  // Where Me is quiet, not hidden (posts and Library reflections, Tal
-  // 2026-12-13): on your profile, in no feed.
-  quietMe?: boolean;
+  // Me is quiet, not hidden (decisions.md, 2026-12-13): on your profile,
+  // in no feed. Where nothing reaches a feed anyway (a Kuestion answer),
+  // Me is only you: say so with `privateMe`.
+  privateMe?: boolean;
 }
 
 const RungMark: React.FC<{
@@ -357,7 +358,7 @@ export const ReachDropdown: React.FC<Props> = ({
   sameAs,
   onSameAs,
   selfRung,
-  quietMe = false,
+  privateMe = false,
 }) => {
   const hideSet = new Set<ReachValue>(hide ?? []);
   const visibleOrder = ORDER.filter((o) => !hideSet.has(o));
@@ -376,7 +377,7 @@ export const ReachDropdown: React.FC<Props> = ({
     option === 'self_only' && selfRung
       ? selfRung.hint
       : intl.formatMessage(
-          option === 'self_only' && quietMe
+          option === 'self_only' && !privateMe
             ? messages.meQuietHint
             : messages[REACH_META[option].hintId],
         );

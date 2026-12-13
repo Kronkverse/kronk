@@ -63,7 +63,9 @@ and how wide a feed reads:
   author), so whoever can see the profile sees it there, less anyone kept
   out, and the author's Me width lists it. Older Me posts have no profile
   and stay the author's alone. With Krews or added people, Me is theirs, as
-  before. Written on a Mate's profile, the same `self_only` is **Only on
+  before. Korner records are quiet the same way (a `quiet` flag on those
+  with a reach of their own, `Reachable`); decisions.md 2026-12-13 lists
+  where Me is still only you. Written on a Mate's profile, the same `self_only` is **Only on
   <name>'s profile**: still in no feed, but seen on that profile by whoever
   can see it ([`profile.md`](profile.md), Posts from Mates).
 - **The old Mastodon visibilities are retired** as choices. The composer

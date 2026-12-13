@@ -213,6 +213,7 @@ class UpdateStatusService < BaseService
   # added or removed people, as when it was posted (PostStatusService
   # #validate_profile_target!): the profile decides who sees it.
   def keep_profile_only_to_profile!
+    return quiet_chosen_me! unless @status.profile_account_id.present? && @status.profile_account_id != @status.account_id
     return unless @status.profile_only?
     return unless @status.krews.exists? || @status.granted_accounts.exists? || @status.excluded_accounts.exists?
 
@@ -229,6 +230,17 @@ class UpdateStatusService < BaseService
 
     @status.visibility = next_visibility
     @audience_changed  = true
+  end
+
+  # Me chosen now is quiet (decisions.md, 2026-12-13), as a new Me post
+  # is: on the author's own profile, in no feed. Not with Krews or added
+  # people, whose Me is theirs; an older Me post left as it was stays
+  # the author's alone.
+  def quiet_chosen_me!
+    return unless @status.visibility_changed? && @status.self_only_visibility? && !@status.reply?
+    return if @status.krews.exists? || @status.granted_accounts.exists?
+
+    @status.profile_account_id = @status.account_id
   end
 
   def apply_krew_changes!

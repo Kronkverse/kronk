@@ -311,6 +311,7 @@ class Api::V1::EventsController < Api::BaseController
       current_account,
       text: status_text,
       visibility: visibility,
+      profile_account_id: (current_account.id unless event.invite_only?), # a Me is quiet: on the profile, in no feed
       krew_ids: krew_ids,
       application: doorkeeper_token.application
     )

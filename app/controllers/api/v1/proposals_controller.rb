@@ -245,6 +245,7 @@ class Api::V1::ProposalsController < Api::BaseController
       current_account,
       text: share_text,
       visibility: share_reach,
+      profile_account_id: current_account.id, # a Me is quiet: on the profile, in no feed
       application: doorkeeper_token.application
     )
 
@@ -317,6 +318,7 @@ class Api::V1::ProposalsController < Api::BaseController
       current_account,
       text: proposal.title,
       visibility: visibility,
+      profile_account_id: current_account.id, # a Me is quiet: on the profile, in no feed
       post_type: :proposal
     )
     proposal.update_columns(status_id: feed_status.id, discussion_status_id: feed_status.id)

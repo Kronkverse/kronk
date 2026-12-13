@@ -267,6 +267,16 @@ RSpec.describe 'Posts on a profile', :inline_jobs do
       expect(timeline_of(me, as: user)).to include('From before')
     end
 
+    it 'is quiet when an older post is changed to Me' do
+      post '/api/v1/statuses', headers: headers, params: { status: 'Later', visibility: 'mates' }
+      status = Status.find(response.parsed_body['id'])
+
+      put "/api/v1/statuses/#{status.id}", headers: headers, params: { status: 'Later', visibility: 'self_only' }
+
+      expect(status.reload).to have_attributes(visibility: 'self_only', profile_account_id: me.id)
+      expect(timeline_of(me, as: stranger)).to include('Later')
+    end
+
     it 'stays a Krews post when Krews are added' do
       krew = Krew.create!(slug: 'walkers', name: 'Walkers', access: 'open')
       krew.krew_memberships.create!(account: me)

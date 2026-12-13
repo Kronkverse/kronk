@@ -36,7 +36,7 @@ RSpec.describe 'Map event pins' do
 
   before do
     create_event('Open picnic', 'public')
-    create_event('Just me', 'self_only')
+    create_event('Just me', 'mates')
   end
 
   it 'shows the host every event they host' do
@@ -93,7 +93,7 @@ RSpec.describe 'Map event pins' do
 
   it "doesn't let hidden events use up the pin limit" do
     stub_const('Api::V1::Map::EventsController::MAX_PINS', 1)
-    create_event('Earlier, just me', 'self_only', start: 1.hour.from_now)
+    create_event('Earlier, just me', 'mates', start: 1.hour.from_now)
     answer(stranger, 'Earlier, just me', :going)
     answer(stranger, 'Open picnic', :going)
 

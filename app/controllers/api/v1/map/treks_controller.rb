@@ -77,6 +77,7 @@ class Api::V1::Map::TreksController < Api::BaseController
         current_account,
         text: trek_status_body(@trek),
         visibility: reach,
+        profile_account_id: current_account.id, # a Me is quiet: on the profile, in no feed
         application: doorkeeper_token&.application
       )
       status.update_column(:source_korner, 'map') # feed projection discriminator (§3.2)

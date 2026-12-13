@@ -158,7 +158,6 @@ export const ComposeReachDropdown: React.FC<Props> = ({ disabled = false }) => {
       people={profileOnly ? undefined : people}
       onPeopleChange={handlePeopleChange}
       selfRung={selfRung}
-      quietMe
     />
   );
 };

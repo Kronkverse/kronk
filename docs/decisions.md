@@ -33,13 +33,21 @@ was kept as only you.
   "Who can see this?" and the Me feed width all follow from that.
 - **From now on, not before** (Tal): older Me posts, the 248 folded in at
   cutover among them, have no profile and stay only you.
-- **Top-level posts and Library reflections** made through the composers
-  (`Api::V1::StatusesController`, `Library::PublishReflection`). Replies
-  take their post's reach. Me with Krews or added people stays theirs.
-  Other korners' own `self_only` records (albums, art, films, ...) still
-  mean only you.
+- **Everywhere Me can reach a feed** (Tal: "this should be universal for
+  the 'Me' option for any space"): posts, edited posts, and every korner
+  record with a feed card. Records that keep their own reach (albums, art,
+  Booth lives, kronikles, films, kars, listings, shops) carry a `quiet`
+  flag, set whenever Me is chosen (`Reachable`), and their card goes on the
+  owner's profile with them. Records whose audience is their post (events,
+  treks, Library reflections) follow the post. Replies take their post's
+  reach.
+- **Me with Krews or people added stays theirs**, and is never on the
+  profile (`Status#narrowed_on_own_profile?`, `reachable_narrowed_scope`).
+- **Still only you:** a Me that "Same as" holds a follower at
+  (Kronk::Audience), invite-only events, Kuestion answers and profile
+  sections, none of which reach a feed to be quiet from.
 
-Supersedes "Just me keeps meaning only you" (2026-10-29) for those posts.
+Supersedes "Just me keeps meaning only you" (2026-10-29).
 
 ## 2026-12-13 — A projekt keeps schedule lines of its own
 

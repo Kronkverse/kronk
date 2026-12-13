@@ -90,10 +90,14 @@ class AccountStatusesFilter
 
   # "Me" posts on the person's own profile (Status#profile_only?): quiet,
   # in no feed, but on the profile for whoever can see it, less anyone the
-  # author kept out. Older Me posts have no profile and stay theirs alone.
+  # author kept out. Older Me posts have no profile and stay theirs alone;
+  # one for Krews or added people is theirs (narrowed_on_own_profile?).
   def quiet_scope(scope)
     kept_out = Status.joins(:excluded_accounts).where(accounts: { id: current_account.id }).select(:id)
-    scope.where(visibility: :self_only, profile_account_id: account.id).where.not(id: kept_out)
+    scope.where(visibility: :self_only, profile_account_id: account.id)
+         .where.not(id: kept_out)
+         .where.not(id: Status.joins(:krews).select(:id))
+         .where.not(id: Status.joins(:granted_accounts).select(:id))
   end
 
   def filtered_reblogs_scope
