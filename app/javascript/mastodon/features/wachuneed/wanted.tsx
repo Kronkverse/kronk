@@ -50,46 +50,9 @@ export const wantedMessages = defineMessages({
     defaultMessage: 'Change what you are looking for',
   },
   thing: { id: 'wachuneed.wanted.thing', defaultMessage: 'Something' },
-  thingHint: {
-    id: 'wachuneed.wanted.thing_hint',
-    defaultMessage: 'A thing someone has: a bike, a table, a tent',
-  },
   made: { id: 'wachuneed.wanted.made', defaultMessage: 'Something made' },
-  madeHint: {
-    id: 'wachuneed.wanted.made_hint',
-    defaultMessage: 'Made for you: a video, a design, a painting',
-  },
   job: { id: 'wachuneed.wanted.job', defaultMessage: 'A job' },
-  jobHint: {
-    id: 'wachuneed.wanted.job_hint',
-    defaultMessage: 'Work or a service: gardening, plans, repairs',
-  },
   help: { id: 'wachuneed.wanted.help', defaultMessage: 'Someone for a time' },
-  // The rest of Sell's kinds, wanted (Tal, 2026-12-11).
-  appointmentHint: {
-    id: 'wachuneed.wanted.appointment_hint',
-    defaultMessage: 'A time with someone: a consultation, a session',
-  },
-  serviceHint: {
-    id: 'wachuneed.wanted.service_hint',
-    defaultMessage: 'Someone to take something on: production, design',
-  },
-  tripHint: {
-    id: 'wachuneed.wanted.trip_hint',
-    defaultMessage: 'A lift, or something taken from one place to another',
-  },
-  ticketsHint: {
-    id: 'wachuneed.wanted.tickets_hint',
-    defaultMessage: 'Seats at a retreat, workshop or event',
-  },
-  lessonHint: {
-    id: 'wachuneed.wanted.lesson_hint',
-    defaultMessage: 'Someone to teach you something',
-  },
-  helpHint: {
-    id: 'wachuneed.wanted.help_hint',
-    defaultMessage: 'On a day: a photographer, a band, a hand moving house',
-  },
   online: { id: 'wachuneed.wanted.where.online', defaultMessage: 'Online' },
   inPerson: {
     id: 'wachuneed.wanted.where.in_person',
@@ -113,26 +76,17 @@ export const wantedMessages = defineMessages({
 
 export const LOOKING_FOR_LABEL: Record<
   ListingLookingFor,
-  { label: MessageDescriptor; hint: MessageDescriptor }
+  { label: MessageDescriptor }
 > = {
-  thing: { label: wantedMessages.thing, hint: wantedMessages.thingHint },
-  made: { label: wantedMessages.made, hint: wantedMessages.madeHint },
-  job: { label: wantedMessages.job, hint: wantedMessages.jobHint },
-  help: { label: wantedMessages.help, hint: wantedMessages.helpHint },
-  appointment: {
-    label: offeringMessages.appointment,
-    hint: wantedMessages.appointmentHint,
-  },
-  service: {
-    label: offeringMessages.service,
-    hint: wantedMessages.serviceHint,
-  },
-  trip: { label: offeringMessages.trip, hint: wantedMessages.tripHint },
-  tickets: {
-    label: offeringMessages.tickets,
-    hint: wantedMessages.ticketsHint,
-  },
-  lesson: { label: offeringMessages.lesson, hint: wantedMessages.lessonHint },
+  thing: { label: wantedMessages.thing },
+  made: { label: wantedMessages.made },
+  job: { label: wantedMessages.job },
+  help: { label: wantedMessages.help },
+  appointment: { label: offeringMessages.appointment },
+  service: { label: offeringMessages.service },
+  trip: { label: offeringMessages.trip },
+  tickets: { label: offeringMessages.tickets },
+  lesson: { label: offeringMessages.lesson },
 };
 
 export const WHERE_LABEL: Record<ListingWhereMode, MessageDescriptor> = {
