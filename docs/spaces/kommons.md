@@ -781,7 +781,8 @@ the Plan's sections are called.
   "gets vetoed".
 - **User-designed spaces** (long term): a proposal for a new korner that
   Kommons carries from idea to prototype to shipped. Only the composer's
-  `?kind=new_korner` entry exists.
+  `?kind=new_korner` entry exists, and since 2026-12-13 nothing links to it
+  (the Hub's "+" tile was removed).
 
 ## History
 
