@@ -179,6 +179,25 @@ RSpec.describe 'Nudges', :inline_jobs, :js, :streaming do
     expect(page).to have_css('.nudges-row--notifications')
   end
 
+  # Tal, 2026-12-13: on a wide wide screen, always three columns: the list,
+  # a chat in the middle, Notifications on the right, never in the middle.
+  it 'on an extra-wide screen, opens the latest chat with Notifications beside it', :aggregate_failures do
+    page.current_window.resize_to(1500, 900)
+    visit '/nudges'
+
+    chat = Nudges::Conversation.mate_between!(me, ana)
+    expect(page).to have_current_path("/nudges/#{chat.id}")
+    expect(page).to have_css('.nudges-messenger__pane', text: 'Dawn patrol tomorrow?')
+    expect(page).to have_css('.nudges-messenger__beside .nudges-notification', count: 2)
+    expect(page).to have_no_css('.nudges-messenger__pane .nudges-notification')
+    # Already open on the right, so it is not a row in the list.
+    expect(page).to have_no_css('.nudges-row--notifications')
+
+    visit '/nudges/notifications'
+    expect(page).to have_current_path("/nudges/#{chat.id}")
+    expect(page).to have_css('.nudges-messenger__beside .nudges-notification', count: 2)
+  end
+
   it 'on a wide screen, keeps the list beside the open chat down to the bottom edge' do
     page.current_window.resize_to(1280, 800)
     visit "/nudges/with/#{ana.id}"
