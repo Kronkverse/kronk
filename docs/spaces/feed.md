@@ -323,9 +323,11 @@ and on the Hub (2026-10-12).
 - **Live posts:** `features/home_timeline/tuned_out_live.ts`, from
   `updateTimeline`, drops streamed cards matched by post type. Cards matched
   by association leave on the next read.
-- **Opt-in korners:** `feed_projection.tuned_in_by_default: false` starts new
-  local accounts tuned out (`Account::KornerTuneIn`). Kommons is the one so
-  far; migration `TuneEveryoneOutOfKommons` tuned out existing accounts,
+- **Starting korners:** a new local account starts tuned in only to the
+  korners whose manifest says `feed_projection.tuned_in_by_default: true`
+  (Albutts, Booth, Huddle, In Flow, Krew, Map, Wachuneed) and tuned out of
+  the rest (`Account::KornerTuneIn`; decisions.md, 2026-12-13). Kommons was
+  the first opt-in korner; migration `TuneEveryoneOutOfKommons` tuned out existing accounts,
   except those who had turned on "Show Kommons proposals in my feed".
 - **Not filtered:** profiles, the korner itself, search, notifications.
 

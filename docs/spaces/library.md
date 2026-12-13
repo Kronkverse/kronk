@@ -239,6 +239,10 @@ None. Asking to borrow is a chat message, which notifies as one already.
   show them yet (`Kronk::Search::PolicyFilter` has no `library_books`).
 - **Not built yet**: the web pages (`/hub/library` is mounted but has no
   client route), the composer and the feed card.
+- **Going live**: the korner is still `enforced: false` with its node at
+  `lifecycle: soon`. The Hub shows it as any other tile (it has no "coming
+  soon" since 2026-12-13) and `/hub/library` works for every member. Before `enforced: true` it needs a
+  `/hub/library/settings` page (Standard L8) and a look in both themes.
 - **A "Can borrow" face**: books with a lendable reflection you can see.
   Not asked for, so it isn't in the first build.
 

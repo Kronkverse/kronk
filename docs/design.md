@@ -108,7 +108,7 @@ theme.
 | `--destructive`                                         | `#c75d6e`                   | Delete / leave CTAs (a softer rose)   |
 | `--success-green`                                       | `#4b9160`                   | Success                               |
 | `--decision-agree` / `-abstain` / `-block` / `-pending` | green / slate / red / amber | Kommons votes and outcomes            |
-| `--tile-glyph-on` / `--tile-glyph-off`                  | `#8c7dff` / `#4e4a72`       | Hub tile glyphs, live and coming-soon |
+| `--tile-glyph-on` / `--tile-glyph-off`                  | `#8c7dff` / `#4e4a72`       | Hub tile glyphs, tuned in / tuned out |
 | `--tile-text`                                           | `#ece9f5` (both themes)     | A korner's name on its Hub tile       |
 
 Kosmos has its own `--kosmos-*` tokens (the background canvas, see
@@ -1328,8 +1328,8 @@ choice is gone while Kronk is dark only, `decisions.md` 2026-11-26), _About you_
 _Who sees your posts_ (the default reach, widest first), _Your spaces_ (every
 live space on the Hub with its icon, name and its `about.what` line, and the
 tune-in switch from Settings → Korners; it shows where the member already
-stands, tuned in to all but the opt-in Kommons, so leaving it alone changes
-nothing), _A few people_ (up
+stands, the few korners a new member starts tuned in to listed first, so
+leaving it alone changes nothing), _A few people_ (up
 to eight suggestions with a mate button) and _Notifications_ (the
 `<PushPrompt>` from Settings → Notifications: turn on, or what this device
 can't do). They write through `/api/v1/settings/appearance`,
