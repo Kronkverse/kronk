@@ -396,6 +396,7 @@ export const ReflectionComposer: React.FC<Props> = ({
             onToggleKrew={handleToggleKrew}
             people={people}
             onPeopleChange={setPeople}
+            quietMe
           />
         )
       }

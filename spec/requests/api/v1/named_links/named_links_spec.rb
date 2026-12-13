@@ -130,7 +130,7 @@ RSpec.describe 'Pages by name' do
 
       hidden = LibraryBook.find_or_make!(title: 'Diary', author: 'Someone')
       hidden_reflection = LibraryReflection.create!(book: hidden, account: other, body: 'Mine.')
-      Library::PublishReflection.new(hidden_reflection, visibility: 'self_only').call
+      Library::PublishReflection.new(hidden_reflection, visibility: 'mates').call
       get '/api/v1/library/books/diary', headers: headers
       expect(response).to have_http_status(404)
     end

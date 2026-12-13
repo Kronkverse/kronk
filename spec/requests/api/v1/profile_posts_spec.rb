@@ -218,4 +218,60 @@ RSpec.describe 'Posts on a profile', :inline_jobs do
 
     expect(response.parsed_body).to_not include('profile_account')
   end
+
+  # Me is quiet, not hidden (decisions.md, 2026-12-13): a new Me post is
+  # Only on your own profile.
+  context 'when it is a Me post' do
+    let(:my_mate) { Fabricate(:user) }
+
+    before { mates!(me, my_mate.account) }
+
+    def post_me(text: 'Quietly', **params)
+      post '/api/v1/statuses', headers: headers, params: { status: text, visibility: 'self_only', **params }
+      Status.find(response.parsed_body['id'])
+    end
+
+    def home_feed_of(account)
+      HomeFeed.new(account).get(40).map(&:id)
+    end
+
+    it 'is on your profile for whoever can see it, in no feed, and tells nobody' do
+      status = post_me
+
+      expect(status).to have_attributes(visibility: 'self_only', profile_account_id: me.id)
+      [user, my_mate, stranger].each do |viewer|
+        expect(timeline_of(me, as: viewer)).to include('Quietly')
+      end
+      expect(home_feed_of(my_mate.account)).to_not include(status.id)
+      expect(Nudges::Event.where(source_korner_slug: 'profile', verb: 'posted_on')).to_not exist
+
+      get "/api/v1/statuses/#{status.id}", headers: headers_for(stranger)
+      expect(response).to have_http_status(200)
+    end
+
+    it 'is hidden with your profile, and from anyone kept out' do
+      status = post_me(audience_exclude_ids: [stranger.account.id])
+      expect(timeline_of(me, as: stranger)).to_not include('Quietly')
+      get "/api/v1/statuses/#{status.id}", headers: headers_for(stranger)
+      expect(response).to have_http_status(404)
+
+      me.update!(profile_visibility: :mates)
+      expect(timeline_of(me, as: owner)).to_not include('Quietly')
+      expect(timeline_of(me, as: my_mate)).to include('Quietly')
+    end
+
+    it 'leaves older Me posts yours alone' do
+      Fabricate(:status, account: me, text: 'From before', visibility: :self_only)
+
+      expect(timeline_of(me, as: my_mate)).to_not include('From before')
+      expect(timeline_of(me, as: user)).to include('From before')
+    end
+
+    it 'stays a Krews post when Krews are added' do
+      krew = Krew.create!(slug: 'walkers', name: 'Walkers', access: 'open')
+      krew.krew_memberships.create!(account: me)
+
+      expect(post_me(krew_ids: [krew.id]).profile_account_id).to be_nil
+    end
+  end
 end

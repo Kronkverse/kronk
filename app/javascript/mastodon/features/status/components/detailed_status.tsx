@@ -417,13 +417,16 @@ export const DetailedStatus: React.FC<{
           'status--has-quote': !!status.get('quote'),
         })}
       >
-        {profileAcct && profileName && (
-          <StatusProfileLabel
-            acct={profileAcct}
-            name={profileName}
-            only={status.get('visibility') === 'self_only'}
-          />
-        )}
+        {profileAcct &&
+          profileName &&
+          status.getIn(['profile_account', 'id']) !==
+            status.getIn(['account', 'id']) && (
+            <StatusProfileLabel
+              acct={profileAcct}
+              name={profileName}
+              only={status.get('visibility') === 'self_only'}
+            />
+          )}
         <Link
           to={`/@${status.getIn(['account', 'acct'])}`}
           data-hover-card-account={status.getIn(['account', 'id'])}

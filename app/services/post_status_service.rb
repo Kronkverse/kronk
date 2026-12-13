@@ -285,7 +285,8 @@ class PostStatusService < BaseService
   # no Krews and no added or removed people: the profile decides who sees it.
   def validate_profile_target!
     target_id = @options[:profile_account_id]
-    return if target_id.blank? || target_id.to_s == @account.id.to_s
+    return if target_id.blank?
+    return quiet_on_own_profile! if target_id.to_s == @account.id.to_s
 
     target = Account.local.find_by(id: target_id)
     allowed = target.present? && @account.mate?(target) && target.user&.settings&.[]('profile_posts') != false
@@ -294,6 +295,19 @@ class PostStatusService < BaseService
 
     @options = @options.except(:krew_ids, :audience_grant_ids, :audience_exclude_ids) if @visibility.to_s == 'self_only'
     @profile_account = target
+  end
+
+  # "Me" is quiet, not hidden (Tal, 2026-12-13): a top-level Me post with
+  # no Krews or people goes to no one's feed but shows on its author's
+  # profile to whoever can see that profile. It is "Only on <name>'s
+  # profile" with the author as <name>, so it is stored the same way
+  # (Status#profile_only?). Older Me posts have no profile and stay the
+  # author's alone. With Krews or people it stays what it was: theirs.
+  def quiet_on_own_profile!
+    return unless @visibility.to_s == 'self_only' && @in_reply_to.nil?
+    return if Array(@options[:krew_ids]).compact_blank.any? || Array(@options[:audience_grant_ids]).compact_blank.any?
+
+    @profile_account = @account
   end
 
   # A Kuestion is answered, not commented on (Tal's proposal "Kuestions",
@@ -308,7 +322,7 @@ class PostStatusService < BaseService
 
   # The person whose profile was written on is told, whoever can see it.
   def publish_profile_post_nudge!
-    return if @profile_account.nil?
+    return if @profile_account.nil? || @profile_account.id == @account.id
 
     Nudges::EventRouter.deliver(
       actor: @account,

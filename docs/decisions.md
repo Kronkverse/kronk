@@ -17,6 +17,30 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-13 — Me is quiet, not hidden
+
+Tal: "I'd really like to be able to add posts (such as books to the
+library) without them clogging the feed ... we need to change the 'Me'
+option to just make the post quiet ... if people navigate to your
+timeline, they can see it." Said once before (2026-10-29, "the 'me' option
+isn't so it's invisible, it's so it doesn't appear on feed"), when Just me
+was kept as only you.
+
+- **A new Me post goes to no feed and shows on your profile** to whoever
+  can see your profile, less anyone you kept out. It is stored as Only on
+  <name>'s profile with you as <name> (`self_only` + `profile_account_id`,
+  `Status#profile_only?`): no new visibility, and the post page, profile,
+  "Who can see this?" and the Me feed width all follow from that.
+- **From now on, not before** (Tal): older Me posts, the 248 folded in at
+  cutover among them, have no profile and stay only you.
+- **Top-level posts and Library reflections** made through the composers
+  (`Api::V1::StatusesController`, `Library::PublishReflection`). Replies
+  take their post's reach. Me with Krews or added people stays theirs.
+  Other korners' own `self_only` records (albums, art, films, ...) still
+  mean only you.
+
+Supersedes "Just me keeps meaning only you" (2026-10-29) for those posts.
+
 ## 2026-12-13 — A projekt keeps schedule lines of its own
 
 Tal: "should be able to create a schedule without needing to

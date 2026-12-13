@@ -20,7 +20,11 @@ Answers from Tal's question round (2026-12-11), which this doc follows:
   chat with the lender, and the two people sort it out themselves.
 - A book has **no shared description**. Its page is its title, author and
   photos, followed by the reflections.
-- Both new books and reflections **post to the feed**, at their reach.
+- Both new books and reflections **post to the feed**, at their reach. A
+  **Me** reflection is quiet (Tal, 2026-12-13, adding twenty books at
+  once): in no feed, but the book and reflection show to whoever can see
+  the writer's profile, as a Me post does ([`feed.md`](feed.md), The reach
+  ladder).
 - There is no read / listened / format marker.
 - **Ask to borrow** appears only on a reflection marked **I can lend my
   copy**.
