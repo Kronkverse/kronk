@@ -99,6 +99,13 @@ semantic:
   # with `warning-red` into a single destructive red.
   destructive: { dark: '#c75d6e', light: '#c75d6e' }
   success-green: { dark: '#4b9160', light: '#276749' }
+  # The verification ticks on a profile (docs/spaces/profile.md,
+  # Verification; Tal 2026-12-11). Kronk's is Kronk purple itself, not the
+  # member's accent, since it is Kronk's mark; Anthemos's is glaucous, its
+  # own colour, the one place another project's colour appears.
+  verified-kronk:
+    { dark: 'var(--kronk-purple-bright)', light: 'var(--kronk-purple-accent)' }
+  verified-anthemos: { dark: '#6082b6', light: '#6082b6' }
   # Governance/Kommons decision outcomes — vibrant state indicators, distinct from success-green
   decision-agree: { dark: '#22c55e', light: '#16a34a' }
   decision-abstain: { dark: '#94a3b8', light: '#64748b' }

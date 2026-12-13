@@ -1027,7 +1027,7 @@
   }
 }
 
-// What kind of listing a tile is (listing_card.tsx): Offered stays the
+// What kind of listing a tile is (listing_card.tsx): For sale stays the
 // plain chip; Wanted is outlined in the space's accent, and Mine filled
 // with a tint of it, so your own stand out in the one page's mixed grid.
 .space-card__tag--wanted {
@@ -1039,20 +1039,6 @@
   border-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 22%, transparent);
   color: var(--accent-text);
-}
-
-// What are you posting? (posting_chooser.tsx): the two kinds of wanted ad
-// under their own heading, after a rule, below the things on offer.
-.wachuneed-offering-group {
-  margin-block-start: 1.25rem;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid var(--border-subtle);
-
-  &__heading {
-    margin: 0 0 0.5rem;
-    color: var(--text-secondary);
-    @include kronk-label;
-  }
 }
 
 // A job's amount: "$" over the box, and a quiet chip at the box's end for

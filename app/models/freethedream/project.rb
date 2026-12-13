@@ -392,6 +392,34 @@ module Freethedream
       end
     end
 
+    # Fold this Komponent into another in the same projekt and remove it
+    # (Kommons "Editable names of Komponents", Tal, 2026-12-10: "merge into
+    # another components (checklist and whatnot gets carried across)").
+    # Everything it holds moves to the other one: its elements, checklist,
+    # people, comments, Activity, Konnections (its events) and Kuddle; its
+    # old address leads there. The other keeps its own name and description.
+    def merge_into!(other)
+      raise ArgumentError, 'not two Komponents of one projekt' unless gang? && other.gang? && other.id != id && other.root_id == root_id
+
+      transaction do
+        children.update_all(parent_id: other.id)
+        move_rows(Placement.where(project_id: id), other, :item_id)
+        move_rows(GangMember.where(project_id: id), other, :account_id)
+        Comment.where(subject_type: Project.name, subject_id: id).update_all(subject_id: other.id)
+        Activity.where(project_id: id).update_all(project_id: other.id)
+        Activity.where(root_id: root_id).where("data->>'section_id' = ?", id.to_s)
+                .update_all(["data = jsonb_set(data, '{section_id}', to_jsonb(?::text))", other.id.to_s])
+        merge_dependencies_into(other)
+        merge_konnections_into(other)
+        Question.where(freethedream_project_id: id).update_all(freethedream_project_id: other.id)
+        HuddleSession.where(freethedream_project_id: id).update_all(freethedream_project_id: other.id) unless HuddleSession.exists?(freethedream_project_id: other.id)
+        old_slug = slug
+        reload.destroy!
+        other.link_redirects.create!(slug: old_slug)
+      end
+      other.reload
+    end
+
     # The spaces its page shows: those turned on, and any it already has
     # something in (an album or Kronikle Konnected, a Kuestion asked), so
     # a projekt from before spaces keeps what it had.
@@ -413,6 +441,36 @@ module Freethedream
 
     def set_root
       self.root_id = parent && (parent.root_id || parent.id)
+    end
+
+    # Move rows to the other Komponent, dropping any it already has.
+    def move_rows(rows, other, key)
+      rows.where(key => rows.klass.where(project_id: other.id).select(key)).delete_all
+      rows.update_all(project_id: other.id)
+    end
+
+    # What depended on it depends on the other one, and what it depended on
+    # the other one depends on, unless that would point at itself or loop.
+    def merge_dependencies_into(other)
+      links = Dependency.where(project_id: id).or(Dependency.where(depends_on_id: id)).to_a
+      Dependency.where(id: links.map(&:id)).delete_all
+      links.each do |link|
+        from = link.project_id == id ? other.id : link.project_id
+        to = link.depends_on_id == id ? other.id : link.depends_on_id
+        next if from == to
+
+        Dependency.create(project_id: from, depends_on_id: to)
+      end
+    end
+
+    # Its Konnections (a Kalendar event, an album) move with it, both ways
+    # round; one the other already has stays once.
+    def merge_konnections_into(other)
+      [%i(source_slug source_id), %i(target_slug target_id)].each do |slug_col, id_col|
+        KornerAttachment.where(slug_col => 'freethedream', id_col => id).find_each do |link|
+          link.update(id_col => other.id) || link.delete
+        end
+      end
     end
 
     def item_ids_within(project_ids)

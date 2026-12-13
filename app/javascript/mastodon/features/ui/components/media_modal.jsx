@@ -22,10 +22,10 @@ import ActualSizeIcon from '@/svg-icons/actual_size.svg?react';
 import { openModal } from 'mastodon/actions/modal';
 import { apiGetMediaTags, apiRemoveMediaTag } from 'mastodon/api/media_tags';
 import { getAverageFromBlurhash } from 'mastodon/blurhash';
-import { Avatar } from 'mastodon/components/avatar';
 import { GIFV } from 'mastodon/components/gifv';
 import { Icon }  from 'mastodon/components/icon';
 import { IconButton } from 'mastodon/components/icon_button';
+import { PeopleRow } from 'mastodon/components/people_row';
 import { Footer } from 'mastodon/features/picture_in_picture/components/footer';
 import { Video } from 'mastodon/features/video';
 import { disableSwiping, me } from 'mastodon/initial_state';
@@ -55,33 +55,31 @@ const TaggedNames = ({ tags, mediaId, onRemove }) => {
 
   if (!tags || tags.length === 0) return null;
 
+  // Faces only; hover or tap one for the name (Tal, 2026-12-13). Your own
+  // tag keeps its x, after the faces.
+  const people = tags.filter((tag) => tag.account).map((tag) => ({
+    id: tag.account_id,
+    acct: tag.account.acct,
+    display_name: tag.account.display_name || tag.account.username,
+    avatar: tag.account.avatar,
+  }));
+  const isTagged = tags.some((tag) => tag.account_id === me);
+
   return (
-    <p className='media-modal__tagged-names'>
-      {'With: '}
-      {tags.map((tag, i) => {
-        const name = tag.account?.display_name || tag.account?.username || tag.account_id;
-        const isSelf = tag.account_id === me;
-        return (
-          <span key={tag.account_id}>
-            {i > 0 && ', '}
-            <span className='media-modal__tagged-person'>
-              <Avatar account={tag.account} size={18} />
-              {name}
-            </span>
-            {isSelf && (
-              <button
-                type='button'
-                className='media-modal__untag-btn'
-                onClick={() => handleRemove(tag.account_id)}
-                title='Remove tag'
-              >
-                ×
-              </button>
-            )}
-          </span>
-        );
-      })}
-    </p>
+    <div className='media-modal__tagged-names'>
+      <PeopleRow people={people} named />
+      {isTagged && (
+        <button
+          type='button'
+          className='media-modal__untag-btn'
+          onClick={() => handleRemove(me)}
+          title='Remove tag'
+          aria-label='Remove tag'
+        >
+          ×
+        </button>
+      )}
+    </div>
   );
 };
 

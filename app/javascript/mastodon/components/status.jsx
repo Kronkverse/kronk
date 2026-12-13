@@ -28,6 +28,7 @@ import { displayMedia } from '../initial_state';
 import { Avatar } from './avatar';
 import { AvatarOverlay } from './avatar_overlay';
 import { LinkedDisplayName } from './display_name';
+import { PeopleRow } from './people_row';
 import { getHashtagBarForStatus } from './hashtag_bar';
 import { RelativeTimestamp } from './relative_timestamp';
 import StatusActionBar from './status_action_bar';
@@ -592,9 +593,9 @@ class Status extends ImmutablePureComponent {
     let tagCaption = null;
     const mediaAttachments = status.get('media_attachments');
     if (mediaAttachments?.size > 0) {
-      // Who is tagged in the photos, each with their avatar, as the photo
-      // viewer shows them (#2743; Tal, 2026-12-12: the feed still said
-      // names only).
+      // Who is tagged in the photos: their faces, as the photo viewer shows
+      // them; hover or tap one for the name (Tal, 2026-12-13: "just the
+      // profile icons").
       const seen = new Set();
       const people = [];
       mediaAttachments.forEach((a) => {
@@ -605,24 +606,21 @@ class Status extends ImmutablePureComponent {
           if (!seen.has(id)) {
             seen.add(id);
             const acct = tag.get('account');
-            const name = acct?.get('display_name') || acct?.get('username');
-            if (name) people.push({ id, name, account: acct.toJS() });
+            if (acct) {
+              people.push({
+                id,
+                acct: acct.get('acct'),
+                display_name: acct.get('display_name') || acct.get('username'),
+                avatar: acct.get('avatar'),
+              });
+            }
           }
         });
       });
       if (people.length > 0) {
         tagCaption = (
           <div className='status__media-tags'>
-            {'With: '}
-            {people.map((person, i) => (
-              <span key={person.id}>
-                {i > 0 && ', '}
-                <span className='media-modal__tagged-person'>
-                  <Avatar account={person.account} size={18} />
-                  {person.name}
-                </span>
-              </span>
-            ))}
+            <PeopleRow people={people} named />
           </div>
         );
       }
@@ -657,11 +655,15 @@ class Status extends ImmutablePureComponent {
               </Link>
 
               <div className='status__identity'>
-                <LinkedDisplayName displayProps={{account: displayAccount ?? status.get('account')}} className='status__display-name'>
-                  <div className='status__avatar'>
-                    {statusAvatar}
-                  </div>
-                </LinkedDisplayName>
+                {/* A card that speaks for Kronk itself (New on the Hub) shows
+                    no author; the timestamp above still opens the post. */}
+                {!pickKornerCard(status)?.hideAuthor && (
+                  <LinkedDisplayName displayProps={{account: displayAccount ?? status.get('account')}} className='status__display-name'>
+                    <div className='status__avatar'>
+                      {statusAvatar}
+                    </div>
+                  </LinkedDisplayName>
+                )}
 
                 {!!status.get('event') && (
                   <StatusSpaceBar hasEvent inline />

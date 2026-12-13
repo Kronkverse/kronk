@@ -493,9 +493,18 @@ and `verifiers` (your Mates first, then the most recent),
 haven't verified them on Kronk). It leaves out suspended accounts and
 anyone you blocked or muted; someone who has blocked you shows none.
 
-**Not built yet:** the tick and Verify on the profile; the Verify screen in
-Anthemos; the card path for people without an Android phone (an Android
-phone reads an NFC card they carry, one direction).
+**On the profile.** The tick sits after the name in the profile block's
+heading (`components/verification_tick.tsx`): purple (`--verified-kronk`,
+Kronk purple itself, not the member's accent) or glaucous
+(`--verified-anthemos`), nothing when unverified. It opens
+`/@acct/verified` (`features/verified/`), who verified them in two lists,
+With Anthemos and On Kronk, where a verification you gave can be withdrawn.
+**Verify** is a pill on the Mateship page, since only a Mate can give it;
+once given it reads **You verified them** and opens that page.
+
+**Not built yet:** the Verify screen in Anthemos; the card path for people
+without an Android phone (an Android phone reads an NFC card they carry, one
+direction).
 
 ## Per-person settings
 
@@ -517,25 +526,28 @@ deliberate act on one person, not a button beside every name in a list
 ## Me (`/me`): the dashboard
 
 `/me` is a dashboard of what's recent around you (Tal, 2026-12-10 and
-2026-12-11), and the wheel it used to be opens from your avatar
-(`features/me_hub/`).
+2026-12-11), with the wheel it used to be still round your avatar in the
+middle (Tal, 2026-12-13; `features/me_hub/`).
 
 ```
    [k][k][k][k][k][k]      pinned, then recent korners,
    [k][k][k][k][k][k]      two rows of small icons
-  ┌────────┐       ┌────────────────┐
-  │ Nudges │ (you) │ Around you now │
-  └────────┘       └────────────────┘
+  ┌────────┐    o  o    ┌────────────────┐
+  │ Nudges │  o (you) o │ Around you now │
+  └────────┘    o  o    └────────────────┘
   ┌──────────────────────────────────┐
   │            Coming up             │
   └──────────────────────────────────┘
 ```
 
-- **Centre: your avatar.** Tapping it opens the wheel over the dashboard
-  (Profile, Mates, Settings, Switch, Sign out, Invite, Kronk, Timeline and
-  Admin; the shared `KronkWheel`). Its centre still opens your avatar
-  preview, where you change your photo. Tapping outside the wheel, or Esc,
-  closes it.
+- **Centre: your avatar, with the wheel round it**, always showing (the
+  shared `KronkWheel`): Mates, Settings, Switch, Sign out, Invite, Kronk,
+  Timeline, and Admin for admins and moderators. Tapping your avatar opens
+  your own profile, `/@{username}`, the page others reach, so there is no
+  Profile spoke. It is still your own view of it (Design your profile in
+  the Ж menu, no Mate button); "See it as others do", while designing,
+  shows it as they would. Your photo changes there too, in Design your
+  profile.
 - **Top: your korners** (`korner_rows.tsx`), up to twelve in two rows of
   six: pinned ones first, then the ones you opened most recently (the
   recency the sidebar keeps in the browser, `kronk:korner-recency`). Each
@@ -554,9 +566,11 @@ deliberate act on one person, not a button beside every name in a list
   you, and Roses you got today from someone you haven't sent one back to.
 
 Each box reads APIs the app already has (`dashboard_data.ts`), and a
-source that fails leaves its rows out, not the box. **On a phone** the side
-boxes are a third of the width each, so they show faces and icons rather
-than lines of text.
+source that fails leaves its rows out, not the box. **When there isn't
+room** for the boxes beside the wheel (a phone, or a narrow window), the
+wheel takes its own row and Nudges and Around you now sit side by side
+under it. **On a phone** they show faces and icons rather than lines of
+text.
 
 ## Cutover
 

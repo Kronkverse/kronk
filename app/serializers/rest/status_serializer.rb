@@ -62,6 +62,9 @@ class REST::StatusSerializer < ActiveModel::Serializer
   has_one :chronicle, serializer: REST::ChronicleSummarySerializer, if: :chronicle_visible_to_viewer?
   has_one :film, serializer: REST::FilmSummarySerializer, if: :film_visible_to_viewer?
   has_one :kar, serializer: REST::KarSummarySerializer, if: :kar_visible_to_viewer?
+  # New on the Hub: the launch card's data. The post is public, so anyone
+  # who can see it sees the card.
+  has_one :korner_launch, serializer: REST::KornerLaunchSerializer, if: :korner_launch?
   has_one :library_reflection, serializer: REST::LibraryReflectionSummarySerializer, if: :library_reflection_visible_to_viewer?
   has_one :quote_approval
 
@@ -284,6 +287,10 @@ class REST::StatusSerializer < ActiveModel::Serializer
 
   def kar_visible_to_viewer?
     object.kar.present? && object.kar.visible_to?(current_user&.account)
+  end
+
+  def korner_launch?
+    object.korner_launch.present?
   end
 
   def library_reflection_visible_to_viewer?
