@@ -27,7 +27,9 @@ import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
 // list. One schedule per event: on its own its host keeps it; Konnected to
 // a projekt, anyone in the projekt does, from the projekt's page or the
 // event's, and both show the same lines. On a phone the page stays
-// vertical and the days scroll sideways, the next one peeking in.
+// vertical and the days scroll sideways, the next one peeking in. A
+// projekt can keep a schedule of its own with no event (Tal, 2026-12-13):
+// the same grid with no event to frame it, so every column has its date.
 
 const messages = defineMessages({
   title: { id: 'kalendar.schedule.title', defaultMessage: 'Schedule' },
@@ -70,6 +72,10 @@ const messages = defineMessages({
   hint: {
     id: 'kalendar.schedule.hint',
     defaultMessage: 'Times are the event’s own, the same for everyone.',
+  },
+  hintOwn: {
+    id: 'kalendar.schedule.hint_own',
+    defaultMessage: 'Times are the projekt’s own, the same for everyone.',
   },
   remove: {
     id: 'kalendar.schedule.remove',
@@ -121,13 +127,15 @@ const fromDayKey = (key: string) => {
 };
 
 // The days the event runs over, as seen here, then any other day a line
-// is on: the schedule's columns, in order.
+// is on: the schedule's columns, in order. With no event, just the lines'.
 export const scheduleDays = (
-  startTime: string,
+  startTime: string | null,
   endTime: string | null,
   lines: ScheduleLine[],
 ): string[] => {
   const days = new Set<string>();
+  lines.forEach((line) => days.add(line.day));
+  if (!startTime) return Array.from(days).sort();
   const start = new Date(startTime);
   const end = endTime ? new Date(endTime) : start;
   const cursor = new Date(
@@ -140,7 +148,6 @@ export const scheduleDays = (
     cursor.setDate(cursor.getDate() + 1);
   }
   if (days.size === 0) days.add(dayKey(start));
-  lines.forEach((line) => days.add(line.day));
   return Array.from(days).sort();
 };
 
@@ -170,7 +177,8 @@ const failure = (e: unknown): string => {
 
 // Where the event itself starts and ends on the grid: a day and a clock.
 const clockKey = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-const eventBounds = (startTime: string, endTime: string | null) => {
+const eventBounds = (startTime: string | null, endTime: string | null) => {
+  if (!startTime) return { start: null, end: null };
   const start = new Date(startTime);
   const end = endTime ? new Date(endTime) : null;
   return {
@@ -184,11 +192,12 @@ const eventBounds = (startTime: string, endTime: string | null) => {
 // column on its start time's row. Lines that start together share a cell.
 // The event's own start and end are marked in it, so an empty schedule is
 // already the frame of the event (Kommons "Schedule", Tal, 2026-12-11),
-// and lines before or after it sit outside them.
+// and lines before or after it sit outside them. With no event there is
+// nothing to mark, and each day has its heading.
 const ScheduleGrid: React.FC<{
   days: string[];
   lines: ScheduleLine[];
-  startTime: string;
+  startTime: string | null;
   endTime: string | null;
   onPick?: (line: ScheduleLine) => void;
 }> = ({ days, lines, startTime, endTime, onPick }) => {
@@ -216,7 +225,7 @@ const ScheduleGrid: React.FC<{
       ).sort(),
     [lines, bounds, days],
   );
-  const multi = days.length > 1;
+  const multi = days.length > 1 || !startTime;
   const headRows = multi ? 1 : 0;
 
   const cells = useMemo(() => {
@@ -317,12 +326,13 @@ const ScheduleEntry: React.FC<{
 
 // Add or change one line, in the shared composer.
 const LineComposer: React.FC<{
-  eventId: string;
+  linesPath: string;
+  own: boolean;
   line: ScheduleLine | null;
   defaultDay: string;
   onSaved: (schedule: Schedule) => void;
   onCancel: () => void;
-}> = ({ eventId, line, defaultDay, onSaved, onCancel }) => {
+}> = ({ linesPath, own, line, defaultDay, onSaved, onCancel }) => {
   const intl = useIntl();
   const [confirmDialog, confirm] = useConfirmDialog();
   const [title, setTitle] = useState(line?.title ?? '');
@@ -367,13 +377,12 @@ const LineComposer: React.FC<{
 
   const handleSubmit = useCallback(() => {
     const params = { title: title.trim(), day, start, end, note: note.trim() };
-    const base = `/api/v1/events/${eventId}/schedule/lines`;
     send(() =>
       line
-        ? api().patch<Schedule>(`${base}/${line.id}`, params)
-        : api().post<Schedule>(base, params),
+        ? api().patch<Schedule>(`${linesPath}/${line.id}`, params)
+        : api().post<Schedule>(linesPath, params),
     );
-  }, [title, day, start, end, note, eventId, line, send]);
+  }, [title, day, start, end, note, linesPath, line, send]);
 
   const handleRemove = useCallback(() => {
     if (!line) return;
@@ -384,13 +393,9 @@ const LineComposer: React.FC<{
         destructive: true,
       });
       if (!ok) return;
-      send(() =>
-        api().delete<Schedule>(
-          `/api/v1/events/${eventId}/schedule/lines/${line.id}`,
-        ),
-      );
+      send(() => api().delete<Schedule>(`${linesPath}/${line.id}`));
     })();
-  }, [line, confirm, intl, send, eventId]);
+  }, [line, confirm, intl, send, linesPath]);
 
   return (
     <ComposeShell
@@ -442,7 +447,9 @@ const LineComposer: React.FC<{
           maxLength={280}
         />
       </ComposeField>
-      <ComposeHint>{intl.formatMessage(messages.hint)}</ComposeHint>
+      <ComposeHint>
+        {intl.formatMessage(own ? messages.hintOwn : messages.hint)}
+      </ComposeHint>
       {error && <ComposeHint error>{error}</ComposeHint>}
       {line && (
         <KornerPill
@@ -464,25 +471,33 @@ const LineComposer: React.FC<{
 // little things, like when they're planning to arrive, or leave … a
 // streamline flow"): what, the day when there's more than one, a time,
 // Add. It stays open for the next; an end or a note is the full sheet's.
+// With no event the day is any date, from today.
 const QuickAdd: React.FC<{
-  eventId: string;
+  linesPath: string;
   days: string[];
-  startTime: string;
+  startTime: string | null;
   onSaved: (schedule: Schedule) => void;
-}> = ({ eventId, days, startTime, onSaved }) => {
+}> = ({ linesPath, days, startTime, onSaved }) => {
   const intl = useIntl();
   const [title, setTitle] = useState('');
-  const [day, setDay] = useState(() => days[0] ?? dayKey(new Date(startTime)));
-  const [start, setStart] = useState(() => clockKey(new Date(startTime)));
+  const [day, setDay] = useState(
+    () => days[0] ?? dayKey(startTime ? new Date(startTime) : new Date()),
+  );
+  const [start, setStart] = useState(() =>
+    startTime ? clockKey(new Date(startTime)) : '10:00',
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleTitle = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setTitle(e.target.value);
   }, []);
-  const handleDay = useCallback((e: React.ChangeEvent<HTMLSelectElement>) => {
-    setDay(e.target.value);
-  }, []);
+  const handleDay = useCallback(
+    (e: React.ChangeEvent<HTMLSelectElement | HTMLInputElement>) => {
+      setDay(e.target.value);
+    },
+    [],
+  );
   const handleStart = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setStart(e.target.value);
   }, []);
@@ -490,15 +505,18 @@ const QuickAdd: React.FC<{
     (e: React.FormEvent) => {
       e.preventDefault();
       const what = title.trim();
-      if (!what || !start || busy) return;
+      if (!what || !day || !start || busy) return;
       setBusy(true);
       setError(null);
       void (async () => {
         try {
-          const { data } = await api().post<Schedule>(
-            `/api/v1/events/${eventId}/schedule/lines`,
-            { title: what, day, start, end: '', note: '' },
-          );
+          const { data } = await api().post<Schedule>(linesPath, {
+            title: what,
+            day,
+            start,
+            end: '',
+            note: '',
+          });
           setTitle('');
           onSaved(data);
         } catch (err: unknown) {
@@ -507,7 +525,7 @@ const QuickAdd: React.FC<{
         setBusy(false);
       })();
     },
-    [title, day, start, busy, eventId, onSaved],
+    [title, day, start, busy, linesPath, onSaved],
   );
 
   return (
@@ -520,7 +538,16 @@ const QuickAdd: React.FC<{
         aria-label={intl.formatMessage(messages.what)}
         maxLength={200}
       />
-      {days.length > 1 && (
+      {!startTime && (
+        <input
+          type='date'
+          className='event-schedule__quick-day'
+          value={day}
+          onChange={handleDay}
+          aria-label={intl.formatMessage(messages.day)}
+        />
+      )}
+      {startTime && days.length > 1 && (
         <select
           className='event-schedule__quick-day'
           value={day}
@@ -544,7 +571,7 @@ const QuickAdd: React.FC<{
       <button
         type='submit'
         className='event-schedule__quick-add'
-        disabled={busy || !title.trim() || !start}
+        disabled={busy || !title.trim() || !day || !start}
       >
         {intl.formatMessage(messages.quickAdd)}
       </button>
@@ -553,14 +580,23 @@ const QuickAdd: React.FC<{
   );
 };
 
+// `linesPath` is where its lines are added: an event's, or a projekt's own
+// (no `startTime`, no event to frame it).
 export const ScheduleBody: React.FC<{
-  eventId: string;
-  startTime: string;
+  linesPath: string;
+  startTime: string | null;
   endTime: string | null;
   schedule: Schedule;
   onChange: (schedule: Schedule) => void;
   showAdd?: boolean;
-}> = ({ eventId, startTime, endTime, schedule, onChange, showAdd = true }) => {
+}> = ({
+  linesPath,
+  startTime,
+  endTime,
+  schedule,
+  onChange,
+  showAdd = true,
+}) => {
   const intl = useIntl();
   const [editing, setEditing] = useState<ScheduleLine | 'new' | null>(null);
   const days = useMemo(
@@ -594,7 +630,7 @@ export const ScheduleBody: React.FC<{
       {schedule.can_edit && showAdd && (
         <>
           <QuickAdd
-            eventId={eventId}
+            linesPath={linesPath}
             days={days}
             startTime={startTime}
             onSaved={onChange}
@@ -611,9 +647,12 @@ export const ScheduleBody: React.FC<{
       )}
       {editing && (
         <LineComposer
-          eventId={eventId}
+          linesPath={linesPath}
+          own={!startTime}
           line={editing === 'new' ? null : editing}
-          defaultDay={days[0] ?? dayKey(new Date(startTime))}
+          defaultDay={
+            days[0] ?? dayKey(startTime ? new Date(startTime) : new Date())
+          }
           onSaved={handleSaved}
           onCancel={handleCancel}
         />
@@ -666,7 +705,7 @@ export const EventSchedule: React.FC<{
         </p>
       )}
       <ScheduleBody
-        eventId={eventId}
+        linesPath={`/api/v1/events/${eventId}/schedule/lines`}
         startTime={startTime}
         endTime={endTime}
         schedule={schedule}

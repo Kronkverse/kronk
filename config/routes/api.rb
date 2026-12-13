@@ -134,6 +134,10 @@ namespace :api, format: false do
           end
         end
         resources :dependencies, only: [:create, :destroy]
+        # Its own schedule, with no event (docs/spaces/freethedream.md, Schedule).
+        resource :schedule, only: :show do
+          resources :lines, only: [:create, :update, :destroy], controller: 'schedules'
+        end
       end
       resources :items, only: [:show, :create, :update, :destroy] do
         member do

@@ -1939,6 +1939,7 @@
   "kalendar.schedule.event_ends": "Ends",
   "kalendar.schedule.event_starts": "Starts",
   "kalendar.schedule.hint": "Times are the event’s own, the same for everyone.",
+  "kalendar.schedule.hint_own": "Times are the projekt’s own, the same for everyone.",
   "kalendar.schedule.kept_by": "Kept by the people in {projekt}.",
   "kalendar.schedule.more": "More options",
   "kalendar.schedule.new_line": "Add to the schedule",

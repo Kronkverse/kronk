@@ -182,6 +182,16 @@ everyone wherever they are.
   `projekt`), and `POST`/`PATCH`/`DELETE`
   `/api/v1/events/:id/schedule/lines[/:line_id]` (`day`, `start`, `end` as
   "HH:MM", `title`, `note`), each answering with the whole schedule.
+- **A projekt's own schedule** (Tal, 2026-12-13: "should be able to create
+  a schedule without needing to create/konnect an event first"). A line
+  belongs to an event or to a projekt, never both
+  (`event_schedule_lines.freethedream_project_id`, a check constraint
+  holds it to one). A projekt's lines have no event to frame them: no
+  Starts/Ends marks, each column headed with its date, and the quick row
+  picks any date. Kept by anyone in the projekt (`konnectable_by?`), read
+  by whoever can see it: `GET /api/v1/freethedream/projects/:id/schedule`
+  and `POST`/`PATCH`/`DELETE` `…/schedule/lines[/:line_id]`, the same
+  shape. No event is made for them, so nothing shows in Kalendar.
 
 ## Birthdays
 

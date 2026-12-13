@@ -563,8 +563,15 @@ squares`, docs/design.md): a square for each space it has, which
   name and date. Since 2026-12-11 ("some projekts dont need a schedule")
   a projekt turns it on from Konnect, the **Schedule** tile (a Kalendar
   tool, `konnect.tools`), which turns Events on too; it is then a section
-  of its own, arranged in Page order, and says to Konnect an event while
-  it has none. A projekt whose events already had a schedule keeps it. A
+  of its own, arranged in Page order. With no event it is the projekt's
+  own schedule (Tal, 2026-12-13: "should be able to create a schedule
+  without needing to create/konnect an event first"): the quick row and
+  **More options** add lines to the projekt itself, no event made
+  (docs/spaces/kalendar.md, Schedule). When it later gets an event, its own
+  lines stay as they are, first, and the event's schedule follows under
+  the event's name; nothing moves between them. Someone who can't add
+  lines sees "Konnect an event" while there is nothing. A projekt whose
+  events (or itself) already had a schedule keeps it. A
   Komponent's schedules stay under its Events.
   Anyone in the projekt keeps it here, **Add a schedule** for an event
   with none; the lines are the event's own, so a change shows on the
