@@ -9,7 +9,6 @@ import BundleContainer from '../containers/bundle_container';
 import {
   Compose,
   HomeTimeline,
-  HashtagTimeline,
   FavouritedStatuses,
   BookmarkedStatuses,
 } from '../util/async-components';
@@ -26,7 +25,6 @@ import DrawerLoading from './drawer_loading';
 const componentMap = {
   'COMPOSE': Compose,
   'HOME': HomeTimeline,
-  'HASHTAG': HashtagTimeline,
   'FAVOURITES': FavouritedStatuses,
   'BOOKMARKS': BookmarkedStatuses,
 };
