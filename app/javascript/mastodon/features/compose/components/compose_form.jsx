@@ -19,6 +19,7 @@ import { Button } from 'mastodon/components/button';
 import { Icon } from 'mastodon/components/icon';
 import { IconButton } from 'mastodon/components/icon_button';
 import { missingAltTextModal } from 'mastodon/initial_state';
+import { handleMarkdownShortcut } from 'mastodon/utils/markdown_shortcuts';
 
 import EmojiPickerDropdown from '../containers/emoji_picker_dropdown_container';
 import PollButtonContainer from '../containers/poll_button_container';
@@ -136,6 +137,7 @@ class ComposeForm extends ImmutablePureComponent {
   }
 
   handleKeyDownPost = (e) => {
+    if (handleMarkdownShortcut(e, this.props.onChange)) return;
     if (e.key.toLowerCase() === 'enter' && (e.ctrlKey || e.metaKey)) {
         this.handleSubmit();
         e.preventDefault();
