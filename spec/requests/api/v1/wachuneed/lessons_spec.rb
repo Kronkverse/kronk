@@ -108,7 +108,7 @@ RSpec.describe 'Wachuneed lessons' do
     post "/api/v1/wachuneed/listings/#{listing.id}/requests", headers: headers_for(buyer_user)
     post "/api/v1/wachuneed/requests/#{response.parsed_body['id']}/accept", headers: headers_for(seller_user)
 
-    listing.update!(visibility: :self_only)
+    listing.update!(visibility: :mates)
     expect(listing.lesson_unlocked_for?(buyer)).to be(false)
   end
 

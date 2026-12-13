@@ -23,7 +23,7 @@ RSpec.describe 'Pages by name' do
     end
 
     it 'answers not found, not forbidden, for an album the viewer cannot see' do
-      hidden = Album.create!(owner: other, title: 'Secret', visibility: :self_only)
+      hidden = Album.create!(owner: other, title: 'Secret', visibility: :mates)
 
       get "/api/v1/albutts/albums/#{hidden.slug}", headers: headers
 
@@ -109,7 +109,7 @@ RSpec.describe 'Pages by name' do
         expect(response.parsed_body['slug']).to eq 'harvest-moon'
       end
 
-      hidden = Film.create!(owner: other, title: 'Private Cut', visibility: :self_only)
+      hidden = Film.create!(owner: other, title: 'Private Cut', visibility: :mates)
       get "/api/v1/cinema/films/#{hidden.slug}", headers: headers
       expect(response).to have_http_status(404)
     end
@@ -130,7 +130,7 @@ RSpec.describe 'Pages by name' do
 
       hidden = LibraryBook.find_or_make!(title: 'Diary', author: 'Someone')
       hidden_reflection = LibraryReflection.create!(book: hidden, account: other, body: 'Mine.')
-      Library::PublishReflection.new(hidden_reflection, visibility: 'self_only').call
+      Library::PublishReflection.new(hidden_reflection, visibility: 'mates').call
       get '/api/v1/library/books/diary', headers: headers
       expect(response).to have_http_status(404)
     end
@@ -155,9 +155,9 @@ RSpec.describe 'Pages by name' do
     end
 
     it 'answers not found, not forbidden, for an Art piece, a kar or a Kronikle you cannot see' do
-      piece = ArtPiece.create!(owner: other, title: 'Study', kind: :drawing, visibility: :self_only)
-      kar = Kar.create!(owner: other, title: 'Shed Find', make: 'Ford', model: 'Falcon', year: 1972, visibility: :self_only)
-      chronicle = Chronicle.create!(owner: other, title: 'Diary', body: 'Mine.', visibility: :self_only)
+      piece = ArtPiece.create!(owner: other, title: 'Study', kind: :drawing, visibility: :mates)
+      kar = Kar.create!(owner: other, title: 'Shed Find', make: 'Ford', model: 'Falcon', year: 1972, visibility: :mates)
+      chronicle = Chronicle.create!(owner: other, title: 'Diary', body: 'Mine.', visibility: :mates)
 
       get "/api/v1/art/pieces/#{piece.slug}", headers: headers
       expect(response).to have_http_status(404)

@@ -74,7 +74,7 @@ RSpec.describe 'Library' do
     end
 
     it 'adds to a book picked by id only if the writer can see it' do
-      hidden = reflect(alice, visibility: 'self_only')
+      hidden = reflect(alice, visibility: 'mates')
 
       post '/api/v1/library/reflections', headers: headers_for(bob), params: { book_id: hidden['book_id'], reflection: { body: 'Hm' } }
       expect(response).to have_http_status(404)
@@ -82,8 +82,8 @@ RSpec.describe 'Library' do
   end
 
   describe 'who sees a book' do
-    it 'shows a Just me book to nobody but its reader' do
-      created = reflect(alice, visibility: 'self_only')
+    it 'shows a book nobody else can see to nobody but its reader' do
+      created = reflect(alice, visibility: 'mates')
 
       get "/api/v1/library/books/#{created['book_id']}", headers: headers_for(bob)
       expect(response).to have_http_status(404)
@@ -91,6 +91,21 @@ RSpec.describe 'Library' do
       expect(book_ids_for(bob, q: 'dispossessed')).to be_empty
 
       expect(book_ids_for(alice)).to eq [created['book_id']]
+    end
+
+    # Me is quiet, not hidden (decisions.md, 2026-12-13).
+    it 'shows a Me book to whoever can see its reader’s profile, and puts it in no feed', :inline_jobs do
+      mate!(alice, bob)
+      created = reflect(alice, visibility: 'self_only')
+      status = LibraryReflection.find(created['id']).status
+
+      expect(status).to have_attributes(visibility: 'self_only', profile_account_id: alice.account.id)
+      expect(book_ids_for(carol)).to eq [created['book_id']]
+      expect(HomeFeed.new(bob.account).get(40).map(&:id)).to_not include(status.id)
+
+      alice.account.update!(profile_visibility: :mates)
+      expect(book_ids_for(carol)).to be_empty
+      expect(book_ids_for(bob)).to eq [created['book_id']]
     end
 
     it 'shows a Mates book to a Mate and not to a stranger' do
@@ -102,7 +117,7 @@ RSpec.describe 'Library' do
     end
 
     it 'quietly joins a book only someone else can see, and counts only what each can see' do
-      hidden = reflect(alice, visibility: 'self_only')
+      hidden = reflect(alice, visibility: 'mates')
       mine = reflect(bob)
 
       expect(mine['book_id']).to eq hidden['book_id']
@@ -116,7 +131,7 @@ RSpec.describe 'Library' do
     end
 
     it 'shows the faces of only the reflectors the viewer can see, on the grid and the page' do
-      hidden = reflect(alice, visibility: 'self_only')
+      hidden = reflect(alice, visibility: 'mates')
       reflect(bob)
 
       get '/api/v1/library/books', headers: headers_for(carol)
@@ -150,7 +165,7 @@ RSpec.describe 'Library' do
   describe 'finding a book as you type' do
     it 'matches part of a title or an author, among the books the viewer can see' do
       kindred = reflect(alice, title: 'Kindred', author: 'Octavia E. Butler')
-      reflect(alice, title: 'Parable of the Sower', author: 'Octavia E. Butler', visibility: 'self_only')
+      reflect(alice, title: 'Parable of the Sower', author: 'Octavia E. Butler', visibility: 'mates')
 
       expect(book_ids_for(bob, q: 'kindr')).to eq [kindred['book_id']]
       expect(book_ids_for(bob, q: 'octavia')).to eq [kindred['book_id']]

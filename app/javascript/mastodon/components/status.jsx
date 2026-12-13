@@ -460,7 +460,7 @@ class Status extends ImmutablePureComponent {
       prepend = (
         <StatusThreadLabel accountId={status.getIn(['account', 'id'])} inReplyToAccountId={status.get('in_reply_to_account_id')} />
       );
-    } else if (status.get('profile_account')) {
+    } else if (status.get('profile_account') && status.getIn(['profile_account', 'id']) !== status.getIn(['account', 'id'])) {
       prepend = (
         <StatusProfileLabel
           acct={status.getIn(['profile_account', 'acct'])}

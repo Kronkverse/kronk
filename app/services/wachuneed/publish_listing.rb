@@ -32,6 +32,7 @@ module Wachuneed
         @listing.account,
         text: @listing.title,
         visibility: @listing.visibility,
+        profile_account_id: @listing.account_id, # a Me is quiet: on the profile, in no feed
         krew_ids: @listing.krew_ids,
         audience_grant_ids: @listing.audience_added_ids,
         audience_exclude_ids: @listing.audience_removed_ids

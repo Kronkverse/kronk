@@ -17,7 +17,7 @@ RSpec.describe 'Art portfolios' do
 
   it "shows the artist's pieces the viewer may see, with the statement and featured pieces", :aggregate_failures do
     open_piece = piece('Coastline')
-    hidden = piece('Sketchbook', visibility: :self_only)
+    hidden = piece('Sketchbook', visibility: :mates)
     artist.create_art_portfolio!(statement: 'I paint the coast.', open_for_commissions: true)
     open_piece.update!(featured_position: 1)
 

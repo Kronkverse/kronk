@@ -53,7 +53,7 @@ RSpec.describe 'Asking to add photos to an album' do
     post base, headers: headers_for(owner)
     expect(response).to have_http_status(422)
 
-    album.update!(visibility: :self_only)
+    album.update!(visibility: :mates)
     post base, headers: headers_for(asker)
     expect(response).to have_http_status(404)
   end

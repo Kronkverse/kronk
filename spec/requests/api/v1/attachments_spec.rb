@@ -115,7 +115,7 @@ RSpec.describe 'Attachments' do
     end
 
     it "answers 404 for a target the user can't see, and says nothing of it" do
-      hidden = Album.create!(owner: Fabricate(:account), title: 'Secret plans', visibility: :self_only)
+      hidden = Album.create!(owner: Fabricate(:account), title: 'Secret plans', visibility: :mates)
       expect do
         post '/api/v1/attachments', params: base_params.merge(target_id: hidden.id.to_s), headers: write_headers
       end.to_not change(KornerAttachment, :count)

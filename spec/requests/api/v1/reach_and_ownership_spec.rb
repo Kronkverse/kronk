@@ -27,9 +27,10 @@ RSpec.describe 'Reach and ownership' do
       trek
     end
 
-    it 'keeps a Just me trek from a Mate' do
+    it 'keeps an older Just me trek from a Mate' do
       mate!(alice, bob)
       trek = published_trek('self_only')
+      trek.reload.status.update!(profile_account_id: nil) # from before Me was quiet (decisions.md, 2026-12-13)
 
       get "/api/v1/map/treks/#{trek.id}", headers: headers_for(bob)
       expect(response).to have_http_status(404)

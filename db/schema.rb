@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -338,6 +338,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.string "title", limit: 240, null: false
     t.datetime "updated_at", null: false
     t.integer "visibility", default: 0, null: false
+    t.boolean "quiet", default: false, null: false
     t.index ["contribution"], name: "index_albums_on_contribution"
     t.index ["cover_media_attachment_id"], name: "index_albums_on_cover_media_attachment_id"
     t.index ["krew_id"], name: "index_albums_on_krew_id"
@@ -487,6 +488,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.decimal "width", precision: 8, scale: 2
     t.integer "year_made"
     t.string "slug", null: false
+    t.boolean "quiet", default: false, null: false
     t.index ["cover_media_attachment_id"], name: "index_art_pieces_on_cover_media_attachment_id"
     t.index ["kind"], name: "index_art_pieces_on_kind"
     t.index ["owner_id"], name: "index_art_pieces_on_owner_id"
@@ -577,6 +579,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.integer "visibility", default: 0, null: false
+    t.boolean "quiet", default: false, null: false
     t.index ["account_id"], name: "index_booth_lives_on_account_id"
     t.index ["booth_set_id"], name: "index_booth_lives_on_booth_set_id"
     t.index ["room_key"], name: "index_booth_lives_on_room_key", unique: true
@@ -832,6 +835,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.integer "visibility", default: 0, null: false
     t.bigint "cover_media_attachment_id"
     t.string "slug", null: false
+    t.boolean "quiet", default: false, null: false
     t.index ["cover_media_attachment_id"], name: "index_chronicles_on_cover_media_attachment_id"
     t.index ["kind"], name: "index_chronicles_on_kind"
     t.index ["owner_id"], name: "index_chronicles_on_owner_id"
@@ -1148,6 +1152,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.bigint "video_media_attachment_id"
     t.integer "visibility", default: 0, null: false
     t.string "slug", null: false
+    t.boolean "quiet", default: false, null: false
     t.index ["owner_id"], name: "index_films_on_owner_id"
     t.index ["slug"], name: "index_films_on_slug", unique: true
     t.index ["status_id"], name: "index_films_on_status_id_unique", unique: true, where: "(status_id IS NOT NULL)"
@@ -1534,6 +1539,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.integer "visibility", default: 0, null: false
     t.integer "year", null: false
     t.string "slug", null: false
+    t.boolean "quiet", default: false, null: false
     t.index ["cover_media_attachment_id"], name: "index_kars_on_cover_media_attachment_id"
     t.index ["make", "model"], name: "index_kars_on_make_and_model"
     t.index ["owner_id"], name: "index_kars_on_owner_id"
@@ -1857,6 +1863,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.boolean "show_on_profile", default: false, null: false
     t.datetime "updated_at", null: false
     t.integer "visibility", default: 0, null: false
+    t.boolean "quiet", default: false, null: false
     t.index ["account_id"], name: "index_listing_shops_on_account_id", unique: true
     t.index ["media_attachment_id"], name: "index_listing_shops_on_media_attachment_id"
     t.index ["visibility"], name: "index_listing_shops_on_visibility"
@@ -1911,6 +1918,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.integer "spots", default: 1, null: false
     t.text "lesson_body"
     t.text "pay_details"
+    t.boolean "quiet", default: false, null: false
     t.index ["account_id"], name: "index_listings_on_account_id"
     t.index ["category"], name: "index_listings_on_category"
     t.index ["closed_at"], name: "index_listings_on_closed_at", where: "(closed_at IS NOT NULL)"

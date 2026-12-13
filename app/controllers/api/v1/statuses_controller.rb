@@ -86,7 +86,7 @@ class Api::V1::StatusesController < Api::BaseController
       quoted_status: @quoted_status,
       quote_approval_policy: quote_approval_policy,
       post_type: status_params[:post_type],
-      profile_account_id: status_params[:profile_account_id],
+      profile_account_id: status_params[:profile_account_id].presence || quiet_me_profile_id,
       media_ids: status_params[:media_ids],
       sensitive: status_params[:sensitive],
       spoiler_text: status_params[:spoiler_text],
@@ -216,6 +216,13 @@ class Api::V1::StatusesController < Api::BaseController
   def normalized_visibility
     visibility = status_params[:visibility]
     visibility == 'krew' ? 'self_only' : visibility
+  end
+
+  # "Me" is quiet, not hidden (Tal, 2026-12-13): offered as a post on the
+  # author's own profile, which PostStatusService#quiet_on_own_profile!
+  # takes only for a top-level post with no Krews or people added.
+  def quiet_me_profile_id
+    current_account.id if normalized_visibility == 'self_only'
   end
 
   def status_params

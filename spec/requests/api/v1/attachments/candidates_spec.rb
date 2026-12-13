@@ -119,7 +119,7 @@ RSpec.describe 'Attachments::Candidates' do
       get "/api/v1/attachments/candidates?korner=kalendar&id=#{event.id}", headers: headers
       expect(response.parsed_body.pluck('title')).to eq ['Last picnic']
 
-      hidden = Album.create!(owner: Fabricate(:account), title: 'Private', visibility: :self_only)
+      hidden = Album.create!(owner: Fabricate(:account), title: 'Private', visibility: :mates)
       get "/api/v1/attachments/candidates?korner=albutts&id=#{hidden.id}", headers: headers
       expect(response.parsed_body).to eq []
     end
