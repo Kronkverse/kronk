@@ -57,6 +57,10 @@ const messages = defineMessages({
     defaultMessage: 'The order its sections show in on its page.',
   },
   sectionEvents: { id: 'freethedream.events.title', defaultMessage: 'Events' },
+  sectionSchedule: {
+    id: 'freethedream.schedule.title',
+    defaultMessage: 'Schedule',
+  },
   sectionAlbums: {
     id: 'freethedream.albums.title',
     defaultMessage: 'Albums',
@@ -253,6 +257,7 @@ export const ProjectComposer: React.FC<Props> = ({
   });
   const sectionNames: Record<string, string> = {
     kalendar: intl.formatMessage(messages.sectionEvents),
+    schedule: intl.formatMessage(messages.sectionSchedule),
     albutts: intl.formatMessage(messages.sectionAlbums),
     kronikles: intl.formatMessage(messages.sectionKronikles),
     kuestions: intl.formatMessage(messages.sectionKuestions),

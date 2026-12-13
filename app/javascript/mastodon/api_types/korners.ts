@@ -61,6 +61,17 @@ export interface ApiKornerKonnectJSON {
   // the other (hooks/useAttachTargets).
   kind?: 'group' | 'happening' | 'work' | 'exchange' | 'talk';
   to?: Record<string, 'space' | 'link'>;
+  // Its tools: each a tile of its own in the Konnect grid of the spaces
+  // it's `to`, turning that section on there (Kalendar's Schedule).
+  tools?: ApiKornerToolJSON[];
+}
+
+export interface ApiKornerToolJSON {
+  key: string;
+  name: string;
+  // A Material name the korner icons know (hooks/useKornerIcon).
+  icon: string;
+  to: string[];
 }
 
 // Manifest `icon:` is normalized server-side into an object shape.
