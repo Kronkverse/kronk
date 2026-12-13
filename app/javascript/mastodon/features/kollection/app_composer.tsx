@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
@@ -10,12 +10,15 @@ import {
   KOLLECTION_SCOPES,
   apiCreateKollectionApp,
   apiGetKollectionApp,
+  apiRemoveKollectionApk,
   apiRemoveKollectionApp,
   apiUpdateKollectionApp,
+  apiUploadKollectionApk,
   isKollectionCategory,
   isKollectionPlatform,
 } from 'mastodon/api/kollection';
 import type {
+  ApiKollectionApkJSON,
   ApiKollectionAppJSON,
   KollectionCategory,
   KollectionPlatform,
@@ -123,6 +126,36 @@ const messages = defineMessages({
   downloadHint: {
     id: 'kollection.compose.download_hint',
     defaultMessage: 'An app store page or the file, if it has a phone app.',
+  },
+  apk: {
+    id: 'kollection.compose.apk',
+    defaultMessage: 'Android app (.apk)',
+  },
+  apkHint: {
+    id: 'kollection.compose.apk_hint',
+    defaultMessage:
+      'Upload the app itself and Get the app downloads it from here.',
+  },
+  apkChoose: {
+    id: 'kollection.compose.apk_choose',
+    defaultMessage: 'Choose the .apk',
+  },
+  apkReplace: {
+    id: 'kollection.compose.apk_replace',
+    defaultMessage: 'Replace',
+  },
+  apkRemove: {
+    id: 'kollection.compose.apk_remove',
+    defaultMessage: 'Remove the .apk',
+  },
+  apkSize: {
+    id: 'kollection.compose.apk_size',
+    defaultMessage: '{size} MB',
+  },
+  apkError: {
+    id: 'kollection.compose.apk_error',
+    defaultMessage:
+      'The app is saved, but the .apk did not upload. Save again to retry.',
   },
   icon: {
     id: 'kollection.compose.icon',
@@ -289,6 +322,15 @@ export const AppComposer: React.FC<Props> = ({
   const [description, setDescription] = useState('');
   const [website, setWebsite] = useState('');
   const [download, setDownload] = useState('');
+  // Its Android file: the one it has, a new one picked, or the one it has
+  // marked to come off on save.
+  const [apk, setApk] = useState<ApiKollectionApkJSON | null>(null);
+  const [apkFile, setApkFile] = useState<File | null>(null);
+  const [apkRemoved, setApkRemoved] = useState(false);
+  const apkInput = useRef<HTMLInputElement>(null);
+  // A new app once it is made, so saving again after a failed .apk upload
+  // updates it rather than adding a second.
+  const savedId = useRef(editId);
   // Whether it signs in with Kronk already: then it needs no website.
   const [signsIn, setSignsIn] = useState(false);
   const [redirects, setRedirects] = useState('');
@@ -339,6 +381,7 @@ export const AppComposer: React.FC<Props> = ({
         setDescription(app.description);
         setWebsite(app.website ?? '');
         setDownload(app.download_url ?? '');
+        setApk(app.apk);
         setSignsIn(app.signs_in);
         setRedirects((app.redirect_uris ?? []).join('\n'));
         setScopes(app.signs_in ? knownScopes(app.scopes) : DEFAULT_SCOPES);
@@ -405,6 +448,21 @@ export const AppComposer: React.FC<Props> = ({
     React.ChangeEventHandler<HTMLInputElement>
   >((e) => {
     setDownload(e.target.value);
+  }, []);
+  const handleApkChoose = useCallback(() => {
+    apkInput.current?.click();
+  }, []);
+  const handleApkFile = useCallback<React.ChangeEventHandler<HTMLInputElement>>(
+    (e) => {
+      const file = e.target.files?.[0];
+      if (file) setApkFile(file);
+      e.target.value = '';
+    },
+    [],
+  );
+  const handleApkRemove = useCallback(() => {
+    setApkFile(null);
+    setApkRemoved(true);
   }, []);
   const handleRedirects = useCallback<
     React.ChangeEventHandler<HTMLTextAreaElement>
@@ -519,6 +577,7 @@ export const AppComposer: React.FC<Props> = ({
     !busy && !iconBusy && !coverBusy && !shotsBusy && !loading && !loadError;
 
   const errorSave = intl.formatMessage(messages.errorSave);
+  const apkError = intl.formatMessage(messages.apkError);
   const handleSubmit = useCallback(() => {
     const redirectList = redirects
       .split(/\s+/)
@@ -572,15 +631,30 @@ export const AppComposer: React.FC<Props> = ({
             };
 
     void (async () => {
+      let app: ApiKollectionAppJSON;
       try {
-        const app = editId
-          ? await apiUpdateKollectionApp(editId, fields)
+        app = savedId.current
+          ? await apiUpdateKollectionApp(savedId.current, fields)
           : await apiCreateKollectionApp(fields);
-        onSaved(app);
+        savedId.current = app.id;
       } catch (e: unknown) {
         setError(errorFrom(e, errorSave));
         setBusy(false);
+        return;
       }
+
+      try {
+        if (apkFile) {
+          app = await apiUploadKollectionApk(app.id, apkFile);
+        } else if (apkRemoved && app.apk) {
+          app = await apiRemoveKollectionApk(app.id);
+        }
+      } catch (e: unknown) {
+        setError(errorFrom(e, apkError));
+        setBusy(false);
+        return;
+      }
+      onSaved(app);
     })();
   }, [
     intl,
@@ -600,9 +674,11 @@ export const AppComposer: React.FC<Props> = ({
     madeBy,
     category,
     platforms,
-    editId,
+    apkFile,
+    apkRemoved,
     onSaved,
     errorSave,
+    apkError,
   ]);
 
   const removeError = intl.formatMessage(messages.removeError);
@@ -666,6 +742,12 @@ export const AppComposer: React.FC<Props> = ({
     />
   );
 
+  const shownApk = apkFile
+    ? { name: apkFile.name, size: apkFile.size }
+    : apk && !apkRemoved
+      ? { name: apk.file_name, size: apk.size }
+      : null;
+
   const linkFields = (
     <>
       <ComposeField
@@ -693,6 +775,47 @@ export const AppComposer: React.FC<Props> = ({
           onChange={handleDownload}
           placeholder='https://'
           maxLength={2000}
+        />
+      </ComposeField>
+
+      <ComposeField
+        label={<FormattedMessage {...messages.apk} />}
+        hint={<FormattedMessage {...messages.apkHint} />}
+      >
+        <input
+          ref={apkInput}
+          type='file'
+          accept='.apk,application/vnd.android.package-archive'
+          onChange={handleApkFile}
+          hidden
+        />
+        {shownApk && (
+          <div className='kollection-composer__apk'>
+            <span className='kollection-composer__apk-name'>
+              {shownApk.name}
+            </span>
+            <span className='kollection-composer__apk-size'>
+              {intl.formatMessage(messages.apkSize, {
+                size: (shownApk.size / 1_000_000).toFixed(1),
+              })}
+            </span>
+            <button
+              type='button'
+              className='kollection-composer__remove'
+              onClick={handleApkRemove}
+              disabled={busy}
+              aria-label={intl.formatMessage(messages.apkRemove)}
+            >
+              ×
+            </button>
+          </div>
+        )}
+        <KornerPill
+          label={intl.formatMessage(
+            shownApk ? messages.apkReplace : messages.apkChoose,
+          )}
+          onClick={handleApkChoose}
+          disabled={busy}
         />
       </ComposeField>
     </>

@@ -1,4 +1,4 @@
-import {
+import api, {
   apiRequestDelete,
   apiRequestGet,
   apiRequestPatch,
@@ -68,6 +68,12 @@ export interface ApiKollectionKeeperJSON {
   avatar_static: string;
 }
 
+export interface ApiKollectionApkJSON {
+  url: string;
+  file_name: string;
+  size: number; // bytes
+}
+
 export interface ApiKollectionAppJSON {
   id: string;
   // Its page is /hub/kollection/<slug> (pages are reached by name).
@@ -78,6 +84,9 @@ export interface ApiKollectionAppJSON {
   website: string | null;
   // Where to get it for a phone: an app store, or the file itself.
   download_url: string | null;
+  // Its Android file, uploaded here. Get the app serves it before
+  // download_url.
+  apk: ApiKollectionApkJSON | null;
   made_by: string;
   category: string | null;
   platforms: string[];
@@ -153,6 +162,21 @@ export const apiUpdateKollectionApp = (
 
 export const apiRemoveKollectionApp = (id: string) =>
   apiRequestDelete(`v1/kollection/apps/${id}`);
+
+// An app's Android file (Api::V1::Kollection::ApksController): its keeper
+// or an admin. Uploading replaces any before it.
+export const apiUploadKollectionApk = async (id: string, file: File) => {
+  const form = new FormData();
+  form.append('file', file);
+  const response = await api().put<ApiKollectionAppJSON>(
+    `/api/v1/kollection/apps/${id}/apk`,
+    form,
+  );
+  return response.data;
+};
+
+export const apiRemoveKollectionApk = (id: string) =>
+  apiRequestDelete<ApiKollectionAppJSON>(`v1/kollection/apps/${id}/apk`);
 
 export const apiDisconnectKollectionApp = (id: string) =>
   apiRequestPost<ApiKollectionAppJSON>(`v1/kollection/apps/${id}/disconnect`);

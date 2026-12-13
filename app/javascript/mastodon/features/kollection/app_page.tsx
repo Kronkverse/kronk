@@ -31,7 +31,8 @@ import { knownScopes, scopeMessages } from './scopes';
 // One app in Kollection (docs/spaces/kollection.md, An app's page), at
 // /hub/kollection/<name>: an app store style listing on <Stage> +
 // <KornerDetail>. The cover over the top, then the icon, name, tagline and
-// who made it, a big Open, Get the app when it has a download (and
+// who made it, a big Open, Get the app when it has an uploaded .apk or a
+// download (and
 // Disconnect when you are connected), the
 // screenshots in a row that scrolls sideways (each opens full size), what it
 // is, its details, what it can see of you, and which of your Mates use it.
@@ -224,9 +225,11 @@ export const KollectionAppPage: React.FC<{ multiColumn?: boolean }> = () => {
     if (app?.website) window.open(app.website, '_blank', 'noopener');
   }, [app]);
 
+  // Its own uploaded .apk first, then the download link.
+  const getAppUrl = app?.apk?.url ?? app?.download_url;
   const handleGetApp = useCallback(() => {
-    if (app?.download_url) window.open(app.download_url, '_blank', 'noopener');
-  }, [app]);
+    if (getAppUrl) window.open(getAppUrl, '_blank', 'noopener');
+  }, [getAppUrl]);
 
   const handleDisconnect = useCallback(() => {
     if (!app) return;
@@ -357,7 +360,7 @@ export const KollectionAppPage: React.FC<{ multiColumn?: boolean }> = () => {
                 onClick={handleOpen}
               />
             )}
-            {app.download_url && app.status === 'live' && (
+            {getAppUrl && app.status === 'live' && (
               <KornerPill
                 variant={app.website ? undefined : 'primary'}
                 className='kollection-app__open'
