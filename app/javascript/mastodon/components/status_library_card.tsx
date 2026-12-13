@@ -10,7 +10,7 @@ import {
 import { StatusKornerCard } from 'mastodon/components/status_korner_card';
 
 // Feed card for a Library reflection (docs/spaces/library.md, Feed
-// projection): its first photo, the book's title and author, and the start
+// projection): the book's cover, its title and author, and the start
 // of what was written. The whole card opens the book's page.
 
 const messages = defineMessages({

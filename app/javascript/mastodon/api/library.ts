@@ -32,7 +32,6 @@ export interface ApiLibraryReflectionJSON {
   created_at: string;
   updated_at: string;
   account: ApiAccountJSON;
-  photos: ApiLibraryPhotoJSON[];
 }
 
 export interface ApiLibraryBookJSON {
@@ -49,6 +48,8 @@ export interface ApiLibraryBookJSON {
   updated_at: string;
   // On a book's page only.
   reflections?: ApiLibraryReflectionJSON[];
+  // On a book's page only: its photos you can see, the cover first.
+  photos?: ApiLibraryPhotoJSON[];
 }
 
 export type LibraryScope = 'all' | 'mine' | 'mates';
