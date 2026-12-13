@@ -2,8 +2,9 @@
 
 # Read/write helpers for the account's tune-in state per korner.
 # Implicit default: absence of a KornerTuneOut row = tuned in. See §N.5.
-# A korner whose manifest says `feed_projection.tuned_in_by_default: false`
-# (Kommons) gets its row when a local account is created, so it is opt-in.
+# A new local account gets a row for every korner whose manifest does not
+# say `feed_projection.tuned_in_by_default: true`, so it starts tuned in to
+# those few and tuned out of the rest.
 module Account::KornerTuneIn
   extend ActiveSupport::Concern
 

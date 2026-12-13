@@ -7,21 +7,25 @@ import { Link } from 'react-router-dom';
 
 import AddIcon from '@/material-icons/400-24px/add.svg?react';
 import SettingsIcon from '@/material-icons/400-24px/settings.svg?react';
+import ToggleOffIcon from '@/material-icons/400-24px/toggle_off.svg?react';
+import ToggleOnIcon from '@/material-icons/400-24px/toggle_on.svg?react';
 import type { ApiKornerJSON } from 'mastodon/api_types/korners';
 import { Icon } from 'mastodon/components/icon';
 import { SpaceHeader } from 'mastodon/components/space_header';
 import { Stage } from 'mastodon/components/stage';
 import { useOpenProposer } from 'mastodon/features/kommons/use_open_proposer';
+import { useTuneToggle } from 'mastodon/features/settings/nav';
 import { useKorners } from 'mastodon/hooks/useKorner';
 import { kornerIcon } from 'mastodon/hooks/useKornerIcon';
 
 // Hub landing (/hub). Tile aesthetic from the prototype at
 // public/hub-arrangeable-preview.html (retired 2.0.0-alpha.204):
 // chunky aspect-ratio 1 tiles with the korner's Material icon (from
-// the manifest's `icon.material`), a hover-only settings gear
-// top-right, a tuned-in dot bottom-left, and an "off" treatment for
-// coming-soon korners. Data + links are the real registry — every
-// tile routes to /hub/<slug>.
+// the manifest's `icon.material`), a tune-in toggle top-right,
+// a hover-only settings gear bottom-right, and an "off" treatment for
+// the korners you have tuned out of, which sit in their own board
+// below. Data + links are the real registry — every tile routes to
+// /hub/<slug>, tuned in or not.
 //
 // The tile glyph reads from the manifest via `kornerIcon(slug)` so
 // changing `icon.material` in any manifest propagates here + to every
@@ -54,10 +58,7 @@ const KornerTile: React.FC<{ korner: ApiKornerJSON }> = ({ korner }) => {
   // and anonymous viewers). Clears when they open the korner or interact with
   // its posts in the feed. See lib/kronk/korner_seen.rb.
   const unread = korner.unread_count ?? 0;
-  // A tile reads as "coming soon" only when it's neither enforced nor
-  // a portal — a portal is functionally live even at enforced:false.
-  const soon = korner.enforced === false && !korner.portal?.url;
-  const tunedIn = korner.tuned_in !== false;
+  const { tunedIn, toggle, label } = useTuneToggle(korner);
   // The hover tip uses the korner's authored `tagline` (the same copy
   // shown by <SpaceIntro> inside the korner), so the Hub and the korner
   // itself describe it identically. Falls back to the older teaser/blurb.
@@ -71,7 +72,7 @@ const KornerTile: React.FC<{ korner: ApiKornerJSON }> = ({ korner }) => {
 
   return (
     <div
-      className={`hub-page__tile ${soon ? 'hub-page__tile--off' : ''}`}
+      className={`hub-page__tile ${tunedIn ? '' : 'hub-page__tile--off'}`}
       data-slug={korner.slug}
     >
       {unread > 0 && (
@@ -91,21 +92,26 @@ const KornerTile: React.FC<{ korner: ApiKornerJSON }> = ({ korner }) => {
         />
         <span className='hub-page__tile-name'>{korner.name}</span>
         {teaser && <span className='hub-page__tile-tip'>{teaser}</span>}
-        {tunedIn && !soon && (
-          <span className='hub-page__tile-dot' aria-hidden='true' />
-        )}
       </Link>
-      {!soon && (
-        <Link
-          to={`/hub/${korner.slug}/settings`}
-          className='hub-page__tile-gear'
-          onClick={handleGearClick}
-          aria-label={`Settings for ${korner.name}`}
-          title={`${korner.name} settings`}
-        >
-          <SettingsIcon />
-        </Link>
-      )}
+      <button
+        type='button'
+        className='hub-page__tile-tune'
+        onClick={toggle}
+        aria-pressed={tunedIn}
+        aria-label={label}
+        title={label}
+      >
+        {tunedIn ? <ToggleOnIcon /> : <ToggleOffIcon />}
+      </button>
+      <Link
+        to={`/hub/${korner.slug}/settings`}
+        className='hub-page__tile-gear'
+        onClick={handleGearClick}
+        aria-label={`Settings for ${korner.name}`}
+        title={`${korner.name} settings`}
+      >
+        <SettingsIcon />
+      </Link>
     </div>
   );
 };
@@ -149,19 +155,13 @@ const Hub: React.FC<{ multiColumn?: boolean }> = () => {
   const intl = useIntl();
   const korners = useKorners();
 
-  // Default order: alphabetical by name (Tal 2026-08-14). Was
-  // tune-in-count DESC with alphabetical as a tie-breaker; that
-  // meant the grid reshuffled as tune-ins landed and offered no
-  // stable way to find a korner by name. Coming-soon tiles still
-  // fall to the end so the grid reads live-first, promised-next.
+  // Alphabetical by name (Tal 2026-08-14), so a korner is always found
+  // in the same place. Two boards: the korners you are tuned in to, then
+  // the ones you have tuned out of (Tal 2026-12-13). A korner that is not
+  // finished stays on shadow; nothing on the Hub is "coming soon".
   const sorted = korners.slice().sort((a, b) => a.name.localeCompare(b.name));
-  // Portal korners (e.g. YOU) ship at `enforced: false` because they
-  // own no Kronk-side resources — but they have a real landing page and
-  // are functionally live. Promote them out of the "Coming soon" bucket.
-  const isLive = (k: ApiKornerJSON) =>
-    k.enforced !== false || Boolean(k.portal?.url);
-  const live = sorted.filter(isLive);
-  const soon = sorted.filter((k) => !isLive(k));
+  const tunedIn = sorted.filter((k) => k.tuned_in !== false);
+  const tunedOut = sorted.filter((k) => k.tuned_in === false);
 
   return (
     <Stage label={intl.formatMessage(messages.title)}>
@@ -172,7 +172,7 @@ const Hub: React.FC<{ multiColumn?: boolean }> = () => {
       <div className='hub-page'>
         <SpaceHeader slug='hub' />
 
-        {live.length === 0 && soon.length === 0 && (
+        {sorted.length === 0 && (
           <p className='hub-page__empty'>
             <FormattedMessage
               id='hub.empty'
@@ -181,25 +181,25 @@ const Hub: React.FC<{ multiColumn?: boolean }> = () => {
           </p>
         )}
 
-        {live.length > 0 && (
+        {sorted.length > 0 && (
           <div className='hub-page__board'>
-            {live.map((k) => (
+            {tunedIn.map((k) => (
               <KornerTile key={k.slug} korner={k} />
             ))}
             <ProposeKornerTile />
           </div>
         )}
 
-        {soon.length > 0 && (
+        {tunedOut.length > 0 && (
           <>
             <h2 className='hub-page__section-label'>
               <FormattedMessage
-                id='hub.soon_section'
-                defaultMessage='Coming to Kronk'
+                id='hub.tuned_out_section'
+                defaultMessage='Tuned out'
               />
             </h2>
-            <div className='hub-page__board hub-page__board--soon'>
-              {soon.map((k) => (
+            <div className='hub-page__board hub-page__board--out'>
+              {tunedOut.map((k) => (
                 <KornerTile key={k.slug} korner={k} />
               ))}
             </div>
