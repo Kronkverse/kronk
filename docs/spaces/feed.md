@@ -222,6 +222,29 @@ Files dropped on another page's own drop zone, such as an album's,
 are that page's alone: the app-wide drop handler in `features/ui/index.jsx`
 only takes a drop nothing else handled.
 
+### Formatting
+
+A post understands **bold** (`**text**`), _italic_ (`*text*`) and bulleted
+lists (lines starting `- ` or `* `), nothing more (Tal, 2026-12-13). In the
+composer Ctrl+B and Ctrl+I (Cmd on a Mac) wrap the selection in the markers,
+or take them off; typing them works too. There are no toolbar buttons.
+
+- **Rendered on the server**, from the stored text, by `Kronk::PostMarkdown`
+  through `TextFormatter` (option `markdown: true`, passed only by
+  `status_content_format`, so bios and profile cards are untouched). The
+  stored text keeps the markers, so editing shows them, and an older post that
+  happened to contain `**x**` now reads bold.
+- **Strict on purpose**, so ordinary text stays as typed: a marker sits on one
+  line, hugs its words, and does not touch a letter or digit outside it
+  (`snake_case`, `2*3*4`, `a * b` are left alone). `_underscores_` are not
+  italic. Markers inside a link, mention or hashtag are never read; a span may
+  wrap one whole.
+- **Plain text drops the markers**: `PlainTextFormatter` (nudge titles and their
+  push, notification emails), the web push body, and the post page's title and
+  OpenGraph description.
+- The Kronikle composer has the same two shortcuts; its body was already
+  markdown (kronikles.md).
+
 ## What the feed shows
 
 **Width.** Home opens on `UserSettings` `kronk.feed_opens_on` (`me | mates
