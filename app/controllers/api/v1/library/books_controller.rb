@@ -28,7 +28,7 @@ class Api::V1::Library::BooksController < Api::BaseController
   end
 
   def show
-    book = LibraryBook.find(params[:id])
+    book = LibraryBook.by_link!(params[:id])
     visible = visible_reflections_by_book([book.id])
     raise ActiveRecord::RecordNotFound unless visible.key?(book.id)
 

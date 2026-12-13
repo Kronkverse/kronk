@@ -69,7 +69,8 @@ class Api::V1::Wachuneed::BrandsController < Api::BaseController
   private
 
   def set_brand
-    @brand = WachuneedBrand.shown_to(current_account).find(params[:id])
+    @brand = WachuneedBrand.by_link!(params[:id])
+    raise ActiveRecord::RecordNotFound unless WachuneedBrand.shown_to(current_account).exists?(@brand.id)
   end
 
   def render_brand

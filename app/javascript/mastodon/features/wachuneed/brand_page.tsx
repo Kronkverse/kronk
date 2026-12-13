@@ -24,6 +24,7 @@ import { LoadingState } from 'mastodon/components/loading_state';
 import { Stage } from 'mastodon/components/stage';
 import { useRegisterPageAction } from 'mastodon/features/ui/components/page_action_context';
 import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
+import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 
 import { brandCategoryMessages } from './brand_card';
 import { BrandComposer } from './brand_composer';
@@ -135,6 +136,9 @@ const BrandBody: React.FC<{ id: string }> = ({ id }) => {
   const [confirmDialog, confirm] = useConfirmDialog();
 
   const [brand, setBrand] = useState<ApiBrandJSON | null>(null);
+  // Opened by its number or an old name: show its name (decisions.md,
+  // 2026-10-22).
+  useNamedLink(id, brand?.slug);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

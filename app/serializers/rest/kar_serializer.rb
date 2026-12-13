@@ -4,7 +4,7 @@
 # (index/show/create/update). Trimmed shape for feed embedding lives in
 # REST::KarSummarySerializer.
 class REST::KarSerializer < ActiveModel::Serializer
-  attributes :id, :title, :description, :year, :make, :model, :visibility, :photo_count, :created_at
+  attributes :id, :slug, :title, :description, :year, :make, :model, :visibility, :photo_count, :created_at
   attribute :cover_url
   attribute :is_owner
   attribute :location

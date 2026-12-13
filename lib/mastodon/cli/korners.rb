@@ -135,6 +135,7 @@ module Mastodon
         say '  L5  /hub/<slug> is mounted in routes.rb (warn)'
         say '  --  cross-korner attachments: attaches/accepts bidirectional consent'
         say '  --  attaching: a korner with records takes links, or says why not (no_attachments:)'
+        say '  --  named links: a record page taking :id is reached by name, or says why not (numbered:)'
         say '  --  konnect: block shape; make needs compose.route; effects match Kronk::AttachmentEffects'
         say ''
         say 'NOT machine-checkable — review against the spec section:'
@@ -199,7 +200,9 @@ module Mastodon
 
         detect_orphan_listens(manifests).each { |line| issues << line }
         detect_attachment_consent_issues(manifests).each { |line| issues << line }
-        manifests.each { |m| ::Kronk::KornerRecords.attachment_gaps(m).each { |line| issues << line } }
+        manifests.each do |m|
+          issues.concat(::Kronk::KornerRecords.attachment_gaps(m), ::Kronk::KornerRecords.named_link_gaps(m))
+        end
         ::Kronk::KornerKonnect.issues(manifests).each { |line| issues << line }
         detect_node_issues.each { |line| issues << line }
         detect_notification_link_issues.each { |line| issues << line }

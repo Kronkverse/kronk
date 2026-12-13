@@ -31,7 +31,9 @@ class Api::V1::Art::PiecesController < Api::BaseController
   end
 
   def show
-    raise Mastodon::NotPermittedError unless @piece.visible_to?(current_account)
+    # One you can't see is not found, as if it weren't there (decisions.md,
+    # 2026-10-22).
+    raise ActiveRecord::RecordNotFound unless @piece.visible_to?(current_account)
 
     render json: @piece, serializer: REST::ArtPieceSerializer
   end
@@ -68,7 +70,7 @@ class Api::V1::Art::PiecesController < Api::BaseController
   private
 
   def set_piece
-    @piece = ArtPiece.find(params[:id])
+    @piece = ArtPiece.by_link!(params[:id])
   end
 
   def clamp_limit

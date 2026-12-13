@@ -21,6 +21,8 @@ const messages = defineMessages({
 interface LibraryReflectionSummary {
   id: string;
   book_id: string;
+  // The book's page is reached by its name (Kronk::NamedLink).
+  book_slug: string;
   title: string;
   author: string;
   excerpt: string | null;
@@ -38,7 +40,7 @@ export const StatusLibraryCard: React.FC<{
       korner='Library'
       variant='library'
       className='status-library-card'
-      to={`/hub/library/${reflection.book_id}`}
+      to={`/hub/library/${reflection.book_slug}`}
       badge={{
         icon: ImportContactsIcon,
         iconId: 'import_contacts',

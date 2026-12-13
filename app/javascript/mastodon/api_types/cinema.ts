@@ -8,6 +8,8 @@ export type FilmVisibility = 'public' | 'orbit' | 'mates' | 'self_only';
 
 export interface ApiFilmJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   description: string | null;
   visibility: FilmVisibility;
@@ -26,6 +28,8 @@ export interface ApiFilmJSON {
 
 export interface FilmSummaryJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   visibility: FilmVisibility;
   video_url: string | null;
