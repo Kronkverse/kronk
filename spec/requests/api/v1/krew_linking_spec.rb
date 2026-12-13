@@ -24,7 +24,7 @@ RSpec.describe 'Linking albums and events to a Krew' do
   end
 
   def make_album
-    post '/api/v1/albutts/albums', headers: headers_for(author), params: { album: { title: 'Seed swap', visibility: 'self_only', contribution: 'open' } }
+    post '/api/v1/albutts/albums', headers: headers_for(author), params: { album: { title: 'Seed swap', visibility: 'mates', contribution: 'open' } }
     album = Album.find(response.parsed_body['id'])
     media = Fabricate(:media_attachment, account: author.account, status: nil)
     post "/api/v1/albutts/albums/#{album.id}/photos", headers: headers_for(author), params: { photo: { media_id: media.id } }
@@ -79,7 +79,7 @@ RSpec.describe 'Linking albums and events to a Krew' do
 
   describe 'an event' do
     def make_event(**params)
-      post '/api/v1/events', headers: headers_for(author), params: { title: 'Working bee', start_time: 2.days.from_now.iso8601, visibility: 'self_only', **params }
+      post '/api/v1/events', headers: headers_for(author), params: { title: 'Working bee', start_time: 2.days.from_now.iso8601, visibility: 'mates', **params }
       Event.find(response.parsed_body['id'])
     end
 

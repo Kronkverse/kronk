@@ -57,8 +57,15 @@ and how wide a feed reads:
 | **Kronkverse** | Everyone on the instance | `public`            |
 
 - **Just me** reaches no feed at all, not even the author's own home feed,
-  and sends no mention or quote notifications. The post shows only on the
-  profile. Written on a Mate's profile, the same `self_only` is **Only on
+  and sends no mention or quote notifications. **It is quiet, not hidden**
+  (Tal, 2026-12-13): a new top-level Me post with no Krews or added people
+  is stored as **Only on <your> profile** (`profile_account_id` = the
+  author), so whoever can see the profile sees it there, less anyone kept
+  out, and the author's Me width lists it. Older Me posts have no profile
+  and stay the author's alone. With Krews or added people, Me is theirs, as
+  before. Korner records are quiet the same way (a `quiet` flag on those
+  with a reach of their own, `Reachable`); decisions.md 2026-12-13 lists
+  where Me is still only you. Written on a Mate's profile, the same `self_only` is **Only on
   <name>'s profile**: still in no feed, but seen on that profile by whoever
   can see it ([`profile.md`](profile.md), Posts from Mates).
 - **The old Mastodon visibilities are retired** as choices. The composer
@@ -264,7 +271,8 @@ showing. With `feed_scope_enforced` on (in production, per
 `Kronk::AudienceScope`. Kommunity width reads the local timeline.
 A New on the Hub post (`source_korner: 'hub'`) passes the Mates width too:
 it is meant for everyone ([`hub.md`](hub.md), New on the Hub).
-**Me** reads the viewer's own posts (no replies, no Just me) from the
+**Me** reads the viewer's own posts (no replies, no older Just me; quiet
+ones on their own profile are in) from the
 database rather than the home feed, which keeps only the latest 800 entries
 from everyone.
 

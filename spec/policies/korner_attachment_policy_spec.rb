@@ -22,7 +22,7 @@ RSpec.describe KornerAttachmentPolicy do
     end
 
     it "refuses a target they can't see, even owning the source" do
-      album = Album.create!(owner: stranger, title: 'Private album', visibility: :self_only)
+      album = Album.create!(owner: stranger, title: 'Private album', visibility: :mates)
       expect(subject).to_not permit(owner, link_to(album))
     end
 

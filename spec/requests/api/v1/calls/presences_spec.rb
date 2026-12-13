@@ -39,7 +39,7 @@ RSpec.describe 'API V1 Calls Presence' do
   end
 
   it 'is 404 for a live set the viewer can not see' do
-    live = Fabricate(:booth_live, visibility: :self_only)
+    live = Fabricate(:booth_live, visibility: :mates)
 
     get '/api/v1/calls/presence', params: { kind: 'booth_live', id: live.id }, headers: headers
 

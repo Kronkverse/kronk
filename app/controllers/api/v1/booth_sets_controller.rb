@@ -132,6 +132,7 @@ class Api::V1::BoothSetsController < Api::BaseController
       current_account,
       text: share_text,
       visibility: share_reach,
+      profile_account_id: current_account.id, # a Me is quiet: on the profile, in no feed
       application: doorkeeper_token.application
     )
 

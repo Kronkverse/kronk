@@ -36,6 +36,9 @@ class Booth::LiveNotifier
       next if user.account_id == @booth_live.account_id
       next user.account if reminded.include?(user.account_id)
       next if tuned_out.include?(user.account_id)
+      # A Me live is quiet: seen on the host's profile, announced to no one
+      # (decisions.md, 2026-12-13).
+      next if @booth_live.quiet_me?
       next unless @booth_live.visible_to?(user.account)
 
       user.account

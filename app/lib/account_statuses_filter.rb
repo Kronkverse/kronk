@@ -80,10 +80,24 @@ class AccountStatusesFilter
   def filtered_scope
     scope = account.statuses.left_outer_joins(:mentions)
 
-    scope.merge!(scope.where(visibility: permitted_visibilities).or(scope.where(mentions: { account_id: current_account.id })).group(Status.arel_table[:id]))
+    visible = scope.where(visibility: permitted_visibilities).or(scope.where(mentions: { account_id: current_account.id }))
+    visible = visible.or(quiet_scope(scope)) if account.profile_visible_to?(current_account)
+    scope.merge!(visible.group(Status.arel_table[:id]))
     scope.merge!(filtered_reblogs_scope) if reblogs_may_occur?
 
     scope
+  end
+
+  # "Me" posts on the person's own profile (Status#profile_only?): quiet,
+  # in no feed, but on the profile for whoever can see it, less anyone the
+  # author kept out. Older Me posts have no profile and stay theirs alone;
+  # one for Krews or added people is theirs (narrowed_on_own_profile?).
+  def quiet_scope(scope)
+    kept_out = Status.joins(:excluded_accounts).where(accounts: { id: current_account.id }).select(:id)
+    scope.where(visibility: :self_only, profile_account_id: account.id)
+         .where.not(id: kept_out)
+         .where.not(id: Status.joins(:krews).select(:id))
+         .where.not(id: Status.joins(:granted_accounts).select(:id))
   end
 
   def filtered_reblogs_scope
@@ -110,7 +124,9 @@ class AccountStatusesFilter
     if anonymous?
       own = own.distributable_visibility
     elsif !author?
-      own = own.where(visibility: permitted_visibilities)
+      visible = own.where(visibility: permitted_visibilities)
+      visible = visible.or(quiet_scope(own)) if account.profile_visible_to?(current_account)
+      own = visible
     end
     own = own.joins(:media_attachments).where(media_attachments: { account_id: account.id })
     own = own.where.not(post_type: :moment)

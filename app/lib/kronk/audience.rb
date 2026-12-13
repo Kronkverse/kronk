@@ -372,6 +372,12 @@ module Kronk
     # `record`'s audience changed (a model callback, or an event's post or
     # Krews). Unless a follow wrote it, its owner did: that ends its own
     # follow. Either way its followers take the new audience.
+    # Whether `record`'s audience is being written as a follower's now
+    # (so a Me it is given is held, not chosen: not quiet, Reachable).
+    def follow_writing?(record)
+      supports?(slug_of(record)) && writing.include?(key_of(record))
+    end
+
     def changed(record)
       return unless supports?(slug_of(record))
       return if writing.include?(key_of(record))

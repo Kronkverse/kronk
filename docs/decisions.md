@@ -17,6 +17,38 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-13 — Me is quiet, not hidden
+
+Tal: "I'd really like to be able to add posts (such as books to the
+library) without them clogging the feed ... we need to change the 'Me'
+option to just make the post quiet ... if people navigate to your
+timeline, they can see it." Said once before (2026-10-29, "the 'me' option
+isn't so it's invisible, it's so it doesn't appear on feed"), when Just me
+was kept as only you.
+
+- **A new Me post goes to no feed and shows on your profile** to whoever
+  can see your profile, less anyone you kept out. It is stored as Only on
+  <name>'s profile with you as <name> (`self_only` + `profile_account_id`,
+  `Status#profile_only?`): no new visibility, and the post page, profile,
+  "Who can see this?" and the Me feed width all follow from that.
+- **From now on, not before** (Tal): older Me posts, the 248 folded in at
+  cutover among them, have no profile and stay only you.
+- **Everywhere Me can reach a feed** (Tal: "this should be universal for
+  the 'Me' option for any space"): posts, edited posts, and every korner
+  record with a feed card. Records that keep their own reach (albums, art,
+  Booth lives, kronikles, films, kars, listings, shops) carry a `quiet`
+  flag, set whenever Me is chosen (`Reachable`), and their card goes on the
+  owner's profile with them. Records whose audience is their post (events,
+  treks, Library reflections) follow the post. Replies take their post's
+  reach.
+- **Me with Krews or people added stays theirs**, and is never on the
+  profile (`Status#narrowed_on_own_profile?`, `reachable_narrowed_scope`).
+- **Still only you:** a Me that "Same as" holds a follower at
+  (Kronk::Audience), invite-only events, Kuestion answers and profile
+  sections, none of which reach a feed to be quiet from.
+
+Supersedes "Just me keeps meaning only you" (2026-10-29).
+
 ## 2026-12-13 — A projekt keeps schedule lines of its own
 
 Tal: "should be able to create a schedule without needing to

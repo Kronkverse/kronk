@@ -327,8 +327,10 @@ Kommons "Post to a profile").
   added or removed people (the server drops them). The owner is still told,
   and people it mentions are told only if they can see the profile. It shows
   **Only on <name>'s profile, not in feeds** above it and a person, not the
-  Just me lock, by its time; "Who can see this?" says the same. "Just me"
-  itself still means only you.
+  Just me lock, by its time; "Who can see this?" says the same. Since
+  2026-12-13 a Me post written on your own profile is stored the same way
+  (quiet, not hidden: [`feed.md`](feed.md), The reach ladder); it keeps the
+  people it was kept from, and shows no "On <name>'s profile" line.
 - **The owner is told** ("posted on your profile"), and can take any such
   post off from its menu, **Remove from my profile**
   (`DELETE /api/v1/statuses/:id/profile_post`). The post is not deleted; it

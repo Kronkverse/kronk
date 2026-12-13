@@ -87,6 +87,7 @@ class Api::V1::BoothLivesController < Api::BaseController
       current_account,
       text: share_text,
       visibility: REACH.include?(params[:visibility].to_s) ? params[:visibility] : 'public',
+      profile_account_id: current_account.id, # a Me is quiet: on the profile, in no feed
       application: doorkeeper_token.application
     )
     @booth_live.update!(status_id: status.id)

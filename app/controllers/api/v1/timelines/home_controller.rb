@@ -69,13 +69,16 @@ class Api::V1::Timelines::HomeController < Api::V1::Timelines::BaseController
   # Me reads the viewer's own posts from the database: the home feed only
   # keeps the latest FeedManager::MAX_ITEMS entries from everyone, so own
   # posts older than that window never reached the Me tier at all. Same rules
-  # as the home feed: no replies, and Just me posts reach no feed.
+  # as the home feed: no replies, and older Just me posts reach no feed. A
+  # quiet Me post (on the viewer's own profile, Status#profile_only?) is
+  # theirs to see here, as on their profile.
   def read_statuses(max_id, since_id, min_id)
     limit = limit_param(DEFAULT_STATUSES_LIMIT)
 
     if scope_enforced? && requested_scope == 'me'
+      own = current_account.statuses.without_replies
       preload_collection_paginated_by_id(
-        current_account.statuses.without_replies.where.not(visibility: %i(direct self_only)),
+        own.where.not(visibility: %i(direct self_only)).or(own.where(visibility: :self_only, profile_account_id: current_account.id)),
         Status,
         limit,
         max_id: max_id, since_id: since_id, min_id: min_id

@@ -149,7 +149,7 @@ RSpec.describe 'Location from a Konnected Place' do
     end
 
     it "keeps to the event's reach" do
-      hidden = create_event('Just me', visibility: 'self_only')
+      hidden = create_event('Just me', visibility: 'mates')
       link('kalendar', hidden.id)
       EventRsvp.create!(event: hidden, account: stranger.account, status: :going)
 

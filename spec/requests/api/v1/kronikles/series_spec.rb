@@ -20,7 +20,7 @@ RSpec.describe 'Kronikles Series' do
   describe 'GET /api/v1/kronikles/series/:id' do
     it 'counts only the chapters the reader can see' do
       chapter('Setting out')
-      chapter('Just for me', visibility: :self_only)
+      chapter('Just for me', visibility: :mates)
 
       get "/api/v1/kronikles/series/#{series.id}", headers: headers_for(reader)
 
@@ -30,7 +30,7 @@ RSpec.describe 'Kronikles Series' do
     end
 
     it 'is not there for a reader who can see none of its chapters' do
-      chapter('Just for me', visibility: :self_only)
+      chapter('Just for me', visibility: :mates)
 
       get "/api/v1/kronikles/series/#{series.id}", headers: headers_for(reader)
 
@@ -48,7 +48,7 @@ RSpec.describe 'Kronikles Series' do
   describe 'GET /api/v1/kronikles/series/:id/chapters' do
     it 'lists the chapters the reader can see, in order' do
       first = chapter('Setting out')
-      chapter('Just for me', visibility: :self_only)
+      chapter('Just for me', visibility: :mates)
       third = chapter('The river')
 
       get "/api/v1/kronikles/series/#{series.id}/chapters", headers: headers_for(reader)
@@ -58,7 +58,7 @@ RSpec.describe 'Kronikles Series' do
     end
 
     it 'is a 404 when the reader can see none of them' do
-      chapter('Just for me', visibility: :self_only)
+      chapter('Just for me', visibility: :mates)
 
       get "/api/v1/kronikles/series/#{series.id}/chapters", headers: headers_for(reader)
 
@@ -69,7 +69,7 @@ RSpec.describe 'Kronikles Series' do
   describe 'a chapter, read on its own' do
     it 'says its Series, its number among what the reader can see, and its neighbours' do
       first = chapter('Setting out')
-      chapter('Just for me', visibility: :self_only)
+      chapter('Just for me', visibility: :mates)
       third = chapter('The river')
 
       get "/api/v1/kronikles/chronicles/#{third.id}", headers: headers_for(reader)
@@ -92,7 +92,7 @@ RSpec.describe 'Kronikles Series' do
     it 'shows a Series once, as its newest chapter the reader can see' do
       chapter('Setting out')
       newest = chapter('The river')
-      chapter('Just for me', visibility: :self_only)
+      chapter('Just for me', visibility: :mates)
       loose = chapter('On its own', into: nil)
 
       get '/api/v1/kronikles/chronicles', headers: headers_for(reader)
@@ -115,7 +115,7 @@ RSpec.describe 'Kronikles Series' do
     it 'lists what the reader can see, and with scope=mine only their own' do
       chapter('Setting out')
       hidden = ChronicleSeries.create!(owner: writer.account, title: 'Notebook')
-      Chronicle.create!(owner: writer.account, title: 'Private', body: 'x', visibility: :self_only, series: hidden)
+      Chronicle.create!(owner: writer.account, title: 'Private', body: 'x', visibility: :mates, series: hidden)
       own = ChronicleSeries.create!(owner: reader.account, title: 'Empty yet')
 
       get '/api/v1/kronikles/series', headers: headers_for(reader)

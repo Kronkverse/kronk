@@ -154,6 +154,7 @@ RSpec.describe 'Wachuneed listing reach' do
   it 'keeps a listing for the poster alone off everyone else' do
     mate!(me, seller)
     item = listing(visibility: 'self_only')
+    item.update!(quiet: false) # an older Me (decisions.md, 2026-12-13)
 
     # Hidden from a Mate too; they can still chat as Mates, just not about it.
     expect(offered_ids).to_not include(item.id.to_s)

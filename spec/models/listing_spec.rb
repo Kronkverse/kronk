@@ -102,7 +102,10 @@ RSpec.describe Listing do
       listing.update!(visibility: 'orbit')
       expect([mate, orbiter, stranger].map { |a| listing.messageable_by?(a) }).to eq [true, true, false]
 
-      listing.update!(visibility: 'self_only')
+      listing.update!(visibility: 'self_only') # quiet: whoever sees the profile
+      expect([mate, orbiter, stranger].map { |a| listing.messageable_by?(a) }).to eq [true, true, true]
+
+      listing.update!(quiet: false) # an older Me
       expect([mate, orbiter, stranger].map { |a| listing.messageable_by?(a) }).to eq [false, false, false]
     end
 

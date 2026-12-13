@@ -72,6 +72,10 @@ const messages = defineMessages({
   orbit: { id: 'reach.orbit', defaultMessage: 'Orbit' },
   kronk: { id: 'reach.kronk', defaultMessage: 'Kronkverse' },
   meHint: { id: 'reach.me_hint', defaultMessage: 'Only you' },
+  meQuietHint: {
+    id: 'reach.me_quiet_hint',
+    defaultMessage: 'On your profile, in no feed',
+  },
   matesHint: {
     id: 'reach.mates_hint',
     defaultMessage: 'People who mate you back',
@@ -169,6 +173,10 @@ interface Props {
   onSameAs?: (key: string) => void;
   // Says the `self_only` rung another way (see SelfRung).
   selfRung?: SelfRung;
+  // Me is quiet, not hidden (decisions.md, 2026-12-13): on your profile,
+  // in no feed. Where nothing reaches a feed anyway (a Kuestion answer),
+  // Me is only you: say so with `privateMe`.
+  privateMe?: boolean;
 }
 
 const RungMark: React.FC<{
@@ -350,6 +358,7 @@ export const ReachDropdown: React.FC<Props> = ({
   sameAs,
   onSameAs,
   selfRung,
+  privateMe = false,
 }) => {
   const hideSet = new Set<ReachValue>(hide ?? []);
   const visibleOrder = ORDER.filter((o) => !hideSet.has(o));
@@ -367,7 +376,11 @@ export const ReachDropdown: React.FC<Props> = ({
   const rungHint = (option: ReachValue) =>
     option === 'self_only' && selfRung
       ? selfRung.hint
-      : intl.formatMessage(messages[REACH_META[option].hintId]);
+      : intl.formatMessage(
+          option === 'self_only' && !privateMe
+            ? messages.meQuietHint
+            : messages[REACH_META[option].hintId],
+        );
 
   const krewEnabled = krews !== undefined && onToggleKrew !== undefined;
   const selectedKrews = selectedKrewIds ?? [];
