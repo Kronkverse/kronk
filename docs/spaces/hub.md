@@ -35,8 +35,8 @@ Nudges**.
   (`useTuneToggle`, shared with Settings and Setup) moves the tile to the
   other board at once. A tuned-out tile still opens its korner: tuning out
   only keeps a korner out of your feed and Nudges.
-- **"+" tile.** Always last on the tuned-in board. It opens the Kommons
-  proposer in new-korner mode.
+- **No "+" tile.** The "Propose a new korner" tile was taken off the Hub
+  on 2026-12-13 (Tal). A new korner is proposed from Kommons.
 - **Layout.** 3 columns on mobile, 4 from 890px wide.
 
 ## Updates

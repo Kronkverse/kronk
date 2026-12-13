@@ -5,7 +5,6 @@ import { defineMessages, useIntl, FormattedMessage } from 'react-intl';
 import { Helmet } from 'react-helmet';
 import { Link } from 'react-router-dom';
 
-import AddIcon from '@/material-icons/400-24px/add.svg?react';
 import SettingsIcon from '@/material-icons/400-24px/settings.svg?react';
 import ToggleOffIcon from '@/material-icons/400-24px/toggle_off.svg?react';
 import ToggleOnIcon from '@/material-icons/400-24px/toggle_on.svg?react';
@@ -13,7 +12,6 @@ import type { ApiKornerJSON } from 'mastodon/api_types/korners';
 import { Icon } from 'mastodon/components/icon';
 import { SpaceHeader } from 'mastodon/components/space_header';
 import { Stage } from 'mastodon/components/stage';
-import { useOpenProposer } from 'mastodon/features/kommons/use_open_proposer';
 import { useTuneToggle } from 'mastodon/features/settings/nav';
 import { useKorners } from 'mastodon/hooks/useKorner';
 import { kornerIcon } from 'mastodon/hooks/useKornerIcon';
@@ -35,14 +33,6 @@ import { kornerIcon } from 'mastodon/hooks/useKornerIcon';
 
 const messages = defineMessages({
   title: { id: 'hub.title', defaultMessage: 'Hub' },
-  proposeKorner: {
-    id: 'hub.propose_korner',
-    defaultMessage: 'Propose a new korner',
-  },
-  proposeKornerTip: {
-    id: 'hub.propose_korner_tip',
-    defaultMessage: 'Missing something? Draft it via Kommons.',
-  },
 });
 
 // The settings gear sits above the tile link (position: absolute), so
@@ -116,41 +106,6 @@ const KornerTile: React.FC<{ korner: ApiKornerJSON }> = ({ korner }) => {
   );
 };
 
-// "+" tile — always the last tile in the live board. Missing a
-// korner? Draft one via Kommons. Same shell as `KornerTile` so it sits
-// inside the same grid rhythm, minus the gear + activity affordances.
-//
-// Opens the proposal composer over the Hub in "new korner" mode
-// (`kind: 'new_korner'`: the tailored korner-composer copy and fields), so
-// cancelling leaves you on the Hub (Kommons "Proposer Composer", 2026-10-29).
-const ProposeKornerTile: React.FC = () => {
-  const intl = useIntl();
-  const label = intl.formatMessage(messages.proposeKorner);
-  const tip = intl.formatMessage(messages.proposeKornerTip);
-  const openProposer = useOpenProposer();
-  const handleClick = useCallback(() => {
-    openProposer({ kind: 'new_korner' });
-  }, [openProposer]);
-
-  return (
-    <div
-      className='hub-page__tile hub-page__tile--propose'
-      data-slug='__propose__'
-    >
-      <button
-        type='button'
-        onClick={handleClick}
-        className='hub-page__tile-link'
-        aria-label={label}
-      >
-        <Icon id='add' icon={AddIcon} className='hub-page__tile-glyph' />
-        <span className='hub-page__tile-name'>{label}</span>
-        <span className='hub-page__tile-tip'>{tip}</span>
-      </button>
-    </div>
-  );
-};
-
 const Hub: React.FC<{ multiColumn?: boolean }> = () => {
   const intl = useIntl();
   const korners = useKorners();
@@ -181,12 +136,11 @@ const Hub: React.FC<{ multiColumn?: boolean }> = () => {
           </p>
         )}
 
-        {sorted.length > 0 && (
+        {tunedIn.length > 0 && (
           <div className='hub-page__board'>
             {tunedIn.map((k) => (
               <KornerTile key={k.slug} korner={k} />
             ))}
-            <ProposeKornerTile />
           </div>
         )}
 
