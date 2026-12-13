@@ -47,21 +47,22 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
   end
 
   # + asks Buy or Sell first, then the same kinds either way (Tal,
-  # 2026-12-11).
+  # 2026-12-11), names only (2026-12-13).
   it 'asks buy or sell first, then the same kinds on both sides' do
     visit '/hub/wachuneed/new'
 
     within('.compose-shell') do
-      expect(page).to have_content('Are you buying or selling?')
+      expect(page).to have_no_css('.wachuneed-offering-question')
+      expect(page).to have_no_css('.wachuneed-offering-choice__hint')
       click_on 'Sell'
       expect(page).to have_content('What are you selling?')
-      %w(Something Appointment Service Tickets).each { |name| expect(page).to have_button(name) }
-      expect(page).to have_button('A job')
+      ['Something', 'Appointment', 'Service', 'Tickets', 'A job'].each { |name| expect(page).to have_button(name) }
+      expect(page).to have_no_css('.wachuneed-offering-choice__hint')
       click_on 'Back to Buy or Sell'
       click_on 'Buy'
       expect(page).to have_content('What are you looking to buy?')
-      %w(Appointment Service Tickets).each { |name| expect(page).to have_button(name) }
-      expect(page).to have_button('A job')
+      ['Appointment', 'Service', 'Tickets', 'A job'].each { |name| expect(page).to have_button(name) }
+      expect(page).to have_no_css('.wachuneed-offering-choice__hint')
       click_on 'Something'
     end
     expect(page).to have_current_path('/hub/wachuneed/new?kind=wanted&looking=thing')
@@ -480,7 +481,7 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
 
       # The shop item composer, in the shared shell over the list.
       within('.compose-shell') do
-        expect(page).to have_no_content('Are you buying or selling?')
+        expect(page).to have_no_button('Buy')
         fill_in 'What is it called?', with: 'Water bottle'
         say_what_it_comes_in
         click_on 'Add item'

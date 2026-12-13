@@ -55,7 +55,7 @@ Tal, 2026-11-16: members post jobs and things they want to buy, with money
 attached, for others in the community to take on ("record how to play a
 song on guitar", design work, architecture, a gardener at $38 an hour). A
 new listing, from **+** or **Post a wanted ad** (`/hub/wachuneed/new`,
-`?kind=wanted`), asks **Are you buying or selling?** first
+`?kind=wanted`), offers **Buy** and **Sell** first
 (`posting_chooser.tsx`; Tal, 2026-12-11: "The first should be options of
 Buy and Sell … the categories should be the same if you're buying or
 selling, but they'll get presented differently"). Then the same kinds on
@@ -63,6 +63,9 @@ either side, the same large choices (`KindChooser` in
 `offering_chooser.tsx`), with **Back to Buy or Sell** under them:
 **Something**, **Appointment**, **Service**, **Trip or delivery**,
 **Tickets**, **A lesson** and **A job**. `?kind=wanted` opens on Buy.
+Both steps are names only (Tal, 2026-12-13): no question over Buy and
+Sell, and no line under any choice; until then it asked **Are you buying
+or selling?** and each choice said what it was for.
 Sell makes a listing on offer (What are you offering?, below; Sell → A job
 is `offering: job`, on the job composer). Buy makes a wanted ad, the
 choice in the address (`?kind=wanted&looking=`):
@@ -344,8 +347,8 @@ stored on the listing (`listings.offering`: `product`, `appointment`,
 `service`, `trip`, `tickets`, `lesson`, `job`; null is a product, as every older listing is), so
 **Edit** opens the same composer again.
 
-- **Where it is asked.** **+** opens **Are you buying or selling?** (Wanted
-  ads, above); **Sell** lists these, and **A job**. **Add an item** in a shop
+- **Where it is asked.** **+** opens **Buy** and **Sell** (Wanted
+  ads, above); **Sell** lists these, and **A job**, by name only. **Add an item** in a shop
   opens **What are you
   offering?** first: five large choices, each with a line saying what it is
   for (`/hub/wachuneed/my-shop?item=new`, then `&offering=`). The quick
