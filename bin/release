@@ -189,6 +189,7 @@ end
 
 # ── check ────────────────────────────────────────────────────────────────────
 
+PARKED_HORIZONS = %w(later ongoing).freeze
 PROPOSALS_JSON = ENV.fetch('KOMMONS_PROPOSALS', '/home/shared/proposals.json')
 STALE_DAYS = 7
 
@@ -309,7 +310,9 @@ def check
       end
     end
 
-    claimed = proposals.select { |p| p['status'] == 'claimed' }
+    # Later and ongoing (a Direction) are claimed but not meant for this cut:
+    # listed, never counted against it.
+    parked, claimed = proposals.select { |p| p['status'] == 'claimed' }.partition { |p| PARKED_HORIZONS.include?(p['horizon']) }
     groups = Hash.new { |h, k| h[k] = [] }
     claimed.each do |p|
       line = "“#{p['title']}” (@#{p['claimed_by']}) #{p['url']}"
@@ -340,7 +343,7 @@ def check
     end
     # Ready or merged work naming a proposal that isn't claimed (open, or
     # already closed or actioned): worth a look before it is actioned again.
-    unclaimed = stages.keys.reject { |id| claimed.any? { |p| p['id'] == id } }.map do |id|
+    unclaimed = stages.keys.reject { |id| (claimed + parked).any? { |p| p['id'] == id } }.map do |id|
       p = proposals.find { |x| x['id'] == id }
       "“#{p ? p['title'] : id}” is #{p ? p['status'] : 'not on the board'} — linked from #{stages[id].map { |_, pr, _| "##{pr['number']}" }.uniq.join(', ')}"
     end
@@ -354,6 +357,9 @@ def check
     say_section('  e. Merged long ago, never marked ready — check and mark', groups[:old])
     say_section('  f. No PR links them — not started, or a PR forgot its `Proposal:` line', groups[:none],
                 hint: 'start it, unclaim it, or add `Proposal: <link>` to the PR that built it')
+    say_section('  g. Later and Directions — not expected in this cut', parked.map do |p|
+      "“#{p['title']}” (@#{p['claimed_by']}) #{p['horizon'] == 'ongoing' ? 'Direction' : 'later'}#{" — #{p['horizon_note']}" if p['horizon_note'].to_s != ''}"
+    end)
     say_section('  Linked from work in flight but not claimed', unclaimed) unless unclaimed.empty?
     todo << "mark #{groups[:shipped].size} shipped proposal(s) actioned by hand, if finished" unless groups[:shipped].empty?
     todo << "sort out #{groups[:none].size} claimed proposal(s) no PR links" unless groups[:none].empty?

@@ -58,7 +58,7 @@ export const useAllKorners = (): ApiKornerJSON[] => {
 // belong on the Hub grid or the KornerSidebar. Filtering here keeps
 // consumers from repeating the `core !== true` check ad hoc (which
 // the KornerSidebar was missing before this landed). A live space that
-// lives inside others (`hub_visible: false`, FreeTheDream inside Krews)
+// lives inside others (`hub_visible: false`, Nudges)
 // is left out the same way.
 export const useKorners = (): ApiKornerJSON[] => {
   return useAppSelector((state) =>

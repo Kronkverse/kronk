@@ -102,7 +102,10 @@ RSpec.describe Listing do
       listing.update!(visibility: 'orbit')
       expect([mate, orbiter, stranger].map { |a| listing.messageable_by?(a) }).to eq [true, true, false]
 
-      listing.update!(visibility: 'self_only')
+      listing.update!(visibility: 'self_only') # quiet: whoever sees the profile
+      expect([mate, orbiter, stranger].map { |a| listing.messageable_by?(a) }).to eq [true, true, true]
+
+      listing.update!(quiet: false) # an older Me
       expect([mate, orbiter, stranger].map { |a| listing.messageable_by?(a) }).to eq [false, false, false]
     end
 
@@ -138,6 +141,11 @@ RSpec.describe Listing do
 
       expect(listing).to be_valid
       expect(listing).to have_attributes(price_cents: nil, price_unit: nil)
+    end
+
+    it 'keeps an amount on or nearest offer, and a unit of one' do
+      expect(build(kind: 'wanted', price_type: 'ono', price_cents: 12_000)).to have_attributes(valid?: true, price_cents: 12_000)
+      expect(build(kind: 'wanted', price_type: 'fixed', price_cents: 500, price_unit: 'unit')).to be_valid
     end
 
     it 'allows up to only on something wanted' do

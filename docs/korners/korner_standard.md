@@ -113,6 +113,18 @@ moves onto one if one is built.
   (`features/korner_stub/`).
 - ◇ If the korner moved from an older URL, the old path 301s to the new one in
   `config/routes.rb`.
+- ⚙︎ **A record's page is reached by its name**, not a counting number
+  (`docs/decisions.md`, 2026-10-22): `/hub/cinema/harvest-moon`, not
+  `/hub/cinema/4`. Every resource whose `path:` takes `:id` names a model
+  that includes `Kronk::NamedLink`, which gives it a `slug` from its title
+  (`harvest-moon-2` for the next one called that), keeps old names working
+  after a rename, and opens it by its number too. The serializers send
+  `slug`, the controller finds it with `by_link!`, a record the viewer
+  can't see answers 404 like one that isn't there, every link the client
+  builds uses the slug, and the page calls `useNamedLink` so a number or an
+  old name turns into the name in the address bar. A record with no title
+  to name it by says why on its resource (`numbered: <why>`); Moments have
+  no page path, so the doctor doesn't ask them.
 
 ### L6 — Nodes
 
@@ -400,6 +412,7 @@ coverage note listing what it can't check.
 | A composer draws a raw text input, textarea, select or checkbox (ESLint, in `lint`, not the doctor)  | L13   | every composer file           | error   |
 | `listens:` names an event no manifest `emits:`                                                       | —     | every manifest                | issue   |
 | `attaches:` entry the target doesn't `accepts:`                                                      | —     | every manifest                | issue   |
+| A resource `path:` taking `:id` whose model lacks `Kronk::NamedLink` and says no `numbered:`         | L5    | every manifest                | issue   |
 
 The doctor can't check L8, L9, L12, title placement, the per-resource half of
 L2, or whether a korner uses the shared primitives rather than hand-rolling

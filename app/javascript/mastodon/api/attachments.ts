@@ -70,6 +70,9 @@ export interface ApiAttachmentJSON {
   created_at: string;
   // 'target': the source follows the target's audience.
   audience_follows?: AudienceFollowsEnd | null;
+  // The viewer made it, so may take it off without looking after either
+  // end (anyone in a projekt, for what they Konnected to it).
+  mine?: boolean;
   source: AttachmentEndpointPreview;
   target: AttachmentEndpointPreview;
 }

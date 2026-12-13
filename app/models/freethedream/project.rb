@@ -34,7 +34,9 @@ module Freethedream
     # `nudges` is its chat, a Nudges group chat for its members, turned on
     # and off from Edit as a Krew's is from Settings (Tal, 2026-11-09:
     # Talk becomes the projekt's own Nudges chat).
-    SPACES = %w(kalendar albutts kronikles kuestions nudges).freeze
+    # Schedule is a Kalendar tool turned on from Konnect (Kommons "Schedule",
+    # Tal, 2026-12-11), a section of its own under Events.
+    SPACES = %w(kalendar schedule albutts kronikles kuestions nudges).freeze
     SECTION_KEYS = (SPACES + %w(updates)).freeze
 
     # A projekt's threshold (Tomas's proposal "Threshold Meter",
@@ -64,6 +66,9 @@ module Freethedream
     has_many :gang_members, class_name: 'Freethedream::GangMember', dependent: nil
     has_many :assignments, class_name: 'Freethedream::Assignment', dependent: nil
     has_many :activities, class_name: 'Freethedream::Activity', dependent: nil
+    # Its own schedule, kept with no event (Tal, 2026-12-13).
+    has_many :schedule_lines, -> { in_order }, class_name: 'EventScheduleLine', foreign_key: :freethedream_project_id,
+                                               inverse_of: :freethedream_project, dependent: :delete_all
 
     enum :joining, { open: 0, by_request: 1 }, suffix: :joining, validate: true
 
@@ -350,15 +355,34 @@ module Freethedream
       found
     end
 
-    # Parts or items under here that belong to someone else. A project can
-    # only be removed by its owner, and only when nobody else has anything
-    # in it: removing it must not take anyone else's work with it.
+    # Parts or items under here that belong to someone else. A project is
+    # removed only when nobody else has anything in it: removing it must
+    # not take anyone else's work with it. The project itself doesn't
+    # count, so a Komponent anyone in the projekt may remove (`editable_by?`)
+    # can go when what is in it is only theirs.
     def holds_others_work?(account)
-      subtree_ids = [id] + descendants.map(&:id)
+      inside_ids = descendants.map(&:id)
       others = ->(relation) { relation.where.not(owner_id: account.id).or(relation.where(owner_id: nil)) }
 
-      others.call(Project.where(id: subtree_ids)).exists? ||
-        others.call(Item.where(id: item_ids_within(subtree_ids))).exists?
+      others.call(Project.where(id: inside_ids)).exists? ||
+        others.call(Item.where(id: item_ids_within([id] + inside_ids))).exists?
+    end
+
+    # Who may edit it, and remove it while nothing in it is anyone else's:
+    # its owner, and for a Komponent anyone in the projekt (Kommons
+    # "Editable names of Komponents", Tal, 2026-12-11: "Anyone should be
+    # able to edit the name and description of any component, and also be
+    # able to remove it").
+    def editable_by?(account)
+      owned_by?(account) || (gang? && member?(account))
+    end
+
+    # Who may Konnect things to it, turn its spaces on and make something
+    # new for it from Konnect: anyone in the projekt, as well as whoever may
+    # edit it (Tal, 2026-12-13: "yes open konnect to everyone in the
+    # projekt"). Editing the projekt itself stays its owner's.
+    def konnectable_by?(account)
+      editable_by?(account) || member?(account)
     end
 
     # Remove this part and everything in it. Items that are also placed
@@ -381,14 +405,43 @@ module Freethedream
       end
     end
 
+    # Fold this Komponent into another in the same projekt and remove it
+    # (Kommons "Editable names of Komponents", Tal, 2026-12-10: "merge into
+    # another components (checklist and whatnot gets carried across)").
+    # Everything it holds moves to the other one: its elements, checklist,
+    # people, comments, Activity, Konnections (its events) and Kuddle; its
+    # old address leads there. The other keeps its own name and description.
+    def merge_into!(other)
+      raise ArgumentError, 'not two Komponents of one projekt' unless gang? && other.gang? && other.id != id && other.root_id == root_id
+
+      transaction do
+        children.update_all(parent_id: other.id)
+        move_rows(Placement.where(project_id: id), other, :item_id)
+        move_rows(GangMember.where(project_id: id), other, :account_id)
+        Comment.where(subject_type: Project.name, subject_id: id).update_all(subject_id: other.id)
+        Activity.where(project_id: id).update_all(project_id: other.id)
+        Activity.where(root_id: root_id).where("data->>'section_id' = ?", id.to_s)
+                .update_all(["data = jsonb_set(data, '{section_id}', to_jsonb(?::text))", other.id.to_s])
+        merge_dependencies_into(other)
+        merge_konnections_into(other)
+        Question.where(freethedream_project_id: id).update_all(freethedream_project_id: other.id)
+        HuddleSession.where(freethedream_project_id: id).update_all(freethedream_project_id: other.id) unless HuddleSession.exists?(freethedream_project_id: other.id)
+        old_slug = slug
+        reload.destroy!
+        other.link_redirects.create!(slug: old_slug)
+      end
+      other.reload
+    end
+
     # The spaces its page shows: those turned on, and any it already has
     # something in (an album or Kronikle Konnected, a Kuestion asked), so
     # a projekt from before spaces keeps what it had.
-    def shown_spaces(has_events: false)
+    def shown_spaces(has_events: false, has_schedule: false)
       linked = KornerAttachment.from_source('freethedream', id).distinct.pluck(:target_slug) +
                KornerAttachment.where(target_slug: 'freethedream', target_id: id).distinct.pluck(:source_slug)
       had = linked & %w(albutts kronikles)
       had << 'kalendar' if has_events
+      had << 'schedule' if has_schedule
       had << 'kuestions' if Question.exists?(freethedream_project_id: id)
       SPACES & (spaces + had)
     end
@@ -402,6 +455,36 @@ module Freethedream
 
     def set_root
       self.root_id = parent && (parent.root_id || parent.id)
+    end
+
+    # Move rows to the other Komponent, dropping any it already has.
+    def move_rows(rows, other, key)
+      rows.where(key => rows.klass.where(project_id: other.id).select(key)).delete_all
+      rows.update_all(project_id: other.id)
+    end
+
+    # What depended on it depends on the other one, and what it depended on
+    # the other one depends on, unless that would point at itself or loop.
+    def merge_dependencies_into(other)
+      links = Dependency.where(project_id: id).or(Dependency.where(depends_on_id: id)).to_a
+      Dependency.where(id: links.map(&:id)).delete_all
+      links.each do |link|
+        from = link.project_id == id ? other.id : link.project_id
+        to = link.depends_on_id == id ? other.id : link.depends_on_id
+        next if from == to
+
+        Dependency.create(project_id: from, depends_on_id: to)
+      end
+    end
+
+    # Its Konnections (a Kalendar event, an album) move with it, both ways
+    # round; one the other already has stays once.
+    def merge_konnections_into(other)
+      [%i(source_slug source_id), %i(target_slug target_id)].each do |slug_col, id_col|
+        KornerAttachment.where(slug_col => 'freethedream', id_col => id).find_each do |link|
+          link.update(id_col => other.id) || link.delete
+        end
+      end
     end
 
     def item_ids_within(project_ids)

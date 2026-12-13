@@ -14,6 +14,7 @@ export interface UpcomingEvent {
   title: string;
   description?: string | null;
   start_time: string;
+  end_time?: string | null;
 }
 
 const messages = defineMessages({

@@ -25,13 +25,18 @@ Nudges**.
   manifests client-side.
 - **Order.** Alphabetical by name. Tune-in count was the order until
   2026-08-14; it made the grid reshuffle, so it was dropped.
-- **Two boards.** Live korners first, then "coming soon". A korner is live
-  if it is `enforced: true` or is a portal with a `portal.url` (YOU).
+- **Two boards.** The korners you are tuned in to, then, under the label
+  "Tuned out", the ones you are not, dimmed. Nothing on the Hub is "coming
+  soon": a korner that isn't finished stays on shadow (Tal, 2026-12-13).
+  `enforced` no longer changes how a tile looks.
 - **Tiles.** Square tile with the manifest icon (via `kornerIcon(slug)`),
-  a hover-only settings gear, a tuned-in dot, and an unread count (see
-  Updates). The hover tip is the manifest `tagline`.
-- **"+" tile.** Always last on the live board. It opens the Kommons
-  proposer in new-korner mode.
+  a tune-in toggle top-right, a hover-only settings gear, and an unread
+  count (see Updates). The hover tip is the manifest `tagline`. The toggle
+  (`useTuneToggle`, shared with Settings and Setup) moves the tile to the
+  other board at once. A tuned-out tile still opens its korner: tuning out
+  only keeps a korner out of your feed and Nudges.
+- **No "+" tile.** The "Propose a new korner" tile was taken off the Hub
+  on 2026-12-13 (Tal). A new korner is proposed from Kommons.
 - **Layout.** 3 columns on mobile, 4 from 890px wide.
 
 ## Updates
@@ -73,6 +78,32 @@ it is.
 
 - **Changes as updates.** "An event you're going to changed" counts in
   Kalendar. Baselines are post ids, so a change needs its own record.
+
+## New on the Hub
+
+When a korner goes live on the Hub, a post says so in every member's home
+feed, once (Tal, 2026-12-11; decisions.md, New on the Hub).
+
+- **Live** means `enforced: true`, not a core space and not hidden from the
+  Hub (`hub_visible: false`): the Hub's live tiles.
+  `Scheduler::KornerLaunchScheduler` checks every ten minutes, so a korner
+  that goes live with a deploy is announced within ten minutes of it.
+  `Kronk::KornerLaunches` remembers each one in `korner_launches`. The first
+  run records every korner already live without posting, so switching this
+  on announced nothing old.
+- **The post** is public and comes from Kronk's own account
+  (`Kronk::NewsAccount`: a local service account, `KRONK_NEWS_USERNAME`,
+  `kronk` by default, made when first needed). If that name already belongs
+  to a member, nothing is posted. It is stamped `source_korner: 'hub'`; the
+  Hub can't be tuned out of, so tune-outs never hide it.
+- **It reaches everyone:** it is pushed into every active member's home feed
+  (as a Krew post reaches its Krew), and the Mates width lets it through
+  (`Kronk::AudienceScope`; [`feed.md`](feed.md)). Rebuilding a home feed from
+  scratch only refills it from people you follow, so a rebuilt feed loses it.
+- **The card** (`StatusKornerLaunchCard`, badge "New on the Hub") shows the
+  korner's icon, name, tagline and its manifest's `launch.blurb`, and opens
+  the korner. No author name or picture (`hideAuthor` in `korner_cards.tsx`);
+  the timestamp still opens the post. Froths and replies work as on any post.
 
 ## Nodes
 

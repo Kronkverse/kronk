@@ -1,0 +1,15 @@
+// New on the Hub: the korner's own icon, large, in the card's picture well.
+
+.status-korner-launch-card__glyph {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 1;
+  color: var(--signal);
+  background: var(--surface-card-inset);
+  border-radius: var(--radius-medium);
+
+  .icon {
+    width: 3rem;
+    height: 3rem;
+  }
+}

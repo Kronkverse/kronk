@@ -20,6 +20,7 @@ import { SpaceCard, SpaceGrid } from 'mastodon/components/space_grid';
 import { Stage } from 'mastodon/components/stage';
 import { useKonnectReturn } from 'mastodon/hooks/useKonnectReturn';
 import { useKornerIcon } from 'mastodon/hooks/useKornerIcon';
+import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 import { useIdentity } from 'mastodon/identity_context';
 
 import { ChronicleComposer } from './components/chronicle_composer';
@@ -149,7 +150,7 @@ const Directory: React.FC<DirectoryProps> = ({ autoOpenComposer }) => {
     (created: ApiChronicleJSON) => {
       setComposerOpen(false);
       setChronicles((prev) => (prev ? [created, ...prev] : [created]));
-      history.push(`/hub/kronikles/${created.id}`);
+      history.push(`/hub/kronikles/${created.slug}`);
     },
     [history],
   );
@@ -185,8 +186,8 @@ const Directory: React.FC<DirectoryProps> = ({ autoOpenComposer }) => {
           ) : (
             <SpaceCard
               key={c.id}
-              to={`/hub/kronikles/${c.id}`}
-              image={c.pictures[0]?.preview_url ?? null}
+              to={`/hub/kronikles/${c.slug}`}
+              image={c.cover_url ?? c.pictures[0]?.preview_url ?? null}
               placeholder={<Icon id='korner-kronikles' icon={kornerGlyph} />}
               title={c.title}
               meta={`@${c.owner.acct}`}
@@ -225,6 +226,9 @@ interface RouteParams {
 const ChronicleRoute: React.FC = () => {
   const match = useRouteMatch<RouteParams>();
   const [chronicle, setChronicle] = useState<ApiChronicleJSON | null>(null);
+  // Opened by its number or an old name: show its name (decisions.md,
+  // 2026-10-22).
+  useNamedLink(match.params.id, chronicle?.slug);
   const staleRef = useRef({ stale: false });
 
   useEffect(() => {

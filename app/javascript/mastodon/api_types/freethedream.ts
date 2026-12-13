@@ -255,6 +255,7 @@ export interface FtdMine {
 // The spaces a projekt turns on from Konnect (Freethedream::Project::SPACES).
 export type FtdSpace =
   | 'kalendar'
+  | 'schedule'
   | 'albutts'
   | 'kronikles'
   | 'kuestions'
@@ -356,6 +357,8 @@ export interface FtdProject {
   can: {
     add: boolean;
     edit: boolean;
+    // Konnect things to it and turn its spaces on: anyone in the projekt.
+    konnect: boolean;
     remove: boolean;
     take_over: boolean;
     hand_over: boolean;

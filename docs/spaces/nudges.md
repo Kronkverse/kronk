@@ -26,11 +26,13 @@ Two kinds of conversation share one surface (`Nudges::Conversation`, `kind`):
 
 - **Mate**: a 1:1 chat between two accounts. Only Mates can start one
   (`POST /api/v1/nudges/conversations` returns 403 otherwise). The pair is
-  stored sorted, so there is one row per pair. Two exceptions, each an
+  stored sorted, so there is one row per pair. Three exceptions, each an
   invitation the person gave: a Wachuneed seller whose shop takes
-  enquiries from anyone (`docs/spaces/wachuneed.md`, Shops), and a
+  enquiries from anyone (`docs/spaces/wachuneed.md`, Shops), a
   musician open to collab in the Booth (`docs/spaces/booth.md`, Open to
-  collab), can be written to by a non-Mate.
+  collab), and someone who can lend their copy of a book in the Library
+  (`docs/spaces/library.md`, Ask to borrow; `library_reflection_id`, for
+  whoever can see that reflection), can be written to by a non-Mate.
 - **Krew**: the group chat of a Krew (`krew_id`). Membership, per-person read
   state and mute live on `Nudges::ConversationMembership`. Members can be
   invited, accept or decline, leave, and mute the chat. A Mate chat can't be
@@ -209,6 +211,13 @@ was two faces on a barrel, Notifications and Messages, from 2026-10-10.
   - **Wide screen:** the list is a column on the left and what's open is on
     the right. Choosing a row changes the right side in place; each still
     has its own URL, so links and Back work.
+  - **Extra-wide screen** (1400px and up): three columns, always: the list
+    on the left, a chat in the middle, Notifications on the right (Kommons
+    "Wide wide screen", 2026-12-11; three columns always, Tal 2026-12-13).
+    With no chat picked (`/nudges`, `/nudges/notifications`) the latest
+    chat opens in the middle and the URL becomes its own; Notifications
+    never takes the middle. Its row is left out of the list there, since
+    it is already open. With no chats at all, the middle is empty.
   - **Phone:** two pages. The list, under the title, is where you land; a
     chat or Notifications takes the whole page, with the shared back chip
     to the list ("Chats") in its head row where the title was.

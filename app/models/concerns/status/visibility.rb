@@ -64,6 +64,13 @@ module Status::Visibility
     self_only_visibility? && profile_account_id.present?
   end
 
+  # A Me post (or korner card) on its author's own profile that is for
+  # Krews or people added by name: theirs alone, not quiet (decisions.md,
+  # 2026-12-13, Me is quiet).
+  def narrowed_on_own_profile?
+    profile_account_id == account_id && (krews.exists? || granted_accounts.exists?)
+  end
+
   private
 
   def set_visibility

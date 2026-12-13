@@ -145,8 +145,9 @@ class StatusPolicy < ApplicationPolicy
   def on_visible_profile?
     return false if current_account.nil?
 
-    profile = profile_only_post&.profile_account
-    profile.present? && profile.profile_visible_to?(current_account)
+    post = profile_only_post
+    profile = post&.profile_account
+    profile.present? && !post.narrowed_on_own_profile? && profile.profile_visible_to?(current_account)
   end
 
   def profile_only_post

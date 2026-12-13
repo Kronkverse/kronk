@@ -14,8 +14,12 @@ class Chronicle < ApplicationRecord
   include Kronk::AudienceBearer
   include Kronk::KrewAudience
   include Kronk::PeopleAudience
+  include Kronk::OwnUploads
+  include Kronk::NamedLink
 
   self.attachment_source_slug = 'kronikles'
+  # Pages of Kronikles at the same depth as one (/hub/kronikles/mine).
+  self.named_link_reserved = %w(composer mine mates series settings).freeze
 
   belongs_to :owner, class_name: 'Account'
   belongs_to :status, optional: true, inverse_of: :chronicle
@@ -23,6 +27,10 @@ class Chronicle < ApplicationRecord
   has_many :pictures, through: :chronicle_pictures, source: :media_attachment
   # A chapter of one of its owner's Series, or none (ChronicleSeries).
   belongs_to :series, class_name: 'ChronicleSeries', optional: true, inverse_of: :chapters
+  # Its cover: one of the owner's own uploads, or none.
+  belongs_to :cover_media_attachment, class_name: 'MediaAttachment', optional: true
+
+  owns_uploads :cover_media_attachment, owner: :owner_id
 
   # A picture in the body: `![caption](picture:<media id>)`, on a line of
   # its own. The id is one of the owner's own uploaded images.
@@ -95,15 +103,20 @@ class Chronicle < ApplicationRecord
   def chapter_for(viewer)
     return if series.nil?
 
-    ids = series.chapters_visible_to(viewer).pluck(:id)
-    at  = ids.index(id)
+    rows = series.chapters_visible_to(viewer).pluck(:id, :slug)
+    at   = rows.index { |row_id, _| row_id == id }
     return if at.nil?
 
+    previous = at.positive? ? rows[at - 1] : nil
+    following = rows[at + 1]
     {
       number: at + 1,
-      count: ids.size,
-      previous_id: at.positive? ? ids[at - 1].to_s : nil,
-      next_id: ids[at + 1]&.to_s,
+      count: rows.size,
+      previous_id: previous&.first&.to_s,
+      next_id: following&.first&.to_s,
+      # Their pages are reached by name (Kronk::NamedLink).
+      previous_slug: previous&.last,
+      next_slug: following&.last,
     }
   end
 

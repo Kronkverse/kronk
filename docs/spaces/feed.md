@@ -57,8 +57,15 @@ and how wide a feed reads:
 | **Kronkverse** | Everyone on the instance | `public`            |
 
 - **Just me** reaches no feed at all, not even the author's own home feed,
-  and sends no mention or quote notifications. The post shows only on the
-  profile. Written on a Mate's profile, the same `self_only` is **Only on
+  and sends no mention or quote notifications. **It is quiet, not hidden**
+  (Tal, 2026-12-13): a new top-level Me post with no Krews or added people
+  is stored as **Only on <your> profile** (`profile_account_id` = the
+  author), so whoever can see the profile sees it there, less anyone kept
+  out, and the author's Me width lists it. Older Me posts have no profile
+  and stay the author's alone. With Krews or added people, Me is theirs, as
+  before. Korner records are quiet the same way (a `quiet` flag on those
+  with a reach of their own, `Reachable`); decisions.md 2026-12-13 lists
+  where Me is still only you. Written on a Mate's profile, the same `self_only` is **Only on
   <name>'s profile**: still in no feed, but seen on that profile by whoever
   can see it ([`profile.md`](profile.md), Posts from Mates).
 - **The old Mastodon visibilities are retired** as choices. The composer
@@ -207,6 +214,9 @@ to tag their mates").
   refuses anyone but yourself or a Mate (422, "You can only tag your
   Mates."). Tags made before 2026-10-29 stay. Albutts tags with an @name in
   a caption, so it follows the rules above (albutts.md, Tagging people).
+- **Who is tagged shows as faces** (Tal, 2026-12-13), under the post and in
+  the photo viewer alike: `<PeopleRow named>`, no "With:" and no names.
+  Hover or tap a face for the name. In the viewer your own tag keeps its x.
 
 ### The composer's draft
 
@@ -219,6 +229,29 @@ Files dropped on another page's own drop zone, such as an album's,
 are that page's alone: the app-wide drop handler in `features/ui/index.jsx`
 only takes a drop nothing else handled.
 
+### Formatting
+
+A post understands **bold** (`**text**`), _italic_ (`*text*`) and bulleted
+lists (lines starting `- ` or `* `), nothing more (Tal, 2026-12-13). In the
+composer Ctrl+B and Ctrl+I (Cmd on a Mac) wrap the selection in the markers,
+or take them off; typing them works too. There are no toolbar buttons.
+
+- **Rendered on the server**, from the stored text, by `Kronk::PostMarkdown`
+  through `TextFormatter` (option `markdown: true`, passed only by
+  `status_content_format`, so bios and profile cards are untouched). The
+  stored text keeps the markers, so editing shows them, and an older post that
+  happened to contain `**x**` now reads bold.
+- **Strict on purpose**, so ordinary text stays as typed: a marker sits on one
+  line, hugs its words, and does not touch a letter or digit outside it
+  (`snake_case`, `2*3*4`, `a * b` are left alone). `_underscores_` are not
+  italic. Markers inside a link, mention or hashtag are never read; a span may
+  wrap one whole.
+- **Plain text drops the markers**: `PlainTextFormatter` (nudge titles and their
+  push, notification emails), the web push body, and the post page's title and
+  OpenGraph description.
+- The Kronikle composer has the same two shortcuts; its body was already
+  markdown (kronikles.md).
+
 ## What the feed shows
 
 **Width.** Home opens on `UserSettings` `kronk.feed_opens_on` (`me | mates
@@ -226,7 +259,9 @@ only takes a drop nothing else handled.
 chosen under **Opens on** in feed settings (`/home/settings`) (Tal,
 2026-11-11; Orbit default since 2026-11-26). The home feed turns between widths with `FeedDrum`, and the
 title above it (`ScopeTitle`, the same rotator every space uses) is the
-selector; a turn lasts for the visit and isn't saved. The older
+selector; a turn lasts for the visit and isn't saved. The title and
+feed wait until the saved width is read, so Home opens straight on it
+rather than drawing Orbit and turning (Tal, 2026-12-08). The older
 `kronk.feed_scope` held the last width turned to and is no longer read.
 
 The API reads width from the `scope` parameter, defaulting to Orbit
@@ -234,7 +269,10 @@ The API reads width from the `scope` parameter, defaulting to Orbit
 showing. With `feed_scope_enforced` on (in production, per
 `config/feature_flags.yaml`), the timeline is narrowed through
 `Kronk::AudienceScope`. Kommunity width reads the local timeline.
-**Me** reads the viewer's own posts (no replies, no Just me) from the
+A New on the Hub post (`source_korner: 'hub'`) passes the Mates width too:
+it is meant for everyone ([`hub.md`](hub.md), New on the Hub).
+**Me** reads the viewer's own posts (no replies, no older Just me; quiet
+ones on their own profile are in) from the
 database rather than the home feed, which keeps only the latest 800 entries
 from everyone.
 
@@ -295,9 +333,11 @@ and on the Hub (2026-10-12).
 - **Live posts:** `features/home_timeline/tuned_out_live.ts`, from
   `updateTimeline`, drops streamed cards matched by post type. Cards matched
   by association leave on the next read.
-- **Opt-in korners:** `feed_projection.tuned_in_by_default: false` starts new
-  local accounts tuned out (`Account::KornerTuneIn`). Kommons is the one so
-  far; migration `TuneEveryoneOutOfKommons` tuned out existing accounts,
+- **Starting korners:** a new local account starts tuned in only to the
+  korners whose manifest says `feed_projection.tuned_in_by_default: true`
+  (Albutts, Booth, Huddle, In Flow, Krew, Map, Wachuneed) and tuned out of
+  the rest (`Account::KornerTuneIn`; decisions.md, 2026-12-13). Kommons was
+  the first opt-in korner; migration `TuneEveryoneOutOfKommons` tuned out existing accounts,
   except those who had turned on "Show Kommons proposals in my feed".
 - **Not filtered:** profiles, the korner itself, search, notifications.
 

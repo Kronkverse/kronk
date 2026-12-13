@@ -32,6 +32,7 @@ module Art
         @piece.owner,
         text: @piece.title,
         visibility: PIECE_TO_STATUS_VISIBILITY.fetch(@piece.visibility, 'public'),
+        profile_account_id: @piece.owner.id, # a Me is quiet: on the profile, in no feed
         krew_ids: @piece.krew_ids,
         audience_grant_ids: @piece.audience_added_ids,
         audience_exclude_ids: @piece.audience_removed_ids

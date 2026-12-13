@@ -113,6 +113,7 @@ module.exports = {
         // link and would fail the ban below until it moves to the Frame's
         // badge: _nudges_settings.scss, _profile_settings_per.scss.
         'app/javascript/styles/mastodon/_profile_block.scss',
+        'app/javascript/styles/mastodon/_verification.scss',
         'app/javascript/styles/mastodon/_profile_identity.scss',
         'app/javascript/styles/mastodon/_profile_peek.scss',
         'app/javascript/styles/mastodon/_profile_shelves.scss',
@@ -168,6 +169,7 @@ module.exports = {
         'app/javascript/styles/mastodon/_kommunity.scss',
         'app/javascript/styles/mastodon/_krew.scss',
         'app/javascript/styles/mastodon/_kronikles.scss',
+        'app/javascript/styles/mastodon/_library.scss',
         'app/javascript/styles/mastodon/_freethedream.scss',
         'app/javascript/styles/mastodon/_map.scss',
         'app/javascript/styles/mastodon/_moments.scss',
@@ -187,6 +189,8 @@ module.exports = {
         'app/javascript/styles/mastodon/_status_booth_card.scss',
         'app/javascript/styles/mastodon/_status_cinema_card.scss',
         'app/javascript/styles/mastodon/_status_karporn_card.scss',
+        'app/javascript/styles/mastodon/_status_korner_launch_card.scss',
+        'app/javascript/styles/mastodon/_status_library_card.scss',
         'app/javascript/styles/mastodon/_status_kronikles_card.scss',
         'app/javascript/styles/mastodon/_status_kommons_card.scss',
         'app/javascript/styles/mastodon/_status_korner_card.scss',

@@ -11,8 +11,11 @@ class Film < ApplicationRecord
   include Kronk::AudienceBearer
   include Kronk::KrewAudience
   include Kronk::PeopleAudience
+  include Kronk::NamedLink
 
   self.attachment_source_slug = 'cinema'
+  # Pages of Cinema at the same depth as a film (/hub/cinema/mine).
+  self.named_link_reserved = %w(composer mine mates settings).freeze
 
   belongs_to :owner, class_name: 'Account'
   belongs_to :video_media_attachment, class_name: 'MediaAttachment', optional: true

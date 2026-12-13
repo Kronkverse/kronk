@@ -4,10 +4,14 @@
 # (index/show/create/update). Trimmed shape for feed embedding lives
 # in REST::FilmSummarySerializer.
 class REST::FilmSerializer < ActiveModel::Serializer
-  attributes :id, :title, :description, :visibility, :created_at
+  attributes :id, :slug, :title, :description, :visibility, :created_at
 
   attribute :video_url
   attribute :is_owner
+
+  # The film's Status (Cinema::PublishFilm): the viewer puts the shared
+  # reactions bar and comments on it, as Kronikles does.
+  attribute :status_id
 
   belongs_to :owner, serializer: REST::AccountSerializer
 
@@ -46,6 +50,10 @@ class REST::FilmSerializer < ActiveModel::Serializer
 
   def video_url
     object.video_url
+  end
+
+  def status_id
+    object.status_id&.to_s
   end
 
   def is_owner

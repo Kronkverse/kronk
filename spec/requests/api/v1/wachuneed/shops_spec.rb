@@ -216,7 +216,7 @@ RSpec.describe 'Wachuneed shops API' do
       ListingShop.create!(account: seller, name: 'Open')
       offer(seller, 'For all')
       offer(seller, 'For Mates', visibility: 'mates')
-      offer(seller, 'Paused', visibility: 'self_only')
+      offer(seller, 'Paused', visibility: 'self_only').update!(quiet: false) # an older Me: the seller's alone
 
       get '/api/v1/wachuneed/shops/ana', headers: headers
 

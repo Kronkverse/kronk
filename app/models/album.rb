@@ -98,6 +98,12 @@ class Album < ApplicationRecord
     where(id: AlbumViewer.where(account_id: viewer.id).select(:album_id)).where.not(visibility: :public).where(krew_id: nil)
   end
 
+  # Albums whose Me is for Krews, a Krew, or chosen viewers, so not quiet
+  # (Reachable, Me is quiet).
+  def self.reachable_narrowed_scope
+    where(id: AlbumKrew.select(:album_id)).or(where.not(krew_id: nil)).or(where(id: AlbumViewer.select(:album_id)))
+  end
+
   # Can it have chosen people? Not when everyone sees it, nor when it's a
   # Krew's.
   def chooses_viewers?

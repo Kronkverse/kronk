@@ -58,6 +58,16 @@ the Mastodon route names (`about`, `privacy_policy`, `terms_of_service`) so
 inherited helpers still work. Retired pages redirect: `values` and
 `announcements` to `/kronk`, `contact` to `/kronk/contributors`.
 
+## The map
+
+`how-it-works` opens with a map (`features/kronk_org/stack_map.tsx`, styles
+in `_kronk_org.scss`): Kronk in the middle with Kommons, Booth, Map and Feed
+around it, and four members on the edges, each with a pod and a shield they
+control. Links run from each shield into Kronk's spaces, and members link to
+each other directly around Kronk. It is the Kronk-side view of the picture on
+how.anthemos.org (Tal, 2026-12-09). Its words live in `en.json`
+(`kronk_org.stack.*`), not in `content/kronk/how-it-works.md`.
+
 ## Nodes in the Skeleton
 
 Each page has a `kronk.*` node in `config/kronk_nodes.yaml` (bucket `kronk`,

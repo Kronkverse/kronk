@@ -38,6 +38,30 @@ RSpec.describe Chronicle do
     end
   end
 
+  describe 'its cover' do
+    it 'takes the owner\'s own upload' do
+      piece = chronicle('The water was glass.')
+
+      expect(piece.update(cover_media_attachment: mine)).to be true
+    end
+
+    it 'refuses someone else\'s upload' do
+      piece = chronicle('The water was glass.')
+
+      expect(piece.update(cover_media_attachment: theirs)).to be false
+    end
+
+    it 'is left out of the orphaned-media sweep' do
+      chronicle('The water was glass.').update!(cover_media_attachment: mine)
+      another
+      MediaAttachment.where(id: [mine.id, another.id]).update_all(created_at: 3.days.ago)
+
+      Vacuum::MediaAttachmentsVacuum.new(nil).perform
+
+      expect(MediaAttachment.where(id: [mine.id, another.id]).pluck(:id)).to eq [mine.id]
+    end
+  end
+
   describe '#excerpt' do
     it 'reads past a picture line' do
       piece = chronicle("# Low tide\n\n![The point at dawn](picture:#{mine.id})\n\nThe water was glass.")

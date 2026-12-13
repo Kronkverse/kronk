@@ -152,6 +152,19 @@ $freethedream-wide: 1000px;
     font-size: var(--type-lg);
   }
 
+  // The Krew a projekt belongs to (project_page.tsx), a quiet link.
+  &__krew {
+    color: var(--text-secondary);
+    font-size: var(--type-sm);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--accent-text);
+      text-decoration: underline;
+    }
+  }
+
   // What the project is about, under its title.
   &__about {
     display: block;
@@ -2067,68 +2080,8 @@ $freethedream-wide: 1000px;
   }
 }
 
-// A projekt's own sidebar (Kommons "Dashboard", 2026-11-30;
-// projekt_nav.tsx): the korner rail's tiles (.korner-sidebar__row, named
-// on hover) up the left of its pages, on a phone too, a little smaller.
-.projekt-frame {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 1rem;
-  align-items: start;
-
-  &__nav {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    padding: 0.75rem 0 0.75rem 0.4rem;
-
-    .korner-sidebar__row {
-      margin-bottom: 0.4rem;
-    }
-  }
-
-  &__page {
-    min-width: 0;
-  }
-
-  @media (width <= 629px) {
-    gap: 0.5rem;
-
-    &__nav {
-      padding-inline-start: 0.3rem;
-
-      .korner-sidebar__row {
-        padding: 0.3rem;
-      }
-
-      .korner-sidebar__glyph {
-        width: 2rem;
-        height: 2rem;
-      }
-    }
-  }
-}
-
-// The chat's latest messages on a projekt's dashboard.
-.projekt-messages {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-
-  &__row {
-    font-size: var(--type-base);
-    line-height: 1.5;
-    padding-block: 0.35rem;
-    overflow-wrap: anywhere;
-  }
-
-  &__who {
-    font-weight: var(--weight-strong);
-  }
-
-  &__body {
-    color: var(--text-secondary);
-  }
+// Merge into…: the choice of Komponent under the dialog's words.
+.confirm-dialog__message .freethedream__input {
+  display: block;
+  margin-block-start: 0.75rem;
 }

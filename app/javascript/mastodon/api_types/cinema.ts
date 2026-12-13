@@ -8,11 +8,16 @@ export type FilmVisibility = 'public' | 'orbit' | 'mates' | 'self_only';
 
 export interface ApiFilmJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   description: string | null;
   visibility: FilmVisibility;
   video_url: string | null;
   is_owner: boolean;
+  // The film's Status, for the reactions bar and comments; nil on films
+  // whose Status was never minted.
+  status_id: string | null;
   created_at: string;
   owner: ApiAccountJSON;
   // The Krews it is for, on top of its reach, named where you may see them.
@@ -23,6 +28,8 @@ export interface ApiFilmJSON {
 
 export interface FilmSummaryJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   visibility: FilmVisibility;
   video_url: string | null;

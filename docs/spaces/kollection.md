@@ -27,7 +27,8 @@ A `KollectionApp` (`app/models/kollection_app.rb`, table `kollection_apps`):
   (`KollectionApp::CATEGORIES`: wellbeing, social, creative, learning,
   tools, games, other), the **platforms** it runs on (`PLATFORMS`: web,
   Android, iOS), its **website**, a **download link** for a phone app (an
-  app store page or the file itself; its page's Get the app), an optional
+  app store page or the file itself; its page's Get the app), its own
+  **.apk** for Android (below), an optional
   **icon** (without one the app shows its first letter, `app_letter.tsx`) and
   **cover**, and up to six **screenshots** in order
   (`kollection_app_screenshots`). Made by starts as the adder's name in the
@@ -35,6 +36,15 @@ A `KollectionApp` (`app/models/kollection_app.rb`, table `kollection_apps`):
   for an app added on someone's behalf (YOU, by Kashka). The
   pictures are the keeper's own uploads, through the normal upload path,
   kept from the media vacuum by `Vacuum::MediaAttachmentsVacuum::KEEPERS`.
+- **apk** (Paperclip, `apk_*` columns): the Android app's own file, up to
+  200 MB, uploaded from the composer under Get the app and served by Get
+  the app ahead of the download link. `PUT` / `DELETE
+/api/v1/kollection/apps/:app_id/apk` (`ApksController`), keeper or
+  admin. Only a zip named `.apk` is taken, and it is always served as
+  `application/vnd.android.package-archive`. Nothing checks what is inside:
+  like the app itself it is live at once, and pulling the app is the
+  remedy (decisions.md, 2026-12-11). A pulled app's file stays at its
+  address until the app is removed.
 - **keeper** (`keeper_id`, an account; nullified when the account row goes).
   A keeper whose account is suspended or deleted keeps nothing
   (`current_keeper` is nil), and the app stays.
@@ -129,12 +139,10 @@ and nobody else's (`KollectionApp#disconnect!`, the same steps as
   under its keys once it does. Remove is at the foot of the details
   composer.
 - **`/hub/kollection/composer`**: the composer (`<ComposeShell>`), opened by
-  the **Add an app** button above the grid (`<KornerActionBar>` with a
-  primary `<KornerPill>`). Adding asks only the icon, name, website and Get
-  the app; the rest is added from its page, in two steps (Tal, 2026-12-01:
-  one composer with everything was too much). Kollection adds nothing to the Ж menu: the
-  manifest has no `compose:` (Tal, 2026-11-23), an exception to the
-  recipe's "the Ж menu is the one place to create things".
+  **Add an app** in the Ж menu (the manifest's `compose:`, Tal, 2026-12-10;
+  it was a pill above the grid from 2026-11-23). Adding asks only the icon,
+  name, website and Get the app; the rest is added from its page, in two
+  steps (Tal, 2026-12-01: one composer with everything was too much).
   `/hub/kollection/<name>/edit` opens the details composer over an app's
   page (everything but sign-in), `/hub/kollection/<name>/sign-in` the
   sign-in one (where Kronk sends people back, and what it may see).

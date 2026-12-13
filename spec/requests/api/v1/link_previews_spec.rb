@@ -47,7 +47,7 @@ RSpec.describe 'API V1 link previews' do
   end
 
   it 'shows a private thing only to who can see it', :aggregate_failures do
-    album = Album.create!(owner: alice.account, title: 'Just mine', visibility: :self_only)
+    album = Album.create!(owner: alice.account, title: 'Just mine', visibility: :mates)
     path = "/hub/albutts/albums/#{album.id}"
 
     expect(previews(alice, path)[path]).to include('title' => 'Just mine')

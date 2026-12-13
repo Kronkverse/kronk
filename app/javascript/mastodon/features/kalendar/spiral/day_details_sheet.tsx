@@ -9,6 +9,7 @@ import api from 'mastodon/api';
 import { Icon } from 'mastodon/components/icon';
 
 import { moonPhase, seasonalMarker } from './astronomy';
+import { eventDays, isoLocal } from './event_days';
 
 // The tap-day page. Slides up from below to cover the whole viewport
 // when a Spiral tile is tapped. Drag the header downward (or press
@@ -19,7 +20,7 @@ import { moonPhase, seasonalMarker } from './astronomy';
 //   - Birthdays: mates with a birthday on this day (passed in as a
 //     prop from the Spiral, which already loaded them for its tile
 //     glyphs)
-//   - Events: Kalendar events starting on this day, fetched on open
+//   - Events: Kalendar events on this day, start to end, fetched on open
 //
 // Events use the existing GET /api/v1/events?filter=upcoming feed and
 // filter client-side. Covers "future days"; a follow-up will extend
@@ -108,11 +109,6 @@ const seasonalLabel = {
   'december-solstice': messages.decemberSolstice,
 } as const;
 
-const sameLocalDate = (a: Date, b: Date): boolean =>
-  a.getFullYear() === b.getFullYear() &&
-  a.getMonth() === b.getMonth() &&
-  a.getDate() === b.getDate();
-
 // Drag-down-to-close: release past this offset dismisses, else the
 // panel snaps back to 0. Kept modest so the gesture doesn't require a
 // long swipe — feels lighter than iOS-style bottom sheets.
@@ -157,8 +153,9 @@ export const DayDetailsSheet: React.FC<Props> = ({
       })
       .then((res) => {
         if (cancelled) return;
+        const day = isoLocal(date);
         const filtered = res.data.filter((e) =>
-          sameLocalDate(new Date(e.start_time), date),
+          eventDays(e.start_time, e.end_time).includes(day),
         );
         setEvents(filtered);
         return undefined;

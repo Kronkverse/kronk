@@ -49,6 +49,7 @@ RSpec.describe 'Albutts tagging', :inline_jobs do
     end
 
     it 'does not tell someone who cannot open the album, or yourself' do
+      user.account.update!(profile_visibility: :self_only) # so a quiet Me album opens for nobody else
       create_album("Just for me, @ana and @#{user.account.username}", visibility: 'self_only')
 
       expect(tagged(ana)).to be_empty

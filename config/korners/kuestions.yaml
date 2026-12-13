@@ -37,6 +37,7 @@ resources:
   - name: questions
     primary: true # Question model (v2): dedicated table, title + prompt + status_id
     path: /hub/kuestions/:id
+    numbered: Not moved to names yet (2026-12-13). A Kuestion opens over the Answered panel, which reads its number from the address (features/questions/index.tsx), and notifications land on /hub/kuestions/answered?k=<number>; its own PR.
   - name: answers # Answer model (v2): dedicated table, one row per (question, account)
 
 storage:

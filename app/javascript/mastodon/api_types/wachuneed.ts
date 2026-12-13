@@ -84,7 +84,8 @@ export type ListingOffering =
   | 'service'
   | 'trip'
   | 'tickets'
-  | 'lesson';
+  | 'lesson'
+  | 'job';
 
 // One date a ticketed listing runs on (docs/spaces/wachuneed.md, Tickets).
 // `seats` and `seats_left` are null when it has no limit (or is sold
@@ -124,17 +125,33 @@ export interface ApiLessonJSON {
 export type ListingPriceType =
   | 'fixed'
   | 'up_to'
+  | 'ono'
   | 'offers'
   | 'quote'
   | 'trade'
   | 'free'
   | 'donation';
 // What an amount is for; null is the whole thing.
-export type ListingPriceUnit = 'hour' | 'day' | 'week' | 'month' | 'session';
+export type ListingPriceUnit =
+  | 'hour'
+  | 'day'
+  | 'week'
+  | 'month'
+  | 'session'
+  | 'unit';
 
 // What a wanted ad is after (docs/spaces/wachuneed.md, Wanted ads), and
 // where the work happens.
-export type ListingLookingFor = 'thing' | 'made' | 'job' | 'help';
+export type ListingLookingFor =
+  | 'thing'
+  | 'made'
+  | 'job'
+  | 'help'
+  | 'appointment'
+  | 'service'
+  | 'trip'
+  | 'tickets'
+  | 'lesson';
 export type ListingWhereMode = 'online' | 'in_person' | 'either';
 
 export interface ApiListingJSON {

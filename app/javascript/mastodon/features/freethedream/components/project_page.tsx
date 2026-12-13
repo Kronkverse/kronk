@@ -6,9 +6,11 @@ import { Link, useHistory, useParams } from 'react-router-dom';
 
 import DeleteIcon from '@/material-icons/400-24px/delete.svg?react';
 import EditIcon from '@/material-icons/400-24px/edit.svg?react';
+import MergeIcon from '@/material-icons/400-24px/unfold_less.svg?react';
 import {
   apiFtdProject,
   apiFtdProjectAction,
+  apiFtdMergeProject,
   apiFtdRemoveProject,
   apiFtdSeen,
   apiFtdTurnOnSpace,
@@ -27,6 +29,7 @@ import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { PeopleRow } from 'mastodon/components/people_row';
 import { useSpaceBack } from 'mastodon/components/space_back';
 import { SpaceShelf } from 'mastodon/components/space_shelf';
+import { KrewChat } from 'mastodon/features/krew/krew_chat';
 import {
   arrangeSections,
   JumpSquare,
@@ -42,17 +45,10 @@ import { Checklist } from './checklist';
 import { eventMapHref, eventWhen, ProjectEvents } from './event_card';
 import { Fractals, fractalSectionId } from './fractals';
 import { GangInvite } from './gang_invite';
+import { Yours } from './overview';
 import { ProjectComposer } from './project_composer';
 import { ProjectSchedules } from './project_schedules';
-import { ProjektFrame, RecentMessages } from './projekt_nav';
-import {
-  itemPath,
-  Loading,
-  projectPath,
-  Section,
-  useKrewAddress,
-  useLoaded,
-} from './shared';
+import { itemPath, Loading, projectPath, Section, useLoaded } from './shared';
 import { ThresholdMeter } from './threshold_meter';
 import { Updates } from './updates';
 import { Wheel } from './wheel';
@@ -63,9 +59,9 @@ import type { Spoke } from './wheel';
 // the middle with its Komponents as spokes, each opening its page. Its
 // dashboard is under it (Kommons "Dashboard", Tal, 2026-11-30; the wheel
 // back on top, 2026-12-01): what's going on across the whole projekt, its
-// people, the chat's latest messages and its Activity, with its sidebar
-// beside it leading to its other pages (projekt_nav.tsx): what's yours,
-// its lists and its chat. No joining, and Done, Hand over and Remove are
+// people, its chat and its Activity, and what's yours in it beside them
+// on a wide screen (Kommons "Wide screen", 2026-12-11, which took away the
+// sidebar of pages it had from 2026-11-30). No joining, and Done, Hand over and Remove are
 // off the page (Tal, 2026-10-30).
 //
 // A Komponent's page leads with its wheel too: its elements (fractals in
@@ -85,7 +81,12 @@ import type { Spoke } from './wheel';
 // in Edit. Only the projekt turns spaces on; a Komponent shows what it has.
 const spaceSectionId = (slug: FtdSpace) => `projekt-space-${slug}`;
 
+// The projekt home's chat is read-marked by its own view; nothing else
+// here counts it.
+const noop = () => undefined;
+
 const messages = defineMessages({
+  inKrew: { id: 'freethedream.detail.in_krew', defaultMessage: 'In {krew}' },
   events: { id: 'freethedream.events.title', defaultMessage: 'Events' },
   albums: { id: 'freethedream.albums.title', defaultMessage: 'Albums' },
   kronikles: {
@@ -97,6 +98,21 @@ const messages = defineMessages({
   removeTitle: {
     id: 'freethedream.remove_project.title',
     defaultMessage: 'Remove {title}?',
+  },
+  merge: { id: 'freethedream.merge', defaultMessage: 'Merge into…' },
+  mergeTitle: {
+    id: 'freethedream.merge.title',
+    defaultMessage: 'Merge {title} into…',
+  },
+  mergeBody: {
+    id: 'freethedream.merge.body',
+    defaultMessage:
+      'Its checklist, elements, people and talk move across, and {title} goes. The one you choose keeps its own name.',
+  },
+  mergeConfirm: { id: 'freethedream.merge.confirm', defaultMessage: 'Merge' },
+  mergeChoose: {
+    id: 'freethedream.merge.choose',
+    defaultMessage: 'Choose a Komponent',
   },
   removeBody: {
     id: 'freethedream.remove_project.body',
@@ -127,7 +143,9 @@ const messages = defineMessages({
     defaultMessage: 'You hear when people talk or add things here.',
   },
   kuestions: { id: 'freethedream.kuestions', defaultMessage: 'Kuestions' },
+  schedule: { id: 'freethedream.schedule.title', defaultMessage: 'Schedule' },
   chat: { id: 'krew.detail.tile.chat', defaultMessage: 'Chat' },
+  yours: { id: 'freethedream.nav.yours', defaultMessage: 'Yours' },
   addFractal: {
     id: 'freethedream.add_fractal',
     defaultMessage: '+ Add an element',
@@ -180,6 +198,8 @@ const ProjectView: React.FC<{
   // Opening a project or section is looking at its talk: nothing in it is
   // new to you after that.
   const isMember = project.membership === 'member';
+  // What's yours in a projekt, beside its sections.
+  const yours = project.top && !!project.mine;
   const frameKuestions = useCallback(
     (row: React.ReactNode, title: React.ReactNode) => (
       <Section title={title}>{row}</Section>
@@ -231,6 +251,49 @@ const ProjectView: React.FC<{
     !project.top && project.can.remove && composer === null,
   );
 
+  // Merge, for a Komponent, beside Remove (Kommons "Editable names of
+  // Komponents", Tal, 2026-12-10): into another of the projekt's, which
+  // takes everything in it.
+  const otherKomponents = project.all_parts.filter(
+    (p) => p.depth === 1 && p.id !== project.id,
+  );
+  const [mergeInto, setMergeInto] = useState<string | null>(null);
+  const askMerge = useCallback(() => {
+    setMergeInto('');
+  }, []);
+  const cancelMerge = useCallback(() => {
+    setMergeInto(null);
+  }, []);
+  const handleMergeChoice = useCallback(
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      setMergeInto(e.target.value);
+    },
+    [],
+  );
+  const handleMerge = useCallback(() => {
+    if (!mergeInto) return;
+    setMergeInto(null);
+    void act(
+      apiFtdMergeProject(project.id, mergeInto).then((other) => {
+        history.push(projectPath(other));
+        return undefined;
+      }),
+    );
+  }, [project.id, mergeInto, history]);
+  useRegisterPageAction(
+    {
+      key: 'merge',
+      label: intl.formatMessage(messages.merge),
+      icon: MergeIcon,
+      iconId: 'merge',
+    },
+    askMerge,
+    project.level === 'gang' &&
+      project.can.edit &&
+      otherKomponents.length > 0 &&
+      composer === null,
+  );
+
   // Joining a Komponent is how you hear about it (Tal, 2026-10-30: "the
   // UX for joining should be simple and intuitive"): one pill at the top,
   // Join, then Joined, which leaves again.
@@ -268,7 +331,6 @@ const ProjectView: React.FC<{
     ...project.sections.filter((g) => !mineById.has(g.id)),
   ].map((g) => mineById.get(g.id) ?? g);
   const cover = project.cover?.url ?? project.event?.image_url;
-  useKrewAddress(project.krew?.slug);
   // The space badge goes one layer up: a gang's to the projekt, a
   // fractal's to its gang, and a projekt's to the Krew it lives in (Tal,
   // 2026-10-30).
@@ -318,13 +380,15 @@ const ProjectView: React.FC<{
     intl.formatMessage(
       slug === 'kalendar'
         ? messages.events
-        : slug === 'albutts'
-          ? messages.albums
-          : slug === 'kronikles'
-            ? messages.kronikles
-            : slug === 'nudges'
-              ? messages.chat
-              : messages.kuestions,
+        : slug === 'schedule'
+          ? messages.schedule
+          : slug === 'albutts'
+            ? messages.albums
+            : slug === 'kronikles'
+              ? messages.kronikles
+              : slug === 'nudges'
+                ? messages.chat
+                : messages.kuestions,
     );
   // Kuestions and its chat are the projekt's own, not a Komponent's.
   const spaces = project.spaces.filter(
@@ -370,19 +434,23 @@ const ProjectView: React.FC<{
       korner='freethedream'
       recordId={project.id}
       canManage={project.can.edit}
+      canKonnect={project.can.konnect}
       leading={spaces.map((slug) => (
         <JumpSquare
           key={slug}
           slug={slug}
           target={spaceSectionId(slug)}
           label={spaceLabel(slug)}
+          material={slug === 'schedule' ? 'hourglass' : undefined}
         />
       ))}
       excludeSlugs={konnectedSlugs}
       exclude={konnectedExclude}
       onTurnOnSpace={isMember ? turnOnSpace : undefined}
       turnOnSlugs={
-        project.top && project.can.edit ? [...FTD_SPACES, 'huddle'] : ['huddle']
+        project.top && project.can.konnect
+          ? [...FTD_SPACES, 'huddle']
+          : ['huddle']
       }
       squares
     />
@@ -484,6 +552,18 @@ const ProjectView: React.FC<{
       meta={
         <>
           {meta}
+          {/* The Krew it belongs to: a projekt has its own korner since
+              2026-12-12, so the way to its Krew is here, not the badge. */}
+          {project.top && project.krew && (
+            <Link
+              className='freethedream-detail__krew'
+              to={`/hub/krew/${project.krew.slug}`}
+            >
+              {intl.formatMessage(messages.inKrew, {
+                krew: project.krew.name,
+              })}
+            </Link>
+          )}
           {/* Who's in it, at a glance (Tal, 2026-11-10); a projekt's
               Krew on its dashboard (2026-11-30). */}
           <PeopleRow
@@ -516,6 +596,16 @@ const ProjectView: React.FC<{
               {intl.formatMessage(messages.addGroup)}
             </button>
           </div>
+        )}
+        {/* A projekt's Activity straight under its wheel, the first thing
+            below it (Kommons "Activity Section", 2026-12-10), not one of
+            the sections its owner arranges. */}
+        {project.top && (
+          <Updates
+            updates={project.updates}
+            hereId={project.id}
+            rootId={project.root.id}
+          />
         )}
         {project.level === 'gang' && project.fractals.length > 0 && (
           <Wheel
@@ -568,16 +658,32 @@ const ProjectView: React.FC<{
           />
         )}
 
-        {/* One column, as a Krew's page is (Tal, 2026-11-09): Talk was
-            the side column's, and its chat is a section now. */}
-        <div className='freethedream-layout freethedream-layout--single'>
+        {/* A projekt spreads across a wide screen (Kommons "Wide screen",
+            Tal, 2026-12-11): its sections in the main column and what's
+            yours in it beside them, under it on a phone. It had a sidebar
+            of pages instead (2026-11-30 to 12-11). A Komponent is one
+            column, as a Krew's page is. */}
+        <div
+          className={
+            yours
+              ? 'freethedream-layout'
+              : 'freethedream-layout freethedream-layout--single'
+          }
+        >
           <div className='freethedream-layout__main'>
             {/* Its own Kuddle, a call frame at the top of the work (Tal,
                 2026-10-30: "konnecting a huddle should put a frame into the
                 space"). */}
             {project.kuddle_id && (
               <div id='projekt-kuddle'>
-                <KuddleFrame roomId={project.kuddle_id} />
+                <KuddleFrame
+                  roomId={project.kuddle_id}
+                  notesFor={{
+                    slug: 'freethedream',
+                    id: project.id,
+                    krewId: project.krew?.id ?? null,
+                  }}
+                />
               </div>
             )}
             {/* Each space it has as its own section, then its Activity, in
@@ -593,10 +699,21 @@ const ProjectView: React.FC<{
                       project={project}
                       refresh={refresh}
                     />
-                    {/* Its events' schedules, kept here by anyone in the
-                        projekt and shown on each event (Tal, 2026-11-18). */}
-                    <ProjectSchedules project={project} />
+                    {/* A Komponent's events' schedules, kept here by anyone
+                        in the projekt and shown on each event (Tal,
+                        2026-11-18); a projekt's are its Schedule section. */}
+                    {!project.top && <ProjectSchedules project={project} />}
                   </Fragment>
+                ),
+              ],
+              [
+                'schedule',
+                // Turned on from Konnect, a Kalendar tool (Kommons
+                // "Schedule", Tal, 2026-12-11).
+                project.top && hasSpace('schedule') && (
+                  <div key='schedule' id={spaceSectionId('schedule')}>
+                    <ProjectSchedules project={project} always />
+                  </div>
                 ),
               ],
               [
@@ -609,7 +726,7 @@ const ProjectView: React.FC<{
                     homeId={project.id}
                     korner='albutts'
                     title={intl.formatMessage(messages.albums)}
-                    canAdd={project.can.edit}
+                    canAdd={project.can.konnect}
                   />
                 ),
               ],
@@ -623,7 +740,7 @@ const ProjectView: React.FC<{
                     homeId={project.id}
                     korner='kronikles'
                     title={intl.formatMessage(messages.kronikles)}
-                    canAdd={project.can.edit}
+                    canAdd={project.can.konnect}
                   />
                 ),
               ],
@@ -643,19 +760,22 @@ const ProjectView: React.FC<{
                 'nudges',
                 chat && (
                   <div key='nudges' id={spaceSectionId('nudges')}>
-                    {/* Its latest messages; the chat is its own page. */}
-                    <RecentMessages conversationId={chat} project={project} />
+                    {/* The chat itself, read and written here, as on a
+                        Krew's page (Kommons "Recent Messages", 2026-12-11). */}
+                    <KrewChat conversationId={chat} onRead={noop} />
                   </div>
                 ),
               ],
               [
                 'updates',
-                <Updates
-                  key='updates'
-                  updates={project.updates}
-                  hereId={project.id}
-                  rootId={project.root.id}
-                />,
+                !project.top && (
+                  <Updates
+                    key='updates'
+                    updates={project.updates}
+                    hereId={project.id}
+                    rootId={project.root.id}
+                  />
+                ),
               ],
             ])}
             {/* A Konnected record with something to show (a Place's map)
@@ -670,6 +790,14 @@ const ProjectView: React.FC<{
             />
             {actions}
           </div>
+          {yours && (
+            <aside className='freethedream-layout__aside'>
+              <h3 className='korner-section-heading'>
+                {intl.formatMessage(messages.yours)}
+              </h3>
+              <Yours project={project} />
+            </aside>
+          )}
         </div>
       </>
 
@@ -687,6 +815,38 @@ const ProjectView: React.FC<{
           onSaved={handleSaved}
         />
       )}
+      {mergeInto !== null && (
+        <ConfirmDialog
+          title={intl.formatMessage(messages.mergeTitle, {
+            title: project.title,
+          })}
+          message={
+            <>
+              {intl.formatMessage(messages.mergeBody, {
+                title: project.title,
+              })}
+              <select
+                className='freethedream__input'
+                value={mergeInto}
+                onChange={handleMergeChoice}
+                aria-label={intl.formatMessage(messages.mergeChoose)}
+              >
+                <option value=''>
+                  {intl.formatMessage(messages.mergeChoose)}
+                </option>
+                {otherKomponents.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+            </>
+          }
+          confirmLabel={intl.formatMessage(messages.mergeConfirm)}
+          onConfirm={handleMerge}
+          onCancel={cancelMerge}
+        />
+      )}
       {confirmRemove && (
         <ConfirmDialog
           title={intl.formatMessage(messages.removeTitle, {
@@ -702,11 +862,5 @@ const ProjectView: React.FC<{
     </KornerDetail>
   );
 
-  return project.top ? (
-    <ProjektFrame project={project} here='dashboard'>
-      {page}
-    </ProjektFrame>
-  ) : (
-    page
-  );
+  return page;
 };

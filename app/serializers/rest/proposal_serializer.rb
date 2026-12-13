@@ -4,7 +4,7 @@ class REST::ProposalSerializer < ActiveModel::Serializer
   attributes :id, :title, :body, :summary, :status, :node_id,
              :proposal_type, :categories,
              :parent_proposal_id, :status_id, :discussion_status_id,
-             :outcome_notes, :opens_at, :claimed_at,
+             :outcome_notes, :opens_at, :claimed_at, :horizon, :horizon_note,
              :support_count, :challenge_count, :participation_count,
              :created_at
 
@@ -84,6 +84,13 @@ class REST::ProposalSerializer < ActiveModel::Serializer
       my_balance: account_id ? (TokenBalance.find_by(account_id: account_id)&.balance || 0) : nil,
       open: Kronk::ProposalStates.backable?(object),
     }
+  end
+
+  # Where the work is, from the pull requests that name this proposal: the
+  # stage of the least advanced PR that finishes it (open, merged, ready,
+  # shipped) and the PRs themselves. nil when no PR names it.
+  attribute :build do
+    ProposalPullRequest.build_for(board ? board.pull_requests(object.id) : object.pull_requests.to_a)
   end
 
   # Kronk::ProposalBoardStats for the whole page, when the board passes one.

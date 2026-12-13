@@ -27,6 +27,7 @@ module Cinema
         @film.owner,
         text: @film.title,
         visibility: FILM_TO_STATUS_VISIBILITY.fetch(@film.visibility, 'public'),
+        profile_account_id: @film.owner.id, # a Me is quiet: on the profile, in no feed
         krew_ids: @film.krew_ids,
         audience_grant_ids: @film.audience_added_ids,
         audience_exclude_ids: @film.audience_removed_ids

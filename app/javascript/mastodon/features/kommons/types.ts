@@ -32,9 +32,30 @@ export interface Proposal {
   // who built it.
   claimed_by_account: ProposalAccount | null;
   claimed_at: string | null;
+  // Where it sits on the Plan while claimed; null otherwise.
+  horizon: 'now' | 'next' | 'later' | 'ongoing' | null;
+  horizon_note: string | null;
+  // Where the work is, from the GitHub pull requests that name it. `stage`
+  // is the least advanced PR that finishes it; null when no PR names it.
+  build: {
+    stage: ProposalBuildStage | null;
+    pull_requests: {
+      number: number;
+      title: string;
+      url: string;
+      stage: ProposalBuildStage;
+      partial: boolean;
+      // The release that carried it to main; null until it ships.
+      release: string | null;
+    }[];
+  } | null;
   // Everyone who has joined the claimant on it, in the order they joined.
   joined_accounts: ProposalAccount[];
 }
+
+// open on GitHub → merged (on shadow) → marked ready to ship → shipped
+// (reached main in a release).
+export type ProposalBuildStage = 'open' | 'merged' | 'ready' | 'shipped';
 
 interface ProposalAccount {
   id: string;

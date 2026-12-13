@@ -6649,12 +6649,20 @@ a.status-card {
 }
 
 .media-modal__tagged-names {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   color: $white;
   filter: var(--overlay-icon-shadow);
-  font-size: 13px;
   margin: 0 0 8px;
   padding: 0 16px;
-  text-align: center;
+
+  .people-row {
+    --people-row-size: 28px;
+
+    margin-block: 0;
+  }
 }
 
 .media-modal__untag-btn {
@@ -6675,10 +6683,14 @@ a.status-card {
 }
 
 .status__media-tags {
-  color: $secondary-text-color;
-  font-size: 13px;
   margin-top: 6px;
   padding: 0 2px;
+
+  .people-row {
+    --people-row-size: 24px;
+
+    margin-block: 0;
+  }
 }
 
 .media-modal__page-dot {
@@ -14220,6 +14232,13 @@ noscript {
   &__acct {
     color: $secondary-text-color;
     font-size: 13px;
+  }
+
+  &__tagged {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    min-width: 0;
   }
 
   &__tag-list {

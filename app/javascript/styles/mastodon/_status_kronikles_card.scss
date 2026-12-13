@@ -1,7 +1,17 @@
-// Feed card for a new Kronikle. Text-heavy — no cover image; the meat
-// is the excerpt. One card per chronicle lifetime.
+// Feed card for a new Kronikle. Text-heavy, the meat is the excerpt; its
+// first picture (or its Series' cover) sits above when it has one. One
+// card per chronicle lifetime.
 
 .status-kronikles-card {
+  &__cover {
+    height: 160px;
+    background-size: cover;
+    background-position: center;
+    border-radius: var(--radius-medium);
+    margin: 10px 12px 0;
+    background-color: color-mix(in oklab, var(--accent), transparent 85%);
+  }
+
   &__body {
     padding: 12px 14px 14px;
   }

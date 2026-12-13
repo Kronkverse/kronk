@@ -44,6 +44,9 @@ export interface ChronicleChapterJSON {
   count: number;
   previous_id: string | null;
   next_id: string | null;
+  // Their pages' names in the address (Kronk::NamedLink).
+  previous_slug: string | null;
+  next_slug: string | null;
 }
 
 export interface ApiChronicleSeriesJSON {
@@ -62,6 +65,8 @@ export interface ApiChronicleSeriesJSON {
 
 export interface ApiChronicleJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   body: string; // raw markdown, no length limit
   excerpt: string;
@@ -71,6 +76,9 @@ export interface ApiChronicleJSON {
   // The backing Status, for the reactions bar; null until published.
   status_id: string | null;
   pictures: ChroniclePictureJSON[];
+  // Its own cover, or null; the id is sent to the owner only (edit form).
+  cover_url: string | null;
+  cover_id?: string | null;
   created_at: string;
   owner: ApiAccountJSON;
   // The Krews it is for, on top of its reach, named where you may see them.
@@ -83,6 +91,8 @@ export interface ApiChronicleJSON {
 
 export interface ChronicleSummaryJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   kind: ChronicleKind;
   visibility: ChronicleVisibility;

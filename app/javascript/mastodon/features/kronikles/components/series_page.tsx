@@ -337,7 +337,7 @@ const ChapterRow: React.FC<RowProps> = ({
         {index + 1}
       </span>
       <Link
-        to={`/hub/kronikles/${chapter.id}`}
+        to={`/hub/kronikles/${chapter.slug}`}
         className='kronikles-series__link'
       >
         <span className='kronikles-series__title'>{chapter.title}</span>

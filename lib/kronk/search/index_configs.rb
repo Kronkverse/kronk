@@ -50,6 +50,14 @@ module Kronk
           filterable_attributes: %w(account_id category state price_currency),
           sortable_attributes: %w(created_at price_cents),
         },
+        # Library books: title and author only, nothing personal. The
+        # composer's matches; visibility is decided after the search
+        # (Api::V1::Library::BooksController).
+        library_books: {
+          searchable_attributes: %w(title author),
+          filterable_attributes: %w(),
+          sortable_attributes: %w(),
+        },
         krews: {
           searchable_attributes: %w(name description),
           filterable_attributes: %w(discoverable archived),

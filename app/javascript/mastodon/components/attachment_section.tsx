@@ -45,7 +45,9 @@ import { serverError } from 'mastodon/utils/api_error';
 // (decisions.md, 2026-10-22), as froth is a favourite's.
 //
 // Whoever looks after the record (`canManage`, the caller's call) gets a
-// Konnect tile at the end of the grid and a × on each tile.
+// Konnect tile at the end of the grid and a × on each tile. A page can let a
+// wider circle Konnect (`canKonnect`: anyone in a projekt, Tal, 2026-12-13);
+// they get the × only on the links they made (`mine`), and no Same as.
 //
 // Audience (docs/design.md, Konnect, "Same as"; decisions.md, 2026-10-25):
 // every tile says who sees its record, and the one this record's audience
@@ -135,6 +137,9 @@ interface AttachmentSectionProps {
   korner: string;
   recordId: string | number | null | undefined;
   canManage?: boolean;
+  // Who may open Konnect, when wider than `canManage` (anyone in a
+  // projekt). Left out, it is `canManage`.
+  canKonnect?: boolean;
   // Heading override. Defaults to "Konnected".
   heading?: React.ReactNode;
   // Records the page already shows in its own way (an emergence's event
@@ -186,6 +191,7 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({
   korner,
   recordId,
   canManage = false,
+  canKonnect: canKonnectHere,
   heading,
   exclude,
   excludeSlugs,
@@ -214,9 +220,15 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({
   const targets = useAttachTargets(korner);
   const [pickerOpen, setPickerOpen] = useState(false);
 
-  // Whoever looks after the record can Konnect it, when its korner can
-  // Konnect to anything (spawns are the framework's, never offered).
-  const canKonnect = canManage && targets.length > 0 && recordId != null;
+  // Whoever looks after the record, or the page's wider circle, can
+  // Konnect it, when its korner can Konnect to anything (spawns are the
+  // framework's, never offered).
+  const canKonnect =
+    (canKonnectHere ?? canManage) && targets.length > 0 && recordId != null;
+  // Whoever looks after the record takes off any link; someone else only
+  // the ones they made.
+  const canRemove = (link: KonnectedLink) =>
+    canManage || link.attachment.mine === true;
 
   // Each link as the record at its other end. The same record can sit at
   // both (a link each way): it gets one tile. What `exclude` names counts
@@ -371,7 +383,7 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({
           <KonnectedTile
             key={link.attachment.id}
             link={link}
-            canManage={canManage}
+            canRemove={canRemove(link)}
             canFollow={canFollow && followable(link)}
             onRemove={diskonnect}
             onFollow={changeFollow}
@@ -434,7 +446,7 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({
               key={link.attachment.id}
               link={link}
               editing={editing}
-              canManage={canManage}
+              canRemove={canRemove(link)}
               canFollow={canFollow && followable(link)}
               onRemove={diskonnect}
               onFollow={changeFollow}
@@ -457,7 +469,7 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({
               </button>
             </li>
           )}
-          {canManage && links.length > 0 && (
+          {links.some(canRemove) && (
             <li>
               <button
                 type='button'
@@ -503,7 +515,7 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({
               <KonnectedTile
                 key={link.attachment.id}
                 link={link}
-                canManage={canManage}
+                canRemove={canRemove(link)}
                 canFollow={canFollow && followable(link)}
                 onRemove={diskonnect}
                 onFollow={changeFollow}
@@ -519,7 +531,7 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({
             <KonnectedTile
               key={link.attachment.id}
               link={link}
-              canManage={canManage}
+              canRemove={canRemove(link)}
               canFollow={canFollow && followable(link)}
               onRemove={diskonnect}
               onFollow={changeFollow}
@@ -617,7 +629,8 @@ const NoteFix: React.FC<{
 
 interface KonnectedTileProps {
   link: KonnectedLink;
-  canManage: boolean;
+  // Offer Diskonnect on this tile.
+  canRemove: boolean;
   // Offer Same as on this tile (make or stop).
   canFollow: boolean;
   onRemove: (link: KonnectedLink) => void;
@@ -630,7 +643,7 @@ interface KonnectedTileProps {
 // same marker and buttons.
 const KonnectedTile: React.FC<KonnectedTileProps> = ({
   link,
-  canManage,
+  canRemove,
   canFollow,
   onRemove,
   onFollow,
@@ -692,7 +705,7 @@ const KonnectedTile: React.FC<KonnectedTileProps> = ({
         </button>
       )}
 
-      {canManage && (
+      {canRemove && (
         <button
           type='button'
           className='space-tile__remove'
@@ -740,7 +753,7 @@ const KonnectedTile: React.FC<KonnectedTileProps> = ({
 const KonnectedSquare: React.FC<KonnectedTileProps & { editing: boolean }> = ({
   link,
   editing,
-  canManage,
+  canRemove,
   canFollow,
   onRemove,
   onFollow,
@@ -800,7 +813,7 @@ const KonnectedSquare: React.FC<KonnectedTileProps & { editing: boolean }> = ({
           />
         </button>
       )}
-      {editing && canManage && (
+      {editing && canRemove && (
         <button
           type='button'
           className='space-tile__remove'

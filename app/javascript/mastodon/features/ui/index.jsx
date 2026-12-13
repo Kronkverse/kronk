@@ -45,7 +45,6 @@ import { initialState, me, owner, singleUserMode, trendsEnabled, landingPage, lo
 
 import BundleColumnError from './components/bundle_column_error';
 import { UploadArea } from './components/upload_area';
-import { HashtagMenuController } from './components/hashtag_menu_controller';
 import PwaInstallPrompt from '../../components/pwa_install_prompt';
 import ColumnsAreaContainer from './containers/columns_area_container';
 import LoadingBarContainer from './containers/loading_bar_container';
@@ -60,7 +59,6 @@ import {
   HomeTimeline,
   Reblogs,
   Favourites,
-  HashtagTimeline,
   NotificationRequests,
   NotificationRequest,
   FollowRequests,
@@ -70,7 +68,6 @@ import {
   Awawb,
   FavouritedStatuses,
   BookmarkedStatuses,
-  FollowedTags,
   LinkTimeline,
   Blocks,
   DomainBlocks,
@@ -105,6 +102,8 @@ import {
   Kollection,
   KollectionAppPage,
   KollectionSettings,
+  Library,
+  LibraryBookPage,
   Questions,
   BoothSetPage,
   BoothSamplePage,
@@ -113,6 +112,7 @@ import {
   ProfileSpace,
   ProfileSettingsPer,
   Mateship,
+  Verified,
   NudgesLegacyArchive,
   Krews,
   KrewDetail,
@@ -258,7 +258,11 @@ class SwitchingColumnsArea extends PureComponent {
             {/* DMs live in the Nudges messenger — the classic direct-timeline is retired. */}
             <Redirect from='/conversations' to='/nudges' />
             <Redirect from='/timelines/direct' to='/nudges' />
-            <WrappedRoute path='/tags/:id' component={HashtagTimeline} content={children} />
+            {/* Hashtags were retired from the UI on 2026-11-24
+                (docs/decisions.md); an old tag link lands on Home. */}
+            <Redirect from='/tags/:id' to='/home' />
+            <Redirect from='/timelines/tag/:id' to='/home' />
+            <Redirect from='/followed_tags' to='/home' />
             <WrappedRoute path='/links/:url' component={LinkTimeline} content={children} />
             {/* Nudges activity feed retired 2026-07-21 in favour of the Signal-shaped
                 messenger surface. Legacy /notifications and /nudges/activity
@@ -405,10 +409,10 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path='/hub/krew/composer' exact component={Krews} componentParams={{ autoOpenComposer: true }} content={children} />}
             {signedIn && <WrappedRoute path='/hub/krew/new' exact component={Krews} componentParams={{ autoOpenComposer: true }} content={children} />}
             {signedIn && <WrappedRoute path={['/hub/krew/discover', '/hub/krew']} exact component={Krews} content={children} />}
-            {/* Projekts live inside Krews (docs/spaces/freethedream.md):
-                their composer, then their pages, before /hub/krew/:id. */}
-            {signedIn && <WrappedRoute path='/hub/krew/composer/projekt' exact component={Krews} componentParams={{ autoOpenProjekt: true }} content={children} />}
-            {signedIn && <WrappedRoute path={['/hub/krew/:krew/p/:id', '/hub/krew/:krew/i/:id']} component={FreeTheDream} content={children} />}
+            {/* Projekts lived inside Krews until 2026-12-12: their old
+                composer and page addresses forward to /hub/freethedream
+                (features/freethedream), before /hub/krew/:id. */}
+            {signedIn && <WrappedRoute path={['/hub/krew/composer/projekt', '/hub/krew/:krew/p/:id', '/hub/krew/:krew/i/:id']} component={FreeTheDream} content={children} />}
             {signedIn && <WrappedRoute path='/hub/krew/:id/settings' exact component={KrewSettings} content={children} />}
             {signedIn && <WrappedRoute path='/hub/krew/:id' component={KrewDetail} content={children} />}
             {/* Klot — cycle tracker (docs/spaces/klot.md). Requires signed-in
@@ -508,6 +512,11 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path='/hub/kollection/composer' exact component={Kollection} componentParams={{ autoOpenComposer: true }} content={children} />}
             {signedIn && <WrappedRoute path={['/hub/kollection/:id/edit', '/hub/kollection/:id/sign-in', '/hub/kollection/:id']} exact component={KollectionAppPage} content={children} />}
             {signedIn && <WrappedRoute path='/hub/kollection' exact component={Kollection} content={children} />}
+            {/* Library (docs/spaces/library.md), members only: the faces,
+                the composer over them, and a book's page. */}
+            {signedIn && <WrappedRoute path='/hub/library/composer' exact component={Library} componentParams={{ autoOpenComposer: true }} content={children} />}
+            {signedIn && <WrappedRoute path={['/hub/library', '/hub/library/all', '/hub/library/mine', '/hub/library/mates']} exact component={Library} content={children} />}
+            {signedIn && <WrappedRoute path='/hub/library/:id' exact component={LibraryBookPage} content={children} />}
             {signedIn && <WrappedRoute path='/hub/freethedream' component={FreeTheDream} content={children} />}
             <WrappedRoute path={['/publish', '/statuses/new']} component={Compose} content={children} />
 
@@ -519,6 +528,8 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path='/@:acct/settings' exact component={ProfileSettingsPer} content={children} />}
             {/* What you and one Mate share; the two Mates only (docs/spaces/profile.md, Mateship). */}
             {signedIn && <WrappedRoute path='/@:acct/mateship' exact component={Mateship} content={children} />}
+            {/* Who has verified someone, from the tick on their profile (docs/spaces/profile.md, Verification). */}
+            {signedIn && <WrappedRoute path='/@:acct/verified' exact component={Verified} content={children} />}
             {/* The profile space — one identity block, three faces turned
                 on the drum (Profile / Timeline / Mates). All three URLs
                 mount the same component; the face comes from the path.
@@ -574,7 +585,6 @@ class SwitchingColumnsArea extends PureComponent {
             <WrappedRoute path='/@:acct/:statusId/quotes' component={Quotes} content={children} />
 
             {/* Legacy routes, cannot be easily factored with other routes because they share a param name */}
-            <WrappedRoute path='/timelines/tag/:id' component={HashtagTimeline} content={children} />
             <WrappedRoute path='/statuses/:statusId' exact component={Status} content={children} />
             <WrappedRoute path='/statuses/:statusId/reblogs' component={Reblogs} content={children} />
             <WrappedRoute path={['/statuses/:statusId/froths', '/statuses/:statusId/favourites']} component={Favourites} content={children} />
@@ -583,7 +593,6 @@ class SwitchingColumnsArea extends PureComponent {
             <WrappedRoute path='/mate_requests' component={MateRequests} content={children} />
             <WrappedRoute path='/blocks' component={Blocks} content={children} />
             <WrappedRoute path='/domain_blocks' component={DomainBlocks} content={children} />
-            <WrappedRoute path='/followed_tags' component={FollowedTags} content={children} />
             <WrappedRoute path='/mutes' component={Mutes} content={children} />
 
             <Route component={BundleColumnError} />
@@ -1019,7 +1028,6 @@ class UI extends PureComponent {
           {this.props.identity.signedIn && <KronkMenu />}
           {this.props.identity.signedIn && <WalkthroughRunner />}
           {!disableHoverCards && <HoverCardController />}
-          <HashtagMenuController />
           <PwaInstallPrompt />
           <LoadingBarContainer className='loading-bar' />
           <ModalContainer />

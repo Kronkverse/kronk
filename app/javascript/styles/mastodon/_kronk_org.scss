@@ -355,3 +355,124 @@ body:has(.kronk-org) .columns-area__panels__main {
     text-align: center;
   }
 }
+
+// The map on /kronk/how-it-works (`features/kronk_org/stack_map.tsx`):
+// Kronk in the middle, its spaces around it, members on the edges behind
+// their own shields. Kronk's parts wear the accent; the members' own
+// parts stay neutral.
+.kronk-stack {
+  margin-bottom: 2.5rem;
+
+  &__figure {
+    margin: 1.5rem 0 0;
+
+    svg {
+      display: block;
+      width: 100%;
+      max-width: 32rem;
+      height: auto;
+      margin: 0 auto;
+    }
+  }
+
+  &__core {
+    fill: color-mix(in oklab, var(--accent) 18%, transparent);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  &__glyph {
+    fill: var(--accent-text);
+    font-family: var(--font-display);
+    font-size: var(--type-display);
+  }
+
+  &__orbit {
+    fill: none;
+    stroke: color-mix(in oklab, var(--accent) 45%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+  }
+
+  &__space {
+    fill: var(--surface-primary);
+    stroke: var(--accent);
+    stroke-width: 1.4;
+  }
+
+  &__icon {
+    fill: var(--accent-text);
+  }
+
+  &__link {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  &__own,
+  &__direct {
+    fill: none;
+    stroke: var(--text-secondary);
+    stroke-width: 1.2;
+  }
+
+  &__shield {
+    fill: color-mix(in oklab, var(--text-primary) 12%, transparent);
+    stroke: var(--text-primary);
+    stroke-width: 1.2;
+  }
+
+  &__gate,
+  &__pod {
+    fill: var(--surface-primary);
+    stroke: var(--text-primary);
+    stroke-width: 1.5;
+  }
+
+  &__name {
+    fill: var(--text-primary);
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
+  }
+
+  &__sub {
+    fill: var(--text-secondary);
+    font-size: var(--type-sm);
+  }
+
+  &__key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1rem;
+    color: var(--text-secondary);
+    font-size: var(--type-sm);
+
+    span {
+      white-space: nowrap;
+    }
+
+    i {
+      display: inline-block;
+      width: 1.75rem;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+  }
+
+  &__key-kronk {
+    border-top: 2px solid var(--accent);
+  }
+
+  &__key-direct {
+    border-top: 1px solid var(--text-secondary);
+  }
+
+  &__key-shield {
+    height: 0.5rem;
+    border: 1px solid var(--text-primary);
+    border-radius: var(--radius-small);
+    background: color-mix(in oklab, var(--text-primary) 12%, transparent);
+  }
+}

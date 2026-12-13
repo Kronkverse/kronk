@@ -26,8 +26,8 @@ Where this doc says "copy", copy Kronikles.
 
 ## Proposing a korner
 
-A new korner starts as a Kommons proposal on kronk.info (the Hub's "Propose a
-korner" tile opens `/hub/kommons/propose?kind=new_korner`), and a
+A new korner starts as a Kommons proposal on kronk.info
+(`/hub/kommons/propose?kind=new_korner` opens the composer for one), and a
 conversation. Once it has backing, run this question flow to turn it into a
 first PR. The flow is written for whoever runs it, person or agent; an agent
 can ask the questions with `AskUserQuestion`.
@@ -145,6 +145,17 @@ them or pick another.
   (Kronikles: `has_many :owned_chronicles, … dependent: :destroy`).
 - **Ids** are ordinary bigint sequences. Snowflake ids for korner records are
   not adopted (see [Open](#open)).
+- **A record's page is reached by its name** (`docs/decisions.md`,
+  2026-10-22). A record with a title gets a `slug` column (string, not null,
+  unique index; fill it for existing rows in the same migration, as
+  `20261213100000_name_films_books_and_more.rb` does) and
+  `include Kronk::NamedLink`. Set `self.named_link_reserved` to the words
+  your korner already uses at the same depth (`composer`, `mine`, `mates`,
+  `settings`), so a record called "Mine" becomes `mine-1`. A model whose
+  title column is called something else defines `title` and
+  `will_save_change_to_title?` (`KollectionApp`, `WachuneedBrand`). The
+  doctor flags a page `path:` taking `:id` whose model doesn't include it; a
+  record with no title says why on its resource (`numbered: <why>`).
 
 ### 2. API controllers
 
@@ -155,9 +166,11 @@ Copy `Api::V1::Kronikles::ChroniclesController`:
 
 - `doorkeeper_authorize!` with `read`/`read:statuses` on reads and
   `write`/`write:statuses` on writes, plus `require_user!` on writes.
-- Lists go through `Model.visible_to(current_account)`. `show` raises
-  `Mastodon::NotPermittedError` unless `visible_to?`. Update and destroy check
-  ownership.
+- Lists go through `Model.visible_to(current_account)`. The record is found
+  with `Model.by_link!(params[:id])`, which takes its name, an old name or its
+  number. `show` raises `ActiveRecord::RecordNotFound` unless `visible_to?`:
+  something you can't see answers 404, the same as something that isn't
+  there. Update and destroy check ownership.
 - Keep controllers thin. Put the feed post in a service
   (`app/services/<slug>/publish_<noun>.rb`, step 11).
 
@@ -195,7 +208,8 @@ the post fails, which the person can retry.
 own API) and, if you post to the feed, `rest/<noun>_summary_serializer.rb`
 (a thin slice for the feed card, so timeline JSON stays small). Kronikles has
 `REST::ChronicleSerializer` and `REST::ChronicleSummarySerializer`. Return
-ids as strings.
+ids as strings, and the record's `slug` beside its `id` in both: cards and
+links build its address from it (step 1).
 
 ### 4. Frontend module
 
@@ -324,8 +338,8 @@ All three read the korner registry (`GET /api/v1/korners`), so the manifest is
 enough:
 
 - **The Hub** (`/hub`, `features/hub/`) shows every non-core korner as a tile,
-  alphabetically. Enforced korners (and portals like YOU) are live tiles; the
-  rest sit under "Coming soon". The tile text is `hub_teaser.static`.
+  alphabetically: the ones the member is tuned in to, then the rest under
+  "Tuned out". The tile text is `hub_teaser.static`.
 - **The sidebar** (`features/ui/components/korner_sidebar.tsx`) lists
   enforced korners the viewer is tuned in to, most recently visited first.
 - **The Kommons Directory** (the default face of `/hub/kommons`) builds
@@ -611,7 +625,7 @@ What happens on a load:
 When a korner "isn't showing up", the cause is almost always one of the
 declarations: no `routes.rb` mount (direct loads 404), an icon key missing
 from `MATERIAL_TO_ICON` (default glyph), no `nodes:` (not on the Directory), or
-`enforced: false` (a "Coming soon" tile and no sidebar row).
+`enforced: false` (no sidebar row, and no row in Settings → Korners).
 
 ### Feed projection
 
@@ -853,7 +867,21 @@ konnect:
   effects:
     - with: krew
       does: "The Krew joins the event's audience and the Krew page lists it under Kalendar; …"
+  # Its tools: a tile each in these spaces' Konnect grid, turning that
+  # section on there.
+  tools:
+    - key: schedule
+      name: Schedule
+      icon: hourglass
+      to: [freethedream]
 ```
+
+- **`tools`** are parts of a korner that a page turns on as a section of
+  its own, rather than records to link (decisions.md, 2026-12-11). Each is a
+  tile in the Konnect grid of the spaces it's `to`, beside the korners,
+  shown where the page lists its `key` in `turnOnSlugs` and handles
+  `onTurnOnSpace` (`components/attachment_picker.tsx`). Kalendar's
+  Schedule on a projekt is the first.
 
 - **`kind`** and **`to`** are the korner's row in the Konnect grid. A
   pair is offered (the picker, `hooks/useAttachTargets.ts`) and accepted
@@ -1220,7 +1248,7 @@ documentation only.
 | `konnect` (`make`, `effects`)                                                                                                                                                                 | The Konnect picker's New …; doctor (Korner attachments §2.6).                                                                                            |
 | `nodes`                                                                                                                                                                                       | `Kronk::NodeRegistry`: the Directory and doctor L6.                                                                                                      |
 | `mount`, `core`, `portal`                                                                                                                                                                     | Routing, Hub and doctor (see above).                                                                                                                     |
-| `enforced`                                                                                                                                                                                    | Hub (live vs Coming soon), sidebar, and which doctor checks apply.                                                                                       |
+| `enforced`                                                                                                                                                                                    | Sidebar, Settings → Korners, and which doctor checks apply.                                                                                              |
 | `steward`                                                                                                                                                                                     | The Kommons space page.                                                                                                                                  |
 | `render_target`, `storage.media_prefix`, `storage.redis_prefix`, `aesthetic`, `feature_flag`, `launch.cta`, `feed_projection.title_from` / `summary_from` / `links_to` / `default_visibility` | Nothing. Parsed or served, never acted on.                                                                                                               |
 | `subscription`                                                                                                                                                                                | Not even parsed. Tune-in is opt-out by default (§8.6).                                                                                                   |
@@ -1257,9 +1285,14 @@ them.
 - **Settings** are at `/hub/<slug>/settings`; the **composer** at
   `/hub/<slug>/composer`.
 - **Items** have a permalink under the korner. Two shapes are in use:
-  `/hub/<slug>/<id>` (Kronikles, Cinema, Karporn, Kuestions) and
-  `/hub/<slug>/<resource>/<id>` (Albutts, Art, Map, Wachuneed). The id is the
-  record's id, not its status's.
+  `/hub/<slug>/<name>` (Kronikles, Cinema, Karporn, Library, Kalendar) and
+  `/hub/<slug>/<resource>/<name>` (Albutts, Art, Wachuneed). The name is the
+  record's `slug` (`Kronk::NamedLink`, step 1); its number still opens it,
+  and the page calls `useNamedLink(param, record.slug)` to put the name in
+  the address bar. Every link the client builds (cards, lists, "open" after
+  saving) uses the slug, and the server's `Kronk::KornerRecords.path_for`
+  fills `:id` with it. Kuestions, Kommons, Huddle, Booth and Map Places still
+  use numbers, each saying why in its manifest (`numbered:`).
 - **Renames keep the old URL working** with a 301 in `config/routes.rb`
   (`/hub/in-flow`, `/market`, `/hub/marketplace`, …). Feed cards and
   bookmarks hold old URLs.
@@ -1359,9 +1392,9 @@ Never let tune-in stand in for permission. Tune-in is
 `Kronk::TuneInGate`, on Home and the public timelines, behind
 `tune_in_enforced` (on in production since 2026-10-11). It finds a korner's
 cards by `feed_projection.status_post_type`, else `status_association`, so
-declare one of them. A korner that should be opt-in sets
-`feed_projection.tuned_in_by_default: false`: new accounts start tuned out
-(Kommons does). Detail: `docs/spaces/feed.md` (How korners reach the feed).
+declare one of them. New accounts start tuned out of a korner unless its
+manifest sets `feed_projection.tuned_in_by_default: true` (seven do; a new
+korner should not without Tal's say). Detail: `docs/spaces/feed.md` (How korners reach the feed).
 
 #### 8.5 Per-post reach
 

@@ -1,9 +1,10 @@
 # FreeTheDream (`freethedream`)
 
-**Manifest:** `config/korners/freethedream.yaml` · **Mount:** under its Krew, `/hub/krew/<krew>/p/<projekt>` ·
+**Manifest:** `config/korners/freethedream.yaml` · **Mount:** `/hub/freethedream` (a projekt at `/hub/freethedream/p/<projekt>`) ·
 `enforced: true` (native; live since 2026-10-13, no feed card yet) ·
-`hub_visible: false` (off the Hub and the rail since 2026-10-30: emergences
-live inside Krews and are reached from a Krew's page)
+on the Hub again since 2026-12-09 as a list of every projekt you can see
+(off it 2026-10-30 to 2026-12-09, while emergences were reached only from
+a Krew's page)
 
 **Called Projekts on screen** since 2026-10-30 (Tal): the space is
 **Projekts** and one of its records a **projekt** (`konnect.noun`), in
@@ -130,23 +131,30 @@ Krew you're in), and the server Konnects the two
 (`Project#join_krew_members!`, `Kronk::AttachmentEffects.link!`). That link
 can't be taken off (`Kronk::ProjektLinks`), as a Krew album's can't.
 
-**A projekt lives inside its Krew, not in a space of its own** (Tal,
-2026-10-30). Its pages are under the Krew: `/hub/krew/<krew>/p/<projekt>`
+**A projekt is its own thing, in its own korner** (Tal, 2026-12-12:
+"projekts can be associated with a krew, but i think we should move back
+to them being their own thing"). Its pages are `/hub/freethedream/p/<projekt>`
 (a gang's and a fractal's too, `…/p/<projekt>/<list>` for a list of its
-work) and `/hub/krew/<krew>/i/<item>`, so they wear the Krew's badge and
-back goes to the Krew (a gang's to its projekt). There is no list of every
-projekt and no settings page: `/hub/freethedream`, its views and
-`/hub/freethedream/settings` go to your Krews. The composer is
-`/hub/krew/composer/projekt` (the manifest's `compose.route`), over the
-Krews page; the Krew page's New projekt and the Konnect picker's **Seed a
-projekt** open it with `?konnect=krew:<id>`, which is the Krew it lives in,
-and Cancel goes back there. The
-korner itself stays, out of sight (`hub_visible: false`): its manifest is
-what Konnect, link previews and search read. Addresses the server makes
-(`path:` on the primary resource, notifications) are still
-`/hub/freethedream/p/<id>` and `/i/<id>`; the page moves them under the
-Krew once it knows it (`useKrewAddress`, from `krew` on a projekt and
-`krew_slug` on an item or a list row).
+work) and `/hub/freethedream/i/<item>`, so opening one leaves you in
+Projekts, not Krews. It still belongs to its Krew: an **In <Krew>** link under its title goes there (the badge goes back to Projekts). There is no settings page: `/hub/freethedream/settings` goes to your
+Krews. The composer is `/hub/freethedream/composer` (the manifest's
+`compose.route`), over the list; the Krew page's New projekt and the
+Konnect picker's **Seed a projekt** open it with `?konnect=krew:<id>`,
+which is the Krew it lives in, and Cancel goes back there.
+
+From 2026-10-30 to 2026-12-12 a projekt's pages sat under its Krew
+(`/hub/krew/<krew>/p/<projekt>`, `/i/<item>`, the composer at
+`/hub/krew/composer/projekt` over the Krews page), which put you in the
+Krew korner on the way to one. Those addresses forward here, query and
+all (`features/freethedream/index.tsx`).
+
+**The Hub lists them too** (Tal, 2026-12-09, Kommons "Projekts in Hub").
+`/hub/freethedream` is back on the Hub and the rail: **All projekts**
+(every projekt you can see: those in listed Krews, and any you're in) and
+**Mine** (the ones you're in), the manifest's two views, as a grid of cards
+(`components/projekt_list.tsx`, `projects#index` with `scope`). Each card
+opens the projekt. Seeding stays in the Krew: the list has
+no New projekt card.
 
 Until 2026-10-30 it was the other way round: seeding an emergence made a
 Krew of its own, named after it (`Project#ensure_krew!`, still there for an
@@ -249,10 +257,11 @@ keep their kind and work as below.
   on it. It counts as sorted once ticked.
 - **Bring** (a `need`): **Bring** (`BringControl`), with the pictures of
   whoever is bringing it beside it. For one thing, one tap; once someone
-  is bringing it, the tap reads **Back up** for everyone else: a second,
-  in case it's needed (Tal, 2026-11-26). It is the same offer as bringing
+  is bringing it, the tap reads **Bring another** for everyone else: a
+  second, in case it's needed (Tal, 2026-11-26; called Back up until
+  2026-12-10). It is the same offer as bringing
   (no new data): offers are in the order they were made, the first brings
-  it and the rest are backing them up (**Backing up ✓**), so if the first
+  it and the rest are backing them up (**Bringing another ✓**), so if the first
   takes theirs back the next one up is bringing it. For more than one,
   Bring opens the how-many stepper (below).
 - **Pay** and **Book** (decisions.md, 2026-11-11; not added since
@@ -334,7 +343,7 @@ have no headcount: "2 set-up crew" is just a title.
 **Bringing: one tap for one thing, a number for many** (Tal, 2026-10-15,
 refined 2026-10-17 to 19). A need for one thing (_Gas bottle_, _Pots_) is
 one tap: **Bring** (I'll bring it until 2026-11-26), and **Bringing ✓**
-takes it back; once someone is, it is **Back up** (The checklist, above). A
+takes it back; once someone is, it is **Bring another** (The checklist, above). A
 need with an amount ("2 gas bottles", "5 kg rice") asks **Bring** (I'll
 bring some until 2026-11-26) and opens a small − 8 + stepper, so the row can say "12
 coming · Sam 8 · Jo 4". **More is welcome only where it is**: more is
@@ -376,24 +385,26 @@ getting involved, not for doing the work itself:
   Kalendar event (the place linked to its pin on the Kronk Map,
   `/hub/map?event=<slug>`). No creator, no people count, no "By" date, no
   sorted bar.
-- **A dashboard, with a sidebar** (Tal, 2026-11-30, Kommons "Dashboard":
+- **A dashboard** (Tal, 2026-11-30, Kommons "Dashboard":
   "We want the home page to show a dashboard of the various activity in a
   project … The sidebar should mimic the sidebar of the korners"). The
   projekt's page leads with its wheel and + Add a Komponent, and its
   dashboard scrolls down from there (Tal, 2026-12-01: "make the komponents
   wheel the landing page, then scrolling down from there shows the
   dashboard"; for a day the wheel had a page of its own): the header (with its Krew as a
-  `PeopleRow` under the title), its threshold, the chat's **Recent
-  messages** (the last three, with Open the chat) under the wheel, Activity and its spaces'
-  sections. Up the left of the projekt's pages, on a phone too ("Same as
-  seen on wide-screen, up the side"), is its sidebar: the korner rail's
-  tiles (`.korner-sidebar__row`, icon only, named on hover;
-  `projekt_nav.tsx`), leading to **Dashboard** (the page's top; the old
-  `/p/:id/komponents` address goes there too), **Yours**
-  (`/p/:id/yours`: the dashboard below), **To do** (Still needed,
-  `/p/:id/needed`), **Krew** (its Krew's page) and **Chat**
-  (`/p/:id/chat`, members, when its chat is on). A Komponent's page has no
-  sidebar. Still to come, in stages: Money (a cost counter of the Pay items,
+  `PeopleRow` under the title), **Activity** straight under the wheel
+  (Kommons "Activity Section", 2026-12-10), its threshold, its **Chat** (the Nudges chat itself in a window,
+  read and written there, with Open in Nudges: `KrewChat`, as on a Krew's
+  page; Kommons "Recent Messages", 2026-12-11, replacing the last three
+  messages) and its spaces'
+  sections. **Yours** (below) sits beside those sections on a wide screen,
+  and under them on a phone (Kommons "Wide screen", Tal, 2026-12-11:
+  "spread things out horizontally … remove the sidebar of options, the
+  only one we need to keep is the 'Me', which we'll add as a section of
+  the page"; `.freethedream-layout__aside`). From 2026-11-30 to 12-11 a
+  sidebar of pages ran up the left (Dashboard, Yours, To do, Krew, Chat);
+  the `/p/:id/yours` and `/p/:id/chat` addresses now go to the page, as
+  `/p/:id/komponents` does. A Komponent's page is one column. Still to come, in stages: Money (a cost counter of the Pay items,
   paid of total, and Receipts), then Contacts (the suppliers and venues it
   deals with) and Logistics (a blank page its people make their own); a
   done list beside To do is still to be designed. Yours led this page,
@@ -437,17 +448,26 @@ getting involved, not for doing the work itself:
   spaces section from the bottom of the page"; `AttachmentSection
 squares`, docs/design.md): a square for each space it has, which
   scrolls to its section, then one for each thing it's Konnected to,
-  which opens it, then **+** (Konnect) and, for its owner, a pencil that
-  shows Diskonnect and Same as on each square. Each is named on hover and
+  which opens it, then **+** (Konnect) for anyone in the projekt, and a
+  pencil that shows Diskonnect and Same as on each square: for its owner on
+  every square, for anyone else in it Diskonnect only on what they
+  Konnected themselves (the link's `mine`), never Same as. Each is named on hover and
   to screen readers. Until then they were tiles under **Spaces** at the
   foot of the page (2026-11-10). Something Konnected with a picture of its
   own (a Place's map) also keeps a section of its own in the body, headed
   with its space's name (`AttachmentSection cardsOnly`). Konnect → a
   space (the grid's `space` for a projekt: Kalendar, Albutts, Kronikles,
-  Kuestions) turns it on (`POST /projects/:id/spaces`, owner only,
-  `Project::SPACES`) and goes to its section; anything else is linked as
-  before. Each space is a section of its own, in the order its owner set
-  in Edit's **Page order** (`section_order`, with Activity among them):
+  Kuestions) turns it on (`POST /projects/:id/spaces`, `Project::SPACES`)
+  and goes to its section; anything else is linked as before. **Konnect is
+  everyone's in the projekt** (Tal, 2026-12-13: "yes open konnect to
+  everyone in the projekt"): anyone in it Konnects things to it, turns its
+  spaces on, and makes something new for it from the picker or a space's
+  **New** and **Add existing** (`can.konnect`,
+  `Project#konnectable_by?`). Its owner alone edits it (title,
+  description, Page order, Chat) and sets its audience; people outside it
+  get no **+**. Each space is a section of its own, in the order its owner set
+  in Edit's **Page order** (`section_order`; a Komponent's Activity among
+  them, a projekt's sits under its wheel):
   **Events**, **Albums** and **Kronikles** (a row of cards, New and Add
   existing; Albums and Kronikles below), **Kuestions**. A projekt from
   before keeps what it had: a space it already has something in (an event,
@@ -462,12 +482,29 @@ squares`, docs/design.md): a square for each space it has, which
 - No lists of work or joining on a projekt's own page (Tal,
   2026-10-30): it is part of its Krew, and a clearer view of what needs
   work is still to be designed. (No Krew row either until the dashboard,
-  2026-11-30, put its people under the title; its lists are in the
-  sidebar.) The lists'
-  own pages (`/p/:id/needed`, `/bring`, `/actualise`, `/offers`) stay.
-  Done, Hand over and Remove are off the page too. A Komponent or a
-  fractal can still be removed, by whoever made it, from the Ж menu beside
-  Edit (Tal, 2026-10-31).
+  2026-11-30, put its people under the title.) The lists' own pages
+  (`/p/:id/needed`, `/bring`, `/actualise`, `/offers`) stay; with the
+  sidebar gone (2026-12-11) they are reached by their address and from
+  what links to them.
+  Done, Hand over and Remove are off the page too. A fractal can still be
+  removed, by whoever made it, from the Ж menu beside Edit (Tal,
+  2026-10-31). **A Komponent is anyone's to edit**: anyone in the projekt
+  edits its name, description and the rest, looks after what it's
+  Konnected to, and removes it from the Ж menu, as its maker can
+  (`Project#editable_by?`, Kommons "Editable names of Komponents",
+  2026-12-11). Removing still needs nothing inside it (a fractal, a thing
+  on its lists) to be anyone else's, so no one's work goes with it.
+- **Merging a Komponent** (Kommons "Editable names of Komponents", Tal,
+  2026-12-10: "merge into another components (checklist and whatnot gets
+  carried across)"): **Merge into…** on a Komponent's Ж menu, beside
+  Remove, for whoever can edit both, picks another Komponent of the same
+  projekt. Everything in it moves there: its checklist (placements), its
+  elements, the people who joined it, its talk, its Activity, its
+  dependencies (unless one would point at itself or loop), its
+  Konnections (its events), its Kuestions and its Kuddle (if the other has
+  none). The one chosen keeps its own name and description; the merged
+  one goes, and its old address leads to the one chosen
+  (`Project#merge_into!`, `POST /projects/:id/merge`).
 - **Its own Kuddle** (Konnect → Kuddle, on a Komponent too; Tal,
   2026-11-10) is a call frame at the top of the work, not a tile: join the
   call in the page, and it floats with you when you leave. Members only
@@ -520,9 +557,22 @@ squares`, docs/design.md): a square for each space it has, which
   members** (Tal, 2026-11-11): the call is the projekt's Krew only, and the
   full composer opened from a projekt starts with that Krew as its audience
   (`?audience=krew:<id>`), which its maker can widen.
-- **Schedule** (Tal, 2026-11-18, Kommons "Schedule"): under Events, the
-  schedule of each of its events, as the event's page shows it (a grid
-  with a column for each day), headed with the event's name and date.
+- **Schedule** (Tal, 2026-11-18, Kommons "Schedule"): the schedule of
+  each of its events, as the event's page shows it (a grid with a column
+  for each day, the event's start and end marked), headed with the event's
+  name and date. Since 2026-12-11 ("some projekts dont need a schedule")
+  a projekt turns it on from Konnect, the **Schedule** tile (a Kalendar
+  tool, `konnect.tools`), which turns Events on too; it is then a section
+  of its own, arranged in Page order. With no event it is the projekt's
+  own schedule (Tal, 2026-12-13: "should be able to create a schedule
+  without needing to create/konnect an event first"): the quick row and
+  **More options** add lines to the projekt itself, no event made
+  (docs/spaces/kalendar.md, Schedule). When it later gets an event, its own
+  lines stay as they are, first, and the event's schedule follows under
+  the event's name; nothing moves between them. Someone who can't add
+  lines sees "Konnect an event" while there is nothing. A projekt whose
+  events (or itself) already had a schedule keeps it. A
+  Komponent's schedules stay under its Events.
   Anyone in the projekt keeps it here, **Add a schedule** for an event
   with none; the lines are the event's own, so a change shows on the
   event straight away (docs/spaces/kalendar.md, Schedule;

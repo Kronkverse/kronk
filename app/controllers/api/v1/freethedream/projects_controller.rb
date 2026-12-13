@@ -65,7 +65,7 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
   end
 
   def update
-    permit!(@project.owned_by?(current_account))
+    permit!(@project.editable_by?(current_account))
 
     attrs = project_params.except(:done, :cover_media_attachment_id, :joining, :krew_id, :chat)
     attrs = attrs.except(:kind, :threshold_people, :threshold_things) unless @project.top?
@@ -95,18 +95,20 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
   end
 
   # Konnect → a space turns that space on (Project::SPACES), the projekt
-  # itself only: its Komponents show what they have.
+  # itself only: its Komponents show what they have. Anyone in the projekt
+  # may (`konnectable_by?`); taking one off is Edit's, its owner's.
   def turn_on_space
-    permit!(@project.owned_by?(current_account) && @project.top?)
+    permit!(@project.konnectable_by?(current_account) && @project.top?)
     slug = params.require(:korner).to_s
     return render json: { error: 'unknown_space' }, status: 422 unless Freethedream::Project::SPACES.include?(slug)
 
-    @project.update!(spaces: @project.spaces | [slug])
+    # A schedule is its events', so Schedule brings Events with it.
+    @project.update!(spaces: @project.spaces | (slug == 'schedule' ? %w(kalendar schedule) : [slug]))
     render json: view.project(@project)
   end
 
   def destroy
-    permit!(@project.owned_by?(current_account) && !@project.holds_others_work?(current_account))
+    permit!(@project.editable_by?(current_account) && !@project.holds_others_work?(current_account))
     @project.remove!
     render_empty
   end
@@ -187,6 +189,15 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
     require_member!(@project.top)
     Freethedream::Read.mark!(@project, current_account)
     render_empty
+  end
+
+  # Fold this Komponent into another of the projekt's (Kommons "Editable
+  # names of Komponents"): whoever can edit both can.
+  def merge
+    other = Freethedream::Project.by_link!(params.require(:into))
+    permit!(@project.gang? && other.gang? && other.id != @project.id && other.root_id == @project.root_id &&
+            @project.editable_by?(current_account) && other.editable_by?(current_account))
+    render json: view.project(@project.merge_into!(other))
   end
 
   def take_over

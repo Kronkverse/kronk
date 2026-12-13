@@ -57,9 +57,11 @@ module Freethedream
       tree = Tree.new(top)
       member = top.member?(@viewer)
       owner = project.owned_by?(@viewer)
-      # Its owner can remove it only when nobody else has anything in it;
-      # they're told why when they can't.
-      others_inside = owner && project.holds_others_work?(@viewer)
+      # Its owner, or for a Komponent anyone in the projekt, edits it, and
+      # can remove it only when nobody else has anything in it; they're told
+      # why when they can't.
+      editor = project.editable_by?(@viewer)
+      others_inside = editor && project.holds_others_work?(@viewer)
       own_items = tree.items_in([project.id])
       project_events = events(project, tree, owner)
 
@@ -81,7 +83,11 @@ module Freethedream
         events: project_events,
         # Its spaces, each a section of its page, and their order
         # (Project::SPACES).
-        spaces: project.shown_spaces(has_events: project_events.any?),
+        # A projekt whose events already have a schedule keeps its Schedule
+        # section from before it was a Konnect tool.
+        spaces: project.shown_spaces(has_events: project_events.any?,
+                                     has_schedule: project.schedule_lines.exists? ||
+                                                   EventScheduleLine.exists?(event_id: project_events.pluck(:id))),
         section_order: project.section_order,
         # Its own Kuddle, once someone has Konnected one (HuddleSession space).
         kuddle_id: HuddleSession.spaces.not_retired.where(freethedream_project_id: project.id).pick(:id)&.to_s,
@@ -123,8 +129,10 @@ module Freethedream
         others_inside: others_inside,
         can: {
           add: member,
-          edit: owner,
-          remove: owner && !others_inside,
+          edit: editor,
+          # Konnect: anyone in the projekt, as well as whoever edits it.
+          konnect: editor || member,
+          remove: editor && !others_inside,
           take_over: member && !owner && project.up_for_grabs?,
           hand_over: owner && member,
           comment: member,

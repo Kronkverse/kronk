@@ -18,6 +18,7 @@ import type { ApiFilmJSON } from 'mastodon/api_types/cinema';
 import { FeedDrum } from 'mastodon/components/feed_drum';
 import { Stage } from 'mastodon/components/stage';
 import { useKonnectReturn } from 'mastodon/hooks/useKonnectReturn';
+import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 import { useIdentity } from 'mastodon/identity_context';
 
 import { FilmComposer } from './components/film_composer';
@@ -136,7 +137,7 @@ const Directory: React.FC<DirectoryProps> = ({ autoOpenComposer }) => {
     (created: ApiFilmJSON) => {
       setComposerOpen(false);
       setFilms((prev) => (prev ? [created, ...prev] : [created]));
-      history.push(`/hub/cinema/${created.id}`);
+      history.push(`/hub/cinema/${created.slug}`);
     },
     [history],
   );
@@ -158,7 +159,7 @@ const Directory: React.FC<DirectoryProps> = ({ autoOpenComposer }) => {
       <ul className='cinema-directory__grid'>
         {films.map((f) => (
           <li key={f.id} className='cinema-directory__cell'>
-            <Link to={`/hub/cinema/${f.id}`} className='cinema-card'>
+            <Link to={`/hub/cinema/${f.slug}`} className='cinema-card'>
               <div className='cinema-card__poster' aria-hidden />
               <div className='cinema-card__body'>
                 <div className='cinema-card__title'>{f.title}</div>
@@ -198,6 +199,9 @@ interface RouteParams {
 const FilmRoute: React.FC = () => {
   const match = useRouteMatch<RouteParams>();
   const [film, setFilm] = useState<ApiFilmJSON | null>(null);
+  // Opened by its number or an old name: show its name (decisions.md,
+  // 2026-10-22).
+  useNamedLink(match.params.id, film?.slug);
   const staleRef = useRef({ stale: false });
 
   useEffect(() => {

@@ -96,6 +96,11 @@ Rails.application.routes.draw do
     end
   end
 
+  # Connecting GitHub to a signed-in member (Kronk::GithubLink). Not a
+  # devise provider: it never signs anyone in.
+  get '/auth/github_link', to: 'auth/github_links#new', as: :auth_github_link
+  get '/auth/github_link/callback', to: 'auth/github_links#callback', as: :auth_github_link_callback
+
   scope module: :auth do
     devise_for :users, path: 'auth', format: false
   end
@@ -389,12 +394,12 @@ Rails.application.routes.draw do
   # Singular `listing` is what the older /market and /hub/marketplace
   # redirects produce; the detail route is `listings`.
   get '/hub/wachuneed/listing/:id', to: redirect('/hub/wachuneed/listings/%{id}', status: 301)
-  # Sections folded into another page: Offered and Desired are the one
-  # page's pills, Shops its top row, Requests part of Mine (2026-11-16).
+  # Sections folded into another page: Offered, Desired and Shops are part
+  # of the one page, Requests part of Mine (2026-11-16).
   # Wachumissing and Wachugot were Desired and Mine until 2026-10-12.
-  get '/hub/wachuneed/offered', to: redirect('/hub/wachuneed?show=offered', status: 301)
-  get '/hub/wachuneed/desired', to: redirect('/hub/wachuneed?show=wanted', status: 301)
-  get '/hub/wachuneed/wachumissing', to: redirect('/hub/wachuneed?show=wanted', status: 301)
+  get '/hub/wachuneed/offered', to: redirect('/hub/wachuneed', status: 301)
+  get '/hub/wachuneed/desired', to: redirect('/hub/wachuneed', status: 301)
+  get '/hub/wachuneed/wachumissing', to: redirect('/hub/wachuneed', status: 301)
   get '/hub/wachuneed/shops', to: redirect('/hub/wachuneed', status: 301)
   get '/hub/wachuneed/requests', to: redirect('/hub/wachuneed/mine', status: 301)
   get '/hub/wachuneed/wachugot', to: redirect('/hub/wachuneed/mine', status: 301)
@@ -462,6 +467,9 @@ Rails.application.routes.draw do
   # Karporn (2026-09-11): single-author korner for car posts.
   get '/hub/karporn', to: 'home#index'
   get '/hub/karporn/*path', to: 'home#index', format: false
+  # Library (2026-12-11): books people have read, and their reflections.
+  get '/hub/library', to: 'home#index'
+  get '/hub/library/*path', to: 'home#index', format: false
   # Rose (2026-09-15): today's roses, gone at 3am Sydney.
   get '/hub/rose', to: 'home#index'
   get '/hub/rose/*path', to: 'home#index', format: false

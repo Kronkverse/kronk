@@ -15,7 +15,9 @@ Three faces on a rotator header (manifest `views`), mounted by
 - **Spiral** (`/hub/kalendar`, default): `KalendarSpiral`
   (`features/kalendar/spiral/`). Days run along a spiral, one turn per half
   lunation. Each day tile can carry a marker: an event, a Mate's birthday, a
-  new or full moon, or a solstice or equinox. Tapping a day, or the today
+  new or full moon, or a solstice or equinox. An event marks every day from
+  its start to its end, and the day sheet lists it on each of them
+  (`spiral/event_days.ts`; 2026-12-09, Kommons "Lineup"). Tapping a day, or the today
   badge, spins the spiral to it and opens `DayDetailsSheet`. The stage holds
   pointer capture for dragging, so a click is matched to its tile by where
   the pointer is, not by `e.target` (mouse clicks did nothing until
@@ -161,17 +163,35 @@ everyone wherever they are.
   that start together share a cell. One day is one column, a list. On a
   phone the days scroll sideways with the next one peeking; the page
   doesn't.
+- **The event's frame.** The grid marks where the event itself starts and
+  ends (Kommons "Schedule", Tal, 2026-12-11), so an empty schedule is
+  already the event's frame and a line before or after it sits outside.
+- **A Kalendar tool.** A projekt turns its Schedule on from Konnect, a tile
+  of its own (`konnect.tools` in the manifest; decisions.md, 2026-12-11).
 - **Where.** On the event's page, a **Schedule** section above Konnected,
   with "Kept by the people in {projekt}" when a projekt keeps it, and
   nothing at all when there's none and the viewer can't start one. On a
   projekt's page, under its Events (docs/spaces/freethedream.md).
-- **Editing.** **Add** (or **Add a schedule**) and a tap on a line open the
-  shared composer: what happens, day, starts, ends, note; **Take off the
-  schedule** removes a line, after asking.
+- **Editing.** A small line takes one step (Kommons "Schedule", Tal,
+  2026-12-11: "add little things, like when they're planning to arrive, or
+  leave"): a row under the grid of what, the day (when there's more than
+  one), a time, **Add**; it clears for the next. **More options** and a
+  tap on a line open the shared composer: what happens, day, starts, ends,
+  note; **Take off the schedule** removes a line, after asking.
 - **API:** `GET /api/v1/events/:id/schedule` (`lines`, `can_edit`,
   `projekt`), and `POST`/`PATCH`/`DELETE`
   `/api/v1/events/:id/schedule/lines[/:line_id]` (`day`, `start`, `end` as
   "HH:MM", `title`, `note`), each answering with the whole schedule.
+- **A projekt's own schedule** (Tal, 2026-12-13: "should be able to create
+  a schedule without needing to create/konnect an event first"). A line
+  belongs to an event or to a projekt, never both
+  (`event_schedule_lines.freethedream_project_id`, a check constraint
+  holds it to one). A projekt's lines have no event to frame them: no
+  Starts/Ends marks, each column headed with its date, and the quick row
+  picks any date. Kept by anyone in the projekt (`konnectable_by?`), read
+  by whoever can see it: `GET /api/v1/freethedream/projects/:id/schedule`
+  and `POST`/`PATCH`/`DELETE` `…/schedule/lines[/:line_id]`, the same
+  shape. No event is made for them, so nothing shows in Kalendar.
 
 ## Birthdays
 

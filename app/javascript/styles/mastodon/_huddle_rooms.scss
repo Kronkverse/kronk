@@ -165,6 +165,25 @@
     color: var(--text-secondary);
   }
 
+  // Take notes, at the head's end, before Diskonnect.
+  &__notes {
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: var(--type-sm);
+    color: var(--accent-text);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__notes + &__diskonnect {
+    margin-inline-start: 0.75rem;
+  }
+
   &__diskonnect {
     margin-inline-start: auto;
     padding: 0;

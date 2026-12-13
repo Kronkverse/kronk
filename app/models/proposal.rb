@@ -89,6 +89,8 @@ class Proposal < ApplicationRecord
   end
   has_many :proposal_votes, dependent: :destroy
   has_many :proposal_backings, dependent: :destroy
+  # The GitHub pull requests that name it (Kronk::GithubPulls).
+  has_many :pull_requests, class_name: 'ProposalPullRequest', inverse_of: :proposal, dependent: :delete_all
   has_many :proposal_attachments, dependent: :destroy
   has_many :proposal_comments, dependent: :destroy
   has_many :token_transactions, dependent: :nullify
@@ -104,10 +106,10 @@ class Proposal < ApplicationRecord
   #   claimed   — a dev has claimed it (claimed_by_account). Still accepting
   #               backing; the dev can unclaim it back to open.
   #   actioned  — the work is built: the claimant marked it in the app, or a
-  #               steward/the shell did. Backing is closed. The proposer is
-  #               notified and is the only one who can move it on.
-  #   closed    — the proposer confirmed it. Backers are refunded and the
-  #               author is paid. Terminal.
+  #               steward/the shell did. Backing is closed and backers are
+  #               refunded. The proposer is notified and can close it.
+  #   closed    — the proposer confirmed it, or it closed itself fourteen
+  #               days after being actioned. The author is paid. Terminal.
   #   annulled  — a dev released it from the back end. Backers are refunded,
   #               the author is paid nothing. Terminal.
   #
@@ -123,10 +125,17 @@ class Proposal < ApplicationRecord
   ACTIVE_STATES = %w(open claimed).freeze
   enum :proposal_type, { small: 0, medium: 1, large: 2 }, prefix: :type
 
+  # Where a claimed proposal sits on the Plan. `now` is the coming release,
+  # `later` carries a reason in horizon_note, and `ongoing` is a Direction:
+  # an intention that is refined for months and never "done". Nil unless
+  # claimed (set by claim!, cleared by unclaim!).
+  enum :horizon, { now: 0, next: 1, later: 2, ongoing: 3 }, prefix: :horizon
+
   validates :title, presence: true, length: { maximum: 240 }
   validates :body,  presence: true
+  validates :horizon_note, length: { maximum: 140 }
   validate  :categories_within_allowed_values
-  validate  :node_id_registered
+  validate  :node_id_registered, if: :node_id_changed?
 
   scope :for_node, ->(node_id) { where(node_id: node_id) }
   scope :active, -> { where(status: ACTIVE_STATES) }
@@ -183,7 +192,9 @@ class Proposal < ApplicationRecord
 
   # node_id references Kronk::NodeRegistry (config, not a table). Nil is
   # allowed for classic structural proposals; a set value must resolve
-  # to a registered node.
+  # to a registered node. Checked only when it's set or changed: a node
+  # retired later (YOU into Kollection, 2026-11-23) mustn't stop the
+  # proposal being actioned or closed (2026-12-08).
   def node_id_registered
     return if node_id.blank?
     return if Kronk::NodeRegistry.find(node_id)

@@ -116,8 +116,7 @@ module Kronk
       # are the whole of the difference, which is the point.
       :core,
       # Off the Hub grid and the korner rail while still a live space with
-      # its own pages (`hub_visible: false`). FreeTheDream's projekts live
-      # inside Krews since 2026-10-30, so the space isn't a place you go to.
+      # its own pages (`hub_visible: false`), as Nudges is.
       :hub_visible,
       # A portal korner is a live Kronk-native landing surface (its /hub/<slug>
       # route renders a real component) that links out to an external app.
@@ -174,11 +173,12 @@ module Kronk
         feed_projection&.dig('status_post_type')
       end
 
-      # `feed_projection.tuned_in_by_default: false` starts new accounts
-      # tuned out, so the korner reaches a feed only for those who tune in
-      # (Kommons, 2026-10-11). Absent means tuned in, the usual default.
+      # `feed_projection.tuned_in_by_default: true` starts new accounts
+      # tuned in. Absent means tuned out: a new member starts with a few
+      # korners and tunes in to the rest as they find them (Tal 2026-12-13;
+      # until then every korner but Kommons started tuned in).
       def tuned_in_by_default?
-        feed_projection&.dig('tuned_in_by_default') != false
+        feed_projection&.dig('tuned_in_by_default') == true
       end
 
       def maintainers

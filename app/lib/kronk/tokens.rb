@@ -65,6 +65,24 @@ module Kronk
       )
     end
 
+    # Give Koin back to Kronk. It leaves the member's balance for good and
+    # is shared out among everyone in the next daily release
+    # (Kronk::DailyKoin, which takes the same lock so the Koin is counted in
+    # exactly one release).
+    def give_back!(account, amount)
+      amount = amount.to_i
+      raise InvalidAmount, 'amount must be positive' unless amount.positive?
+
+      ActiveRecord::Base.transaction do
+        Kronk::DailyKoin.lock!
+        balance = lock_balance(account)
+        raise InsufficientBalance, "balance #{balance.balance}, tried to give back #{amount}" if balance.balance < amount
+
+        balance.update!(balance: balance.balance - amount)
+        TokenTransaction.create!(account_id: account.id, amount: -amount, kind: :given_back)
+      end
+    end
+
     # Return every backer's stake in a proposal. Called when a proposal is
     # completed or annulled. Idempotent by design: it refunds the difference
     # between what was backed and what has already been refunded, so a
@@ -96,6 +114,16 @@ module Kronk
       return 0 if already
 
       apply!(proposal.created_by_account, amount, kind: :payout, proposal: proposal)
+      amount
+    end
+
+    # The builder's reward, the same size as the author's. Once per
+    # proposal: a second call pays nothing.
+    def pay_builder!(proposal, account)
+      return 0 if TokenTransaction.for_proposal(proposal.id).exists?(kind: :builder_payout)
+
+      amount = author_payout_for(ProposalBacking.total_for(proposal.id))
+      apply!(account, amount, kind: :builder_payout, proposal: proposal)
       amount
     end
 

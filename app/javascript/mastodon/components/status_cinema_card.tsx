@@ -19,6 +19,8 @@ const messages = defineMessages({
 
 interface FilmSummary {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   visibility: 'public' | 'mates' | 'orbit' | 'self_only';
   video_url: string | null;
@@ -33,7 +35,7 @@ export const StatusCinemaCard: React.FC<{ film: FilmSummary }> = ({ film }) => {
       korner='Cinema'
       variant='film'
       className='status-cinema-card'
-      to={`/hub/cinema/${film.id}`}
+      to={`/hub/cinema/${film.slug}`}
       badge={{
         icon: MovieIcon,
         iconId: 'movie',

@@ -6,9 +6,9 @@ class Api::V1::ProposalsController < Api::BaseController
   SHARE_NOTE_MAX = 500
 
   before_action -> { doorkeeper_authorize! :read, :'read:statuses' }, only: [:index, :show]
-  before_action -> { doorkeeper_authorize! :write, :'write:statuses' }, only: [:create, :update, :vote, :unvote, :back, :claim, :unclaim, :join, :leave, :mark_actioned, :close, :withdraw, :share]
+  before_action -> { doorkeeper_authorize! :write, :'write:statuses' }, only: [:create, :update, :vote, :unvote, :back, :claim, :unclaim, :place, :join, :leave, :mark_actioned, :close, :withdraw, :share]
   before_action :require_user!
-  before_action :set_proposal, only: [:show, :share, :vote, :unvote, :back, :claim, :unclaim, :join, :leave, :mark_actioned, :close, :withdraw, :update]
+  before_action :set_proposal, only: [:show, :share, :vote, :unvote, :back, :claim, :unclaim, :place, :join, :leave, :mark_actioned, :close, :withdraw, :update]
   before_action :require_creator_or_steward!, only: [:update]
 
   def index
@@ -42,16 +42,6 @@ class Api::V1::ProposalsController < Api::BaseController
       slug = params[:korner].to_s
       scope = scope.where('node_id = :s OR node_id LIKE :p', s: slug, p: "#{Proposal.sanitize_sql_like(slug)}.%")
     end
-
-    # Per-user proposal-size filter (config/korners/kommons.yaml
-    # `preferred_proposal_types`). Applied only to the board-style
-    # listings (open / involved / closed / annulled + drafts) — a
-    # node/korner-scoped list is a single page's list, not the board,
-    # so the user's board preference doesn't apply there. Absence of
-    # a setting row means all sizes; ditto if the user has all three
-    # ticked. This is applied *before* the LIMIT so preferences shape
-    # the 40-row page, not just its slice.
-    scope = filter_by_preferred_sizes(scope) unless node_scoped
 
     scope = case params[:sort]
             when 'newest' then scope.recent
@@ -177,6 +167,19 @@ class Api::V1::ProposalsController < Api::BaseController
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
+  # Where it sits on the Plan: now, next, later (with a reason) or ongoing.
+  # The claimant or anyone who joined.
+  def place
+    return render json: { error: 'Unknown horizon.' }, status: :unprocessable_entity unless Proposal.horizons.key?(params[:horizon].to_s) # rubocop:disable I18n/RailsI18n/DecorateString
+
+    Kronk::ProposalStates.place!(@proposal, by: current_account, horizon: params[:horizon], note: params[:note])
+    render json: @proposal.reload, serializer: REST::ProposalSerializer
+  rescue Kronk::ProposalStates::NotTheClaimant
+    render json: { error: 'Only the people building this proposal can place it.' }, status: 403 # rubocop:disable I18n/RailsI18n/DecorateString
+  rescue Kronk::ProposalStates::InvalidTransition, ActiveRecord::RecordInvalid => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
+
   # Someone else getting involved in a claimed proposal. Any signed-in account;
   # nudges the claimant.
   def join
@@ -242,6 +245,7 @@ class Api::V1::ProposalsController < Api::BaseController
       current_account,
       text: share_text,
       visibility: share_reach,
+      profile_account_id: current_account.id, # a Me is quiet: on the profile, in no feed
       application: doorkeeper_token.application
     )
 
@@ -275,24 +279,6 @@ class Api::V1::ProposalsController < Api::BaseController
     Proposal::ACTIVE_STATES.include?(@proposal.status)
   end
 
-  # Apply the viewer's `preferred_proposal_types` setting (from
-  # kommons.yaml settings.preferred_proposal_types, stored in
-  # UserKornerSetting.values). Returns the scope unchanged when the
-  # user has no setting row or has all three sizes selected — no
-  # point running an IN() that keeps every row anyway.
-  def filter_by_preferred_sizes(scope)
-    return scope unless current_user
-
-    row = UserKornerSetting.find_by(user_id: current_user.id, korner_slug: 'kommons')
-    prefs = row&.values&.dig('preferred_proposal_types')
-    return scope unless prefs.is_a?(Array)
-
-    allowed = prefs & Proposal.proposal_types.keys
-    return scope if allowed.empty? || allowed.sort == Proposal.proposal_types.keys.sort
-
-    scope.where(proposal_type: allowed)
-  end
-
   # "Involved" scope for the Kommons view rotator: proposals the
   # viewer has voted on, backed, authored a comment on, claimed or joined. Union via
   # WHERE IN (three distinct subqueries) rather than joins so the
@@ -319,7 +305,7 @@ class Api::V1::ProposalsController < Api::BaseController
   end
 
   def proposal_params
-    params.expect(proposal: [:title, :body, :summary, :proposal_type, :node_id, categories: []])
+    params.expect(proposal: [:title, :body, :summary, :node_id, categories: []])
   end
 
   def vote_params
@@ -332,6 +318,7 @@ class Api::V1::ProposalsController < Api::BaseController
       current_account,
       text: proposal.title,
       visibility: visibility,
+      profile_account_id: current_account.id, # a Me is quiet: on the profile, in no feed
       post_type: :proposal
     )
     proposal.update_columns(status_id: feed_status.id, discussion_status_id: feed_status.id)

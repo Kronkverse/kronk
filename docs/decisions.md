@@ -17,6 +17,416 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-13 — Me is quiet, not hidden
+
+Tal: "I'd really like to be able to add posts (such as books to the
+library) without them clogging the feed ... we need to change the 'Me'
+option to just make the post quiet ... if people navigate to your
+timeline, they can see it." Said once before (2026-10-29, "the 'me' option
+isn't so it's invisible, it's so it doesn't appear on feed"), when Just me
+was kept as only you.
+
+- **A new Me post goes to no feed and shows on your profile** to whoever
+  can see your profile, less anyone you kept out. It is stored as Only on
+  <name>'s profile with you as <name> (`self_only` + `profile_account_id`,
+  `Status#profile_only?`): no new visibility, and the post page, profile,
+  "Who can see this?" and the Me feed width all follow from that.
+- **From now on, not before** (Tal): older Me posts, the 248 folded in at
+  cutover among them, have no profile and stay only you.
+- **Everywhere Me can reach a feed** (Tal: "this should be universal for
+  the 'Me' option for any space"): posts, edited posts, and every korner
+  record with a feed card. Records that keep their own reach (albums, art,
+  Booth lives, kronikles, films, kars, listings, shops) carry a `quiet`
+  flag, set whenever Me is chosen (`Reachable`), and their card goes on the
+  owner's profile with them. Records whose audience is their post (events,
+  treks, Library reflections) follow the post. Replies take their post's
+  reach.
+- **Me with Krews or people added stays theirs**, and is never on the
+  profile (`Status#narrowed_on_own_profile?`, `reachable_narrowed_scope`).
+- **Still only you:** a Me that "Same as" holds a follower at
+  (Kronk::Audience), invite-only events, Kuestion answers and profile
+  sections, none of which reach a feed to be quiet from.
+
+Supersedes "Just me keeps meaning only you" (2026-10-29).
+
+## 2026-12-13 — A projekt keeps schedule lines of its own
+
+Tal: "should be able to create a schedule without needing to
+create/konnect an event first". A schedule line belonged to an event, so
+a projekt with Schedule on and no event could only say to Konnect one.
+
+- **A line is an event's or a projekt's**, never both
+  (`event_schedule_lines.freethedream_project_id`, `event_id` now
+  nullable, a check constraint for exactly one). A projekt's lines have no
+  event frame: no Starts/Ends, dated columns.
+- **Not a hidden event made for it.** That would show in Kalendar and
+  feeds as an event nobody made, with dates nobody chose.
+- **An event added later doesn't take them over.** The projekt's lines
+  stay its own beside the event's schedule; nothing is moved or merged.
+- Kept by anyone in the projekt (`konnectable_by?`, as Konnect).
+
+## 2026-12-11 — Kollection apps take an uploaded .apk, unchecked for now
+
+An app in Kollection can carry its own Android file, uploaded by whoever can
+edit it and served by Get the app. Any member can add an app and it is live
+at once, so this lets any member publish installable software from Kronk.
+Tal chose to keep it open, the same as adding an app: no approval step, and
+pulling the app is the remedy. The upload is held to a zip named `.apk`,
+200 MB at most. Scanning the file for malware is left for later, when it is
+needed. The other options were keeper-only uploads that an admin makes live,
+or keeping the link field and showing which site the file comes from.
+
+## 2026-12-13 — The Hub shows tuned in and tuned out; new members start with seven korners
+
+**Decided by Tal.** The Hub's second board was "Coming to Kronk", for
+korners not yet live. It is now "Tuned out": the korners you have tuned out
+of, dimmed, each still opening when tapped. Every tile carries a toggle to
+tune in or out. "There won't be any not-yet-live korners, if they're not
+ready to ship, they'll just live as a live korner in shadow", so the Hub no
+longer treats `enforced: false` as "coming soon".
+
+A new member starts tuned in to Huddle, Wachuneed, Krew, Booth, Map, Albutts
+and In Flow, and tuned out of the rest ("hard to pick at the moment given
+everyone is tuned into everything"). The signup step lists those seven first.
+
+**Calls made in the build, to confirm or change:**
+
+- The default flipped: a korner is opt-in unless its manifest says
+  `feed_projection.tuned_in_by_default: true`, so a korner added later
+  starts tuned out for new members too.
+- Members who already have an account keep what they are tuned in to.
+- Settings → Korners and the signup step still leave out a korner at
+  `enforced: false` (Library, today); only the Hub changed.
+
+docs/spaces/hub.md, The grid; docs/spaces/feed.md, How korners reach the feed.
+
+## 2026-12-12 — Projekts are their own korner again
+
+**Why.** Since 2026-10-30 a projekt's pages sat under its Krew
+(`/hub/krew/<krew>/p/<projekt>`). Once Projekts were back on the Hub
+(2026-12-09), opening one from there landed you in the Krew korner. Tal:
+"projekts can be associated with a krew, but i think we should move back
+to them being their own thing."
+
+**What.** Projekt and item pages, and the composer, are under
+`/hub/freethedream` again. The old Krew addresses forward with their
+query. A projekt still belongs to its Krew and links to it; seeding still
+asks for one (`own_krew`).
+
+---
+
+## 2026-12-13 — Konnect is everyone's in a projekt
+
+**Decided by Tal:** "yes open konnect to everyone in the projekt". Until
+now only a projekt's owner saw the **+** under its title, so the people in
+it couldn't Konnect an album, turn on Schedule or start a Kronikle for it.
+
+- **Anyone in the projekt** (its Krew's members, `Project#member?`) Konnects
+  things to it, turns its spaces on, and makes something new for it from
+  Konnect (`Project#konnectable_by?`, `can.konnect`, and
+  `Kronk::KornerRecords::KONNECTED_BY` for the attachments API).
+- **Still its owner's:** Edit (title, description, Page order, Chat),
+  removing it, and its audience: Same as is refused to anyone who doesn't
+  look after the projekt.
+- **Diskonnect:** its owner takes off anything; anyone else only the
+  Konnections they made (`korner_attachments.created_by_account_id`, sent
+  to them as `mine`, not who made it).
+- A Komponent was already everyone's in the projekt (2026-12-11, "Editable
+  names of Komponents"); this widens only Konnect on the projekt itself.
+  docs/spaces/freethedream.md, Spaces and Konnected.
+
+## 2026-12-11 — A korner's tools are tiles of their own in Konnect
+
+**Chosen with the person building Tal's proposal.** Kommons "Schedule"
+(Tal): "Schedule should be a Konnect item, not its own section, some
+projekts dont need a schedule … can probably be built as a Kalendar tool".
+The Konnect grid lists korners, and a schedule is not a korner: it is a
+part of Kalendar (each event's lines).
+
+- **A korner lists its tools** in its manifest, `konnect.tools`: a `key`,
+  a `name`, an `icon` (a Material name the korner icons know) and the
+  spaces it is `to`. Each is a tile in those spaces' Konnect grid, beside
+  the korners, and picking it turns that section on (the page's
+  `turnOnSlugs` and `onTurnOnSpace`), the way Kuestions turns on.
+  Kalendar's Schedule is the first, on projekts.
+- **Not a korner of its own**, which would have put a Schedule on the Hub
+  rail for one section; **not a switch in Edit** (as Chat is), because the
+  proposal asks for it in Konnect. Another small tool (a Lineup) can be a
+  tile the same way.
+- `korners doctor` holds `tools` to its shape (`Kronk::KornerKonnect`).
+
+## 2026-12-13 — Bold, italic and bullets in posts
+
+**Decided by Tal:** "bold in posts as well, with ctrl B, and also lets add
+some other standard formatting too", then picked bold, italic and bulleted
+lists, nothing else (no headings, quotes, strikethrough, numbered lists or
+code). Posts stay plain text with markdown markers, rendered on the server
+from the stored text, so editing shows the markers and every surface that
+reads the post's HTML gets the formatting for free. The syntax is kept strict
+so ordinary text is not mangled; plain-text summaries drop the markers.
+Ctrl/Cmd+B and +I wrap the selection; no toolbar buttons. Kronikles keep their
+own fuller markdown and gain the same shortcuts. docs/spaces/feed.md,
+Formatting.
+
+## 2026-12-11 — Proposals have no sizes
+
+**Decided by Tal:** "remove the options of small, medium and large for the
+proposals, not necessary." Every proposal made in the app was already
+`small`: the composer never offered a size, so the "Which proposals you
+see" filter in Kommons settings filtered nothing. The setting, the filter
+on the board and the size in the mirror's digest are gone. How big a job is
+shows in where it sits on the Plan (Now, Next, Later, Direction). The
+`proposal_type` column stays until the legacy-column cleanup.
+
+## 2026-12-11 — New on the Hub: a post when a korner goes live
+
+**Decided by Tal.** When a korner goes live on the Hub, a post announces it
+and pops up once in every member's home feed. docs/spaces/hub.md, New on
+the Hub.
+
+- **No author shown.** The card shows the korner (its icon, name, tagline
+  and `launch.blurb`), not who posted it. It is still a real post, from a
+  quiet Kronk service account, so people can froth and reply to it.
+- **Everyone, once.** It is pushed into every active member's home feed and
+  passes the Mates width, as a narrow exception for these posts only.
+- **On deploy, automatically.** A scheduled job notices a korner that has
+  newly gone live; the korners already live when this shipped were recorded
+  without posts.
+
+**Supersedes** "Launch card retired (no producer, no in-feed announcement)"
+(2026-08-04). The manifests' `launch:` blocks, kept since then, are what the
+card shows.
+
+## 2026-12-11 — Verification: two layers, a tick on the profile
+
+**Decided by Tal.** Verification is two layers, each shown as a small tick
+on the profile, and only there. docs/spaces/profile.md, Verification.
+
+- **Kronk layer, a purple tick.** A Mate taps **Verify** on your profile:
+  "I know this is really them". Only Mates can, since they know each other.
+- **Anthemos layer, a glaucous tick.** You and they touch your Anthemos
+  phones together (an NFC bump). Codes and QR scans were turned down
+  because they can be relayed from a distance; NFC works only within a few
+  centimetres. Both phones sign the same message with the key Kronk already
+  knows for them (`AnthemosLink`); Kronk checks both, the time and a
+  single-use nonce, and records that each has verified the other. The
+  bump's signatures and keys are kept, so it can later become a credential
+  the member holds in their pod.
+- **One is enough.** One verification on a layer gives its tick; the levels
+  are layers, not counts. Someone verified on both shows the glaucous tick
+  only.
+- **Anyone who joined by invite can verify**, from the start: a Mate on
+  Kronk, anyone they bump on Anthemos.
+- **A verification can be withdrawn** by whoever gave it, on its layer; a
+  later Verify or bump renews it.
+- **Who verified someone is open** to every member, by name and picture, as
+  every member's name and picture already is.
+- **Every member votes.** A ballot shows the voter's tick.
+- **Without an Android phone**, an Android user's phone reads an NFC card
+  the other person carries (one direction; a card that signs is better than
+  a sticker that can be copied). Not built yet.
+
+**Supersedes** two lines of "The Kommons becomes a chain" (below, the same
+day): "The first verified members are a small named founding circle" and
+"A vote is one verified member, one vote".
+
+## 2026-12-11 — The daily Koin is built on whole-Koin wallets
+
+**Decided by Tal:** one Koin released every day, shared by all Koin held
+(the starting ₭10 included), plus whatever members gave back the day
+before; accounts not signed in for 90 days stop receiving.
+
+**How it is built, and why.** A daily share is a hundredth of a Koin or
+less, and the ledger, backing and every balance on screen are whole Koin.
+Rather than turn the whole ledger into fractions, shares build up beside it
+in millionths and move into the wallet one whole Koin at a time. Backing,
+refunds and payouts are untouched, and the wallet stays a number people can
+hold in their head, with "₭0.37 building up" under it.
+
+**Calls made in the build, to confirm or change:**
+
+- A dormant member's share goes to everyone else, so a whole Koin is still
+  released each day.
+- "Held" counts Koin staked on open and claimed proposals, or backing a
+  proposal would cost you your share.
+- What is building up (the part under one Koin) does not itself count as
+  held.
+- The day is the UTC day.
+- Giving back is whole Koin only, and cannot be undone.
+
+docs/spaces/kommons.md, Koin and backing.
+
+## 2026-12-11 — Koin comes back when the work ships, and proposals close themselves
+
+**Why.** Stakes returned only when the proposer pressed Close. A proposal
+that shipped and was never closed held its backers' Koin for good; 45 sat
+that way, while the wallet said Koin "comes back to you as things ship".
+
+**Decided by Tal** (Koin returns when the change ships; actioned proposals
+close themselves). Built as:
+
+- **Actioned returns every stake**, in the same step. Backers who asked to
+  be told hear at actioned and annulled, the two moments Koin comes back,
+  no longer at closed.
+- **An actioned proposal closes itself after fourteen days** if its proposer
+  has not. Closing still pays the author, so nothing is lost by waiting and
+  nobody else is kept waiting on it. Fourteen days is a constant, not a
+  setting.
+- **No "not right" button.** With stakes already back, closing only pays the
+  proposer themself, so there is nothing for a hold to protect. A problem
+  found afterwards is still a new proposal (2026-10-07).
+- **Everything already actioned gets a fresh fourteen days** from the deploy
+  rather than closing at once, and its stakes return within the hour.
+
+Supersedes "closed … Backers are refunded" in the lifecycle. docs/spaces/kommons.md, Lifecycle.
+
+## 2026-12-11 — Builders are paid when their work reaches main
+
+**Decided by Tal:** builders earn the same as proposers, the builder is the
+author of the pull request, they must have GitHub connected, and "it needs
+to be centered around what merges actually reach main".
+
+**Built as.** A reward of a tenth of the backing, at least ₭1, is owed once
+the pull request that finished a proposal has shipped in a release into
+`main` and the proposal is actioned or closed. It is paid by the ten-minute
+sync, so someone who connects GitHub later is paid then. Proposing and
+building the same proposal pays both rewards.
+
+**Three calls made in the build, to confirm or change:**
+
+- One reward per proposal, to the author of the earliest finishing pull
+  request. Authors of `Part of proposal:` PRs get none. Splitting a reward
+  between several builders would need fractions of a Koin, which the ledger
+  does not have yet.
+- Nothing for work that shipped before today. Paying the whole history
+  would mint a Koin or more for each of about 170 shipped proposals, nearly
+  all to one account, ahead of a daily Koin shared by holdings.
+- Builders are not told when they are paid; the wallet just grows. A nudge
+  is a later addition.
+
+docs/spaces/kommons.md, GitHub.
+
+## 2026-12-11 — Builders are known by a connected GitHub account
+
+**Decided by Tal.** People contribute code only through GitHub, so a
+builder earns only when their GitHub account is connected to their Kronk
+account. "Keep it simple with standard GitHub linking."
+
+- **A link flow of its own, not a sign-in provider.** Kronk has
+  devise/omniauth providers, but switching GitHub on there would put "sign
+  in with GitHub" on the login page and could create accounts, and Kronk is
+  invite-only. `Auth::GithubLinksController` only ever attaches GitHub to a
+  member who is already signed in. It asks for no scopes, keeps GitHub's
+  numeric id (it survives a rename) and the login, and throws the token away.
+- **Pull request state is pulled, not pushed.** The repo is public, so Kronk
+  reads its pull requests itself every ten minutes. Nothing pushes to Kronk,
+  and no session or script needs a token for a member's account. Shadow and
+  production each read for themselves and skip ids that are not theirs.
+- **The builder's GitHub id is kept on the pull request**, so someone who
+  connects after their work shipped can still be matched to it (Tal's
+  default: they are paid when they connect). Paying builders is not built.
+
+docs/spaces/kommons.md, GitHub.
+
+## 2026-12-11 — A claimed proposal has a place: now, next, later, Direction
+
+**Why.** `claimed` meant three things at once: being built for this
+release, parked because it is big or blocked, and a long-running intention
+that will never be ticked off. The claimed list could not be cleared by a
+release, so nobody could tell what a release had left behind.
+
+**Decision.** A claimed proposal carries a `horizon`: now (where a claim
+starts), next, later (with a one-line reason) or ongoing, shown as
+Direction. The people building it set it: the claimant or anyone who
+joined, not a steward or the proposer (err syntropic, 2026-10-19; it can be
+changed back at any time). `bin/release check` leaves later and ongoing
+out of what a cut is expected to clear. This is the first built piece of
+the Plan in the entry below. docs/spaces/kommons.md, On the Plan.
+
+## 2026-12-11 — The Kommons becomes a chain: proposal, petition, motion
+
+**Decided by Tal.** The Kommons is the early form of a complete chain of
+syntocracy. Nothing below is built yet; it is the direction the next Kommons
+is designed towards. docs/spaces/kommons.md, Direction.
+
+- **The chain.** Any member proposes a change. With enough Koin behind it a
+  proposal becomes a **petition**. With enough votes a petition becomes a
+  **motion**. A motion becomes needs to be filled (money, skills,
+  volunteers). Each can be acted on at the level it has reached: a proposal
+  by a dev, a petition by anyone willing to take it on (probably as a
+  projekt), a motion later. Petitions and motions are not being built yet.
+- **Koin never votes.** A vote is one verified member, one vote. Koin only
+  signals how keen the community is on a proposal, and it comes back to the
+  backer; it does not change hands.
+- **Koin stays in the Kommons.** The system rewards people for contributing
+  to the system. Nothing is earned for posts, Nudges or other activity.
+- **Proposers and builders both earn** when a proposal is actioned: each a
+  tenth of the backing, at least ₭1. The builder is the author of the PR
+  that carries the `Proposal:` line. Someone who proposes and builds is paid
+  for both.
+- **One Koin is released every day**, shared among members in proportion to
+  all the Koin they hold, the starting ₭10 included. A member can give Koin
+  back to Kronk; it joins the next day's release. An account that has not
+  signed in for 90 days stops receiving, keeps what it holds, and resumes
+  when it returns.
+- **The first verified members are a small named founding circle.** Later
+  members are verified by an already-verified member, so every voter has a
+  chain back to it.
+- **Directions.** Some proposals are not tickable ("About Space", "Coalesce"):
+  they are ongoing intentions. They get their own standing on a public
+  **Plan**, the timeline of what is being built now, next and later, and
+  what has shipped.
+
+**Supersedes** "Votes are retired. Support is backing." (kommons.md) as the
+long-term position: backing stays the support signal for proposals, and
+votes return at the petition level. Makes true the line in
+`content/kronk/governance.md` that structural proposals need demonstrated
+support.
+
+## 2026-12-10 — Add an app moves to the Ж menu
+
+**Decided by Tal** (Kommons, "'Add an app'"). Adding an app to Kollection is
+the Ж menu's **Add an app**, like every other space's create action, not a
+pill above the grid. Supersedes the "Adding is an Add an app button on the
+Kollection page, not an entry in the Ж menu" line of 2026-11-23 below; the
+rest of that entry stands.
+
+## 2026-12-09 — Projekts back on the Hub
+
+**Decision:** Tal's Kommons proposal "Projekts in Hub": projekts should be
+reachable from the Hub, not only through Krews. `/hub/freethedream` comes
+back to the Hub and the rail as a list of every projekt you can see (All
+projekts) and the ones you're in (Mine), each opening under its Krew. A
+projekt still lives in a Krew and is still seeded from it; the list has no
+New projekt card.
+
+**Supersedes** the part of 2026-10-30 (Emergences live inside Krews) that
+took FreeTheDream off the Hub and the rail (`hub_visible: false`). The rest
+of that decision stands. docs/spaces/freethedream.md, The Krew.
+
+## 2026-12-09 — Klot folds into Inflow as Your sacred moon
+
+**Decision:** Shan's Kommons proposal ("KLOT? WHO TF NAMED THIS")
+objected to the name: a clot is pain, not the sacred flow of a cycle. Rather
+than only renaming it, the cycle tracker folds into Inflow, the space for
+being in flow with the moon and the seasons. Inflow stays as it is, with one
+button, **Your sacred moon**, that opens the tracker. The button is on
+the Inflow page only, not the veil in the feed. My cycle opens
+first.
+
+**What:** the tracker is at `/hub/inflow/moon` (My cycle) and
+`/hub/inflow/moon/circle` (Circle), switched on the page. Its settings sit
+below Inflow's on `/hub/inflow/settings`. Klot is retired as a korner: its
+manifest goes, its Hub tile with it, `/hub/klot` and everything under it 301 to
+the new addresses, `klot` is a reserved slug and `klot.index` proposals remap
+to `inflow.index`. Inflow's manifest takes Klot's resources, write permission,
+`klot_phase_viewer` scope and no-links reason. Nothing about the data
+changes: same tables, same phase-only sharing, same API (`/api/v1/klot`), so
+every log and share carries over. Detail: `docs/spaces/inflow.md` (Your sacred
+moon), which `docs/spaces/klot.md` folds into.
+
+---
+
 ## 2026-12-08 — Who sees it: five tick boxes, so a post can be for a Krew alone
 
 **Decision (Tal):** posting with a Krew ticked still went to the Kronkverse,
@@ -196,6 +606,29 @@ loading as you scroll up). Chats keep chat order.
 arrivals merged in at the top.
 
 ---
+
+## 2026-11-24 — Lists and hashtags retired from the UI
+
+**Decided by Tal.** "Retire lists for now", and hashtags "are mostly removed
+for now. Retire these and we'll rebuild them later if we find the need."
+
+- **Lists.** Mastodon's lists overlapped Krews, the one audience group, and
+  only reached members through the account ⋯ menu ("Add or remove from
+  lists") and the data pages. Those are gone: the menu item, its
+  follow-to-list and delete-list dialogs, the Lists row in Data export, and
+  Lists as an import type.
+- **Hashtags.** A tag in a post or a bio reads as the plain word, with no #
+  and no link (`HandledLink`). The tag bar under a post, the tag menu
+  (browse, follow, mute), the tag pages (`/tags/:id`, `/followed_tags`, which
+  now land on Home), Explore's Hashtags tab, trending tags in the side panel,
+  the composer's Kategory picker, hashtag warning and `#` suggestions, the
+  search box's "Go to hashtag" and hashtag rows in Search are gone. A last
+  line of nothing but tags is still trimmed from a post, as before.
+- **The data stays.** Lists, tags, followed tags and the API for each are
+  untouched, and so is the lists CSV export at its URL. Rebuilding either
+  means putting UI back, not recovering data.
+- **Not touched:** profile Kategory sections (`/settings/profile_sections`,
+  which nothing links to) and the server-rendered pages.
 
 ## 2026-11-24 — Kollection: a card opens the app's page
 

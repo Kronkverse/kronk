@@ -26,12 +26,14 @@ class Api::V1::Kronikles::ChroniclesController < Api::BaseController
   def index
     scope = narrow_by_scope(Chronicle.visible_to(current_account))
     scope = one_per_series(scope) unless params[:series] == 'each'
-    scope = scope.recent.includes(series: :cover_media_attachment)
+    scope = scope.recent.includes(:cover_media_attachment, series: :cover_media_attachment)
     render json: scope.limit(clamp_limit), each_serializer: REST::ChronicleSerializer, list: true
   end
 
   def show
-    raise Mastodon::NotPermittedError unless @chronicle.visible_to?(current_account)
+    # One you can't see is not found, as if it weren't there (decisions.md,
+    # 2026-10-22).
+    raise ActiveRecord::RecordNotFound unless @chronicle.visible_to?(current_account)
 
     render json: @chronicle, serializer: REST::ChronicleSerializer
   end
@@ -68,7 +70,7 @@ class Api::V1::Kronikles::ChroniclesController < Api::BaseController
   private
 
   def set_chronicle
-    @chronicle = Chronicle.find(params[:id])
+    @chronicle = Chronicle.by_link!(params[:id])
   end
 
   def clamp_limit
@@ -105,7 +107,7 @@ class Api::V1::Kronikles::ChroniclesController < Api::BaseController
   # `series_id` puts it in one of the owner's Series (or, blank, takes it
   # out); the model refuses anyone else's.
   def chronicle_params
-    params.expect(chronicle: [:title, :body, :kind, :visibility, :series_id])
+    params.expect(chronicle: [:title, :body, :kind, :visibility, :series_id, :cover_media_attachment_id])
   end
 
   def authorize_owner!

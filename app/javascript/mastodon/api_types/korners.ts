@@ -61,6 +61,17 @@ export interface ApiKornerKonnectJSON {
   // the other (hooks/useAttachTargets).
   kind?: 'group' | 'happening' | 'work' | 'exchange' | 'talk';
   to?: Record<string, 'space' | 'link'>;
+  // Its tools: each a tile of its own in the Konnect grid of the spaces
+  // it's `to`, turning that section on there (Kalendar's Schedule).
+  tools?: ApiKornerToolJSON[];
+}
+
+export interface ApiKornerToolJSON {
+  key: string;
+  name: string;
+  // A Material name the korner icons know (hooks/useKornerIcon).
+  icon: string;
+  to: string[];
 }
 
 // Manifest `icon:` is normalized server-side into an object shape.
@@ -185,7 +196,7 @@ export interface ApiKornerJSON {
   // the Hub grid filter `core === true` out.
   core?: boolean;
   // False keeps a live space off the Hub grid and the rail
-  // (`hub_visible: false` in its manifest; FreeTheDream since 2026-10-30).
+  // (`hub_visible: false` in its manifest; Nudges).
   hub_visible?: boolean;
   // Populated by /api/v1/korners for the current viewer. Anonymous
   // callers get `true`. Toggle via POST/DELETE /api/v1/korners/:slug/tune_out.

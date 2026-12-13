@@ -29,8 +29,10 @@ import { StatusCinemaCard } from './status_cinema_card';
 import { StatusEventCard } from './status_event_card';
 import { StatusKarpornCard } from './status_karporn_card';
 import { StatusKommonsCard } from './status_kommons_card';
+import { StatusKornerLaunchCard } from './status_korner_launch_card';
 import { StatusKroniklesCard } from './status_kronikles_card';
 import { StatusKuestionsCard } from './status_kuestions_card';
+import { StatusLibraryCard } from './status_library_card';
 import { StatusTrekCard } from './status_trek_card';
 import { StatusWachuneedCard } from './status_wachuneed_card';
 
@@ -46,6 +48,9 @@ interface KornerCardEntry {
   // discriminator for statuses not yet stamped with `source_korner`.
   assocField: string;
   card: (status: StatusLike, ctx: CardContext) => ReactElement;
+  // The post speaks for Kronk itself, so its author's name and picture
+  // aren't shown (New on the Hub, docs/spaces/hub.md).
+  hideAuthor?: boolean;
 }
 
 /* Dynamic dispatch by design. Each entry pulls an association out of an
@@ -128,6 +133,21 @@ export const KORNER_CARDS: KornerCardEntry[] = [
     slug: 'karporn',
     assocField: 'kar',
     card: (s) => <StatusKarpornCard kar={dataFrom(s, 'kar')} />,
+  },
+  {
+    slug: 'hub',
+    assocField: 'korner_launch',
+    hideAuthor: true,
+    card: (s) => (
+      <StatusKornerLaunchCard launch={dataFrom(s, 'korner_launch')} />
+    ),
+  },
+  {
+    slug: 'library',
+    assocField: 'library_reflection',
+    card: (s) => (
+      <StatusLibraryCard reflection={dataFrom(s, 'library_reflection')} />
+    ),
   },
 ];
 

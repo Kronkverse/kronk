@@ -57,6 +57,10 @@ const messages = defineMessages({
     defaultMessage: 'The order its sections show in on its page.',
   },
   sectionEvents: { id: 'freethedream.events.title', defaultMessage: 'Events' },
+  sectionSchedule: {
+    id: 'freethedream.schedule.title',
+    defaultMessage: 'Schedule',
+  },
   sectionAlbums: {
     id: 'freethedream.albums.title',
     defaultMessage: 'Albums',
@@ -236,11 +240,14 @@ export const ProjectComposer: React.FC<Props> = ({
     setChat(e.target.checked);
   }, []);
   // Its page's sections, in the order they show (a projekt's own, from
-  // Edit, like a Krew's Page order): its spaces and its Activity.
+  // Edit, like a Krew's Page order): its spaces, and a Komponent's
+  // Activity (a projekt's sits under its wheel, 2026-12-10).
   const [order, setOrder] = useState<string[]>(() => {
     if (!editing) return [];
-    const keys: string[] = FTD_SECTION_ORDER.filter(
-      (key) => key === 'updates' || (editing.spaces as string[]).includes(key),
+    const keys: string[] = FTD_SECTION_ORDER.filter((key) =>
+      key === 'updates'
+        ? !editing.top
+        : (editing.spaces as string[]).includes(key),
     );
     const rank = (key: string) => {
       const at = editing.section_order.indexOf(key);
@@ -250,6 +257,7 @@ export const ProjectComposer: React.FC<Props> = ({
   });
   const sectionNames: Record<string, string> = {
     kalendar: intl.formatMessage(messages.sectionEvents),
+    schedule: intl.formatMessage(messages.sectionSchedule),
     albutts: intl.formatMessage(messages.sectionAlbums),
     kronikles: intl.formatMessage(messages.sectionKronikles),
     kuestions: intl.formatMessage(messages.sectionKuestions),

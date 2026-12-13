@@ -236,7 +236,7 @@ export const ArtPortfolio: React.FC<Props> = ({ portfolio, onChange }) => {
   const card = (piece: ApiArtPieceJSON) => (
     <SpaceCard
       key={piece.id}
-      to={`/hub/art/pieces/${piece.id}`}
+      to={`/hub/art/pieces/${piece.slug}`}
       image={piece.cover_url}
       title={piece.title}
       meta={pieceCardLine(intl, piece)}

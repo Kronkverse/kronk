@@ -20,6 +20,14 @@ RSpec.describe PlainTextFormatter do
           expect(subject).to eq 'Read the plan first'
         end
       end
+
+      context 'when text has bold, italic and star bullets' do
+        let(:status) { Fabricate.build(:status, text: "**Big** *news*: [the plan](https://example.com/plan)\n* one", uri: nil) }
+
+        it 'drops the markers' do
+          expect(subject).to eq "Big news: the plan\n- one"
+        end
+      end
     end
 
     context 'when status is remote' do

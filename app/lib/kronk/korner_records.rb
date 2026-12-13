@@ -31,16 +31,29 @@ module Kronk
     # `account_id`. They can attach it to things, and take off what others
     # attached to it.
     LOOKED_AFTER_BY = {
+      # A book has no owner: anyone who has reflected on it.
+      'LibraryBook' => ->(book, account) { book.reflections.exists?(account_id: account.id) },
       # Whoever proposed it, and whoever has claimed it to build.
       'Proposal' => ->(proposal, account) { account.id.in?([proposal.created_by_account_id, proposal.claimed_by_account_id]) },
       'Question' => ->(question, account) { question.created_by_account_id == account.id },
       # Anyone in the Krew, not only its seeder.
       'Krew' => ->(krew, account) { krew.member?(account) },
+      # Whoever may edit it: its owner, and for a Komponent anyone in the
+      # projekt (Kommons "Editable names of Komponents", 2026-12-11).
+      'Freethedream::Project' => ->(project, account) { project.editable_by?(account) },
       # Its maker; once a Kuddle's maker is purged, anyone signed in (a
       # Kuddle isn't owned by anyone, decisions.md 2026-10-29).
       'HuddleSession' => lambda { |session, account|
         session.host_account_id == account.id || (session.room? && session.host_account_id.nil?)
       },
+    }.freeze
+
+    # Who may Konnect things to a record, where that's wider than who looks
+    # after it: anyone in a projekt Konnects to it (Tal, 2026-12-13: "yes
+    # open konnect to everyone in the projekt"), though only its owner
+    # edits it, sets its audience or takes off what others Konnected.
+    KONNECTED_BY = {
+      'Freethedream::Project' => ->(project, account) { project.konnectable_by?(account) },
     }.freeze
 
     # What a search may turn up, where that's narrower than what a link
@@ -83,6 +96,15 @@ module Kronk
       owner_id.present? && owner_id == account.id
     end
 
+    # Whether `account` may Konnect something to `record`: whoever looks
+    # after it, and the wider circle KONNECTED_BY names.
+    def konnectable_by?(record, account)
+      return false if record.nil? || account.nil?
+
+      rule = KONNECTED_BY[record.class.name]
+      looked_after_by?(record, account) || (rule.present? && rule.call(record, account))
+    end
+
     # Up to `limit` records of `klass` the viewer can see, newest first, out
     # of `scope` (already narrowed by a search). A model's `visible_to`
     # scope narrows what's read but never decides: Event's only settles
@@ -122,10 +144,12 @@ module Kronk
 
     # The record's page, from the `path:` on its korner's primary resource
     # (`/hub/albutts/albums/:id`, `/hub/krew/:slug`); `/hub/<slug>/<id>`
-    # when the manifest doesn't say.
+    # when the manifest doesn't say. A record reached by its name
+    # (Kronk::NamedLink) has that name in place of `:id`.
     def path_for(slug, record)
       template = primary_resource(slug)&.dig('path').presence || "/hub/#{slug}/:id"
-      template.gsub(/:(id|slug)\b/) { record.public_send(Regexp.last_match(1)).to_s }
+      named = record.class.include?(Kronk::NamedLink)
+      template.gsub(/:(id|slug)\b/) { record.public_send(named ? :slug : Regexp.last_match(1)).to_s }
     end
 
     # What `manifest`'s korner is missing to take part in attaching, as
@@ -153,6 +177,27 @@ module Kronk
       gaps << "#{manifest.slug}: add `path:` to its primary resource (its record page, e.g. /hub/#{manifest.slug}/:id)" if primary['path'].blank?
       gaps << "#{manifest.slug}: include Kronk::AttachmentSource in #{model.name}, with attachment_source_slug '#{manifest.slug}'" unless model.include?(Kronk::AttachmentSource) && model.attachment_source_slug == manifest.slug
       gaps.map { |gap| "#{gap}, or opt out with `no_attachments: <why>`" }
+    end
+
+    # What `manifest`'s korner is missing for its pages to be reached by
+    # name rather than a counting number (decisions.md, 2026-10-22), as
+    # sentences for `korners doctor` and the spec. Every resource whose
+    # `path:` takes `:id` names a model that includes Kronk::NamedLink, or
+    # says why its pages keep their numbers with `numbered: <why>` (a
+    # record with no title to name it by). A resource with no page has
+    # nothing to answer.
+    def named_link_gaps(manifest)
+      Array(manifest.resources).filter_map do |resource|
+        next unless resource.is_a?(Hash) && resource['path'].to_s.match?(%r{/:id\b})
+        next if resource['numbered'].present?
+
+        model = resource['name'].to_s.singularize.classify.safe_constantize
+        next if model.is_a?(Class) && model.include?(Kronk::NamedLink)
+
+        "#{manifest.slug}: `#{resource['path']}` opens a #{model&.name || resource['name']} by its number; " \
+          'include Kronk::NamedLink in the model so its page is reached by name (decisions.md, 2026-10-22), ' \
+          'or say why not with `numbered: <why>` on the resource'
+      end
     end
 
     def takes_links?(entries, key)
