@@ -13,6 +13,7 @@ import type {
 import { EmptyState } from 'mastodon/components/empty_state';
 import { KornerShell } from 'mastodon/components/korner_shell';
 import { LoadingState } from 'mastodon/components/loading_state';
+import { PeopleRow } from 'mastodon/components/people_row';
 import { SpaceCard, SpaceGrid } from 'mastodon/components/space_grid';
 
 import { ReflectionComposer } from './reflection_composer';
@@ -46,10 +47,6 @@ const messages = defineMessages({
   emptyBody: {
     id: 'library.empty.body',
     defaultMessage: 'Add one from the Ж menu.',
-  },
-  reflections: {
-    id: 'library.reflections',
-    defaultMessage: '{count, plural, one {# reflection} other {# reflections}}',
   },
 });
 
@@ -102,9 +99,18 @@ const BookGrid: React.FC<{ scope: LibraryScope }> = ({ scope }) => {
           placeholder={<span className='library__spine'>{book.title}</span>}
           title={book.title}
           meta={book.author}
-          tag={intl.formatMessage(messages.reflections, {
-            count: book.reflection_count,
-          })}
+          // Who reflected, as faces (Tal, 2026-12-13); the tile is the
+          // link, so they show a name on hover only.
+          tag={
+            <PeopleRow
+              people={book.reflectors}
+              total={book.reflection_count}
+              max={3}
+              linked={false}
+              named
+            />
+          }
+          tagKind='faces'
         />
       ))}
     </SpaceGrid>
