@@ -73,6 +73,7 @@ independently from the upstream Mastodon version. See the **Versioning** section
 - Kollection apps take an .apk (#2747)
 - Konnect for everyone in a projekt (#2785)
 - Schedule without an event (#2788)
+- Quiet Me (#2790)
 
 ### [2.1.18 "Rose"] - 2026-12-08
 
