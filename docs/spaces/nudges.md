@@ -211,9 +211,13 @@ was two faces on a barrel, Notifications and Messages, from 2026-10-10.
   - **Wide screen:** the list is a column on the left and what's open is on
     the right. Choosing a row changes the right side in place; each still
     has its own URL, so links and Back work.
-  - **Extra-wide screen** (1400px and up): with a chat open, Notifications
-    stays open as a third column on the right, so chats and Notifications
-    are side by side (Kommons "Wide wide screen", 2026-12-11).
+  - **Extra-wide screen** (1400px and up): three columns, always: the list
+    on the left, a chat in the middle, Notifications on the right (Kommons
+    "Wide wide screen", 2026-12-11; three columns always, Tal 2026-12-13).
+    With no chat picked (`/nudges`, `/nudges/notifications`) the latest
+    chat opens in the middle and the URL becomes its own; Notifications
+    never takes the middle. Its row is left out of the list there, since
+    it is already open. With no chats at all, the middle is empty.
   - **Phone:** two pages. The list, under the title, is where you land; a
     chat or Notifications takes the whole page, with the shared back chip
     to the list ("Chats") in its head row where the title was.
