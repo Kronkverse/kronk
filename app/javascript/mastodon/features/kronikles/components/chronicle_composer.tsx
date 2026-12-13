@@ -40,6 +40,7 @@ import { useDraft } from 'mastodon/hooks/useDraft';
 import type { KonnectTarget } from 'mastodon/hooks/useKonnect';
 import { useKonnect } from 'mastodon/hooks/useKonnect';
 import { useSameAs } from 'mastodon/hooks/useSameAs';
+import { handleMarkdownShortcut } from 'mastodon/utils/markdown_shortcuts';
 
 const messages = defineMessages({
   coverLabel: { id: 'kronikles.composer.cover_label', defaultMessage: 'Cover' },
@@ -452,6 +453,12 @@ export const ChronicleComposer: React.FC<Props> = ({
     },
     [],
   );
+  const handleBodyKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+      handleMarkdownShortcut(e, setBody);
+    },
+    [],
+  );
   const handleKindChange = useCallback(
     (e: React.ChangeEvent<HTMLSelectElement>) => {
       setKind(e.target.value as ChronicleKind);
@@ -737,6 +744,7 @@ export const ChronicleComposer: React.FC<Props> = ({
           className='kronikles-composer__body'
           value={body}
           onChange={handleBodyChange}
+          onKeyDown={handleBodyKeyDown}
           placeholder={intl.formatMessage(messages.bodyPlaceholder)}
           disabled={pending}
         />
