@@ -180,6 +180,22 @@
     border: 1px solid var(--border-default);
   }
 
+  // Faces in place of a chip (the Library's reflectors, <PeopleRow>).
+  &__tag--faces {
+    padding: 0;
+    border: 0;
+    background: none;
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: var(--weight-regular);
+
+    .people-row {
+      --people-row-size: 22px;
+
+      margin-block: 0;
+    }
+  }
+
   // A Krew album's chip (Albutts): the Krew's name as written, with its icon.
   &__tag--krew {
     display: inline-flex;

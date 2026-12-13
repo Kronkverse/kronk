@@ -115,6 +115,27 @@ RSpec.describe 'Library' do
       expect(response.parsed_body['reflection_count']).to eq 2
     end
 
+    it 'shows the faces of only the reflectors the viewer can see, on the grid and the page' do
+      hidden = reflect(alice, visibility: 'self_only')
+      reflect(bob)
+
+      get '/api/v1/library/books', headers: headers_for(carol)
+      expect(response.parsed_body.first['reflectors'].pluck('acct')).to eq [bob.account.username]
+
+      get "/api/v1/library/books/#{hidden['book_id']}", headers: headers_for(alice)
+      expect(response.parsed_body['reflectors'].pluck('acct')).to eq [bob.account.username, alice.account.username]
+      expect(response.parsed_body['reflectors'].first.keys).to contain_exactly('id', 'acct', 'display_name', 'avatar')
+    end
+
+    it 'sends the first six faces of a busy book, and the count of all' do
+      users = Array.new(7) { Fabricate(:user) }
+      users.each { |user| reflect(user) }
+
+      get '/api/v1/library/books', headers: headers_for(alice)
+      expect(response.parsed_body.first).to include('reflection_count' => 7)
+      expect(response.parsed_body.first['reflectors'].size).to eq 6
+    end
+
     it 'narrows the directory to mine and to Mates' do
       mate!(alice, bob)
       alices = reflect(alice)

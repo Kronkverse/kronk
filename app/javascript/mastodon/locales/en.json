@@ -2874,7 +2874,6 @@
   "library.empty.mine": "You haven't added a book yet.",
   "library.error": "Couldn't load the books. Try again?",
   "library.loading": "Loading books…",
-  "library.reflections": "{count, plural, one {# reflection} other {# reflections}}",
   "library.title": "Library",
   "lightbox.close": "Close",
   "lightbox.download": "Download original",
