@@ -434,6 +434,7 @@ const ProjectView: React.FC<{
       korner='freethedream'
       recordId={project.id}
       canManage={project.can.edit}
+      canKonnect={project.can.konnect}
       leading={spaces.map((slug) => (
         <JumpSquare
           key={slug}
@@ -447,7 +448,9 @@ const ProjectView: React.FC<{
       exclude={konnectedExclude}
       onTurnOnSpace={isMember ? turnOnSpace : undefined}
       turnOnSlugs={
-        project.top && project.can.edit ? [...FTD_SPACES, 'huddle'] : ['huddle']
+        project.top && project.can.konnect
+          ? [...FTD_SPACES, 'huddle']
+          : ['huddle']
       }
       squares
     />
@@ -723,7 +726,7 @@ const ProjectView: React.FC<{
                     homeId={project.id}
                     korner='albutts'
                     title={intl.formatMessage(messages.albums)}
-                    canAdd={project.can.edit}
+                    canAdd={project.can.konnect}
                   />
                 ),
               ],
@@ -737,7 +740,7 @@ const ProjectView: React.FC<{
                     homeId={project.id}
                     korner='kronikles'
                     title={intl.formatMessage(messages.kronikles)}
-                    canAdd={project.can.edit}
+                    canAdd={project.can.konnect}
                   />
                 ),
               ],

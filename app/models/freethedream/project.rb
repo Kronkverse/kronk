@@ -374,6 +374,14 @@ module Freethedream
       owned_by?(account) || (gang? && member?(account))
     end
 
+    # Who may Konnect things to it, turn its spaces on and make something
+    # new for it from Konnect: anyone in the projekt, as well as whoever may
+    # edit it (Tal, 2026-12-13: "yes open konnect to everyone in the
+    # projekt"). Editing the projekt itself stays its owner's.
+    def konnectable_by?(account)
+      editable_by?(account) || member?(account)
+    end
+
     # Remove this part and everything in it. Items that are also placed
     # somewhere outside it stay there. The parts inside go through Rails,
     # deepest first, rather than the database's parent_id cascade, so each
