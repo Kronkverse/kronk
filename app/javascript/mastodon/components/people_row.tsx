@@ -42,6 +42,7 @@ export const PeopleRow: React.FC<{
   // False inside something you tap as a whole: the pictures aren't links.
   linked?: boolean;
   // Hover or tap a picture to see the name, instead of opening the person.
+  // With `linked={false}` (a tile that is a link), hover only.
   named?: boolean;
 }> = ({ people, max = 5, total, linked = true, named = false }) => {
   const intl = useIntl();
@@ -76,7 +77,17 @@ export const PeopleRow: React.FC<{
       aria-label={intl.formatMessage(messages.label, { count })}
     >
       {shown.map((person) =>
-        named ? (
+        named && !linked ? (
+          <span
+            key={person.id}
+            className='people-row__person people-row__person--named'
+          >
+            <img src={person.avatar} alt={person.display_name || person.acct} />
+            <span className='people-row__name' aria-hidden='true'>
+              {person.display_name || person.acct}
+            </span>
+          </span>
+        ) : named ? (
           <button
             key={person.id}
             type='button'
