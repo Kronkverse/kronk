@@ -2066,3 +2066,9 @@ $freethedream-wide: 1000px;
     }
   }
 }
+
+// Merge into…: the choice of Komponent under the dialog's words.
+.confirm-dialog__message .freethedream__input {
+  display: block;
+  margin-block-start: 0.75rem;
+}

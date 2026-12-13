@@ -207,6 +207,9 @@ to tag their mates").
   refuses anyone but yourself or a Mate (422, "You can only tag your
   Mates."). Tags made before 2026-10-29 stay. Albutts tags with an @name in
   a caption, so it follows the rules above (albutts.md, Tagging people).
+- **Who is tagged shows as faces** (Tal, 2026-12-13), under the post and in
+  the photo viewer alike: `<PeopleRow named>`, no "With:" and no names.
+  Hover or tap a face for the name. In the viewer your own tag keeps its x.
 
 ### The composer's draft
 
@@ -236,6 +239,8 @@ The API reads width from the `scope` parameter, defaulting to Orbit
 showing. With `feed_scope_enforced` on (in production, per
 `config/feature_flags.yaml`), the timeline is narrowed through
 `Kronk::AudienceScope`. Kommunity width reads the local timeline.
+A New on the Hub post (`source_korner: 'hub'`) passes the Mates width too:
+it is meant for everyone ([`hub.md`](hub.md), New on the Hub).
 **Me** reads the viewer's own posts (no replies, no Just me) from the
 database rather than the home feed, which keeps only the latest 800 entries
 from everyone.

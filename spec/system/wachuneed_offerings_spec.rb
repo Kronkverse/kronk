@@ -42,7 +42,10 @@ RSpec.describe 'Wachuneed offerings', :js, :streaming do
   it 'asks what is on offer first from the quick New listing, and posts a service', :aggregate_failures do
     visit '/hub/wachuneed/new'
 
-    within('.compose-shell') { click_on 'Service' }
+    within('.compose-shell') do
+      click_on 'Sell'
+      click_on 'Service'
+    end
     within('.compose-shell') do
       find('input[aria-label="Name"]').fill_in with: 'Music production'
       find('input[aria-label="Mix and master"]').fill_in with: 'Mixing'

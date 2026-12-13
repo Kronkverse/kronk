@@ -115,6 +115,7 @@ import {
   ProfileSpace,
   ProfileSettingsPer,
   Mateship,
+  Verified,
   NudgesLegacyArchive,
   Krews,
   KrewDetail,
@@ -532,6 +533,8 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path='/@:acct/settings' exact component={ProfileSettingsPer} content={children} />}
             {/* What you and one Mate share; the two Mates only (docs/spaces/profile.md, Mateship). */}
             {signedIn && <WrappedRoute path='/@:acct/mateship' exact component={Mateship} content={children} />}
+            {/* Who has verified someone, from the tick on their profile (docs/spaces/profile.md, Verification). */}
+            {signedIn && <WrappedRoute path='/@:acct/verified' exact component={Verified} content={children} />}
             {/* The profile space — one identity block, three faces turned
                 on the drum (Profile / Timeline / Mates). All three URLs
                 mount the same component; the face comes from the path.

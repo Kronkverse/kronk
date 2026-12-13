@@ -89,11 +89,14 @@ post on it is a reflection with the same standing as theirs.
 - **`/hub/library` directory** (`features/library/index.tsx`, `<KornerShell>`
   - `<SpaceGrid>`): a grid of the books you can see. Each shows a
     cover (the newest photo you can see on it, or a plain title card if there is
-    none), title, author, and how many reflections you can see. Rotator faces
+    none), title, author, and the faces of who reflected, of those you can
+    see (`<PeopleRow>`, three then "+N", a name on hover; Tal, 2026-12-13:
+    in place of the "1 reflection" chip). Rotator faces
     are **All books / Mine / Mates'**.
 - **`/hub/library/:id` book page** (`features/library/book_page.tsx`, on
   `<Stage>` + `<KornerDetail>`): the newest photo you can see as its cover,
-  the title, "by" the author, and how many reflections you can see. Then
+  the title, "by" the author, and the faces of who reflected that you can
+  see (`<PeopleRow named>`, hover or tap for the name). Then
   those reflections, newest first: the writer (`<PersonRow>`), the date,
   whether they can lend their copy, the text and their photos. A lendable
   one carries **Ask to borrow** (not shown to its own writer). The Ж menu
@@ -116,7 +119,8 @@ post on it is a reflection with the same standing as theirs.
    this one** undoes the pick.
 2. **Author**: required.
 3. **Your reflection**: textarea, optional.
-4. **Add photos**: optional, several, `image/*`, uploaded one by one after
+4. **Photos**: drop them on the box or click it to choose (`<PhotoDropZone>`);
+   optional, several, `image/*`, uploaded one by one after
    the reflection is saved.
 5. **I can lend my copy**: a check box.
 6. **Reach**: `<ReachDropdown>` in the header slot, with Krews and people.
@@ -222,8 +226,11 @@ API (`config/routes/api.rb`, `namespace :library`):
 | `DELETE /api/v1/library/photos/:id`              | Remove one                                                    |
 
 Each list checks the newest 200 reflections (or search hits) one by one
-for the viewer, as `Kronk::KornerRecords.findable` does. Spec:
-`spec/requests/api/v1/library/library_spec.rb`.
+for the viewer, as `Kronk::KornerRecords.findable` does. Each book carries
+`reflectors`, the first six who reflected of those the viewer can see,
+newest first (`id`, `acct`, `display_name`, `avatar`), drawn from the same
+reflections with their accounts already loaded; `reflection_count` is how
+many in all. Spec: `spec/requests/api/v1/library/library_spec.rb`.
 
 ## Notifications
 

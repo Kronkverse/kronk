@@ -98,7 +98,9 @@ namespace :api, format: false do
       post 'recordings/:id/complete', to: 'recording_uploads#complete', as: :recording_upload_complete
       resources :recordings, only: [:index]
     end
-    resource :token_balance, only: [:show]
+    resource :token_balance, only: [:show] do
+      post :give_back
+    end
 
     # FreeTheDream's shared map (docs/spaces/freethedream.md): the page's
     # JSON endpoints, called same-origin from its iframe.
@@ -121,6 +123,7 @@ namespace :api, format: false do
           post :seen
           post :take_over
           post :hand_over
+          post :merge
           post :spaces, action: :turn_on_space
           get :chat
         end
@@ -802,6 +805,14 @@ namespace :api, format: false do
       resources :familiar_followers, only: :index
     end
 
+    # Verification, in two layers: Verify a Mate (Kronk), a bump between two
+    # Anthemos phones (Anthemos), and withdrawing yours (docs/spaces/profile.md).
+    resources :verifications, only: [:create, :destroy] do
+      collection do
+        post :bump
+      end
+    end
+
     resources :accounts, only: [:index, :create, :show] do
       scope module: :accounts do
         resources :statuses, only: :index
@@ -815,6 +826,8 @@ namespace :api, format: false do
         # /@:acct/mates); `matuals` is the viewer's mates in common with them.
         resources :mates, only: :index
         resources :matuals, only: :index
+        # Their verification, for the tick on their profile (docs/spaces/profile.md).
+        resources :verifications, only: :index
         # What the viewer and this Mate share (Mates only; decisions.md 2026-11-19).
         resource :mateship, only: [:show, :update]
 

@@ -26,6 +26,7 @@ import { ProfileBioField } from 'mastodon/components/profile_bio_field';
 import { ProfileCountryField } from 'mastodon/components/profile_country_field';
 import { ShareSheet } from 'mastodon/components/share_sheet';
 import { ShortNumber } from 'mastodon/components/short_number';
+import { VerificationTick } from 'mastodon/components/verification_tick';
 import { MemorialNote } from 'mastodon/features/account_timeline/components/memorial_note';
 import { MovedNote } from 'mastodon/features/account_timeline/components/moved_note';
 import { useRegisterPageAction } from 'mastodon/features/ui/components/page_action_context';
@@ -528,6 +529,9 @@ export const ProfileBlock: React.FC<Props> = ({
           ) : (
             <h1 className='profile-block__name'>
               <DisplayName account={account} variant='simple' />
+              {/* The verification tick, here and nowhere else
+                  (docs/spaces/profile.md, Verification). */}
+              <VerificationTick accountId={accountId} acct={account.acct} />
             </h1>
           )}
           <div className='profile-block__handle'>

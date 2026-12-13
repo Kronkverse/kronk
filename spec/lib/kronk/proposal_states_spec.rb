@@ -202,7 +202,42 @@ RSpec.describe Kronk::ProposalStates do
     end
   end
 
+  describe 'stakes, once it is actioned' do
+    let(:backer) { Fabricate(:account) }
+
+    before { Kronk::Tokens.back!(backer, proposal, 4) }
+
+    it 'go back to the backers there and then, and the time is kept' do
+      expect { described_class.action!(proposal) }.to change { Kronk::Tokens.balance_of(backer) }.by(4)
+      expect(proposal.reload.actioned_at).to be_within(1.minute).of(Time.now.utc)
+    end
+
+    it 'are not returned a second time when the proposer closes' do
+      described_class.action!(proposal)
+
+      expect { described_class.close!(proposal, by: account) }.to_not(change { Kronk::Tokens.balance_of(backer) })
+    end
+
+    it 'tell the bus, so backers who asked can be told their Koin is back' do
+      received = nil
+      Kronk::KornerEvents.subscribe('kommons.proposal.actioned') { |payload| received = payload }
+
+      described_class.action!(proposal)
+
+      expect(received).to include(proposal_id: proposal.id, status: 'actioned')
+    ensure
+      Kronk::KornerEvents.reset!
+    end
+  end
+
   describe '.close!' do
+    it 'closes from the back end with nobody named, and pays the author' do
+      described_class.action!(proposal)
+
+      expect { described_class.close!(proposal, by: nil) }.to change { Kronk::Tokens.balance_of(account) }.by(1)
+      expect(proposal.reload).to be_closed
+    end
+
     it 'rejects closing a proposal that is not actioned (the in-app 422 case)' do
       expect { described_class.close!(proposal, by: account) }
         .to raise_error(described_class::InvalidTransition)

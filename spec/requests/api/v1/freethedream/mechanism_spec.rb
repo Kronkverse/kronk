@@ -68,13 +68,18 @@ RSpec.describe 'API V1 FreeTheDream mechanism' do
       expect(response).to have_http_status(422)
     end
 
-    it 'lets only the owner change a part', :aggregate_failures do
+    # A Komponent is anyone's in the projekt to change (Kommons "Editable
+    # names of Komponents", 2026-12-11); someone outside it can't.
+    it 'lets anyone in the projekt change a Komponent', :aggregate_failures do
       doof = start_project(alice)
       api(bob, :post, "/projects/#{doof['id']}/join")
       stage = api(bob, :post, '/projects', project: { title: 'Live Stage', parent_id: doof['id'] })
 
-      api(alice, :put, "/projects/#{stage['id']}", project: { title: 'Main Stage' })
+      api(cara, :put, "/projects/#{stage['id']}", project: { title: 'Mine now' })
       expect(response).to have_http_status(403)
+
+      api(alice, :put, "/projects/#{stage['id']}", project: { title: 'Main Stage' })
+      expect(response).to have_http_status(200)
 
       body = api(bob, :put, "/projects/#{stage['id']}", project: { done: true })
       expect(body['done']).to be true

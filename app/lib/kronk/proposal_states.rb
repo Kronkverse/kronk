@@ -4,7 +4,8 @@ module Kronk
   # The proposal lifecycle. The only sanctioned way to move a proposal
   # between states.
   #
-  #   open ──anyone claims──> claimed ──claimant──> actioned ──proposer──> closed   refund + payout
+  #   open ──anyone claims──> claimed ──claimant──> actioned ──proposer, or 14 days──> closed
+  #                                                  refund                              payout
   #    │  <──claimant unclaims──┘ │
   #    │                         │
   #    └──dev──> annulled <──dev─┘                                              refund, no payout
@@ -20,7 +21,8 @@ module Kronk
   #   is the anti-gaming line: whoever closes (and so gets paid) can't also be
   #   the one who says the work is done. A proposer building their own
   #   proposal gets it actioned by a steward or the shell.
-  # - Close: the proposer only, in the app.
+  # - Close: the proposer, in the app. Left alone, it closes itself after
+  #   AUTO_CLOSE_AFTER.
   # - Annul: the shell only. No in-app surface to find or mis-permission.
   #
   # There is no actioned -> annulled edge. Once actioned, the only way out is
@@ -32,6 +34,10 @@ module Kronk
     NotTheProposer = Class.new(StandardError)
     NotTheClaimant = Class.new(StandardError)
     ProposerCannotAction = Class.new(StandardError)
+
+    # An actioned proposal its proposer has not closed closes itself after
+    # this long (Scheduler::KommonsSettleScheduler).
+    AUTO_CLOSE_AFTER = 14.days
 
     # open -> claimed. Anyone signed in, proposer included (building your own
     # proposal is fine; actioning it is what's guarded). One claimant at a
@@ -141,22 +147,27 @@ module Kronk
           require_state!(proposal, Proposal::ACTIVE_STATES, 'action')
         end
 
-        proposal.update!(status: :actioned)
+        proposal.update!(status: :actioned, actioned_at: Time.now.utc)
+        # The work has shipped, so the Koin's job is done: every stake goes
+        # back now, not when the proposer gets round to closing.
+        Kronk::Tokens.refund_all!(proposal)
       end
 
       notify_proposer(proposal, group_key: batch && "proposal_status_changed-actioned-#{batch}")
+      announce_status_change(proposal, 'actioned')
       proposal
     end
 
-    # actioned -> closed. Only the proposer, and only from actioned. This is
-    # what returns the stakes and pays the author. `outcome_notes` is the
-    # proposer's optional word on how it turned out.
+    # actioned -> closed. The proposer, from actioned; or the back end
+    # (`by: nil`), which is how a proposal closes itself after
+    # AUTO_CLOSE_AFTER. This is what pays the author. The stakes went back
+    # when it was actioned; refund_all! here only catches one that didn't.
+    # `outcome_notes` is the proposer's optional word on how it turned out.
     #
     # The row lock makes the state check and the payout one step: two closes
-    # at once used to both pass the check and both refund and pay. The
-    # proposer did the closing, so they aren't notified of it.
+    # at once used to both pass the check and both refund and pay.
     def close!(proposal, by:, outcome_notes: nil)
-      raise NotTheProposer, 'only the proposer can close a proposal' unless by.id == proposal.created_by_account_id
+      raise NotTheProposer, 'only the proposer can close a proposal' unless by.nil? || by.id == proposal.created_by_account_id
 
       proposal.with_lock do
         require_state!(proposal, 'actioned', 'close')
@@ -257,10 +268,8 @@ module Kronk
     # (Nudges' backer-notification hook, future analytics, moderator
     # dashboards) can react without ProposalStates having to know about
     # them. Fire-and-forget: a subscriber failure never rolls back the
-    # transition. `action!` fires no bus event on purpose — backing is
-    # still open until actioning closes it, and the proposer already gets
-    # the direct notification; the bus events are the backer-visible
-    # "the outcome is in" signal.
+    # transition. Backers hear at `actioned` and `annulled`, the two moments
+    # their Koin comes back.
     def announce_status_change(proposal, new_status)
       Kronk::KornerEvents.publish(
         "kommons.proposal.#{new_status}",

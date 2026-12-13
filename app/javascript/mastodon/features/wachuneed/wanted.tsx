@@ -2,10 +2,13 @@ import { defineMessages } from 'react-intl';
 import type { IntlShape, MessageDescriptor } from 'react-intl';
 
 import type {
+  ListingOffering,
   ApiListingJSON,
   ListingLookingFor,
   ListingWhereMode,
 } from 'mastodon/api_types/wachuneed';
+
+import { OfferingGlyph, offeringMessages } from './offering';
 
 // What a wanted ad is after, picked first (Tal, 2026-11-16; docs/spaces/
 // wachuneed.md, Wanted ads): a thing someone has, something made for you,
@@ -17,6 +20,11 @@ export const LOOKING_FOR: readonly ListingLookingFor[] = [
   'made',
   'job',
   'help',
+  'appointment',
+  'service',
+  'trip',
+  'tickets',
+  'lesson',
 ];
 
 export const isLookingFor = (value: unknown): value is ListingLookingFor =>
@@ -41,26 +49,10 @@ export const wantedMessages = defineMessages({
     id: 'wachuneed.wanted.change',
     defaultMessage: 'Change what you are looking for',
   },
-  thing: { id: 'wachuneed.wanted.thing', defaultMessage: 'Something to buy' },
-  thingHint: {
-    id: 'wachuneed.wanted.thing_hint',
-    defaultMessage: 'A thing someone has: a bike, a table, a tent',
-  },
+  thing: { id: 'wachuneed.wanted.thing', defaultMessage: 'Something' },
   made: { id: 'wachuneed.wanted.made', defaultMessage: 'Something made' },
-  madeHint: {
-    id: 'wachuneed.wanted.made_hint',
-    defaultMessage: 'Made for you: a video, a design, a painting',
-  },
-  job: { id: 'wachuneed.wanted.job', defaultMessage: 'A job done' },
-  jobHint: {
-    id: 'wachuneed.wanted.job_hint',
-    defaultMessage: 'Work or a service: gardening, plans, repairs',
-  },
+  job: { id: 'wachuneed.wanted.job', defaultMessage: 'A job' },
   help: { id: 'wachuneed.wanted.help', defaultMessage: 'Someone for a time' },
-  helpHint: {
-    id: 'wachuneed.wanted.help_hint',
-    defaultMessage: 'On a day: a photographer, a band, a hand moving house',
-  },
   online: { id: 'wachuneed.wanted.where.online', defaultMessage: 'Online' },
   inPerson: {
     id: 'wachuneed.wanted.where.in_person',
@@ -84,12 +76,17 @@ export const wantedMessages = defineMessages({
 
 export const LOOKING_FOR_LABEL: Record<
   ListingLookingFor,
-  { label: MessageDescriptor; hint: MessageDescriptor }
+  { label: MessageDescriptor }
 > = {
-  thing: { label: wantedMessages.thing, hint: wantedMessages.thingHint },
-  made: { label: wantedMessages.made, hint: wantedMessages.madeHint },
-  job: { label: wantedMessages.job, hint: wantedMessages.jobHint },
-  help: { label: wantedMessages.help, hint: wantedMessages.helpHint },
+  thing: { label: wantedMessages.thing },
+  made: { label: wantedMessages.made },
+  job: { label: wantedMessages.job },
+  help: { label: wantedMessages.help },
+  appointment: { label: offeringMessages.appointment },
+  service: { label: offeringMessages.service },
+  trip: { label: offeringMessages.trip },
+  tickets: { label: offeringMessages.tickets },
+  lesson: { label: offeringMessages.lesson },
 };
 
 export const WHERE_LABEL: Record<ListingWhereMode, MessageDescriptor> = {
@@ -98,8 +95,9 @@ export const WHERE_LABEL: Record<ListingWhereMode, MessageDescriptor> = {
   either: wantedMessages.either,
 };
 
-// Line glyphs, drawn like the offering ones (offering.tsx).
-const GLYPHS: Record<ListingLookingFor, React.ReactNode> = {
+// Line glyphs, drawn like the offering ones (offering.tsx). Sell's kinds,
+// wanted, draw Sell's glyph (OfferingGlyph).
+const GLYPHS: Partial<Record<ListingLookingFor, React.ReactNode>> = {
   thing: (
     <>
       <path d='M4 9h16l-1.5 10h-13z' />
@@ -126,21 +124,24 @@ const GLYPHS: Record<ListingLookingFor, React.ReactNode> = {
 export const WantedGlyph: React.FC<{
   lookingFor: ListingLookingFor;
   size?: number;
-}> = ({ lookingFor, size = 24 }) => (
-  <svg
-    viewBox='0 0 24 24'
-    width={size}
-    height={size}
-    fill='none'
-    stroke='currentColor'
-    strokeWidth='1.6'
-    strokeLinecap='round'
-    strokeLinejoin='round'
-    aria-hidden='true'
-  >
-    {GLYPHS[lookingFor]}
-  </svg>
-);
+}> = ({ lookingFor, size = 24 }) =>
+  GLYPHS[lookingFor] === undefined ? (
+    <OfferingGlyph offering={lookingFor as ListingOffering} size={size} />
+  ) : (
+    <svg
+      viewBox='0 0 24 24'
+      width={size}
+      height={size}
+      fill='none'
+      stroke='currentColor'
+      strokeWidth='1.6'
+      strokeLinecap='round'
+      strokeLinejoin='round'
+      aria-hidden='true'
+    >
+      {GLYPHS[lookingFor]}
+    </svg>
+  );
 
 // What a wanted ad's page says of it beyond the price: what it is after,
 // where, by when (or on what day), and how many people, when more than one.
