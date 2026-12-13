@@ -21,7 +21,7 @@ RSpec.describe 'Event schedule', :js, :streaming do
   before { as_a_logged_in_user }
 
   def add_line(what, day:, start:, until_time: nil)
-    click_on(page.has_button?('Add a schedule') ? 'Add a schedule' : 'Add')
+    click_on 'More options'
     # The sheet opens in a portal, outside whatever section the button is in.
     within(page.document.find('.compose-shell')) do
       fill_in placeholder: 'What happens', with: what
@@ -93,6 +93,19 @@ RSpec.describe 'Event schedule', :js, :streaming do
     within('.event-schedule--projekt') { expect(page).to have_text('Konnect an event and its schedule is kept here.') }
     within('.konnected-squares') { expect(page).to have_button('Schedule') }
     expect(doof.reload.spaces).to contain_exactly('kalendar', 'schedule')
+  end
+
+  # Kommons "Schedule" (Tal, 2026-12-11): a small thing in one step.
+  it 'takes a small line in one step, and stays open for the next', :aggregate_failures do
+    visit "/hub/kalendar/#{event.id}"
+    within('#event-schedule') do
+      find('.event-schedule__quick-what').fill_in(with: 'Tal arrives')
+      find('.event-schedule__quick-time').fill_in(with: Time.zone.parse('16:00'))
+      click_on 'Add'
+      expect(page).to have_css('.event-schedule__what', text: 'Tal arrives')
+      expect(find('.event-schedule__quick-what').value).to eq ''
+    end
+    expect(event.schedule_lines.pluck(:title, :start_minute)).to eq [['Tal arrives', 960]]
   end
 
   it 'reads as a list on a one-day event, for its host to keep' do

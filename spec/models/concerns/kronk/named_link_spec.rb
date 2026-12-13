@@ -70,4 +70,26 @@ RSpec.describe Kronk::NamedLink do
   it 'raises not found for a name nothing has had' do
     expect { Album.by_link!('nope') }.to raise_error(ActiveRecord::RecordNotFound)
   end
+
+  # A korner's record pages are reached by name, or its manifest says why
+  # not with `numbered:`; `korners doctor` reports the same.
+  describe 'korners' do
+    def manifest(resource)
+      Kronk::KornerRegistry::Manifest.new(slug: 'moments', resources: [resource])
+    end
+
+    it 'holds every korner with record pages to it' do
+      gaps = Kronk::KornerRegistry.all.flat_map { |manifest| Kronk::KornerRecords.named_link_gaps(manifest) }
+
+      expect(gaps).to be_empty, gaps.join("\n")
+    end
+
+    it 'flags a record page reached by its number, unless it says why' do
+      page = { 'name' => 'moments', 'primary' => true, 'path' => '/hub/moments/:id' }
+
+      expect(Kronk::KornerRecords.named_link_gaps(manifest(page))).to contain_exactly(a_string_matching(/opens a Moment by its number/))
+      expect(Kronk::KornerRecords.named_link_gaps(manifest(page.merge('numbered' => 'No title.')))).to be_empty
+      expect(Kronk::KornerRecords.named_link_gaps(manifest(page.except('path')))).to be_empty
+    end
+  end
 end

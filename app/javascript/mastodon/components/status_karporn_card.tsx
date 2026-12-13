@@ -17,6 +17,8 @@ const messages = defineMessages({
 
 interface KarSummary {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   year: number;
   make: string;
@@ -36,7 +38,7 @@ export const StatusKarpornCard: React.FC<{ kar: KarSummary }> = ({ kar }) => {
       korner='Karporn'
       variant='kar'
       className='status-karporn-card'
-      to={`/hub/karporn/${kar.id}`}
+      to={`/hub/karporn/${kar.slug}`}
       badge={{
         icon: KarpornIcon,
         iconId: 'karporn',

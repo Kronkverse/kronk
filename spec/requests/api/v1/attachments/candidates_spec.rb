@@ -152,7 +152,7 @@ RSpec.describe 'Attachments::Candidates' do
         'slug' => 'albutts',
         'id' => album.id.to_s,
         'title' => 'Test album',
-        'url' => "/hub/albutts/albums/#{album.id}"
+        'url' => '/hub/albutts/albums/test-album'
       )
     end
   end

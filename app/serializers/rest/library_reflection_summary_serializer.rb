@@ -5,7 +5,7 @@
 class REST::LibraryReflectionSummarySerializer < ActiveModel::Serializer
   EXCERPT = 280
 
-  attributes :id, :book_id, :title, :author, :excerpt, :cover_url, :lendable
+  attributes :id, :book_id, :book_slug, :title, :author, :excerpt, :cover_url, :lendable
 
   def id
     object.id.to_s
@@ -13,6 +13,11 @@ class REST::LibraryReflectionSummarySerializer < ActiveModel::Serializer
 
   def book_id
     object.library_book_id.to_s
+  end
+
+  # Its book's page is reached by the book's name (Kronk::NamedLink).
+  def book_slug
+    object.book.slug
   end
 
   def title

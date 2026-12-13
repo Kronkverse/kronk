@@ -31,6 +31,8 @@ const KIND_LABELS: Record<KronikleSummary['kind'], string> = {
 
 interface KronikleSummary {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   kind: ChronicleKind;
   visibility: 'public' | 'mates' | 'orbit' | 'self_only';
@@ -49,7 +51,7 @@ export const StatusKroniklesCard: React.FC<{ chronicle: KronikleSummary }> = ({
       korner='Kronikles'
       variant='kronikle'
       className='status-kronikles-card'
-      to={`/hub/kronikles/${chronicle.id}`}
+      to={`/hub/kronikles/${chronicle.slug}`}
       badge={{
         icon: MenuBookIcon,
         iconId: 'menu_book',

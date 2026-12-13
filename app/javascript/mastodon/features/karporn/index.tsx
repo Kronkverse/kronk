@@ -18,6 +18,7 @@ import type { ApiKarJSON } from 'mastodon/api_types/karporn';
 import { FeedDrum } from 'mastodon/components/feed_drum';
 import { Stage } from 'mastodon/components/stage';
 import { useKonnectReturn } from 'mastodon/hooks/useKonnectReturn';
+import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 import { useIdentity } from 'mastodon/identity_context';
 
 import { KarComposer } from './components/kar_composer';
@@ -140,7 +141,7 @@ const Directory: React.FC<DirectoryProps> = ({ autoOpenComposer }) => {
     (created: ApiKarJSON) => {
       setComposerOpen(false);
       setKars((prev) => (prev ? [created, ...prev] : [created]));
-      history.push(`/hub/karporn/${created.id}`);
+      history.push(`/hub/karporn/${created.slug}`);
     },
     [history],
   );
@@ -162,7 +163,7 @@ const Directory: React.FC<DirectoryProps> = ({ autoOpenComposer }) => {
       <ul className='karporn-directory__grid'>
         {kars.map((k) => (
           <li key={k.id} className='karporn-directory__cell'>
-            <Link to={`/hub/karporn/${k.id}`} className='karporn-card'>
+            <Link to={`/hub/karporn/${k.slug}`} className='karporn-card'>
               {k.cover_url ? (
                 <img className='karporn-card__cover' src={k.cover_url} alt='' />
               ) : (
@@ -214,6 +215,9 @@ interface RouteParams {
 const KarRoute: React.FC = () => {
   const match = useRouteMatch<RouteParams>();
   const [kar, setKar] = useState<ApiKarJSON | null>(null);
+  // Opened by its number or an old name: show its name (decisions.md,
+  // 2026-10-22).
+  useNamedLink(match.params.id, kar?.slug);
   const staleRef = useRef({ stale: false });
 
   useEffect(() => {

@@ -261,7 +261,7 @@ const ArtTile: React.FC<{ piece: ArtSummary }> = ({ piece }) => {
   return (
     <a
       className='profile-shelves__drawn-card profile-shelves__drawn-art'
-      href={`/hub/art/pieces/${piece.id}`}
+      href={`/hub/art/pieces/${piece.slug}`}
     >
       {cover && (
         <span className='profile-shelves__drawn-art-frame'>

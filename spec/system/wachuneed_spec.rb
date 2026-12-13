@@ -763,9 +763,8 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
       find('[aria-label="Why we back them"]').set('They repair what they sell.')
       click_on 'Propose', exact: true
 
-      expect(page).to have_current_path(%r{\A/hub/wachuneed/brands/\d+\z})
+      expect(page).to have_current_path('/hub/wachuneed/brands/patagonia')
       brand = WachuneedBrand.find_by!(name: 'Patagonia')
-      expect(page).to have_current_path("/hub/wachuneed/brands/#{brand.id}")
       expect(page).to have_css('.wachuneed-brand__why', text: 'They repair what they sell.')
       expect(page).to have_text('1 of 3 backers')
       expect(brand.backers).to eq [bob.account]
@@ -780,7 +779,7 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
 
       click_on 'Fairphone'
 
-      expect(page).to have_current_path("/hub/wachuneed/brands/#{brand.id}")
+      expect(page).to have_current_path('/hub/wachuneed/brands/fairphone')
       expect(page).to have_css('.wachuneed-brand__why', text: 'Phones you can fix.')
       click_on 'Back this brand'
 

@@ -15,6 +15,7 @@ class ArtPiece < ApplicationRecord
   include Kronk::AudienceBearer
   include Kronk::KrewAudience
   include Kronk::PeopleAudience
+  include Kronk::NamedLink
 
   self.attachment_source_slug = 'art'
 

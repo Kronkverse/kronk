@@ -213,7 +213,7 @@ RSpec.describe 'Library' do
       created = reflect(alice, lendable: true)
 
       expect(ask(bob, alice, created['id'])).to eq [200, 201]
-      expect(response.parsed_body['body']).to include('Could I borrow it?', "/hub/library/#{created['book_id']}")
+      expect(response.parsed_body['body']).to include('Could I borrow it?', "/hub/library/#{created['book_slug']}")
     end
 
     it 'does not open a chat about a reflection that is not lendable' do
@@ -242,7 +242,7 @@ RSpec.describe 'Library' do
     it 'draws the book for someone who can see it, and nothing for someone who cannot' do
       mate!(alice, bob)
       created = reflect(alice, visibility: 'mates')
-      path = "/hub/library/#{created['book_id']}"
+      path = "/hub/library/#{created['book_slug']}"
 
       get '/api/v1/link_previews', headers: headers_for(bob), params: { urls: [path] }
       expect(response.parsed_body.first['preview']).to include('title' => 'The Dispossessed')

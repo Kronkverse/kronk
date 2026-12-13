@@ -11,10 +11,13 @@ class Kar < ApplicationRecord
   include Kronk::AudienceBearer
   include Kronk::KrewAudience
   include Kronk::PeopleAudience
+  include Kronk::NamedLink
   # Where it is: its Konnected Place, when its own location is empty.
   include Kronk::RecordPlace::Konnected
 
   self.attachment_source_slug = 'karporn'
+  # Pages of Karporn at the same depth as a kar (/hub/karporn/mine).
+  self.named_link_reserved = %w(composer mine mates settings).freeze
 
   belongs_to :owner, class_name: 'Account'
   belongs_to :cover_media_attachment, class_name: 'MediaAttachment', optional: true

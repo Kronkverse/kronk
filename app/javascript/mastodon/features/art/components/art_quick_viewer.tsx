@@ -120,11 +120,11 @@ export const ArtQuickViewer: React.FC<Props> = ({
     setPhoto(Number(e.currentTarget.value));
   }, []);
 
-  const pieceId = piece?.id;
+  const pieceSlug = piece?.slug;
   const ownerId = piece?.owner.id;
   const open = useCallback(() => {
-    if (pieceId) history.push(`/hub/art/pieces/${pieceId}`);
-  }, [history, pieceId]);
+    if (pieceSlug) history.push(`/hub/art/pieces/${pieceSlug}`);
+  }, [history, pieceSlug]);
   const ask = useCallback(() => {
     if (ownerId) history.push(`/nudges/with/${ownerId}`);
   }, [history, ownerId]);

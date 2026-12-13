@@ -39,7 +39,7 @@ RSpec.describe 'Attachments across korners' do
     expect(response.parsed_body['target']).to include('title' => 'Build a shed')
 
     get "/api/v1/attachments?target=kalendar/#{event.id}", headers: headers
-    expect(response.parsed_body.map { |row| row['source']['url'] }).to eq(["/hub/albutts/albums/#{album.id}"])
+    expect(response.parsed_body.map { |row| row['source']['url'] }).to eq(["/hub/albutts/albums/#{album.slug}"])
   end
 
   it 'lets whoever hosts an event link it, and nobody else' do

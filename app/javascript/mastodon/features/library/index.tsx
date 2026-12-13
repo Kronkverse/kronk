@@ -94,7 +94,7 @@ const BookGrid: React.FC<{ scope: LibraryScope }> = ({ scope }) => {
       {books.map((book) => (
         <SpaceCard
           key={book.id}
-          to={`/hub/library/${book.id}`}
+          to={`/hub/library/${book.slug}`}
           image={book.cover_url}
           placeholder={<span className='library__spine'>{book.title}</span>}
           title={book.title}
@@ -134,7 +134,7 @@ const Library: React.FC<{
 
   const handleSaved = useCallback(
     (reflection: ApiLibraryReflectionJSON) => {
-      history.push({ pathname: `/hub/library/${reflection.book_id}` });
+      history.push({ pathname: `/hub/library/${reflection.book_slug}` });
     },
     [history],
   );

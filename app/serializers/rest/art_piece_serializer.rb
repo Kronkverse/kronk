@@ -4,7 +4,7 @@
 # (index/show/create/update). Trimmed shape for feed embedding lives
 # in REST::ArtPieceSummarySerializer.
 class REST::ArtPieceSerializer < ActiveModel::Serializer
-  attributes :id, :title, :description, :kind, :visibility, :photo_count, :created_at
+  attributes :id, :slug, :title, :description, :kind, :visibility, :photo_count, :created_at
   # Piece details (docs/spaces/art.md).
   attributes :medium, :mediums, :width, :height, :depth, :size_unit, :year_made, :edition, :availability,
              :price_cents, :price_currency

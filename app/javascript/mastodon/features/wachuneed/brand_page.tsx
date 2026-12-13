@@ -24,6 +24,7 @@ import { LoadingState } from 'mastodon/components/loading_state';
 import { Stage } from 'mastodon/components/stage';
 import { useRegisterPageAction } from 'mastodon/features/ui/components/page_action_context';
 import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
+import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 
 import { brandCategoryMessages } from './brand_card';
 import { BrandComposer } from './brand_composer';
@@ -135,6 +136,9 @@ const BrandBody: React.FC<{ id: string }> = ({ id }) => {
   const [confirmDialog, confirm] = useConfirmDialog();
 
   const [brand, setBrand] = useState<ApiBrandJSON | null>(null);
+  // Opened by its number or an old name: show its name (decisions.md,
+  // 2026-10-22).
+  useNamedLink(id, brand?.slug);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -192,12 +196,14 @@ const BrandBody: React.FC<{ id: string }> = ({ id }) => {
   );
 
   const backed = !!brand?.backed;
+  // The address may hold its name; the API takes its id.
+  const brandId = brand?.id ?? id;
   const backError = intl.formatMessage(messages.backError);
   const handleBack = useCallback(() => {
     setBusy(true);
     setError(null);
 
-    (backed ? apiUnbackWachuneedBrand(id) : apiBackWachuneedBrand(id))
+    (backed ? apiUnbackWachuneedBrand(brandId) : apiBackWachuneedBrand(brandId))
       .then((data) => {
         setBrand(data);
         return undefined;
@@ -208,7 +214,7 @@ const BrandBody: React.FC<{ id: string }> = ({ id }) => {
       .finally(() => {
         setBusy(false);
       });
-  }, [backed, backError, id]);
+  }, [backed, backError, brandId]);
 
   const brandName = brand?.name ?? '';
   const removeError = intl.formatMessage(messages.removeError);
@@ -226,14 +232,14 @@ const BrandBody: React.FC<{ id: string }> = ({ id }) => {
       setBusy(true);
       setError(null);
       try {
-        await apiRemoveWachuneedBrand(id);
+        await apiRemoveWachuneedBrand(brandId);
         history.replace(BRANDS_PATH);
       } catch {
         setError(removeError);
         setBusy(false);
       }
     })();
-  }, [brandName, confirm, history, id, intl, removeError]);
+  }, [brandId, brandName, confirm, history, intl, removeError]);
 
   if (loading) {
     return (

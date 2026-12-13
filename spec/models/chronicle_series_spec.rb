@@ -99,9 +99,9 @@ RSpec.describe ChronicleSeries do
       chapter('Just for me', visibility: :self_only)
       third = chapter('The river')
 
-      expect(third.chapter_for(reader)).to eq(number: 2, count: 2, previous_id: first.id.to_s, next_id: nil)
+      expect(third.chapter_for(reader)).to eq(number: 2, count: 2, previous_id: first.id.to_s, next_id: nil, previous_slug: first.slug, next_slug: nil)
       expect(third.chapter_for(writer)).to include(number: 3, count: 3)
-      expect(first.chapter_for(reader)).to eq(number: 1, count: 2, previous_id: nil, next_id: third.id.to_s)
+      expect(first.chapter_for(reader)).to eq(number: 1, count: 2, previous_id: nil, next_id: third.id.to_s, previous_slug: nil, next_slug: third.slug)
     end
   end
 end

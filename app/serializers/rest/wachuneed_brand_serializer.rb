@@ -7,7 +7,7 @@
 # do with it, and how many backers a brand needs, so the client holds no
 # copy of the number.
 class REST::WachuneedBrandSerializer < ActiveModel::Serializer
-  attributes :id, :name, :url, :why, :category, :picture_url, :backers_count,
+  attributes :id, :slug, :name, :url, :why, :category, :picture_url, :backers_count,
              :backers_to_list, :listed, :backed, :can_edit, :can_remove,
              :account, :created_at
 
