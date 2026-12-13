@@ -26,8 +26,8 @@ Where this doc says "copy", copy Kronikles.
 
 ## Proposing a korner
 
-A new korner starts as a Kommons proposal on kronk.info (the Hub's "Propose a
-korner" tile opens `/hub/kommons/propose?kind=new_korner`), and a
+A new korner starts as a Kommons proposal on kronk.info
+(`/hub/kommons/propose?kind=new_korner` opens the composer for one), and a
 conversation. Once it has backing, run this question flow to turn it into a
 first PR. The flow is written for whoever runs it, person or agent; an agent
 can ask the questions with `AskUserQuestion`.

@@ -179,20 +179,6 @@ RSpec.describe 'Kommons', :inline_jobs, :js, :streaming do
     expect(page).to have_no_button('+ Add step')
   end
 
-  it 'proposes a new korner from the Hub without leaving it' do
-    visit '/hub'
-
-    find('.hub-page__tile--propose .hub-page__tile-link').click
-
-    expect(page).to have_css('.compose-shell', text: 'Propose a new Korner')
-    expect(page).to have_current_path('/hub')
-
-    find('.compose-shell__close').click
-
-    expect(page).to have_no_css('.compose-shell')
-    expect(page).to have_current_path('/hub')
-  end
-
   it 'claims an open proposal from its tile, and joins one somebody else has claimed' do
     mine = Fabricate(:proposal, created_by_account: Fabricate(:account), title: 'Longer days')
     theirs = Fabricate(:proposal, created_by_account: Fabricate(:account), title: 'Shorter nights')
