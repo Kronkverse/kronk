@@ -129,6 +129,8 @@ module Freethedream
         can: {
           add: member,
           edit: editor,
+          # Konnect: anyone in the projekt, as well as whoever edits it.
+          konnect: editor || member,
           remove: editor && !others_inside,
           take_over: member && !owner && project.up_for_grabs?,
           hand_over: owner && member,

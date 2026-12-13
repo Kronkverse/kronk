@@ -557,6 +557,22 @@ RSpec.describe 'Projekts', :js, :streaming do
     expect(page).to have_no_css('.attachment-section')
   end
 
+  # Tal, 2026-12-13: "yes open konnect to everyone in the projekt".
+  it 'lets anyone in a projekt Konnect, and turn on its Schedule', :aggregate_failures do
+    ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
+    doof = Freethedream::Project.create!(title: 'Mayhem New Years', owner: Fabricate(:account))
+    doof.add_member!(bob.account)
+
+    visit "/hub/freethedream/p/#{doof.slug}"
+    expect(page).to have_css('.korner-detail__title', text: 'Mayhem New Years')
+    within('.konnected-squares') { click_on 'Konnect' }
+    within('.attachment-picker') { click_on 'Schedule' }
+
+    expect(page).to have_no_css('.attachment-picker')
+    within('.konnected-squares') { expect(page).to have_button('Schedule') }
+    expect(doof.reload.spaces).to include('schedule')
+  end
+
   # Tal, 2026-11-26: what a page is Konnected to is a row of small squares
   # under its title; the pencil shows Diskonnect on each.
   it 'shows what a projekt is Konnected to as squares under its title', :aggregate_failures do

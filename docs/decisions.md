@@ -56,6 +56,26 @@ asks for one (`own_krew`).
 
 ---
 
+## 2026-12-13 — Konnect is everyone's in a projekt
+
+**Decided by Tal:** "yes open konnect to everyone in the projekt". Until
+now only a projekt's owner saw the **+** under its title, so the people in
+it couldn't Konnect an album, turn on Schedule or start a Kronikle for it.
+
+- **Anyone in the projekt** (its Krew's members, `Project#member?`) Konnects
+  things to it, turns its spaces on, and makes something new for it from
+  Konnect (`Project#konnectable_by?`, `can.konnect`, and
+  `Kronk::KornerRecords::KONNECTED_BY` for the attachments API).
+- **Still its owner's:** Edit (title, description, Page order, Chat),
+  removing it, and its audience: Same as is refused to anyone who doesn't
+  look after the projekt.
+- **Diskonnect:** its owner takes off anything; anyone else only the
+  Konnections they made (`korner_attachments.created_by_account_id`, sent
+  to them as `mine`, not who made it).
+- A Komponent was already everyone's in the projekt (2026-12-11, "Editable
+  names of Komponents"); this widens only Konnect on the projekt itself.
+  docs/spaces/freethedream.md, Spaces and Konnected.
+
 ## 2026-12-11 — A korner's tools are tiles of their own in Konnect
 
 **Chosen with the person building Tal's proposal.** Kommons "Schedule"

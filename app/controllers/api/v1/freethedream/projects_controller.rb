@@ -95,9 +95,10 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
   end
 
   # Konnect → a space turns that space on (Project::SPACES), the projekt
-  # itself only: its Komponents show what they have.
+  # itself only: its Komponents show what they have. Anyone in the projekt
+  # may (`konnectable_by?`); taking one off is Edit's, its owner's.
   def turn_on_space
-    permit!(@project.owned_by?(current_account) && @project.top?)
+    permit!(@project.konnectable_by?(current_account) && @project.top?)
     slug = params.require(:korner).to_s
     return render json: { error: 'unknown_space' }, status: 422 unless Freethedream::Project::SPACES.include?(slug)
 

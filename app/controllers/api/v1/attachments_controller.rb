@@ -69,6 +69,10 @@ class Api::V1::AttachmentsController < Api::BaseController
 
     follow = follow_requested?
     if follow
+      # Someone who may Konnect to a record without looking after it (anyone
+      # in a projekt) can't set its audience.
+      return render json: { error: 'only whoever looks after a record can choose its audience' }, status: 403 unless looks_after?('source')
+
       error = follow_error('source')
       return render json: { error: error }, status: 422 if error
     end
