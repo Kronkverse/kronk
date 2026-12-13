@@ -48,6 +48,14 @@ module Kronk
       },
     }.freeze
 
+    # Who may Konnect things to a record, where that's wider than who looks
+    # after it: anyone in a projekt Konnects to it (Tal, 2026-12-13: "yes
+    # open konnect to everyone in the projekt"), though only its owner
+    # edits it, sets its audience or takes off what others Konnected.
+    KONNECTED_BY = {
+      'Freethedream::Project' => ->(project, account) { project.konnectable_by?(account) },
+    }.freeze
+
     # What a search may turn up, where that's narrower than what a link
     # opens: a hidden Krew opens for anyone with its link, but only its
     # members find it.
@@ -86,6 +94,15 @@ module Kronk
                    record.account_id
                  end
       owner_id.present? && owner_id == account.id
+    end
+
+    # Whether `account` may Konnect something to `record`: whoever looks
+    # after it, and the wider circle KONNECTED_BY names.
+    def konnectable_by?(record, account)
+      return false if record.nil? || account.nil?
+
+      rule = KONNECTED_BY[record.class.name]
+      looked_after_by?(record, account) || (rule.present? && rule.call(record, account))
     end
 
     # Up to `limit` records of `klass` the viewer can see, newest first, out

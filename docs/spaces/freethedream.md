@@ -448,16 +448,24 @@ getting involved, not for doing the work itself:
   spaces section from the bottom of the page"; `AttachmentSection
 squares`, docs/design.md): a square for each space it has, which
   scrolls to its section, then one for each thing it's Konnected to,
-  which opens it, then **+** (Konnect) and, for its owner, a pencil that
-  shows Diskonnect and Same as on each square. Each is named on hover and
+  which opens it, then **+** (Konnect) for anyone in the projekt, and a
+  pencil that shows Diskonnect and Same as on each square: for its owner on
+  every square, for anyone else in it Diskonnect only on what they
+  Konnected themselves (the link's `mine`), never Same as. Each is named on hover and
   to screen readers. Until then they were tiles under **Spaces** at the
   foot of the page (2026-11-10). Something Konnected with a picture of its
   own (a Place's map) also keeps a section of its own in the body, headed
   with its space's name (`AttachmentSection cardsOnly`). Konnect → a
   space (the grid's `space` for a projekt: Kalendar, Albutts, Kronikles,
-  Kuestions) turns it on (`POST /projects/:id/spaces`, owner only,
-  `Project::SPACES`) and goes to its section; anything else is linked as
-  before. Each space is a section of its own, in the order its owner set
+  Kuestions) turns it on (`POST /projects/:id/spaces`, `Project::SPACES`)
+  and goes to its section; anything else is linked as before. **Konnect is
+  everyone's in the projekt** (Tal, 2026-12-13: "yes open konnect to
+  everyone in the projekt"): anyone in it Konnects things to it, turns its
+  spaces on, and makes something new for it from the picker or a space's
+  **New** and **Add existing** (`can.konnect`,
+  `Project#konnectable_by?`). Its owner alone edits it (title,
+  description, Page order, Chat) and sets its audience; people outside it
+  get no **+**. Each space is a section of its own, in the order its owner set
   in Edit's **Page order** (`section_order`; a Komponent's Activity among
   them, a projekt's sits under its wheel):
   **Events**, **Albums** and **Kronikles** (a row of cards, New and Add

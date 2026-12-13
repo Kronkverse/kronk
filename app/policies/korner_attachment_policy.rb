@@ -2,13 +2,15 @@
 
 # Guards on KornerAttachment.
 #
-# create   — the user must own the source record (they're wiring their own
-#            thing to a target; the target's `accepts:` already opts in)
-#            AND be able to see the target. Without the second check a
-#            guessed id links to a private record and the response hands
-#            back its title.
+# create   — the user must be able to Konnect from the source record
+#            (they look after it, or it lets them Konnect to it: anyone in
+#            a projekt, Kronk::KornerRecords.konnectable_by?; the target's
+#            `accepts:` already opts in) AND be able to see the target.
+#            Without the second check a guessed id links to a private
+#            record and the response hands back its title.
 # destroy  — the row's creator, source-owner, or target-owner. Either end
-#            of the join can undo it.
+#            of the join can undo it; someone who only Konnects to a
+#            record takes off just the links they made.
 # show     — the user must be able to see BOTH endpoint records. Filter at
 #            query time so a private target attached to a public source
 #            doesn't leak.
@@ -36,7 +38,7 @@ class KornerAttachmentPolicy < ApplicationPolicy
   def source_owned?
     return false unless current_account
 
-    own?(record.source_record)
+    Kronk::KornerRecords.konnectable_by?(record.source_record, current_account)
   end
 
   def target_visible?

@@ -16,11 +16,15 @@
 #
 # And its `preview` (Kronk::KonnectedPreview: a Place's spot, an album's
 # photos, an event's date), or nil, for the card the Konnected section draws.
+#
+# `mine` says the viewer made the link, so someone who may Konnect to a
+# record without looking after it (anyone in a projekt) can take off the
+# ones they made, and only those. Who made it isn't sent.
 class REST::KornerAttachmentSerializer < ActiveModel::Serializer
   attributes :id, :source_slug, :source_id,
              :target_slug, :target_id,
              :kind, :metadata, :audience_follows,
-             :created_at, :source, :target
+             :created_at, :source, :target, :mine
 
   def id
     object.id.to_s
@@ -32,6 +36,10 @@ class REST::KornerAttachmentSerializer < ActiveModel::Serializer
 
   def target_id
     object.target_id.to_s
+  end
+
+  def mine
+    current_user.present? && object.created_by_account_id == current_user.account_id
   end
 
   def audience_follows
