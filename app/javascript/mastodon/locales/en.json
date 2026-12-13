@@ -1756,8 +1756,6 @@
   "home.scope.orbit_desc": "Your mates, and theirs.",
   "home.show_announcements": "Show announcements",
   "hub.empty": "No korners are loaded yet. This usually means the manifest registry is still fetching.",
-  "hub.propose_korner": "Propose a new korner",
-  "hub.propose_korner_tip": "Missing something? Draft it via Kommons.",
   "hub.title": "Hub",
   "hub.tuned_out_section": "Tuned out",
   "hub_switcher.aria": "Primary surfaces",
