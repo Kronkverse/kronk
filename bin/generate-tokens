@@ -106,6 +106,8 @@ PLAN = [
   { kind: :themed,  section: 'semantic',  label: 'Semantic surfaces + text', prefix: 'semantic-' },
   { kind: :aliases, section: 'semantic',  label: nil,                        prefix: '' },
   { kind: :plain,   section: 'font',      label: 'Fonts',                    prefix: 'font-' },
+  { kind: :plain,   section: 'type',      label: 'Type scale',               prefix: 'type-' },
+  { kind: :plain,   section: 'weight',    label: 'Font weights',             prefix: 'weight-' },
   { kind: :plain,   section: 'radius',    label: 'Radius scale',             prefix: 'radius-' },
   { kind: :plain,   section: 'elevation', label: 'Elevation presets',        prefix: 'elevation-' },
   { kind: :plain,   section: 'motion',    label: 'Motion',                   prefix: '' },

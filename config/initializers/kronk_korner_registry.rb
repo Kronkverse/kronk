@@ -116,8 +116,7 @@ module Kronk
       # are the whole of the difference, which is the point.
       :core,
       # Off the Hub grid and the korner rail while still a live space with
-      # its own pages (`hub_visible: false`). FreeTheDream's projekts live
-      # inside Krews since 2026-10-30, so the space isn't a place you go to.
+      # its own pages (`hub_visible: false`), as Nudges is.
       :hub_visible,
       # A portal korner is a live Kronk-native landing surface (its /hub/<slug>
       # route renders a real component) that links out to an external app.

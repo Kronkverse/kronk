@@ -35,7 +35,12 @@ export const SeriesRow: React.FC<Props> = ({ chronicle, series }) => {
   return (
     <SpaceCard
       to={`/hub/kronikles/series/${series.id}`}
-      image={series.cover_url ?? chronicle.pictures[0]?.preview_url ?? null}
+      image={
+        series.cover_url ??
+        chronicle.cover_url ??
+        chronicle.pictures[0]?.preview_url ??
+        null
+      }
       placeholder={<Icon id='korner-kronikles' icon={glyph} />}
       title={series.title}
       meta={`${intl.formatMessage(messages.chapters, {

@@ -14,6 +14,7 @@ module Freethedream
     STILL_NEEDED_MAX = 40
     UPDATES_MAX = 15
     MINE_NEEDED_MAX = 6
+    AROUND_DAYS = 14
 
     def initialize(viewer)
       @viewer = viewer
@@ -56,9 +57,11 @@ module Freethedream
       tree = Tree.new(top)
       member = top.member?(@viewer)
       owner = project.owned_by?(@viewer)
-      # Its owner can remove it only when nobody else has anything in it;
-      # they're told why when they can't.
-      others_inside = owner && project.holds_others_work?(@viewer)
+      # Its owner, or for a Komponent anyone in the projekt, edits it, and
+      # can remove it only when nobody else has anything in it; they're told
+      # why when they can't.
+      editor = project.editable_by?(@viewer)
+      others_inside = editor && project.holds_others_work?(@viewer)
       own_items = tree.items_in([project.id])
       project_events = events(project, tree, owner)
 
@@ -103,6 +106,9 @@ module Freethedream
         # In a Komponent you joined: on it, and on its fractals (where
         # joining means the Komponent).
         in_gang: tree.joined?(Freethedream::GangNudges.gang_of(project)&.id, @viewer&.id),
+        # Who joined this Komponent, so Invite can offer everyone else in
+        # the projekt (Kommons "Invite people", 2026-11-28).
+        gang_member_ids: project.gang? && member ? GangMember.where(project_id: project.id).pluck(:account_id).map(&:to_s) : [],
         membership: membership_state(project),
         members_count: Membership.member.where(project_id: top.id).count,
         members: project.fractal? ? [] : Membership.member.where(project_id: top.id).includes(:account).order(:created_at).map { |m| account(m.account) },
@@ -119,21 +125,23 @@ module Freethedream
         others_inside: others_inside,
         can: {
           add: member,
-          edit: owner,
-          remove: owner && !others_inside,
+          edit: editor,
+          remove: editor && !others_inside,
           take_over: member && !owner && project.up_for_grabs?,
           hand_over: owner && member,
           comment: member,
           link_event: member,
           join_gang: member && project.gang?,
+          invite_gang: member && project.gang?,
         },
       }
     end
 
     # What's the viewer's in a project, for its dashboard: the working
     # groups they have a hand in, where there's talk they haven't seen, the
-    # jobs they've taken, what they're bringing, and what's still needed in
-    # their groups.
+    # jobs they've taken, what they're bringing, what they're tagged in,
+    # what's happened lately around them, and what's still needed in their
+    # groups.
     def mine(top, tree)
       me = @viewer.id
       unseen = unseen_talk(top, tree)
@@ -158,12 +166,30 @@ module Freethedream
             { id: need.id.to_s, title: need.title, quantity: o.quantity, unit: need.unit, about: need.quantity, more_welcome: need.more_welcome, section: where.call(need) }
           end
         end,
+        # Tagged in and not yet taken on or sorted (Tal, 2026-11-26).
+        tagged: everything.select { |i| (i.need_kind? || i.job_kind?) && !i.sorted? && i.suggestions.any? { |s| s.account_id == me } }
+                          .map { |i| { id: i.id.to_s, slug: i.slug, title: i.title, kind: i.kind, section: where.call(i) } },
+        around: around_you(top, tree, groups, everything),
         needed: needed.sort_by { |i| [i.created_at, i.id] }.first(MINE_NEEDED_MAX).map do |item|
           where = tree.home_of(item, in_my_groups)
           item_row(item).merge(section: where && { id: where.id.to_s, slug: where.slug, title: where.title })
         end,
         needed_count: needed.size,
       }
+    end
+
+    # What other people did lately in the Komponents the viewer is part of,
+    # or to things they added, are on, are bringing or are tagged in.
+    def around_you(top, tree, groups, everything)
+      me = @viewer.id
+      parts = groups.flat_map { |group| tree.subtree_ids(group.id) }
+      items = everything.select do |i|
+        i.owner_id == me || i.claims.any? { |c| c.account_id == me } ||
+          i.offers.any? { |o| o.owner_id == me } || i.suggestions.any? { |s| s.account_id == me }
+      end
+      lately = Activity.where(root_id: top.id, created_at: AROUND_DAYS.days.ago..).where.not(account_id: me)
+      lately.where(project_id: parts).or(lately.where(item_id: items.map(&:id)))
+            .includes(:account, :project).latest.limit(UPDATES_MAX).map { |activity| update_row(activity) }
     end
 
     # Per project or section, how many talk comments from other people are
@@ -418,7 +444,9 @@ module Freethedream
         row[:covered] = covered
         row[:left] = [item.quantity - covered, 0].max
         row[:spare] = [covered - item.quantity, 0].max
-        row[:contributors] = item.offers.map { |o| { account: account(o.owner), quantity: o.quantity, offer_id: o.id.to_s } }
+        # In the order they said so: on a need for one thing the first brings
+        # it and the rest are backing them up (Tal, 2026-11-26).
+        row[:contributors] = item.offers.sort_by(&:id).map { |o| { account: account(o.owner), quantity: o.quantity, offer_id: o.id.to_s } }
         row[:my_quantity] = @viewer ? item.offers.select { |o| o.owner_id == @viewer.id }.sum(&:quantity) : 0
       when 'job'
         row[:task] = item.task
@@ -520,17 +548,19 @@ module Freethedream
     end
 
     def updates(project_ids)
-      Activity.where(project_id: project_ids).includes(:account, :project).latest.limit(UPDATES_MAX).map do |activity|
-        {
-          id: activity.id.to_s,
-          verb: activity.verb,
-          account: account(activity.account),
-          project: { id: activity.project_id.to_s, title: activity.project.title },
-          item_id: activity.item_id&.to_s,
-          data: activity.data,
-          created_at: activity.created_at,
-        }
-      end
+      Activity.where(project_id: project_ids).includes(:account, :project).latest.limit(UPDATES_MAX).map { |activity| update_row(activity) }
+    end
+
+    def update_row(activity)
+      {
+        id: activity.id.to_s,
+        verb: activity.verb,
+        account: account(activity.account),
+        project: { id: activity.project_id.to_s, title: activity.project.title },
+        item_id: activity.item_id&.to_s,
+        data: activity.data,
+        created_at: activity.created_at,
+      }
     end
 
     # Something in your Mycelium, with where you've offered it (On offer)

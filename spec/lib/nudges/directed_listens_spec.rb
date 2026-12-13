@@ -111,6 +111,7 @@ RSpec.describe 'Nudges directed listens config' do # rubocop:disable RSpec/Descr
         'freethedream.item.suggested',
         'freethedream.gang.talked',
         'freethedream.gang.updated',
+        'freethedream.gang.invited',
         'freethedream.projekt.begun',
         'krews.join.requested',
         'krews.join.accepted',

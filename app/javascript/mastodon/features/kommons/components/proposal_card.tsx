@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import { FormattedMessage } from 'react-intl';
+import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
 import classNames from 'classnames';
 
@@ -55,6 +55,20 @@ import type { Proposal } from '../types';
 // button sits beside the tile, not inside it, because the tile is itself a
 // button.
 
+// A pull request's stage, in a member's words. `merged` is on shadow, where
+// it is tried before a release; `ready` is marked to go in the next one.
+const stageMessages = defineMessages({
+  open: { id: 'governance.build.open', defaultMessage: 'Being built' },
+  merged: {
+    id: 'governance.build.merged',
+    defaultMessage: 'Built, being tried out',
+  },
+  ready: {
+    id: 'governance.build.ready',
+    defaultMessage: 'In the next release',
+  },
+});
+
 const STATUS_LABELS: Record<Proposal['status'], string> = {
   open: 'Open',
   claimed: 'Claimed',
@@ -71,6 +85,7 @@ export const ProposalCard: React.FC<{
   proposal: Proposal;
   onSelect: (id: string) => void;
 }> = ({ proposal: listed, onSelect }) => {
+  const intl = useIntl();
   // What the server sent back after acting from the tile (close, claim or
   // join); the list that rendered us still holds the proposal as it was.
   const [closed, setClosed] = useState<Proposal | null>(null);
@@ -136,6 +151,16 @@ export const ProposalCard: React.FC<{
   const hasAlert = useAppSelector(selectUnreadProposalIds).has(proposal.id);
   const builder =
     proposal.status === 'claimed' ? proposal.claimed_by_account : null;
+
+  // How far the build has got, for a claimed proposal: the reason it is for
+  // later, or where its pull request stands on the way to a release.
+  const stage = proposal.build?.stage;
+  const buildLine =
+    proposal.horizon === 'later' && proposal.horizon_note
+      ? proposal.horizon_note
+      : stage && stage !== 'shipped'
+        ? intl.formatMessage(stageMessages[stage])
+        : null;
 
   const tile = (
     <StandardCard
@@ -216,6 +241,9 @@ export const ProposalCard: React.FC<{
               />
             )}
           </span>
+        )}
+        {proposal.status === 'claimed' && buildLine && (
+          <span className='kommons-proposal__state'>{buildLine}</span>
         )}
         {proposal.status !== 'open' && proposal.status !== 'claimed' && (
           <span className='kommons-proposal__state'>

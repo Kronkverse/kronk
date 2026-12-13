@@ -53,13 +53,13 @@
   }
 
   &__title {
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
     margin-bottom: 2px;
   }
 
   &__owner {
-    font-size: 12px;
+    font-size: var(--type-sm);
     opacity: 0.6;
   }
 }
@@ -74,13 +74,13 @@
   }
 
   &__title {
-    font-size: 24px;
-    font-weight: 700;
+    font-size: var(--type-lg);
+    font-weight: var(--weight-strong);
     margin: 0 0 6px;
   }
 
   &__meta {
-    font-size: 13px;
+    font-size: var(--type-sm);
     opacity: 0.75;
   }
 
@@ -89,7 +89,7 @@
     align-items: center;
     gap: 8px;
     margin-top: 10px;
-    font-size: 13px;
+    font-size: var(--type-sm);
   }
 
   &__player {
@@ -111,8 +111,8 @@
     margin-top: 24px;
 
     h2 {
-      font-size: 15px;
-      font-weight: 600;
+      font-size: var(--type-base);
+      font-weight: var(--weight-strong);
       margin-bottom: 8px;
     }
 

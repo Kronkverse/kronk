@@ -13,6 +13,9 @@ export interface ApiFilmJSON {
   visibility: FilmVisibility;
   video_url: string | null;
   is_owner: boolean;
+  // The film's Status, for the reactions bar and comments; nil on films
+  // whose Status was never minted.
+  status_id: string | null;
   created_at: string;
   owner: ApiAccountJSON;
   // The Krews it is for, on top of its reach, named where you may see them.

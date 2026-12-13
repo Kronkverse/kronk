@@ -207,6 +207,9 @@ to tag their mates").
   refuses anyone but yourself or a Mate (422, "You can only tag your
   Mates."). Tags made before 2026-10-29 stay. Albutts tags with an @name in
   a caption, so it follows the rules above (albutts.md, Tagging people).
+- **Who is tagged shows as faces** (Tal, 2026-12-13), under the post and in
+  the photo viewer alike: `<PeopleRow named>`, no "With:" and no names.
+  Hover or tap a face for the name. In the viewer your own tag keeps its x.
 
 ### The composer's draft
 
@@ -222,11 +225,13 @@ only takes a drop nothing else handled.
 ## What the feed shows
 
 **Width.** Home opens on `UserSettings` `kronk.feed_opens_on` (`me | mates
-| orbit | kommunity`, default `kommunity`, which reads as Kronkverse),
+| orbit | kommunity`, default `orbit`; `kommunity` reads as Kronkverse),
 chosen under **Opens on** in feed settings (`/home/settings`) (Tal,
-2026-11-11). The home feed turns between widths with `FeedDrum`, and the
+2026-11-11; Orbit default since 2026-11-26). The home feed turns between widths with `FeedDrum`, and the
 title above it (`ScopeTitle`, the same rotator every space uses) is the
-selector; a turn lasts for the visit and isn't saved. The older
+selector; a turn lasts for the visit and isn't saved. The title and
+feed wait until the saved width is read, so Home opens straight on it
+rather than drawing Orbit and turning (Tal, 2026-12-08). The older
 `kronk.feed_scope` held the last width turned to and is no longer read.
 
 The API reads width from the `scope` parameter, defaulting to Orbit
@@ -234,6 +239,8 @@ The API reads width from the `scope` parameter, defaulting to Orbit
 showing. With `feed_scope_enforced` on (in production, per
 `config/feature_flags.yaml`), the timeline is narrowed through
 `Kronk::AudienceScope`. Kommunity width reads the local timeline.
+A New on the Hub post (`source_korner: 'hub'`) passes the Mates width too:
+it is meant for everyone ([`hub.md`](hub.md), New on the Hub).
 **Me** reads the viewer's own posts (no replies, no Just me) from the
 database rather than the home feed, which keeps only the latest 800 entries
 from everyone.

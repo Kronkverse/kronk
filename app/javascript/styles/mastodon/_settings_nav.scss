@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Settings navigation — the hub kards and the You/Korners drill-in lists
 // (settings rebuild §4). Token-driven so it inherits the design system; no
 // --space-* scale yet, so spacing is literal.
@@ -35,15 +37,15 @@
 
   &__hero-title {
     font-family: var(--font-display);
-    font-size: 26px;
-    font-weight: 600;
+    font-size: var(--type-xl);
+    font-weight: var(--weight-regular);
     margin: 0;
     color: var(--text-primary);
   }
 
   &__hero-intro {
     margin: 2px 0 0;
-    font-size: 14px;
+    font-size: var(--type-base);
     color: var(--text-secondary);
   }
 
@@ -105,20 +107,20 @@
 
   &__kard-title {
     font-family: var(--font-display);
-    font-size: 19px;
-    font-weight: 600;
+    font-size: var(--type-md);
+    font-weight: var(--weight-regular);
     color: var(--text-primary);
   }
 
   &__kard-desc {
-    font-size: 13px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
   &__kard-meta {
     margin-top: 4px;
-    font-size: 11.5px;
-    letter-spacing: 0.04em;
+    font-size: var(--type-xs);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-muted);
   }
@@ -260,10 +262,8 @@
   // Subheading above the Tuned-out / Coming-soon groups.
   &__section-heading {
     margin: 22px 0 2px;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    @include kronk-label;
+
     color: var(--text-muted);
   }
 
@@ -276,13 +276,13 @@
   }
 
   &__row-name {
-    font-size: 15px;
-    font-weight: 500;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
     color: var(--text-primary);
   }
 
   &__row-desc {
-    font-size: 12.5px;
+    font-size: var(--type-sm);
     color: var(--text-secondary);
   }
 
@@ -295,8 +295,8 @@
 
   &__row-soon {
     flex: 0 0 auto;
-    font-size: 10.5px;
-    font-weight: 600;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--text-muted);
@@ -320,9 +320,9 @@
     margin: 0 0 0.75rem;
     color: var(--text-secondary);
     font-family: var(--font-display);
-    font-size: 1rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 

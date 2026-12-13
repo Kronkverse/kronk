@@ -15,7 +15,7 @@ about:
     - 'Propose a change from the Ж menu on any page. The proposal is about the space you were in.'
     - 'Back the proposals you want with Koin (₭). Everyone starts with ₭10, so backing means choosing.'
     - 'Someone claims a proposal and builds it, and others can join them.'
-    - 'When it is built, the proposer confirms it. Backers get their Koin back and the proposer is paid.'
+    - 'When it is built, backers get their Koin back. The proposer confirms it, or it closes by itself after fourteen days, and is paid.'
 icon:
   material: construction
 render_target: native # web-native React; §9 render_target semantics not enforced yet
@@ -104,19 +104,12 @@ notifications:
 
 # Per-user settings surfaced at /hub/kommons/settings (spec §K.3.3).
 settings:
-  - name: preferred_proposal_types
-    kind: multi_enum
-    options: [small, medium, large]
-    default: [small, medium, large]
-    scope: user
-    label: Show me proposal sizes
-    description: Filter your Kommons Hub feed to just these sizes. All three ships by default.
   - name: notify_on_status_change
     kind: boolean
     default: false
     scope: user
     label: Notify me when a proposal I backed changes state
-    description: Fires a nudge when a proposal you've backed advances, gets vetoed, or delivers.
+    description: Fires a nudge when a proposal you've backed is built or annulled.
 
 # SpaceNav view switcher (first entry = default, bare /hub/kommons).
 # Kommons is a public space — no reach filters — so the top-level
@@ -134,7 +127,11 @@ settings:
 # last face at `/hub/kommons/directory`, one turn back from Open.
 # `/hub/kommons/lattice` still resolves for external links.
 views:
-  - { key: open, label: 'Open', tagline: 'Proposals under consideration' }
+  - {
+      key: open,
+      label: 'Plan',
+      tagline: 'What is being built now, what is next, and what is proposed',
+    }
   - {
       key: involved,
       label: 'Involved',

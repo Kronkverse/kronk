@@ -41,6 +41,10 @@
 # of its apps (decisions.md, 2026-11-23). /hub/you 301s to
 # /hub/kollection; nothing else should be able to grab the slug.
 - you
+# `klot` — Klot was the cycle-tracker korner until it folded into Inflow as
+# Your sacred moon (decisions.md, 2026-12-09). /hub/klot 301s to
+# /hub/inflow/moon; the API keeps /api/v1/klot. Nobody else takes the slug.
+- klot
 
 # Mastodon route stems (single-word top-level paths)
 - notifications

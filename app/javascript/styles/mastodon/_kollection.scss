@@ -4,10 +4,6 @@
 // sizes only what is Kollection's own: an app's icon, its keys, and the
 // Pulled chip.
 
-.kollection__actions {
-  margin-bottom: var(--sp-4, 16px);
-}
-
 .space-card__tag--pulled {
   border-color: var(--warning-red);
   color: var(--warning-red);
@@ -20,8 +16,9 @@
   justify-content: center;
   width: 100%;
   height: 100%;
+  // stylelint-disable-next-line declaration-property-value-allowed-list -- type: sizes an icon or glyph
   font-size: 3rem;
-  font-weight: 700;
+  font-weight: var(--weight-strong);
   line-height: 1;
   color: var(--kronk-purple-primary);
 
@@ -98,7 +95,7 @@
     grid-template-columns: max-content 1fr;
     gap: var(--sp-2, 8px) var(--sp-4, 16px);
     margin: 0;
-    font-size: 15px;
+    font-size: var(--type-base);
 
     dt {
       color: var(--text-muted);
@@ -129,7 +126,7 @@
       gap: var(--sp-2, 8px);
       color: var(--text-primary);
       text-decoration: none;
-      font-size: 15px;
+      font-size: var(--type-base);
     }
 
     img {
@@ -146,7 +143,7 @@
 
   &__heading {
     font-family: var(--font-display);
-    font-size: 18px;
+    font-size: var(--type-md);
     color: var(--text-primary);
     margin: 0 0 var(--sp-2, 8px);
   }
@@ -154,7 +151,7 @@
   &__text,
   &__scopes {
     color: var(--text-secondary);
-    font-size: 15px;
+    font-size: var(--type-base);
     margin: 0;
   }
 
@@ -169,7 +166,7 @@
   &__pulled,
   &__error {
     color: var(--warning-red);
-    font-size: 15px;
+    font-size: var(--type-base);
     margin: 0 0 var(--sp-3, 12px);
   }
 
@@ -178,7 +175,7 @@
 
     dt {
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: var(--type-sm);
       margin-top: var(--sp-3, 12px);
     }
 
@@ -188,7 +185,7 @@
 
     code {
       font-family: var(--font-mono);
-      font-size: 14px;
+      font-size: var(--type-base);
       color: var(--text-primary);
       word-break: break-all;
       user-select: all;
@@ -197,15 +194,53 @@
 }
 
 .kollection-composer {
+  // The icon (square) and the cover (the rest of the row) side by side at
+  // one height, each with its Remove pill under its picture. Before, each
+  // took whatever width its own content gave it and they stacked.
+  &__pictures {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: var(--sp-3, 12px);
+    align-items: start;
+  }
+
+  &__icon,
   &__cover {
     display: flex;
-    align-items: center;
-    gap: var(--sp-3, 12px);
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--sp-2, 8px);
+    min-width: 0;
+
+    .photo-drop-zone {
+      align-self: stretch;
+      display: flex;
+      block-size: 7rem;
+
+      &__label {
+        flex: 1;
+        justify-content: center;
+        padding: var(--sp-2, 8px);
+      }
+    }
+  }
+
+  &__picture {
+    position: relative;
+    inline-size: 100%;
+    line-height: 0;
+  }
+
+  &__icon-preview {
+    inline-size: 7rem;
+    block-size: 7rem;
+    object-fit: cover;
+    border-radius: var(--radius-large);
   }
 
   &__cover-preview {
-    width: 180px;
-    aspect-ratio: 3 / 1;
+    inline-size: 100%;
+    block-size: 7rem;
     object-fit: cover;
     border-radius: var(--radius-medium);
   }
@@ -231,7 +266,8 @@
     }
   }
 
-  &__shot-remove {
+  // The × on a picture: a screenshot, the icon, the cover.
+  &__remove {
     position: absolute;
     inset-block-start: var(--sp-1, 4px);
     inset-inline-end: var(--sp-1, 4px);
@@ -243,18 +279,5 @@
     color: var(--text-primary);
     cursor: pointer;
     line-height: 1;
-  }
-
-  &__icon {
-    display: flex;
-    align-items: center;
-    gap: var(--sp-3, 12px);
-  }
-
-  &__icon-preview {
-    width: 72px;
-    height: 72px;
-    object-fit: cover;
-    border-radius: var(--radius-medium);
   }
 }

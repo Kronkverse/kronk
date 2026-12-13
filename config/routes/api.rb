@@ -98,7 +98,9 @@ namespace :api, format: false do
       post 'recordings/:id/complete', to: 'recording_uploads#complete', as: :recording_upload_complete
       resources :recordings, only: [:index]
     end
-    resource :token_balance, only: [:show]
+    resource :token_balance, only: [:show] do
+      post :give_back
+    end
 
     # FreeTheDream's shared map (docs/spaces/freethedream.md): the page's
     # JSON endpoints, called same-origin from its iframe.
@@ -115,11 +117,13 @@ namespace :api, format: false do
           post :leave
           post :join_gang
           post :leave_gang
+          post :invite_gang
           post :assign
           post :unassign
           post :seen
           post :take_over
           post :hand_over
+          post :merge
           post :spaces, action: :turn_on_space
           get :chat
         end
@@ -300,6 +304,7 @@ namespace :api, format: false do
         post :back
         post :claim
         post :unclaim
+        post :place
         post :join
         post :leave
         post :action, action: :mark_actioned
@@ -316,6 +321,8 @@ namespace :api, format: false do
     # item is a Kommons proposal tagged with `node_id`.
     namespace :kommons do
       resources :nodes, only: [:index]
+      resource :github_link, only: [:show, :destroy]
+      resources :shipped, only: [:index], controller: :shipped
     end
 
     namespace :kalendar do
@@ -425,6 +432,17 @@ namespace :api, format: false do
         resources :photos, only: [:create], controller: 'photos'
       end
       resources :kar_photos, only: [:update, :destroy], path: 'photos', controller: 'photos'
+    end
+
+    # Library — books (no audience of their own; seen through the
+    # reflections on them), reflections and their photos
+    # (docs/spaces/library.md).
+    namespace :library do
+      resources :books, only: [:index, :show]
+      resources :reflections, only: [:create, :update, :destroy] do
+        resources :photos, only: [:create], controller: 'photos'
+      end
+      resources :reflection_photos, only: [:destroy], path: 'photos', controller: 'photos'
     end
 
     # Rose — today's stack (index) and the tap that sends one (create).
@@ -653,6 +671,7 @@ namespace :api, format: false do
       end
       resources :conversations, only: [:index, :show, :create] do
         member do
+          get  :members
           post :read
           post :leave
           post :mute
@@ -785,6 +804,14 @@ namespace :api, format: false do
       resources :familiar_followers, only: :index
     end
 
+    # Verification, in two layers: Verify a Mate (Kronk), a bump between two
+    # Anthemos phones (Anthemos), and withdrawing yours (docs/spaces/profile.md).
+    resources :verifications, only: [:create, :destroy] do
+      collection do
+        post :bump
+      end
+    end
+
     resources :accounts, only: [:index, :create, :show] do
       scope module: :accounts do
         resources :statuses, only: :index
@@ -798,6 +825,8 @@ namespace :api, format: false do
         # /@:acct/mates); `matuals` is the viewer's mates in common with them.
         resources :mates, only: :index
         resources :matuals, only: :index
+        # Their verification, for the tick on their profile (docs/spaces/profile.md).
+        resources :verifications, only: :index
         # What the viewer and this Mate share (Mates only; decisions.md 2026-11-19).
         resource :mateship, only: [:show, :update]
 

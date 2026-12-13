@@ -153,6 +153,8 @@ class Status < ApplicationRecord
   has_one :chronicle, dependent: :nullify, inverse_of: :status
   has_one :film, dependent: :nullify, inverse_of: :status
   has_one :kar, dependent: :nullify, inverse_of: :status
+  has_one :korner_launch, dependent: :nullify, inverse_of: :status
+  has_one :library_reflection, dependent: :nullify, inverse_of: :status
 
   # `post_type`'s column is added by a 2026 migration (add_post_type_to_statuses),
   # but old migrations that instantiate Status (e.g. AddInReplyToAccountIdToStatuses,
@@ -161,7 +163,7 @@ class Status < ApplicationRecord
   # broke the migration-replay CI job. Declaring it here (type + column default)
   # keeps runtime behaviour identical while making the model load column-free.
   attribute :post_type, :integer, default: 0
-  enum :post_type, { normal: 0, question: 1, answer: 2, proposal: 3, album_photo: 4, moment: 5 }, prefix: :kronk
+  enum :post_type, { normal: 0, question: 1, answer: 2, proposal: 3, album_photo: 4, moment: 5, daily_kuestion: 6 }, prefix: :kronk
   # The `question` / `answer` values are retained on the enum only to
   # keep any legacy rows readable; Kuestions v2 uses the dedicated
   # Question + Answer tables (Phase 3a — 2026-07-22 retire).
@@ -184,6 +186,11 @@ class Status < ApplicationRecord
   # Distribution is suppressed the same way as `album_photo` so the
   # moment doesn't stream into anyone's home timeline; the strip +
   # /hub/moments remain the only surfaces (Tal 2026-09-19).
+  #
+  # `daily_kuestion` (added 2026-12-08) marks an ordinary post that answers
+  # the day's Kuestion from the post box; its first line is the prompt. It
+  # shows in the feed like any post, labelled as a daily Kuestion answer
+  # (docs/spaces/kuestions.md, Prompt mode).
 
   # Post types whose post only backs something a space owns: album photos
   # live on their album, Kuestions answers in Kuestions, Moments in the Home

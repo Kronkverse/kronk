@@ -1,3 +1,5 @@
+@use 'mixins' as *;
+
 // Hub landing (/hub) — tile grid.
 // The aesthetic is the prototype at public/hub-arrangeable-preview.html
 // (retired 2.0.0-alpha.204): chunky aspect-ratio-1 tiles with a chunky
@@ -35,11 +37,8 @@ $tile-shadow-2: #17151f;
   &__section-label {
     margin: 2.5rem 0 1rem;
     color: var(--text-muted);
-    font-family: var(--font-display);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    @include kronk-label;
+
     text-align: center;
   }
 
@@ -160,14 +159,20 @@ $tile-shadow-2: #17151f;
       drop-shadow(0 2px 2px rgb(0 0 0 / 60%));
   }
 
+  // A korner's name. The tile is too small for --type-md (design.md §2.4),
+  // and at phone width too small for --type-base: "The Booth" wraps.
   &__tile-name {
     font-family: var(--font-display);
-    font-size: 14.5px;
+    font-size: var(--type-sm);
     line-height: 1.1;
     text-align: center;
     padding: 0 6px;
     color: var(--tile-text);
     pointer-events: none;
+
+    @media (width >= 600px) {
+      font-size: var(--type-base);
+    }
   }
 
   // Tuned-in indicator — a small purple dot bottom-left, mirroring
@@ -203,8 +208,8 @@ $tile-shadow-2: #17151f;
     border-radius: var(--radius-round); // 999px pill
     background: var(--kronk-purple-accent);
     color: var(--semantic-text-on-accent);
-    font-size: 11px;
-    font-weight: 700;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
     line-height: 1;
     box-shadow: 0 0 8px
       color-mix(in oklab, var(--kronk-purple-accent) 60%, transparent);
@@ -224,7 +229,7 @@ $tile-shadow-2: #17151f;
     );
     border: 1px solid var(--border-default);
     color: var(--text-secondary);
-    font-size: 11.5px;
+    font-size: var(--type-xs);
     line-height: 1.4;
     padding: 7px 10px;
     border-radius: var(--radius-medium);
@@ -332,7 +337,7 @@ $tile-shadow-2: #17151f;
         var(--accent),
         var(--semantic-text-on-accent) 4%
       );
-      font-weight: 500;
+      font-weight: var(--weight-regular);
     }
   }
 

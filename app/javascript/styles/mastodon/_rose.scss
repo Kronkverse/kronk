@@ -53,7 +53,7 @@
   }
 
   &__from {
-    font-size: 15px;
+    font-size: var(--type-base);
     color: var(--text-primary);
     text-decoration: none;
     border: 1px solid var(--border-default);
@@ -67,13 +67,13 @@
 
   &__empty {
     color: var(--text-secondary);
-    font-size: 15px;
+    font-size: var(--type-base);
     margin: 0;
   }
 
   &__footnote {
     color: var(--text-muted);
-    font-size: 13px;
+    font-size: var(--type-sm);
     margin: 0;
   }
 

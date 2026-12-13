@@ -8,15 +8,15 @@
 # docs/spaces/nudges.md (Nudges spec) § Concept. The current account only sees
 # conversations they're a participant in.
 class Api::V1::Nudges::ConversationsController < Api::BaseController
-  before_action -> { doorkeeper_authorize! :read, :'read:notifications' }, only: [:index, :show]
+  before_action -> { doorkeeper_authorize! :read, :'read:notifications' }, only: [:index, :show, :members]
   before_action -> { doorkeeper_authorize! :write, :'write:notifications' }, only: [:create, :read, :leave, :mute, :unmute, :accept_invite, :decline_invite]
   before_action :require_user!
 
   # The only things someone with a pending Krew-chat invite can do.
   INVITE_ACTIONS = %w(accept_invite decline_invite).freeze
-  before_action :set_conversation, only: [:show, :read, :leave, :mute, :unmute, :accept_invite, :decline_invite]
-  before_action :authorize_participant!, only: [:show, :read, :leave, :mute, :unmute, :accept_invite, :decline_invite]
-  before_action :reject_if_expired!, only: [:show, :read, :leave, :mute, :unmute, :accept_invite, :decline_invite]
+  before_action :set_conversation, only: [:show, :members, :read, :leave, :mute, :unmute, :accept_invite, :decline_invite]
+  before_action :authorize_participant!, only: [:show, :members, :read, :leave, :mute, :unmute, :accept_invite, :decline_invite]
+  before_action :reject_if_expired!, only: [:show, :members, :read, :leave, :mute, :unmute, :accept_invite, :decline_invite]
 
   DEFAULT_LIMIT = 40
   MAX_LIMIT     = 80
@@ -50,6 +50,11 @@ class Api::V1::Nudges::ConversationsController < Api::BaseController
         stream: interleaved_stream(@conversation),
       }
     end
+  end
+
+  # Who's in the chat, for its Members list in chat settings (Kommons, 2026-11-26).
+  def members
+    render json: @conversation.member_accounts, each_serializer: REST::AccountSerializer
   end
 
   # Open (find-or-create) a Mate conversation with a target account.
@@ -137,9 +142,12 @@ class Api::V1::Nudges::ConversationsController < Api::BaseController
   # the shop's reach: each is its own.
   # A musician open to collab in the Booth has invited a first message from
   # anyone (docs/spaces/booth.md, Open to collab).
+  # Ask to borrow on a lendable Library reflection goes by who can see that
+  # reflection (docs/spaces/library.md, Ask to borrow).
   def may_open_with?(target)
     return true if mates?(current_account, target)
     return Listing.enquiry_from(params[:listing_id], sender: current_account, poster: target).present? if params[:listing_id].present?
+    return LibraryReflection.borrow_ask_from(params[:library_reflection_id], sender: current_account, lender: target).present? if params[:library_reflection_id].present?
 
     ListingShop.messageable?(target, sender: current_account) || BoothCollab.messageable?(target, sender: current_account)
   end

@@ -60,7 +60,7 @@ namespace :kommons do
 
       records =
         Proposal
-        .includes(:created_by_account, :claimed_by_account, proposal_comments: :account, tasks: :assigned_to_account)
+        .includes(:created_by_account, :claimed_by_account, :pull_requests, proposal_comments: :account, tasks: :assigned_to_account)
         .order(created_at: :desc)
         .map do |p|
           tasks = p.tasks.group(:status).count
@@ -73,6 +73,9 @@ namespace :kommons do
             node_id: p.node_id,
             seeder: p.created_by_account&.username,
             claimed_by: p.claimed_by_account&.username,
+            horizon: p.horizon,
+            horizon_note: p.horizon_note,
+            build: ProposalPullRequest.build_for(p.pull_requests.to_a),
             parent_proposal_id: p.parent_proposal_id&.to_s,
             categories: p.categories,
             backing: {
@@ -145,8 +148,9 @@ namespace :kommons do
           seeder = r[:seeder] ? " · @#{r[:seeder]}" : ''
           node = r[:node_id].present? ? " · `#{r[:node_id]}`" : ''
           claimant = r[:claimed_by] ? " · claimed by @#{r[:claimed_by]}" : ''
+          claimant += " · #{r[:horizon]}#{" (#{r[:horizon_note]})" if r[:horizon_note].present?}" if r[:horizon]
           comments = r[:comments].any? ? " · #{r[:comments].size} comment(s)" : ''
-          md << "- **[#{r[:title]}](#{r[:detail_file]})** (##{r[:id]}, #{r[:type]})#{seeder}#{node}#{claimant}#{comments}\n"
+          md << "- **[#{r[:title]}](#{r[:detail_file]})** (##{r[:id]})#{seeder}#{node}#{claimant}#{comments}\n"
           md << "  - ₭#{b[:total]} backed · #{b[:backers]} backer(s)#{rank}#{steps}\n"
           md << "  - #{r[:summary]}\n" if r[:summary].present?
         end
@@ -160,9 +164,10 @@ namespace :kommons do
 
       records.each do |r|
         page = "# #{r[:title]}\n\n"
-        page << "- **Status:** #{r[:status]} · **Type:** #{r[:type]}\n"
+        page << "- **Status:** #{r[:status]}\n"
         page << "- **Proposed by:** @#{r[:seeder]} on #{r[:created_at][0, 10]}\n" if r[:seeder]
         page << "- **Claimed by:** @#{r[:claimed_by]}\n" if r[:claimed_by]
+        page << "- **On the Plan:** #{r[:horizon]}#{" — #{r[:horizon_note]}" if r[:horizon_note].present?}\n" if r[:horizon]
         page << "- **Space:** `#{r[:node_id]}`\n" if r[:node_id].present?
         page << "- **Categories:** #{r[:categories].join(', ')}\n" if r[:categories].present?
         page << "- **Backing:** ₭#{r.dig(:backing, :total)} from #{r.dig(:backing, :backers)} backer(s)\n"
@@ -211,8 +216,9 @@ namespace :kommons do
     # Korner/slug renames (groups -> krew, kompass -> map, mARTketplace/
     # martketplace -> wachuneed 2026-09-07 flip-back) and retired nodes
     # leave some proposals pointing at a node_id that is no longer registered.
-    # Any write to such a proposal (action!, close!) then fails the
-    # `node_id is a registered Kronk node` validation. This remaps the known
+    # Writes to such a proposal (action!, close!) used to fail the
+    # `node_id is a registered Kronk node` validation; since 2026-12-08 it is
+    # checked only when node_id changes, so this is tidying. This remaps the known
     # stale ids to their current node. Idempotent — only stale ids with a
     # registered target are touched; re-running is a no-op. Dry-run with
     # DRY_RUN=1.
@@ -230,6 +236,8 @@ namespace :kommons do
         'kompass.index' => 'map.index',
         'kommons.skeleton' => 'kommons.new_korner',
         'martketplace.index' => 'wachuneed.index',
+        'you.index' => 'kollection.index',
+        'klot.index' => 'inflow.index',
       }
       registered = ->(nid) { nid.present? && !Kronk::NodeRegistry.find(nid).nil? }
 

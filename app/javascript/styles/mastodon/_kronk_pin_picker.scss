@@ -57,14 +57,14 @@
     margin: 0;
     color: var(--text-primary);
     font-family: var(--font-display);
-    font-size: 1.1rem;
-    font-weight: 500;
+    font-size: var(--type-md);
+    font-weight: var(--weight-regular);
   }
 
   &__hint {
     margin: 0;
     color: var(--text-secondary);
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     line-height: 1.4;
   }
 
@@ -81,7 +81,7 @@
     background: var(--surface-primary);
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.9rem;
+    font-size: var(--type-base);
     transition: border-color var(--dur-fast) var(--ease-out);
 
     &:focus {
@@ -123,7 +123,7 @@
     margin: 0;
     padding: 0.75rem 0.85rem;
     color: var(--text-muted, var(--secondary-text-color));
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     text-align: center;
   }
 
@@ -132,14 +132,14 @@
     margin: 0;
     padding: 0.35rem 0.85rem 0.15rem;
     color: var(--text-secondary);
-    font-size: 0.75rem;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
   }
 
   &__result-sub {
     display: block;
     color: var(--text-secondary);
-    font-size: 0.8rem;
+    font-size: var(--type-sm);
   }
 
   &__result {
@@ -149,7 +149,7 @@
     background: transparent;
     color: var(--text-primary);
     font-family: inherit;
-    font-size: 0.85rem;
+    font-size: var(--type-sm);
     line-height: 1.4;
     text-align: left;
     cursor: pointer;
@@ -282,8 +282,8 @@
     border-radius: var(--radius-round);
     color: #fff;
     font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
     letter-spacing: 0.01em;
     cursor: pointer;
     box-shadow:
@@ -318,8 +318,8 @@
     border-radius: var(--radius-round);
     color: var(--kronk-purple-bright);
     font-family: inherit;
-    font-size: 0.8rem;
-    font-weight: 500;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     cursor: pointer;
     box-shadow: 0 2px 8px rgb(0 0 0 / 40%);
     transition:
@@ -359,8 +359,8 @@
     padding: 0.55rem 1rem;
     border-radius: var(--radius-medium);
     font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: 500;
+    font-size: var(--type-base);
+    font-weight: var(--weight-regular);
     cursor: pointer;
     transition:
       background var(--dur-fast) var(--ease-out),

@@ -57,7 +57,7 @@ body:has(.kronk-org) .columns-area__panels__main {
     width: 100%;
     max-width: 42rem;
     padding: 1rem 0.5rem 0;
-    font-size: 1rem;
+    font-size: var(--type-base);
     line-height: 1.6;
 
     // Prose comes from server-rendered Markdown, so element
@@ -72,8 +72,8 @@ body:has(.kronk-org) .columns-area__panels__main {
       margin: 0 0 1.5rem;
       color: var(--kronk-purple-accent);
       font-family: var(--font-display);
-      font-size: 2.25rem;
-      font-weight: 700;
+      font-size: var(--type-display);
+      font-weight: var(--weight-regular);
     }
 
     // Chapter marker — a small purple square before each h2, plus
@@ -92,8 +92,8 @@ body:has(.kronk-org) .columns-area__panels__main {
         color-mix(in oklab, var(--kronk-purple-accent) 20%, transparent);
       color: var(--text-primary);
       font-family: var(--font-display);
-      font-size: 1.55rem;
-      font-weight: 600;
+      font-size: var(--type-lg);
+      font-weight: var(--weight-regular);
       letter-spacing: 0.01em;
 
       &::before {
@@ -118,8 +118,8 @@ body:has(.kronk-org) .columns-area__panels__main {
       margin: 1.5rem 0 0.5rem;
       color: var(--kronk-purple-accent);
       font-family: var(--font-display);
-      font-size: 1.2rem;
-      font-weight: 600;
+      font-size: var(--type-md);
+      font-weight: var(--weight-regular);
     }
 
     p {
@@ -132,9 +132,9 @@ body:has(.kronk-org) .columns-area__panels__main {
     // sentence instead of just being the first bullet before the
     // list.
     > p:first-child {
-      font-size: 1.15rem;
+      font-size: var(--type-md);
       line-height: 1.55;
-      font-weight: 300;
+      font-weight: var(--weight-regular);
       color: var(--text-primary);
       letter-spacing: 0.005em;
       margin-bottom: 1.5rem;
@@ -145,7 +145,7 @@ body:has(.kronk-org) .columns-area__panels__main {
     // than a wall.
     strong {
       color: var(--kronk-purple-accent);
-      font-weight: 700;
+      font-weight: var(--weight-strong);
     }
 
     a {
@@ -263,8 +263,8 @@ body:has(.kronk-org) .columns-area__panels__main {
           );
           color: var(--kronk-purple-accent);
           font-family: var(--font-display);
-          font-size: 0.85rem;
-          font-weight: 700;
+          font-size: var(--type-sm);
+          font-weight: var(--weight-regular);
           line-height: 1.5rem;
           text-align: center;
         }
@@ -353,5 +353,126 @@ body:has(.kronk-org) .columns-area__panels__main {
   &__loading {
     color: var(--text-muted);
     text-align: center;
+  }
+}
+
+// The map on /kronk/how-it-works (`features/kronk_org/stack_map.tsx`):
+// Kronk in the middle, its spaces around it, members on the edges behind
+// their own shields. Kronk's parts wear the accent; the members' own
+// parts stay neutral.
+.kronk-stack {
+  margin-bottom: 2.5rem;
+
+  &__figure {
+    margin: 1.5rem 0 0;
+
+    svg {
+      display: block;
+      width: 100%;
+      max-width: 32rem;
+      height: auto;
+      margin: 0 auto;
+    }
+  }
+
+  &__core {
+    fill: color-mix(in oklab, var(--accent) 18%, transparent);
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  &__glyph {
+    fill: var(--accent-text);
+    font-family: var(--font-display);
+    font-size: var(--type-display);
+  }
+
+  &__orbit {
+    fill: none;
+    stroke: color-mix(in oklab, var(--accent) 45%, transparent);
+    stroke-width: 1;
+    stroke-dasharray: 3 5;
+  }
+
+  &__space {
+    fill: var(--surface-primary);
+    stroke: var(--accent);
+    stroke-width: 1.4;
+  }
+
+  &__icon {
+    fill: var(--accent-text);
+  }
+
+  &__link {
+    stroke: var(--accent);
+    stroke-width: 1.5;
+  }
+
+  &__own,
+  &__direct {
+    fill: none;
+    stroke: var(--text-secondary);
+    stroke-width: 1.2;
+  }
+
+  &__shield {
+    fill: color-mix(in oklab, var(--text-primary) 12%, transparent);
+    stroke: var(--text-primary);
+    stroke-width: 1.2;
+  }
+
+  &__gate,
+  &__pod {
+    fill: var(--surface-primary);
+    stroke: var(--text-primary);
+    stroke-width: 1.5;
+  }
+
+  &__name {
+    fill: var(--text-primary);
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
+  }
+
+  &__sub {
+    fill: var(--text-secondary);
+    font-size: var(--type-sm);
+  }
+
+  &__key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem 1.5rem;
+    margin-top: 1rem;
+    color: var(--text-secondary);
+    font-size: var(--type-sm);
+
+    span {
+      white-space: nowrap;
+    }
+
+    i {
+      display: inline-block;
+      width: 1.75rem;
+      margin-right: 0.5rem;
+      vertical-align: middle;
+    }
+  }
+
+  &__key-kronk {
+    border-top: 2px solid var(--accent);
+  }
+
+  &__key-direct {
+    border-top: 1px solid var(--text-secondary);
+  }
+
+  &__key-shield {
+    height: 0.5rem;
+    border: 1px solid var(--text-primary);
+    border-radius: var(--radius-small);
+    background: color-mix(in oklab, var(--text-primary) 12%, transparent);
   }
 }

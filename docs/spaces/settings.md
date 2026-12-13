@@ -38,7 +38,8 @@ All are SPA pages unless marked. Rails serves each SPA path to the client
 | `/hub/settings`              | `settings.hub`           | `settings_korners`             | Tune in or out of each korner; opens its settings                                        |
 | `/hub/<slug>/settings`       | the korner's own         | `korner_settings` (or bespoke) | `GET/POST /api/v1/korners/:slug/settings`, per-name `PATCH`/`DELETE`                     |
 
-Klot, Kommons and Kuestions have bespoke settings pages. Every other korner
+Kommons, Kuestions and Kollection have bespoke settings pages. Inflow's is the
+generic page with Your sacred moon's sections added below. Every other korner
 gets the generic `KornerSettings`, rendered from the `settings:` block in its
 manifest.
 

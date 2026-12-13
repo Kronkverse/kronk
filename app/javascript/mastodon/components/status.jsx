@@ -8,7 +8,6 @@ import { Link } from 'react-router-dom';
 import ImmutablePropTypes from 'react-immutable-proptypes';
 import ImmutablePureComponent from 'react-immutable-pure-component';
 
-import AlternateEmailIcon from '@/material-icons/400-24px/alternate_email.svg?react';
 import RepeatIcon from '@/material-icons/400-24px/repeat.svg?react';
 import CancelFillIcon from '@/material-icons/400-24px/cancel-fill.svg?react';
 import { Hotkeys } from 'mastodon/components/hotkeys';
@@ -29,6 +28,7 @@ import { displayMedia } from '../initial_state';
 import { Avatar } from './avatar';
 import { AvatarOverlay } from './avatar_overlay';
 import { LinkedDisplayName } from './display_name';
+import { PeopleRow } from './people_row';
 import { getHashtagBarForStatus } from './hashtag_bar';
 import { RelativeTimestamp } from './relative_timestamp';
 import StatusActionBar from './status_action_bar';
@@ -47,10 +47,6 @@ import StatusReplies from './status_replies';
 const domParser = new DOMParser();
 
 const messages = defineMessages({
-  public_short: { id: 'privacy.public.short', defaultMessage: 'Public' },
-  unlisted_short: { id: 'privacy.unlisted.short', defaultMessage: 'Quiet public' },
-  private_short: { id: 'privacy.private.short', defaultMessage: 'Followers' },
-  direct_short: { id: 'privacy.direct.short', defaultMessage: 'Specific people' },
   edited: { id: 'status.edited', defaultMessage: 'Edited {date}' },
   quote_noun: { id: 'status.quote_noun', defaultMessage: 'Quote', description: 'Quote as a noun' },
   contains_quote: { id: 'status.contains_quote', defaultMessage: 'Contains quote' },
@@ -460,13 +456,6 @@ class Status extends ImmutablePureComponent {
           list={contextType}
         />
       );
-    } else if (status.get('visibility') === 'direct') {
-      prepend = (
-        <div className='status__prepend'>
-          <div className='status__prepend__icon'><Icon id='at' icon={AlternateEmailIcon} /></div>
-          <FormattedMessage id='status.direct_indicator' defaultMessage='Private mention' />
-        </div>
-      );
     } else if (showThread && status.get('in_reply_to_id')) {
       prepend = (
         <StatusThreadLabel accountId={status.getIn(['account', 'id'])} inReplyToAccountId={status.get('in_reply_to_account_id')} />
@@ -604,8 +593,11 @@ class Status extends ImmutablePureComponent {
     let tagCaption = null;
     const mediaAttachments = status.get('media_attachments');
     if (mediaAttachments?.size > 0) {
+      // Who is tagged in the photos: their faces, as the photo viewer shows
+      // them; hover or tap one for the name (Tal, 2026-12-13: "just the
+      // profile icons").
       const seen = new Set();
-      const names = [];
+      const people = [];
       mediaAttachments.forEach((a) => {
         const tags = a.get('tags');
         if (!tags) return;
@@ -614,13 +606,23 @@ class Status extends ImmutablePureComponent {
           if (!seen.has(id)) {
             seen.add(id);
             const acct = tag.get('account');
-            const name = acct?.get('display_name') || acct?.get('username');
-            if (name) names.push(name);
+            if (acct) {
+              people.push({
+                id,
+                acct: acct.get('acct'),
+                display_name: acct.get('display_name') || acct.get('username'),
+                avatar: acct.get('avatar'),
+              });
+            }
           }
         });
       });
-      if (names.length > 0) {
-        tagCaption = <div className='status__media-tags'>With: {names.join(', ')}</div>;
+      if (people.length > 0) {
+        tagCaption = (
+          <div className='status__media-tags'>
+            <PeopleRow people={people} named />
+          </div>
+        );
       }
     }
 
@@ -639,6 +641,7 @@ class Status extends ImmutablePureComponent {
                 'status--is-quote': isQuotedPost,
                 'status--has-quote': !!status.get('quote'),
                 'status--highlighted-entry': this.props.shouldHighlightOnMount,
+                'status--daily-kuestion': status.get('post_type') === 'daily_kuestion',
               })
             }
             data-id={status.get('id')}
@@ -652,16 +655,20 @@ class Status extends ImmutablePureComponent {
               </Link>
 
               <div className='status__identity'>
-                <LinkedDisplayName displayProps={{account: displayAccount ?? status.get('account')}} className='status__display-name'>
-                  <div className='status__avatar'>
-                    {statusAvatar}
-                  </div>
-                </LinkedDisplayName>
+                {/* A card that speaks for Kronk itself (New on the Hub) shows
+                    no author; the timestamp above still opens the post. */}
+                {!pickKornerCard(status)?.hideAuthor && (
+                  <LinkedDisplayName displayProps={{account: displayAccount ?? status.get('account')}} className='status__display-name'>
+                    <div className='status__avatar'>
+                      {statusAvatar}
+                    </div>
+                  </LinkedDisplayName>
+                )}
 
                 {!!status.get('event') && (
                   <StatusSpaceBar hasEvent inline />
                 )}
-                {(status.get('post_type') === 'question' || status.get('post_type') === 'answer' || status.get('post_type') === 'proposal' || outerPostType === 'answer') && (
+                {(status.get('post_type') === 'question' || status.get('post_type') === 'answer' || status.get('post_type') === 'proposal' || status.get('post_type') === 'daily_kuestion' || outerPostType === 'answer') && (
                   <StatusSpaceBar postType={outerPostType === 'answer' ? 'answer' : status.get('post_type')} inline />
                 )}
                 <StatusKrewBadge krews={status.get('krews')?.toJS?.() ?? status.get('krews')} />

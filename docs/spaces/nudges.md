@@ -26,11 +26,13 @@ Two kinds of conversation share one surface (`Nudges::Conversation`, `kind`):
 
 - **Mate**: a 1:1 chat between two accounts. Only Mates can start one
   (`POST /api/v1/nudges/conversations` returns 403 otherwise). The pair is
-  stored sorted, so there is one row per pair. Two exceptions, each an
+  stored sorted, so there is one row per pair. Three exceptions, each an
   invitation the person gave: a Wachuneed seller whose shop takes
-  enquiries from anyone (`docs/spaces/wachuneed.md`, Shops), and a
+  enquiries from anyone (`docs/spaces/wachuneed.md`, Shops), a
   musician open to collab in the Booth (`docs/spaces/booth.md`, Open to
-  collab), can be written to by a non-Mate.
+  collab), and someone who can lend their copy of a book in the Library
+  (`docs/spaces/library.md`, Ask to borrow; `library_reflection_id`, for
+  whoever can see that reflection), can be written to by a non-Mate.
 - **Krew**: the group chat of a Krew (`krew_id`). Membership, per-person read
   state and mute live on `Nudges::ConversationMembership`. Members can be
   invited, accept or decline, leave, and mute the chat. A Mate chat can't be
@@ -187,6 +189,13 @@ was two faces on a barrel, Notifications and Messages, from 2026-10-10.
 | `/nudges/with/:accountId` | Opens the Mate chat with that person, then becomes the URL above. |
 | `/nudges/messages`        | The list, as `/nudges` (older links).                             |
 
+- **Chat info** (`…/settings`, the chat's header opens it). A group chat
+  shows its **Members** first, one `<PersonRow>` each in the order they
+  joined (`GET /api/v1/nudges/conversations/:id/members`, participants only):
+  a Krew chat's are its Krew's members, the count its header shows; a
+  projekt chat's are its accepted members. Then the chat's notifications and,
+  for a Krew, Leave. A Mate chat has no Members (Kommons, Tomas, 2026-11-26).
+
 - **The list.** **Notifications** is always its first row, whatever the
   search: a bell, "What's new for you" (or "3 new"), and a count of what is
   new in it (everything behind the pillar that isn't an unread chat). Then
@@ -202,6 +211,13 @@ was two faces on a barrel, Notifications and Messages, from 2026-10-10.
   - **Wide screen:** the list is a column on the left and what's open is on
     the right. Choosing a row changes the right side in place; each still
     has its own URL, so links and Back work.
+  - **Extra-wide screen** (1400px and up): three columns, always: the list
+    on the left, a chat in the middle, Notifications on the right (Kommons
+    "Wide wide screen", 2026-12-11; three columns always, Tal 2026-12-13).
+    With no chat picked (`/nudges`, `/nudges/notifications`) the latest
+    chat opens in the middle and the URL becomes its own; Notifications
+    never takes the middle. Its row is left out of the list there, since
+    it is already open. With no chats at all, the middle is empty.
   - **Phone:** two pages. The list, under the title, is where you land; a
     chat or Notifications takes the whole page, with the shared back chip
     to the list ("Chats") in its head row where the title was.
@@ -227,20 +243,10 @@ was two faces on a barrel, Notifications and Messages, from 2026-10-10.
   with neither an action icon nor a manifest gets no badge. Opening it is
   what marks things seen: on a wide screen that is landing on `/nudges`, on
   a phone tapping its row. What was new on arrival keeps its tint and dot
-  for the rest of the visit. Day separators group the list.
-
-  It reads like a chat (Tal, 2026-11-23: "All the messages are in
-  chronological order with the latest message at the bottom, can we try
-  with the notifications also?"): oldest at the top, the newest at the
-  bottom, and it opens there. Earlier ones load as you scroll near the
-  top, with what you were looking at held still while they go in above
-  ("Show earlier" stays at the top for a list too short to scroll, and
-  for the keyboard). Something that arrives while you are at the bottom
-  joins it there; if you have scrolled up, a **New** pill over the bottom
-  takes you down to it instead of pulling you. A live arrival is merged
-  into the list rather than reloading it, so earlier pages you've scrolled
-  into stay. "Turn on notifications" is pinned above the list, not
-  scrolled with it.
+  for the rest of the visit. Newest at the top (Tal, 2026-11-26, Kommons
+  "Notifications"; it read like a chat, newest at the bottom, from
+  2026-11-23). Day separators group the list; "Show earlier" at the bottom
+  pages back.
 
 - **Height is measured, not inherited** (`use_fill_viewport.ts`): from the
   messenger's top edge to the top of the pillar nav, or to the bottom of

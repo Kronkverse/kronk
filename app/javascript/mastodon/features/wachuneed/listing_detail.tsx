@@ -124,6 +124,7 @@ const messages = defineMessages({
     defaultMessage: 'See everything from {shop}',
   },
   wanted: { id: 'wachuneed.card.wanted', defaultMessage: 'Wanted' },
+  forSale: { id: 'wachuneed.card.offered', defaultMessage: 'For sale' },
   // A wanted ad's set price is what the poster pays.
   paying: { id: 'wachuneed.detail.paying', defaultMessage: 'Paying {price}' },
 });
@@ -358,11 +359,17 @@ const ListingDetailBody: React.FC<{ id: string }> = ({ id }) => {
       <header className='wachuneed-detail__header'>
         <h1 className='wachuneed-detail__title'>{listing.title}</h1>
         <div className='wachuneed-detail__meta'>
+          {/* Wanted or For sale, first, so a request never reads as
+              something for sale (Tal, 2026-12-11). */}
           {listing.kind === 'wanted' ? (
             <span className='wachuneed-detail__chip wachuneed-detail__chip--wanted'>
               {intl.formatMessage(messages.wanted)}
             </span>
-          ) : null}
+          ) : (
+            <span className='wachuneed-detail__chip'>
+              {intl.formatMessage(messages.forSale)}
+            </span>
+          )}
           {price ? (
             <span className='wachuneed-detail__price'>
               {listing.kind === 'wanted' &&

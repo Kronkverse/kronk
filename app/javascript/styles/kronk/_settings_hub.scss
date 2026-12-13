@@ -79,7 +79,7 @@ body:has(.settings-hub) .columns-area__panels__main {
   border: 1px solid var(--border-default);
   color: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--type-sm);
   cursor: pointer;
   transition:
     color var(--dur-fast) var(--ease-out),

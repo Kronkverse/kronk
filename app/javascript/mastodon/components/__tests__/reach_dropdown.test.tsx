@@ -35,4 +35,59 @@ describe('ReachDropdown', () => {
     );
     expect(options[1]?.textContent).toContain('Mates');
   });
+
+  // Tal, 2026-12-08: with Krews, five tick boxes; all but Krews unticked
+  // is the Krew alone.
+  it('ticks tiers on their own, and is Krew only with them all off', () => {
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <ReachDropdown
+        value='public'
+        onChange={onChange}
+        krews={[{ id: '1', name: 'Mayhem' }]}
+        selectedKrewIds={['1']}
+        onToggleKrew={noop}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button'));
+    const option = (name: string) => {
+      const found = screen
+        .getAllByRole('option')
+        .find((o) => o.textContent.includes(name));
+      if (!found) throw new Error(`no ${name}`);
+      return found;
+    };
+
+    // Mates as well as Kronkverse: still everyone.
+    fireEvent.click(option('Mates'));
+    expect(onChange).not.toHaveBeenCalled();
+    expect(option('Mates').getAttribute('aria-selected')).toBe('true');
+
+    fireEvent.click(option('Kronkverse'));
+    expect(onChange).toHaveBeenLastCalledWith('mates');
+    rerender(
+      <ReachDropdown
+        value='mates'
+        onChange={onChange}
+        krews={[{ id: '1', name: 'Mayhem' }]}
+        selectedKrewIds={['1']}
+        onToggleKrew={noop}
+      />,
+    );
+
+    fireEvent.click(option('Mates'));
+    expect(onChange).toHaveBeenLastCalledWith('self_only');
+    rerender(
+      <ReachDropdown
+        value='self_only'
+        onChange={onChange}
+        krews={[{ id: '1', name: 'Mayhem' }]}
+        selectedKrewIds={['1']}
+        onToggleKrew={noop}
+      />,
+    );
+
+    expect(screen.getAllByRole('button')[0]?.textContent).toContain('Mayhem');
+  });
 });

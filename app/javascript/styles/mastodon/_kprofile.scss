@@ -88,17 +88,17 @@
 }
 
 .kprofile__name {
-  font-family: var(--k-serif);
-  font-size: 38px;
+  font-family: var(--font-display);
+  font-size: var(--type-display);
   line-height: 1;
   margin: 0;
-  font-weight: 400;
+  font-weight: var(--weight-regular);
   color: var(--k-text);
 }
 
 .kprofile__edit {
   padding: 6px 14px;
-  font-size: 13px;
+  font-size: var(--type-sm);
   color: var(--k-text);
   background: transparent;
   border: 1px solid var(--k-line);
@@ -119,7 +119,7 @@
 
 .kprofile__handle {
   color: var(--k-dim);
-  font-size: 14px;
+  font-size: var(--type-base);
   margin: 6px 0 0;
   display: flex;
   gap: 10px;
@@ -128,7 +128,7 @@
 }
 
 .kprofile__handle-acct {
-  font-family: var(--font-sans-serif), sans-serif;
+  font-family: var(--font-body);
 }
 
 .kprofile__pronouns {
@@ -136,13 +136,13 @@
   background: var(--k-surface);
   border: 1px solid var(--k-line);
   border-radius: var(--radius-medium);
-  font-size: 12px;
+  font-size: var(--type-sm);
   color: var(--k-text);
 }
 
 .kprofile__owner {
   color: var(--k-accent);
-  font-weight: 600;
+  font-weight: var(--weight-strong);
 }
 
 .kprofile__bio {
@@ -169,7 +169,7 @@
   margin-top: 12px;
   flex-wrap: wrap;
   color: var(--k-dim);
-  font-size: 13px;
+  font-size: var(--type-sm);
 }
 
 .kprofile__meta-item {
@@ -225,18 +225,18 @@
   text-align: left;
 
   b {
-    font-family: var(--k-serif);
-    font-size: 26px;
+    font-family: var(--font-display);
+    font-size: var(--type-xl);
     display: block;
     line-height: 1;
     color: var(--k-text);
-    font-weight: 400;
+    font-weight: var(--weight-regular);
   }
 
   span {
-    font-size: 11.5px;
+    font-size: var(--type-xs);
     color: var(--k-dim);
-    letter-spacing: 0.4px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
   }
 }
@@ -258,6 +258,6 @@
   }
 
   .kprofile__name {
-    font-size: 30px;
+    font-size: var(--type-xl);
   }
 }

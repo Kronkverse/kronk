@@ -315,6 +315,17 @@ listens:
     cta_label: 'Have a look'
     cta_route: '/hub/freethedream/p/{project_id}'
     aggregation: { window: 10m }
+  # Someone asked you into a Komponent (Kommons "Invite people",
+  # 2026-11-28). Directed: it's you they asked. Its page has Join.
+  - event: freethedream.gang.invited
+    source_korner: freethedream
+    verb: gang_invited
+    directed: true
+    source_type: Freethedream::Project
+    source_id_key: project_id
+    interaction: interactive
+    cta_label: 'Have a look'
+    cta_route: '/hub/freethedream/p/{project_id}'
   - event: freethedream.projekt.begun
     source_korner: freethedream
     verb: projekt_begun

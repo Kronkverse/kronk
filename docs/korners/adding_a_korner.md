@@ -221,8 +221,8 @@ Start from [`template/`](template/). Then:
 - **Two shapes work.**
   - **`<KornerShell>`** (`components/korner_shell.tsx`) for a korner with a
     few plain views: it owns the `<Stage>` and maps the URL to a view. Its
-    `views` keys must match the manifest's `views:` in the same order. Klot,
-    Moments, Rose, Kommunity and Wachuneed use it. The template does too.
+    `views` keys must match the manifest's `views:` in the same order.
+    Moments, Rose, Kommunity, Kollection and Wachuneed use it. The template does too.
   - **`<Stage>` + a `<Switch>`** when the korner has a rotating title, detail
     pages and a composer route. Set `header.rotator: true` in the manifest and
     the Frame renders the title as a `<ScopeTitle>` cycling through `views:`.
@@ -359,8 +359,9 @@ toggle, a push toggle per declared notification type, and your manifest's
 `number` and `duration` add `min`/`max`. Values are stored per user in
 `user_korner_settings` through `/api/v1/korners/:slug/settings`.
 
-A korner with real state to show (Klot, Kommons, Kuestions) can mount a
-bespoke page instead. Register it in `ui/index.jsx` **above** the generic
+A korner with real state to show (Kommons, Kuestions, Kollection) can mount a
+bespoke page instead; Inflow adds Your sacred moon's sections to the
+generic page (`KornerSettings` takes `slug` and `children`). Register it in `ui/index.jsx` **above** the generic
 `/hub/:slug/settings` route, and follow Standard L12.
 
 ### 11. Feed projection
@@ -423,8 +424,8 @@ that `REST::StatusSerializer` exposes `status_association` (L3). If the card
 isn't built yet, add `planned: true` and the doctor warns instead of failing.
 
 Eleven korners project today: Kalendar, Kommons, Kuestions, Wachuneed, Booth,
-Map, Albutts, Art, Kronikles, Cinema, Karporn. Klot and Moments deliberately
-don't.
+Map, Albutts, Art, Kronikles, Cinema, Karporn. Inflow (with Your sacred moon) and
+Moments deliberately don't.
 
 ### 11.5. Compose action: declare `compose:` and let the Kronk bubble host it
 
@@ -727,7 +728,7 @@ the manifest, with the reason:
 no_attachments: 'A Moment is gone in a day; a link to it would soon point at nothing.'
 ```
 
-Moments, Klot, Rose and Kollection do (Map did until its Places, 2026-10-23). `korners doctor` and the `across_korners`
+Moments, Inflow, Rose and Kollection do (Map did until its Places, 2026-10-23). `korners doctor` and the `across_korners`
 request spec both fail a korner with a primary resource that does neither,
 naming what to add (`Kronk::KornerRecords.attachment_gaps`).
 
@@ -1316,7 +1317,7 @@ separate services.
   `visible_to?` check for reads. `KornerAttachmentPolicy` is the only
   korner-level policy class. The single shared policy layer the original
   spec called for doesn't exist (see [Open](#open)).
-- **Klot** is the sanctioned exception: its `klot_phase_viewer` scope is
+- **Your sacred moon** (in Inflow; was Klot) is the sanctioned exception: its `klot_phase_viewer` scope is
   enforced by ownership plus the share allowlist, and moves to the shared
   layer if one is built (Standard L1).
 - **The instance is invite-only.** That is the outer gate; korner rules gate

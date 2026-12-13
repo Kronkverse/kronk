@@ -22,7 +22,7 @@ relying on it.
 ### Korners
 
 Slug matches `config/korners/<slug>.yaml`. Every korner below is
-`enforced: true` and live at `/hub/<slug>`.
+`enforced: true` and live at `/hub/<slug>`, except Library, which is not built yet.
 
 | Doc                                  | Manifest                           | What it is                                                                     |
 | ------------------------------------ | ---------------------------------- | ------------------------------------------------------------------------------ |
@@ -32,10 +32,9 @@ Slug matches `config/korners/<slug>.yaml`. Every korner below is
 | [`cinema.md`](cinema.md)             | `config/korners/cinema.yaml`       | Single-author short films (direct MP4)                                         |
 | [`freethedream.md`](freethedream.md) | `config/korners/freethedream.yaml` | Self-organising projects: parts, ideas, needs, jobs, offers and an asset audit |
 | [`huddle.md`](huddle.md)             | `config/korners/huddle.yaml`       | Live video rooms                                                               |
-| [`inflow.md`](inflow.md)             | `config/korners/inflow.yaml`       | A daily moment of celestial reflection                                         |
+| [`inflow.md`](inflow.md)             | `config/korners/inflow.yaml`       | A daily moment of celestial reflection, and Your sacred moon (cycle tracker)   |
 | [`kalendar.md`](kalendar.md)         | `config/korners/kalendar.yaml`     | Events and gatherings                                                          |
 | [`karporn.md`](karporn.md)           | `config/korners/karporn.yaml`      | Single-author car posts (year, make, model, optional location)                 |
-| [`klot.md`](klot.md)                 | `config/korners/klot.yaml`         | Private cycle tracker; share the phase, not the data                           |
 | [`kollection.md`](kollection.md)     | `config/korners/kollection.yaml`   | Every app linked to Kronk: what each sees of you, connect and disconnect       |
 | [`kommons.md`](kommons.md)           | `config/korners/kommons.yaml`      | Proposals and backing: the community decides what Kronk builds                 |
 | [`kommunity.md`](kommunity.md)       | `config/korners/kommunity.yaml`    | The follow graph as a 3D orb, plus Discover                                    |
@@ -43,6 +42,7 @@ Slug matches `config/korners/<slug>.yaml`. Every korner below is
 | [`groups.md`](groups.md)             | `config/korners/krew.yaml`         | Krew: the rationale (code began as `Group`)                                    |
 | [`kronikles.md`](kronikles.md)       | `config/korners/kronikles.yaml`    | Single-author long-form writing (markdown)                                     |
 | [`kuestions.md`](kuestions.md)       | `config/korners/kuestions.yaml`    | Ask and answer; answer to unlock. Plus a daily prompt                          |
+| [`library.md`](library.md)           | `config/korners/library.yaml`      | Books people have read: a page per book, reflections, lending. Not built yet   |
 | [`map.md`](map.md)                   | `config/korners/map.yaml`          | Mates-only presence pins and treks                                             |
 | [`moments.md`](moments.md)           | `config/korners/moments.yaml`      | Ephemeral posts, gone by morning                                               |
 | [`rose.md`](rose.md)                 | `config/korners/rose.yaml`         | A wordless daily gesture to a Mate, cleared at 3am Sydney                      |

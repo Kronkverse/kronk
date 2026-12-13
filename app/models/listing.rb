@@ -48,24 +48,31 @@ class Listing < ApplicationRecord
   KINDS      = %w(offer wanted).freeze
   # What it offers, chosen first in the composer (docs/spaces/wachuneed.md,
   # What are you offering?). Null is a product, as every older listing is.
-  OFFERINGS  = %w(product appointment service trip tickets lesson).freeze
+  # A job is work someone offers to do (Tal, 2026-12-11: the same kinds
+  # whether you're buying or selling).
+  OFFERINGS  = %w(product appointment service trip tickets lesson job).freeze
 
   # How the price reads (docs/spaces/wachuneed.md, Prices). `fixed`: the
   # amount (a wanted ad's is what the poster pays). `up_to`: a wanted ad's
-  # most. `offers`, `quote`, `trade`, `free` and `donation` (a lesson open
-  # to all, with the seller asking for support) carry no amount. Null reads
-  # as `fixed`, as every older listing does.
-  PRICE_TYPES   = %w(fixed up_to offers quote trade free donation).freeze
-  PRICE_AMOUNTS = %w(fixed up_to).freeze
-  # What the amount is for: an hour of work, a day... Null is the whole
-  # thing.
-  PRICE_UNITS   = %w(hour day week month session).freeze
+  # most. `ono`: the amount, or the nearest offer (a job, Tal 2026-12-10).
+  # `offers`, `quote`, `trade`, `free` and `donation` (a lesson open to all,
+  # with the seller asking for support) carry no amount. Null reads as
+  # `fixed`, as every older listing does.
+  PRICE_TYPES   = %w(fixed up_to ono offers quote trade free donation).freeze
+  PRICE_AMOUNTS = %w(fixed up_to ono).freeze
+  # What the amount is for: an hour of work, a day, one unit (a job's
+  # $/unit)... Null is the whole thing.
+  PRICE_UNITS   = %w(hour day week month session unit).freeze
 
   # What a wanted ad is after (docs/spaces/wachuneed.md, Wanted ads),
   # picked first in its composer: a `thing` someone has, something `made`
   # for the poster, a `job` done, or someone to `help` for a time. Null on
-  # anything on offer, and on older wanted ads (read as a thing).
-  LOOKING_FOR = %w(thing made job help).freeze
+  # anything on offer, and on older wanted ads (read as a thing). Since
+  # 2026-12-11 Buy offers what Sell does (Tal: "the categories should be the
+  # same if you're buying or selling"): a thing (Sell's product), an
+  # appointment, a service, a trip, tickets, a lesson or a job. Made and
+  # help stay on the ads that have them.
+  LOOKING_FOR = %w(thing made job help appointment service trip tickets lesson).freeze
   # Where the work happens, for anything but a thing. In person or either
   # says where in `location`.
   WHERE_MODES = %w(online in_person either).freeze

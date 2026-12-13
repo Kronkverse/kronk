@@ -38,6 +38,45 @@
     }
   }
 
+  // `named`: a button whose name shows above it on hover, focus or tap.
+  &__person--named {
+    position: relative;
+    overflow: visible;
+    padding: 0;
+    cursor: pointer;
+
+    img {
+      border-radius: var(--radius-round);
+    }
+
+    &:hover,
+    &:focus-visible,
+    &[aria-expanded='true'] {
+      z-index: 2;
+    }
+  }
+
+  &__name {
+    position: absolute;
+    inset-block-end: calc(100% + 4px);
+    inset-inline-start: 0;
+    display: none;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-round);
+    background: var(--surface-elevated);
+    color: var(--text-primary);
+    font-size: var(--type-sm);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  &__person--named:hover &__name,
+  &__person--named:focus-visible &__name,
+  &__person--named[aria-expanded='true'] &__name {
+    display: block;
+  }
+
   &__more {
     display: flex;
     align-items: center;
@@ -47,8 +86,8 @@
     padding-inline: 0.4rem;
     background: var(--surface-elevated);
     color: var(--text-secondary);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
   }
 }
 

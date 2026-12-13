@@ -42,6 +42,8 @@ import type { NudgesArrival } from './use_nudges_account_stream';
 //
 //   /nudges                  The list. On a wide screen, Notifications is
 //                            open beside it; on a phone the list is the page.
+//                            At 1400px and up, the latest chat opens, with
+//                            Notifications in a third column.
 //   /nudges/notifications    Notifications open: the pinned first row.
 //   /nudges/:conversationId  That chat open.
 //   /nudges/with/:accountId  Opens (or starts) the Mate chat with that
@@ -75,11 +77,14 @@ const NOTIFICATIONS_PATH = '/nudges/notifications';
 // Wide enough for the list and the open pane side by side. Matches the
 // stylesheet's phone breakpoint (`width <= 889px`).
 const WIDE_QUERY = '(min-width: 890px)';
+// Wide enough for a third column: Notifications stays open beside a chat
+// (Kommons "Wide wide screen", Tal 2026-12-11). Matches the stylesheet.
+const EXTRA_WIDE_QUERY = '(min-width: 1400px)';
 
-const useWide = () => {
-  const [wide, setWide] = useState(() => window.matchMedia(WIDE_QUERY).matches);
+const useWide = (media = WIDE_QUERY) => {
+  const [wide, setWide] = useState(() => window.matchMedia(media).matches);
   useEffect(() => {
-    const query = window.matchMedia(WIDE_QUERY);
+    const query = window.matchMedia(media);
     const onChange = () => {
       setWide(query.matches);
     };
@@ -87,7 +92,7 @@ const useWide = () => {
     return () => {
       query.removeEventListener('change', onChange);
     };
-  }, []);
+  }, [media]);
   return wide;
 };
 
@@ -143,6 +148,7 @@ const NudgesMessenger: React.FC = () => {
   const { conversationId, accountId } = useParams<RouteParams>();
 
   const wide = useWide();
+  const extraWide = useWide(EXTRA_WIDE_QUERY);
   // What the pane shows: a chat, Notifications, or (on a phone, at
   // /nudges) nothing, because the list is the page.
   const atHome =
@@ -150,8 +156,13 @@ const NudgesMessenger: React.FC = () => {
   const showNotifications =
     !conversationId &&
     !accountId &&
+    !extraWide &&
     (location.pathname === NOTIFICATIONS_PATH || (atHome && wide));
   const paneOpen = !!conversationId || location.pathname === NOTIFICATIONS_PATH;
+  // On an extra-wide screen Notifications is always the right-hand column
+  // and a chat is always in the middle (Tal, 2026-12-13): see the effect
+  // that opens the latest chat below.
+  const notificationsBeside = extraWide;
 
   // The pinned Notifications row counts what's waiting in it: everything
   // behind the pillar that isn't an unread chat message.
@@ -174,12 +185,14 @@ const NudgesMessenger: React.FC = () => {
       try {
         // From a Wachuneed listing, the listing rides along: its "who can
         // message you" may take in someone who is not a Mate.
-        const listingId = (
-          location.state as { wachuneedListingId?: string } | undefined
-        )?.wachuneedListingId;
+        // Ask to borrow on a Library reflection, likewise.
+        const state = location.state as
+          | { wachuneedListingId?: string; libraryReflectionId?: string }
+          | undefined;
         const conversation = await apiOpenMateConversation(
           accountId,
-          listingId,
+          state?.wachuneedListingId,
+          state?.libraryReflectionId,
         );
         if (!cancelled)
           history.replace(`/nudges/${conversation.id}`, location.state);
@@ -370,6 +383,36 @@ const NudgesMessenger: React.FC = () => {
     );
   }, [conversations, activeDetail]);
 
+  // Extra-wide, with no chat picked (/nudges, /nudges/notifications): open
+  // the latest chat, so the middle is never empty while there is one.
+  // Notifications already has the right-hand column. The URL becomes the
+  // chat's own, so a new message elsewhere doesn't swap the chat away.
+  const latestChatId = sortedConversations.find((c) => !c.request)?.id;
+  useEffect(() => {
+    if (
+      extraWide &&
+      latestChatId &&
+      (atHome || location.pathname === NOTIFICATIONS_PATH)
+    )
+      history.replace(`/nudges/${latestChatId}`);
+  }, [extraWide, latestChatId, atHome, location.pathname, history]);
+
+  const notifications = (
+    <div className='nudges-messenger__notifications'>
+      <header className='nudges-conversation__head'>
+        <BackToKorner
+          href={HOME_PATH}
+          label={intl.formatMessage(messages.back)}
+          className='nudges-conversation__to-chats'
+        />
+        <span className='nudges-conversation__name'>
+          <FormattedMessage {...messages.notifications} />
+        </span>
+      </header>
+      <NotificationsFace />
+    </div>
+  );
+
   return (
     <Stage label={intl.formatMessage(messages.title)}>
       <Helmet>
@@ -405,23 +448,15 @@ const NudgesMessenger: React.FC = () => {
                 onConversationUpdate={handleConversationUpdate}
               />
             ) : (
-              showNotifications && (
-                <div className='nudges-messenger__notifications'>
-                  <header className='nudges-conversation__head'>
-                    <BackToKorner
-                      href={HOME_PATH}
-                      label={intl.formatMessage(messages.back)}
-                      className='nudges-conversation__to-chats'
-                    />
-                    <span className='nudges-conversation__name'>
-                      <FormattedMessage {...messages.notifications} />
-                    </span>
-                  </header>
-                  <NotificationsFace />
-                </div>
-              )
+              showNotifications && notifications
             )}
           </section>
+
+          {notificationsBeside && (
+            <section className='nudges-messenger__beside'>
+              {notifications}
+            </section>
+          )}
         </MessengerFrame>
       </div>
     </Stage>

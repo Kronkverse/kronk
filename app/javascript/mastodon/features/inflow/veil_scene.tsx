@@ -14,9 +14,11 @@ import {
   getDaylightInfo,
 } from 'mastodon/features/events/components/celestial_calendar';
 import type { ZodiacSign } from 'mastodon/features/events/components/celestial_calendar';
+import { PHASES } from 'mastodon/features/klot/phases';
 import { setKosmosBrightness } from 'mastodon/features/kosmos/brightness';
 
 import { buildDailyIntegrationText } from './components/daily_integration';
+import { useOwnPhase } from './own_phase';
 import { skyPlace, useSkyPlace } from './sky_place';
 
 const messages = defineMessages({
@@ -41,6 +43,10 @@ const messages = defineMessages({
   inSign: { id: 'inflow.veil.in_sign', defaultMessage: 'in {sign}' },
   nextFull: { id: 'inflow.veil.next_full', defaultMessage: 'Full moon' },
   nextNew: { id: 'inflow.veil.next_new', defaultMessage: 'New moon' },
+  ownPhase: {
+    id: 'inflow.veil.own_phase',
+    defaultMessage: 'Your sacred moon: {phase}, day {day}',
+  },
 });
 
 // The moon's zodiac sign, by name.
@@ -290,6 +296,7 @@ export const VeilScene: React.FC = () => {
   );
 
   const place = useSkyPlace();
+  const own = useOwnPhase();
   const sky = useMemo(() => {
     const now = new Date();
     const { year, month, day } = placeDateParts(now);
@@ -515,6 +522,14 @@ export const VeilScene: React.FC = () => {
               sign: intl.formatMessage(signs[sky.sign]),
             })}
           </div>
+          {own?.phase && (
+            <div className='inflow-veil__own'>
+              {intl.formatMessage(messages.ownPhase, {
+                phase: PHASES[own.phase].name,
+                day: own.day_of_cycle,
+              })}
+            </div>
+          )}
           <p className='inflow-veil__reflection'>{sky.reflection}</p>
           <div className='inflow-veil__almanac'>
             <span>

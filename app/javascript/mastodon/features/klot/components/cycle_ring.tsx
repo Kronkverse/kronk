@@ -3,11 +3,18 @@ import { useCallback } from 'react';
 import type { Phase } from 'mastodon/api/klot';
 import {
   arcPath,
+  CX,
+  CY,
   moonMarkup,
   ptFor,
   ranges,
   R,
 } from 'mastodon/features/klot/geometry';
+import {
+  LUNAR_MONTH,
+  moonQuarter,
+  QUARTER_SHAPE,
+} from 'mastodon/features/klot/moon';
 
 // CycleRing — SVG ring shared by Mine (own cycle) and Circle (inbound
 // friends). Both views feed in cycle_length + period_length and the
@@ -34,6 +41,9 @@ interface CycleRingProps {
   selectedFriendId?: string | null;
   // Called when a friend moon is tapped (Circle view).
   onSelectFriend?: (id: string) => void;
+  // Tonight's moon (Mine view): its age in days, drawn just outside the
+  // ring as far round as the moon is round its month, new at the top.
+  moonAge?: number;
 }
 
 export const CycleRing: React.FC<CycleRingProps> = ({
@@ -44,6 +54,7 @@ export const CycleRing: React.FC<CycleRingProps> = ({
   friends,
   selectedFriendId,
   onSelectFriend,
+  moonAge,
 }) => {
   const bands = ranges(cycleLength, periodLength);
 
@@ -74,6 +85,26 @@ export const CycleRing: React.FC<CycleRingProps> = ({
       moonMarkup('klot-orb', ox, oy, 8.5, activePhase);
   }
 
+  // Tonight's moon, outside the ring. Placed by its own month, so it sits
+  // by your orb when your cycle and the moon are in step.
+  let skyMoonMarkup = '';
+  if (moonAge !== undefined) {
+    const turn = moonAge / LUNAR_MONTH;
+    const [rx, ry] = ptFor(turn * cycleLength, cycleLength);
+    const sx = CX + ((rx - CX) / R) * (R + 24);
+    const sy = CY + ((ry - CY) / R) * (R + 24);
+    skyMoonMarkup =
+      `<g class="klot-ring__sky-moon">` +
+      moonMarkup(
+        'klot-sky-moon',
+        sx,
+        sy,
+        7,
+        QUARTER_SHAPE[moonQuarter(moonAge)],
+      ) +
+      '</g>';
+  }
+
   // Friend moons on their phase arc (Circle view only). Distribute
   // multiple friends in the same phase evenly along the arc so they
   // don't stack on top of each other.
@@ -102,7 +133,7 @@ export const CycleRing: React.FC<CycleRingProps> = ({
       className='klot-ring'
       aria-label='Cycle ring'
       dangerouslySetInnerHTML={{
-        __html: `<g class="klot-ring__arcs">${arcMarkup}${bandMoons}</g>${orbMarkup}${buildFriendMarkup(friendGroups, bands, cycleLength, selectedFriendId)}`,
+        __html: `<g class="klot-ring__arcs">${arcMarkup}${bandMoons}</g>${skyMoonMarkup}${orbMarkup}${buildFriendMarkup(friendGroups, bands, cycleLength, selectedFriendId)}`,
       }}
       onClick={handleClick}
     />

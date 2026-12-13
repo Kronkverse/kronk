@@ -82,7 +82,6 @@ const KORNER_LABELS: Record<string, string> = {
   tree: 'Tree',
   moments: 'Moments',
   albutts: 'Albutts',
-  klot: 'Klot',
 };
 
 export const listKorners = (nodes: KommonsNode[]): KornerSummary[] => {

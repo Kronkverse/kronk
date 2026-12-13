@@ -86,6 +86,31 @@
       cron: '5 0 * * *'
       class: Scheduler::KosmicDailyScheduler
       queue: scheduler
+    kommons_pull_requests_scheduler:
+      # Which pull requests build which proposals, read from the public repo
+      # (docs/spaces/kommons.md, GitHub). Six requests an hour of the sixty
+      # GitHub allows unauthenticated.
+      every: '10m'
+      class: Scheduler::KommonsPullRequestsScheduler
+      queue: scheduler
+    kommons_daily_koin_scheduler:
+      # One Koin a day, shared by holdings (docs/spaces/kommons.md, Koin and
+      # backing). Hourly so a missed run is made up; a day releases once.
+      every: '1h'
+      class: Scheduler::KommonsDailyKoinScheduler
+      queue: scheduler
+    kommons_settle_scheduler:
+      # Stakes back on anything actioned, and actioned proposals close
+      # themselves after fourteen days (docs/spaces/kommons.md, Lifecycle).
+      every: '1h'
+      class: Scheduler::KommonsSettleScheduler
+      queue: scheduler
+    korner_launch_scheduler:
+      # New on the Hub (docs/spaces/hub.md): a korner that went live with
+      # a deploy is announced within ten minutes.
+      every: '10m'
+      class: Scheduler::KornerLaunchScheduler
+      queue: scheduler
     rose_sweep_scheduler:
       # Hourly rather than once at the boundary. The Kronk day starts at
       # 3am Sydney, which is 17:00 or 16:00 UTC depending on daylight

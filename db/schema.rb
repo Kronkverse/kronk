@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_234000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -129,6 +129,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
     t.integer "min_status_age", default: 1209600, null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_account_statuses_cleanup_policies_on_account_id"
+  end
+
+  create_table "account_verifications", force: :cascade do |t|
+    t.bigint "verifier_account_id", null: false
+    t.bigint "verified_account_id", null: false
+    t.string "layer", null: false
+    t.bigint "in_person_bump_id"
+    t.datetime "verified_at", null: false
+    t.datetime "withdrawn_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["in_person_bump_id"], name: "index_account_verifications_on_in_person_bump_id"
+    t.index ["verified_account_id"], name: "index_account_verifications_on_verified_account_id"
+    t.index ["verifier_account_id", "verified_account_id", "layer"], name: "index_account_verifications_on_pair_and_layer", unique: true
+    t.index ["verifier_account_id"], name: "index_account_verifications_on_verifier_account_id"
   end
 
   create_table "account_warning_presets", force: :cascade do |t|
@@ -813,6 +828,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
     t.string "title", limit: 240, null: false
     t.datetime "updated_at", null: false
     t.integer "visibility", default: 0, null: false
+    t.bigint "cover_media_attachment_id"
+    t.index ["cover_media_attachment_id"], name: "index_chronicles_on_cover_media_attachment_id"
     t.index ["kind"], name: "index_chronicles_on_kind"
     t.index ["owner_id"], name: "index_chronicles_on_owner_id"
     t.index ["series_id", "series_position"], name: "index_chronicles_on_series_id_and_series_position"
@@ -1423,12 +1440,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
 
   create_table "identities", force: :cascade do |t|
     t.datetime "created_at", precision: nil, null: false
+    t.string "login"
     t.string "provider", default: "", null: false
     t.string "uid", default: "", null: false
     t.datetime "updated_at", precision: nil, null: false
     t.bigint "user_id"
     t.index ["uid", "provider"], name: "index_identities_on_uid_and_provider", unique: true
     t.index ["user_id"], name: "index_identities_on_user_id"
+  end
+
+  create_table "in_person_bumps", force: :cascade do |t|
+    t.bigint "reader_account_id", null: false
+    t.bigint "card_account_id", null: false
+    t.string "nonce", null: false
+    t.datetime "bumped_at", null: false
+    t.text "reader_public_key", null: false
+    t.text "card_public_key", null: false
+    t.text "reader_signature", null: false
+    t.text "card_signature", null: false
+    t.datetime "created_at", null: false
+    t.index ["card_account_id"], name: "index_in_person_bumps_on_card_account_id"
+    t.index ["nonce"], name: "index_in_person_bumps_on_nonce", unique: true
+    t.index ["reader_account_id"], name: "index_in_person_bumps_on_reader_account_id"
   end
 
   create_table "instance_moderation_notes", force: :cascade do |t|
@@ -1557,6 +1590,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
     t.index ["account_id"], name: "index_korner_content_views_on_account_id"
   end
 
+  create_table "korner_launches", force: :cascade do |t|
+    t.string "korner_slug", null: false
+    t.bigint "status_id"
+    t.datetime "launched_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["korner_slug"], name: "index_korner_launches_on_korner_slug", unique: true
+    t.index ["status_id"], name: "index_korner_launches_on_status_id", unique: true, where: "(status_id IS NOT NULL)"
+  end
+
   create_table "korner_seen_markers", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.bigint "baseline_id", default: 0, null: false
@@ -1665,6 +1708,40 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
     t.index ["last_activity_at"], name: "index_krews_on_last_activity_at", order: :desc
     t.index ["seeded_by_account_id"], name: "index_krews_on_seeded_by_account_id"
     t.index ["slug"], name: "index_krews_on_slug", unique: true
+  end
+
+  create_table "library_books", force: :cascade do |t|
+    t.string "title", limit: 240, null: false
+    t.string "author", limit: 240, null: false
+    t.string "match_key", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["match_key"], name: "index_library_books_on_match_key", unique: true
+  end
+
+  create_table "library_reflection_photos", force: :cascade do |t|
+    t.bigint "library_reflection_id", null: false
+    t.bigint "media_attachment_id"
+    t.integer "position", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["library_reflection_id", "position"], name: "index_library_reflection_photos_on_reflection_and_position"
+    t.index ["library_reflection_id"], name: "index_library_reflection_photos_on_library_reflection_id"
+    t.index ["media_attachment_id"], name: "index_library_reflection_photos_on_media_attachment_id"
+  end
+
+  create_table "library_reflections", force: :cascade do |t|
+    t.bigint "library_book_id", null: false
+    t.bigint "account_id", null: false
+    t.text "body"
+    t.boolean "lendable", default: false, null: false
+    t.bigint "status_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_library_reflections_on_account_id"
+    t.index ["library_book_id", "account_id"], name: "index_library_reflections_on_book_and_account", unique: true
+    t.index ["library_book_id"], name: "index_library_reflections_on_library_book_id"
+    t.index ["status_id"], name: "index_library_reflections_on_status_id_unique", unique: true, where: "(status_id IS NOT NULL)"
   end
 
   create_table "link_redirects", force: :cascade do |t|
@@ -2440,6 +2517,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
     t.index ["proposal_id", "account_id"], name: "index_proposal_joins_on_proposal_id_and_account_id", unique: true
   end
 
+  create_table "proposal_pull_requests", force: :cascade do |t|
+    t.string "author_login"
+    t.string "author_uid"
+    t.datetime "created_at", null: false
+    t.integer "number", null: false
+    t.boolean "partial", default: false, null: false
+    t.bigint "proposal_id", null: false
+    t.string "release"
+    t.datetime "shipped_at"
+    t.integer "stage", default: 0, null: false
+    t.string "title", default: "", null: false
+    t.datetime "updated_at", null: false
+    t.index ["number"], name: "index_proposal_pull_requests_on_number"
+    t.index ["proposal_id", "number"], name: "index_proposal_pull_requests_on_proposal_id_and_number", unique: true
+  end
+
   create_table "proposal_votes", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.datetime "created_at", null: false
@@ -2453,6 +2546,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
   end
 
   create_table "proposals", id: :bigint, default: -> { "timestamp_id('proposals'::text)" }, force: :cascade do |t|
+    t.datetime "actioned_at"
     t.datetime "archived_at"
     t.text "body", null: false
     t.string "categories", default: [], array: true
@@ -2463,6 +2557,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
     t.bigint "created_by_account_id", null: false
     t.integer "decision_type", default: 0, null: false
     t.bigint "discussion_status_id"
+    t.integer "horizon"
+    t.string "horizon_note"
     t.string "node_id"
     t.datetime "opens_at"
     t.integer "outcome"
@@ -2885,12 +2981,30 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
     t.index ["proposal_id"], name: "index_tasks_on_proposal_id"
   end
 
+  create_table "token_accruals", force: :cascade do |t|
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "micro", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_token_accruals_on_account_id", unique: true
+  end
+
   create_table "token_balances", force: :cascade do |t|
     t.bigint "account_id", null: false
     t.integer "balance", default: 0, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["account_id"], name: "index_token_balances_on_account_id", unique: true
+  end
+
+  create_table "token_releases", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.integer "holders", null: false
+    t.bigint "pool_micro", null: false
+    t.date "released_on", null: false
+    t.bigint "through_transaction_id", default: 0, null: false
+    t.datetime "updated_at", null: false
+    t.index ["released_on"], name: "index_token_releases_on_released_on", unique: true
   end
 
   create_table "token_transactions", force: :cascade do |t|
@@ -3127,6 +3241,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
   add_foreign_key "account_relationship_severance_events", "relationship_severance_events", on_delete: :cascade
   add_foreign_key "account_stats", "accounts", on_delete: :cascade
   add_foreign_key "account_statuses_cleanup_policies", "accounts", on_delete: :cascade
+  add_foreign_key "account_verifications", "accounts", column: "verified_account_id", on_delete: :cascade
+  add_foreign_key "account_verifications", "accounts", column: "verifier_account_id", on_delete: :cascade
+  add_foreign_key "account_verifications", "in_person_bumps", on_delete: :cascade
   add_foreign_key "account_warnings", "accounts", column: "target_account_id", on_delete: :cascade
   add_foreign_key "account_warnings", "accounts", on_delete: :nullify
   add_foreign_key "account_warnings", "reports", on_delete: :cascade
@@ -3220,6 +3337,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
   add_foreign_key "chronicle_series", "media_attachments", column: "cover_media_attachment_id", on_delete: :nullify
   add_foreign_key "chronicles", "accounts", column: "owner_id", on_delete: :cascade
   add_foreign_key "chronicles", "chronicle_series", column: "series_id", on_delete: :nullify, validate: false
+  add_foreign_key "chronicles", "media_attachments", column: "cover_media_attachment_id", on_delete: :nullify
   add_foreign_key "chronicles", "statuses", on_delete: :nullify
   add_foreign_key "conversation_mutes", "accounts", name: "fk_225b4212bb", on_delete: :cascade
   add_foreign_key "conversation_mutes", "conversations", on_delete: :cascade
@@ -3306,6 +3424,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
   add_foreign_key "huddle_sessions", "freethedream_projects", on_delete: :nullify
   add_foreign_key "huddle_sessions", "krews", on_delete: :nullify
   add_foreign_key "identities", "users", name: "fk_bea040f377", on_delete: :cascade
+  add_foreign_key "in_person_bumps", "accounts", column: "card_account_id", on_delete: :cascade
+  add_foreign_key "in_person_bumps", "accounts", column: "reader_account_id", on_delete: :cascade
   add_foreign_key "instance_moderation_notes", "accounts", on_delete: :cascade
   add_foreign_key "invites", "users", on_delete: :cascade
   add_foreign_key "kar_photos", "kars", on_delete: :cascade
@@ -3321,6 +3441,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
   add_foreign_key "kollection_apps", "oauth_applications", on_delete: :cascade
   add_foreign_key "korner_attachments", "accounts", column: "created_by_account_id", on_delete: :cascade
   add_foreign_key "korner_content_views", "accounts", on_delete: :cascade
+  add_foreign_key "korner_launches", "statuses", on_delete: :nullify
   add_foreign_key "korner_seen_markers", "accounts", on_delete: :cascade
   add_foreign_key "korner_tune_outs", "accounts", on_delete: :cascade
   add_foreign_key "krew_join_requests", "accounts", on_delete: :cascade
@@ -3332,6 +3453,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
   add_foreign_key "krew_requirements", "events", on_delete: :cascade
   add_foreign_key "krew_requirements", "krews", on_delete: :cascade
   add_foreign_key "krews", "accounts", column: "seeded_by_account_id", on_delete: :nullify
+  add_foreign_key "library_reflection_photos", "library_reflections", on_delete: :cascade
+  add_foreign_key "library_reflection_photos", "media_attachments", on_delete: :nullify
+  add_foreign_key "library_reflections", "accounts", on_delete: :cascade
+  add_foreign_key "library_reflections", "library_books", on_delete: :cascade
+  add_foreign_key "library_reflections", "statuses", on_delete: :nullify
   add_foreign_key "list_accounts", "accounts", on_delete: :cascade
   add_foreign_key "list_accounts", "follow_requests", on_delete: :cascade
   add_foreign_key "list_accounts", "follows", on_delete: :cascade
@@ -3426,6 +3552,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
   add_foreign_key "proposal_comments", "proposals", on_delete: :cascade, validate: false
   add_foreign_key "proposal_joins", "accounts", on_delete: :cascade
   add_foreign_key "proposal_joins", "proposals", on_delete: :cascade
+  add_foreign_key "proposal_pull_requests", "proposals", on_delete: :cascade
   add_foreign_key "proposal_votes", "accounts", on_delete: :cascade, validate: false
   add_foreign_key "proposal_votes", "proposals", on_delete: :cascade, validate: false
   add_foreign_key "proposals", "accounts", column: "created_by_account_id", on_delete: :cascade, validate: false
@@ -3483,6 +3610,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_24_200000) do
   add_foreign_key "tag_trends", "tags", on_delete: :cascade
   add_foreign_key "tasks", "accounts", column: "assigned_to_account_id", on_delete: :nullify, validate: false
   add_foreign_key "tasks", "proposals", on_delete: :cascade, validate: false
+  add_foreign_key "token_accruals", "accounts", on_delete: :cascade
   add_foreign_key "token_balances", "accounts", on_delete: :cascade, validate: false
   add_foreign_key "token_transactions", "accounts", on_delete: :cascade, validate: false
   add_foreign_key "token_transactions", "proposals", on_delete: :nullify, validate: false

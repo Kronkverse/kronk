@@ -26,40 +26,44 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     expect(page).to have_current_path('/hub/wachuneed/new')
   end
 
-  it 'narrows the one page to Wanted, and posts a wanted ad from there' do
+  it 'lands an old Desired link on the one page, and posts a wanted ad' do
     visit '/hub/wachuneed/desired'
 
-    expect(page).to have_current_path('/hub/wachuneed?show=wanted')
-    expect(page).to have_css('.empty-state__title', text: 'Nobody is looking for anything yet')
-    click_on 'Post a wanted ad'
+    expect(page).to have_current_path('/hub/wachuneed')
 
-    expect(page).to have_current_path('/hub/wachuneed/new?kind=wanted')
-    # What are you posting? first, with A job and Something under Looking
-    # for (Tal, 2026-11-17).
+    visit '/hub/wachuneed/new?kind=wanted'
+    # A wanted ad asked for by name opens on Buy (Tal, 2026-12-11).
     within('.compose-shell') do
-      expect(page).to have_content('What are you posting?')
-      within('section[aria-label="Looking for"]') { click_on 'A job' }
+      expect(page).to have_content('What are you looking to buy?')
+      click_on 'A job'
     end
     expect(page).to have_current_path('/hub/wachuneed/new?kind=wanted&looking=job')
     within('.compose-shell') do
       expect(page).to have_css('.compose-shell__label', text: 'Wanted ad')
-      expect(page).to have_field('By when')
+      expect(page).to have_field('$')
       click_on 'Change what you are looking for'
     end
     expect(page).to have_current_path('/hub/wachuneed/new')
   end
 
-  # + reaches wanted ads too: one chooser for everything (Tal, 2026-11-17).
-  it 'offers both things on offer and the two kinds of wanted ad from +' do
+  # + asks Buy or Sell first, then the same kinds either way (Tal,
+  # 2026-12-11), names only (2026-12-13).
+  it 'asks buy or sell first, then the same kinds on both sides' do
     visit '/hub/wachuneed/new'
 
     within('.compose-shell') do
-      expect(page).to have_content('What are you posting?')
-      expect(page).to have_button('Appointment')
-      within('section[aria-label="Looking for"]') do
-        expect(page).to have_button('A job')
-        click_on 'Something'
-      end
+      expect(page).to have_no_css('.wachuneed-offering-question')
+      expect(page).to have_no_css('.wachuneed-offering-choice__hint')
+      click_on 'Sell'
+      expect(page).to have_content('What are you selling?')
+      ['Something', 'Appointment', 'Service', 'Tickets', 'A job'].each { |name| expect(page).to have_button(name) }
+      expect(page).to have_no_css('.wachuneed-offering-choice__hint')
+      click_on 'Back to Buy or Sell'
+      click_on 'Buy'
+      expect(page).to have_content('What are you looking to buy?')
+      ['Appointment', 'Service', 'Tickets', 'A job'].each { |name| expect(page).to have_button(name) }
+      expect(page).to have_no_css('.wachuneed-offering-choice__hint')
+      click_on 'Something'
     end
     expect(page).to have_current_path('/hub/wachuneed/new?kind=wanted&looking=thing')
     expect(page).to have_css('.compose-shell__label', text: 'Wanted ad')
@@ -70,7 +74,7 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
   it 'posts a wanted ad from the composer overlay' do
     visit '/hub/wachuneed/new?kind=wanted'
 
-    within('section[aria-label="Looking for"]') { click_on 'Something' }
+    within('.compose-shell') { click_on 'Something' }
     within('.compose-shell') do
       expect(page).to have_css('.compose-shell__label', text: 'Wanted ad')
       # A thing asks nothing about where or when.
@@ -87,29 +91,74 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     expect(page).to have_css('.space-card', text: 'Up to A$40.00')
   end
 
-  # docs/spaces/wachuneed.md, Prices: what an amount is for shows on the tile.
-  it 'posts a job paying by the hour, in person, for two people' do
-    visit '/hub/wachuneed/new?kind=wanted&looking=job'
+  # A job is its title, description and the money behind it (Tal,
+  # 2026-11-26, Kommons "Wachuneed Composer").
+  # Sell → A job: work on offer, on the same short composer as a wanted job
+  # (Tal, 2026-12-11).
+  it 'offers a job from Sell, marked for sale' do
+    visit '/hub/wachuneed/new'
 
     within('.compose-shell') do
-      find('input[aria-label="Title"]').fill_in with: 'A gardener'
-      fill_in 'Amount (in AUD)', with: '38'
-      select 'An hour', from: 'For'
-      select 'In person', from: 'Where'
-      fill_in 'Area (suburb or town)', with: 'Fitzroy'
-      fill_in 'How many people', with: '2'
+      click_on 'Sell'
+      click_on 'A job'
+      expect(page).to have_no_field('Where')
+      find('input[aria-label="Title"]').fill_in with: 'Garden tidy-ups'
+      fill_in '$', with: '80'
       click_on 'Publish listing'
     end
 
-    expect(page).to have_css('.space-card', text: 'A$38.00 / hour')
-    expect(Listing.last).to have_attributes(price_cents: 3800, price_type: 'fixed', price_unit: 'hour',
-                                            looking_for: 'job', where_mode: 'in_person', location: 'Fitzroy', spots: 2)
+    expect(page).to have_css('.space-card', text: /for sale/i)
+    expect(Listing.last).to have_attributes(kind: 'offer', offering: 'job', price_cents: 8_000, looking_for: nil)
+  end
+
+  it 'posts a job with just a title, description and amount' do
+    visit '/hub/wachuneed/new?kind=wanted&looking=job'
+
+    within('.compose-shell') do
+      expect(page).to have_no_field("What you'll pay")
+      expect(page).to have_no_field('For')
+      expect(page).to have_no_field('Where')
+      expect(page).to have_no_field('By when')
+      expect(page).to have_no_field('How many people')
+      find('input[aria-label="Title"]').fill_in with: 'A gardener'
+      find('textarea[aria-label="Description"]').fill_in with: 'Weeding the back beds'
+      fill_in '$', with: '120'
+      expect(find('select[aria-label="What the amount is for"]').value).to eq 'whole'
+      click_on 'Publish listing'
+    end
+
+    expect(page).to have_css('.space-card', text: 'A$120.00')
+    expect(Listing.last).to have_attributes(price_cents: 12_000, price_type: 'fixed', price_unit: nil,
+                                            looking_for: 'job', due_on: nil, spots: 1)
 
     click_on 'A gardener'
-    expect(page).to have_css('.wachuneed-detail__price', text: 'Paying A$38.00 / hour')
-    expect(page).to have_css('.wachuneed-detail__fact', text: 'A job done')
-    expect(page).to have_css('.wachuneed-detail__fact', text: '2 people')
-    expect(page).to have_content('Fitzroy')
+    expect(page).to have_css('.wachuneed-detail__price', text: 'Paying A$120.00')
+    expect(page).to have_css('.wachuneed-detail__fact', text: 'A job')
+  end
+
+  # Tal, 2026-12-10: the amount's chip says what it is for.
+  it 'posts a job at an hourly rate, and one or nearest offer' do
+    visit '/hub/wachuneed/new?kind=wanted&looking=job'
+    within('.compose-shell') do
+      find('input[aria-label="Title"]').fill_in with: 'A gardener'
+      find('textarea[aria-label="Description"]').fill_in with: 'Weeding the back beds'
+      fill_in '$', with: '38'
+      find('select[aria-label="What the amount is for"]').select '$/hr'
+      click_on 'Publish listing'
+    end
+    expect(page).to have_css('.space-card', text: 'A$38.00 / hour')
+    expect(Listing.last).to have_attributes(price_type: 'fixed', price_unit: 'hour')
+
+    visit '/hub/wachuneed/new?kind=wanted&looking=job'
+    within('.compose-shell') do
+      find('input[aria-label="Title"]').fill_in with: 'A painter'
+      find('textarea[aria-label="Description"]').fill_in with: 'The fence'
+      fill_in '$', with: '300'
+      find('select[aria-label="What the amount is for"]').select 'ONO'
+      click_on 'Publish listing'
+    end
+    expect(page).to have_css('.space-card', text: 'A$300.00 ONO')
+    expect(Listing.last).to have_attributes(price_type: 'ono', price_unit: nil, price_cents: 30_000)
   end
 
   it 'posts a wanted ad asking for quotes, with no amount' do
@@ -128,7 +177,10 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
   it 'posts an offering with just a name and price, and asks for nothing else' do
     visit '/hub/wachuneed/new'
 
-    within('.compose-shell') { click_on 'Something to buy' }
+    within('.compose-shell') do
+      click_on 'Sell'
+      click_on 'Something'
+    end
 
     within('.compose-shell') do
       expect(page).to have_css('.compose-shell__label', text: 'New listing')
@@ -158,29 +210,32 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     expect(page).to have_current_path('/hub/wachuneed')
   end
 
-  # Tal, 2026-11-16: everything on one page, offered and wanted together.
-  it 'shows everything offered and wanted in one grid, and narrows it to Offered or Wanted' do
+  # Tal, 2026-11-26 (Kommons "'Filter'"): Shops, Acquire, Earn and Offerings,
+  # each a row, with no Filter.
+  it 'shows what is on offer, what is wanted and your own in rows of their own' do
     ana = Fabricate(:account, username: 'ana')
     Listing.create!(account: ana, title: 'Clay mug', category: 'creation', state: 'live')
     Listing.create!(account: ana, title: 'A ladder', category: 'goods', kind: 'wanted', state: 'live')
+    Listing.create!(account: bob.account, title: 'Old bike', category: 'goods', state: 'live')
 
     visit '/hub/wachuneed'
 
-    expect(page).to have_css('.space-grid .space-card', text: 'Clay mug')
-    expect(page).to have_css('.space-grid .space-card', text: 'A ladder')
+    within('section[aria-label="Acquire"]') do
+      expect(page).to have_css('.space-grid--row .space-card', text: 'Clay mug')
+      expect(page).to have_no_css('.space-card', text: 'A ladder')
+      expect(page).to have_no_css('.space-card', text: 'Old bike')
+    end
+    within('section[aria-label="Earn"]') do
+      expect(page).to have_css('.space-card', text: 'A ladder')
+      expect(page).to have_no_css('.space-card', text: 'Clay mug')
+    end
+    within('section[aria-label="Offerings"]') do
+      expect(page).to have_css('.space-card', text: 'Old bike')
+      expect(page).to have_no_css('.space-card', text: 'Clay mug')
+    end
+    expect(page).to have_no_field('Filter')
     # No shop yet, so no Shops row.
     expect(page).to have_no_css('section[aria-label="Shops"]')
-    expect(page).to have_css('section[aria-label="Listings"] h2')
-
-    select 'Wanted', from: 'Filter'
-    expect(page).to have_current_path('/hub/wachuneed?show=wanted')
-    expect(page).to have_css('section[aria-label="Wanted"] h2')
-    expect(page).to have_css('.space-card', text: 'A ladder')
-    expect(page).to have_no_css('.space-card', text: 'Clay mug')
-
-    select 'Offered', from: 'Filter'
-    expect(page).to have_css('.space-card', text: 'Clay mug')
-    expect(page).to have_no_css('.space-card', text: 'A ladder')
   end
 
   it 'says on every tile what kind of listing it is, and Mine on your own' do
@@ -192,8 +247,8 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     visit '/hub/wachuneed'
 
     expect(page).to have_css('.space-card__tag--wanted', text: /wanted/i, count: 1)
-    expect(page).to have_css('.space-card__tag--offered', text: /offered/i, count: 1)
-    expect(page).to have_css('.space-card__tag--mine', text: /mine/i, count: 1)
+    expect(page).to have_css('.space-card__tag--offered', text: /for sale/i, count: 1)
+    expect(page).to have_css('.space-card__tag--mine', text: /mine · for sale/i, count: 1)
 
     visit '/hub/wachuneed/mine'
     expect(page).to have_css('.space-card', text: 'Old bike')
@@ -347,7 +402,7 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
 
         expect(page).to have_css('.compose-shell')
         # What are you offering? first (Tal, 2026-11-09).
-        within('.compose-shell') { click_on 'Something to buy' }
+        within('.compose-shell') { click_on 'Something' }
         within('.compose-shell') { expect(page).to have_field('What is it called?') }
       end
 
@@ -422,11 +477,11 @@ RSpec.describe 'Wachuneed', :inline_jobs, :js, :streaming do
     it 'adds an item that comes in sizes and colours, priced by size, quietly' do
       visit '/hub/wachuneed/my-shop'
       click_on 'Add an item'
-      within('.compose-shell') { click_on 'Something to buy' }
+      within('.compose-shell') { click_on 'Something' }
 
       # The shop item composer, in the shared shell over the list.
       within('.compose-shell') do
-        expect(page).to have_no_content('What are you posting?')
+        expect(page).to have_no_button('Buy')
         fill_in 'What is it called?', with: 'Water bottle'
         say_what_it_comes_in
         click_on 'Add item'

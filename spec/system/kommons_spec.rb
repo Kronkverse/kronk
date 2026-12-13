@@ -64,6 +64,71 @@ RSpec.describe 'Kommons', :inline_jobs, :js, :streaming do
     expect(Proposal.find_by(title: 'More roses')).to be_present
   end
 
+  it 'lays the home out as the Plan: now, next, proposed, and later folded away' do
+    dev = Fabricate(:account)
+    { 'Longer days' => 'now', 'Shorter nights' => 'next', 'A new moon' => 'later', 'A kinder About' => 'ongoing' }.each do |title, horizon|
+      proposal = Fabricate(:proposal, created_by_account: bob.account, title: title)
+      Kronk::ProposalStates.claim!(proposal, by: dev)
+      Kronk::ProposalStates.place!(proposal, by: dev, horizon: horizon, note: 'big job')
+    end
+    Fabricate(:proposal, created_by_account: bob.account, title: 'Warmer tea')
+
+    page.current_window.resize_to(390, 800)
+    visit '/hub/kommons'
+
+    expect(page).to have_css('.kommons-plan section:nth-child(1)', text: /Direction.*A kinder About/mi)
+    expect(page).to have_css('.kommons-plan section', text: /Now.*Longer days/mi)
+    expect(page).to have_css('.kommons-plan section', text: /Next.*Shorter nights/mi)
+    expect(page).to have_css('.kommons-plan section', text: /Proposed.*Warmer tea/mi)
+    expect(page).to have_no_css('.kommons-proposal', text: 'A new moon', visible: :visible)
+
+    find('.kommons-plan__folded summary', text: /Later/i).click
+    expect(page).to have_css('.kommons-plan__folded .kommons-proposal', text: 'A new moon')
+    expect(page).to have_css('.kommons-proposal', text: 'big job')
+  end
+
+  it 'says how far a build has got, and lists what each release shipped' do
+    building = Fabricate(:proposal, created_by_account: bob.account, title: 'Longer days')
+    Kronk::ProposalStates.claim!(building, by: Fabricate(:account))
+    ProposalPullRequest.create!(proposal: building, number: 7, title: 'Longer days', stage: :merged)
+    shipped = Fabricate(:proposal, created_by_account: bob.account, title: 'Warmer tea', status: :closed)
+    allow(YAML).to receive(:safe_load_file).and_call_original
+    allow(YAML).to receive(:safe_load_file).with(Api::V1::Kommons::ShippedController::SHIPPED).and_return('2.1.18' => [shipped.id.to_s])
+
+    page.current_window.resize_to(390, 800)
+    visit '/hub/kommons'
+
+    expect(page).to have_css('.kommons-proposal', text: /Longer days.*Built, being tried out/m)
+    find('.kommons-plan__folded summary', text: /Shipped/i).click
+    expect(page).to have_css('.kommons-plan__release', text: /2\.1\.18.*Warmer tea/m)
+  end
+
+  it 'reads as a timeline on a wide screen: Shipped, Now, Next and Later side by side, all open' do
+    dev = Fabricate(:account)
+    { 'Longer days' => 'now', 'A new moon' => 'later', 'A kinder About' => 'ongoing' }.each do |title, horizon|
+      proposal = Fabricate(:proposal, created_by_account: bob.account, title: title)
+      Kronk::ProposalStates.claim!(proposal, by: dev)
+      Kronk::ProposalStates.place!(proposal, by: dev, horizon: horizon, note: 'big job')
+    end
+    Fabricate(:proposal, created_by_account: bob.account, title: 'Warmer tea')
+    shipped = Fabricate(:proposal, created_by_account: bob.account, title: 'Brighter mornings', status: :closed)
+    allow(YAML).to receive(:safe_load_file).and_call_original
+    allow(YAML).to receive(:safe_load_file).with(Api::V1::Kommons::ShippedController::SHIPPED).and_return('2.1.18' => [shipped.id.to_s])
+
+    page.current_window.resize_to(1440, 900)
+    visit '/hub/kommons'
+
+    within('.kommons-plan__timeline') do
+      expect(page).to have_css('section:nth-child(1)', text: /Shipped.*2\.1\.18.*Brighter mornings/mi)
+      expect(page).to have_css('section:nth-child(2)', text: /Now.*Longer days/mi)
+      expect(page).to have_css('section:nth-child(3)', text: /\ANext\z/i)
+      expect(page).to have_css('section:nth-child(4)', text: /Later.*A new moon.*big job/mi)
+    end
+    expect(page).to have_no_css('.kommons-plan__folded')
+      .and have_css('.kommons-plan > .kommons-plan__ongoing', text: 'A kinder About')
+      .and have_css('.kommons-plan > .kommons-plan__proposed', text: 'Warmer tea')
+  end
+
   it 'lands on the list of proposals, with the tree a face of its own' do
     Fabricate(:proposal, created_by_account: bob.account, title: 'Longer days')
 

@@ -240,6 +240,14 @@ export function KollectionSettings () {
   return import("../../kollection/settings");
 }
 
+export function Library () {
+  return import("../../library");
+}
+
+export function LibraryBookPage () {
+  return import("../../library/book_page");
+}
+
 
 export function Questions () {
   return import("../../questions").then(m => ({ default: m.Questions }));
@@ -279,6 +287,10 @@ export function ProfileSettingsPer () {
 
 export function Mateship () {
   return import("../../mateship");
+}
+
+export function Verified () {
+  return import("../../verified");
 }
 
 export function NudgesLegacyArchive () {
@@ -321,16 +333,16 @@ export function KrewSettings () {
   return import("../../krew/krew_settings").then(m => ({ default: m.KrewSettings }));
 }
 
-export function Klot () {
-  return import("../../klot").then(m => ({ default: m.Klot }));
+export function SacredMoon () {
+  return import("../../klot").then(m => ({ default: m.SacredMoon }));
 }
 
 export function Kommunity () {
   return import("../../kommunity").then(m => ({ default: m.Kommunity }));
 }
 
-export function KlotSettings () {
-  return import("../../klot/settings");
+export function InflowSettings () {
+  return import("../../inflow/settings");
 }
 
 export function Hub () {

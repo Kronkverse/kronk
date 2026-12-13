@@ -109,7 +109,7 @@
   min-width: 26px;
   padding: 2px 6px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--type-xs);
   line-height: 1.6;
   color: var(--text-muted);
   background: color-mix(in srgb, var(--surface-primary) 78%, transparent);
@@ -130,8 +130,8 @@
 .profile-kuestion-tiles__q {
   margin: 0;
   color: var(--text-muted);
-  font-family: Georgia, var(--font-display);
-  font-size: 13px;
+  font-family: var(--font-display);
+  font-size: var(--type-sm);
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
@@ -139,7 +139,7 @@
 .profile-kuestion-tiles__a {
   min-width: 0;
   color: var(--text-primary);
-  font-size: 15px;
+  font-size: var(--type-base);
   line-height: 1.45;
   overflow-wrap: break-word;
 }

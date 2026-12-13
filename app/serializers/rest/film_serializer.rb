@@ -9,6 +9,10 @@ class REST::FilmSerializer < ActiveModel::Serializer
   attribute :video_url
   attribute :is_owner
 
+  # The film's Status (Cinema::PublishFilm): the viewer puts the shared
+  # reactions bar and comments on it, as Kronikles does.
+  attribute :status_id
+
   belongs_to :owner, serializer: REST::AccountSerializer
 
   # The Krews it is for, on top of its reach (Kronk::KrewAudience), named
@@ -46,6 +50,10 @@ class REST::FilmSerializer < ActiveModel::Serializer
 
   def video_url
     object.video_url
+  end
+
+  def status_id
+    object.status_id&.to_s
   end
 
   def is_owner

@@ -2,8 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { defineMessages, useIntl, FormattedMessage } from 'react-intl';
 
-import { Helmet } from 'react-helmet';
-
 import {
   apiClearKlotData,
   apiDeleteKlotViewer,
@@ -11,38 +9,27 @@ import {
   apiGetKlotViewers,
 } from 'mastodon/api/klot';
 import type { ApiKlotSelfJSON, ApiKlotViewerJSON } from 'mastodon/api/klot';
-import { AllSettingsFooter } from 'mastodon/components/all_settings_footer';
-import { Stage } from 'mastodon/components/stage';
-import { ProposeButton } from 'mastodon/features/kommons/propose_button';
 import { SettingsSection } from 'mastodon/features/settings/section';
-import { SettingsSpaceHeader } from 'mastodon/features/settings/space_header';
 import { useConfirmThen } from 'mastodon/hooks/useConfirmDialog';
 
-// /hub/klot/settings — bespoke settings page for Klot per Standard §L8
-// (revised) + §L12. What the log says about your cycle (it is worked
-// out, not typed in), who you share your phase with, and a "clear
-// everything" danger action that the mine view doesn't need to surface.
+// Your sacred moon's settings, drawn inside Inflow's settings page
+// (/hub/inflow/settings, features/inflow/settings.tsx) under Inflow's own.
+// Klot was its own korner until it folded into Inflow (decisions.md,
+// 2026-12-09). What the log says about your cycle (it is worked out, not
+// typed in), who you share your phase with, and a "clear everything"
+// danger action that My cycle doesn't need to surface.
 //
 // Wired to the Klot-native endpoints (/api/v1/klot/self, viewers) so
 // values land in CycleProfile / PhaseShare, NOT the framework-level
-// UserKornerSetting. The manifest's `settings:` block still declares
-// cycle_length_days / period_length_days / share_phase_publicly for
-// framework consumers (settings hub, doctor); this page is the real
-// user-facing surface.
+// UserKornerSetting.
 
 const messages = defineMessages({
-  title: { id: 'klot.settings.title', defaultMessage: 'Klot' },
-  intro: {
-    id: 'klot.settings.intro',
-    defaultMessage:
-      'Your cycle math + who you share your phase with. Everything else about your cycle stays on your account — nothing federates, nothing leaves.',
-  },
   loading: { id: 'klot.loading', defaultMessage: 'Loading…' },
   cycleTitle: { id: 'klot.settings.cycle_title', defaultMessage: 'Your cycle' },
   cycleLead: {
     id: 'klot.settings.cycle_lead',
     defaultMessage:
-      'Klot works these out from the periods you log, so there is nothing to type in. To change them, correct your log in My cycle.',
+      'Your sacred moon works these out from the periods you log, so there is nothing to type in. To change them, correct your log in My cycle.',
   },
   cycleKnown: {
     id: 'klot.settings.cycle_known',
@@ -65,7 +52,7 @@ const messages = defineMessages({
   },
   sharedTitle: {
     id: 'klot.settings.shared_title',
-    defaultMessage: 'Sharing with',
+    defaultMessage: 'Sharing your phase with',
   },
   sharedLead: {
     id: 'klot.settings.shared_lead',
@@ -110,28 +97,15 @@ const messages = defineMessages({
   clearLogsConfirm: {
     id: 'klot.settings.clear_logs_confirm',
     defaultMessage:
-      'Delete every period, symptom and note you have logged in Klot?',
+      'Delete every period, symptom and note you have logged in your sacred moon?',
   },
   clearing: {
     id: 'klot.settings.clearing',
     defaultMessage: 'Clearing…',
   },
-  proposeSection: {
-    id: 'korner_settings.propose_section',
-    defaultMessage: 'Propose changes',
-  },
-  proposeHint: {
-    id: 'korner_settings.propose_hint',
-    defaultMessage:
-      'Want to change how this space works? Open a Kommons proposal — it lands on this space and anyone can back it.',
-  },
-  proposeCTA: {
-    id: 'korner_settings.propose_cta',
-    defaultMessage: 'Propose a change to {name}',
-  },
 });
 
-const KlotSettings: React.FC<{ multiColumn?: boolean }> = () => {
+export const SacredMoonSettings: React.FC = () => {
   const intl = useIntl();
   const [confirmDialog, confirmThen] = useConfirmThen();
   const [self, setSelf] = useState<ApiKlotSelfJSON | null>(null);
@@ -190,144 +164,104 @@ const KlotSettings: React.FC<{ multiColumn?: boolean }> = () => {
 
   if (!self) {
     return (
-      <Stage label={intl.formatMessage(messages.title)}>
-        <div className='scrollable klot klot-settings'>
-          <SettingsSpaceHeader
-            title={intl.formatMessage(messages.title)}
-            tagline={intl.formatMessage(messages.intro)}
-          />
-          <p className='klot__loading'>
-            {error ?? intl.formatMessage(messages.loading)}
-          </p>
-        </div>
-      </Stage>
+      <p className='klot__loading'>
+        {error ?? intl.formatMessage(messages.loading)}
+      </p>
     );
   }
 
   return (
-    <Stage label={intl.formatMessage(messages.title)}>
+    <div className='klot klot-settings'>
       {confirmDialog}
-      <Helmet>
-        <title>{intl.formatMessage(messages.title)}</title>
-      </Helmet>
 
-      <div className='scrollable klot klot-settings'>
-        <SettingsSpaceHeader
-          title={intl.formatMessage(messages.title)}
-          tagline={intl.formatMessage(messages.intro)}
-        />
+      <SettingsSection
+        heading={<FormattedMessage {...messages.cycleTitle} />}
+        hint={<FormattedMessage {...messages.cycleLead} />}
+      >
+        <p className='klot-card__lead'>
+          <FormattedMessage
+            {...(self.cycle_known
+              ? messages.cycleKnown
+              : messages.cycleUnknown)}
+            values={{ days: self.cycle_length, count: self.cycles_logged }}
+          />
+        </p>
+        <p className='klot-card__lead'>
+          <FormattedMessage
+            {...(self.period_known
+              ? messages.periodKnown
+              : messages.periodUnknown)}
+            values={{ days: self.period_length }}
+          />
+        </p>
+      </SettingsSection>
 
-        <SettingsSection
-          heading={<FormattedMessage {...messages.cycleTitle} />}
-          hint={<FormattedMessage {...messages.cycleLead} />}
+      <SettingsSection
+        heading={<FormattedMessage {...messages.sharedTitle} />}
+        hint={<FormattedMessage {...messages.sharedLead} />}
+      >
+        {viewers.length === 0 ? (
+          <div className='klot-card__empty'>
+            <FormattedMessage {...messages.noViewers} />
+          </div>
+        ) : (
+          <ul className='klot-card__viewers'>
+            {viewers.map((v) => (
+              <li key={v.account_id} className='klot-card__viewer'>
+                <span
+                  className='klot-card__viewer-avatar'
+                  aria-hidden='true'
+                  data-initial={v.name.charAt(0).toUpperCase()}
+                >
+                  {v.name.charAt(0).toUpperCase()}
+                </span>
+                <span className='klot-card__viewer-identity'>
+                  <span className='klot-card__viewer-name'>{v.name}</span>
+                  <span className='klot-card__viewer-handle'>@{v.handle}</span>
+                </span>
+                <button
+                  type='button'
+                  data-account-id={v.account_id}
+                  onClick={handleRemoveViewer}
+                  aria-label={intl.formatMessage(messages.removeViewer)}
+                  className='klot-card__viewer-remove'
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className='klot-card__hint'>
+          <FormattedMessage {...messages.addViewerHint} />
+        </p>
+      </SettingsSection>
+
+      <SettingsSection
+        heading={<FormattedMessage {...messages.sovereigntyTitle} />}
+        hint={<FormattedMessage {...messages.sovereigntyBody} />}
+      />
+
+      <SettingsSection
+        variant='danger'
+        heading={<FormattedMessage {...messages.dangerTitle} />}
+        hint={<FormattedMessage {...messages.dangerLead} />}
+      >
+        <button
+          type='button'
+          onClick={handleClearLogs}
+          className='klot-card__log-btn klot-card__log-btn--danger'
+          disabled={clearing}
         >
-          <p className='klot-card__lead'>
-            <FormattedMessage
-              {...(self.cycle_known
-                ? messages.cycleKnown
-                : messages.cycleUnknown)}
-              values={{ days: self.cycle_length, count: self.cycles_logged }}
-            />
-          </p>
-          <p className='klot-card__lead'>
-            <FormattedMessage
-              {...(self.period_known
-                ? messages.periodKnown
-                : messages.periodUnknown)}
-              values={{ days: self.period_length }}
-            />
-          </p>
-        </SettingsSection>
-
-        <SettingsSection
-          heading={<FormattedMessage {...messages.sharedTitle} />}
-          hint={<FormattedMessage {...messages.sharedLead} />}
-        >
-          {viewers.length === 0 ? (
-            <div className='klot-card__empty'>
-              <FormattedMessage {...messages.noViewers} />
-            </div>
+          {clearing ? (
+            <FormattedMessage {...messages.clearing} />
           ) : (
-            <ul className='klot-card__viewers'>
-              {viewers.map((v) => (
-                <li key={v.account_id} className='klot-card__viewer'>
-                  <span
-                    className='klot-card__viewer-avatar'
-                    aria-hidden='true'
-                    data-initial={v.name.charAt(0).toUpperCase()}
-                  >
-                    {v.name.charAt(0).toUpperCase()}
-                  </span>
-                  <span className='klot-card__viewer-identity'>
-                    <span className='klot-card__viewer-name'>{v.name}</span>
-                    <span className='klot-card__viewer-handle'>
-                      @{v.handle}
-                    </span>
-                  </span>
-                  <button
-                    type='button'
-                    data-account-id={v.account_id}
-                    onClick={handleRemoveViewer}
-                    aria-label={intl.formatMessage(messages.removeViewer)}
-                    className='klot-card__viewer-remove'
-                  >
-                    ×
-                  </button>
-                </li>
-              ))}
-            </ul>
+            <FormattedMessage {...messages.clearLogs} />
           )}
-          <p className='klot-card__hint'>
-            <FormattedMessage {...messages.addViewerHint} />
-          </p>
-        </SettingsSection>
+        </button>
+      </SettingsSection>
 
-        <SettingsSection
-          heading={<FormattedMessage {...messages.sovereigntyTitle} />}
-          hint={<FormattedMessage {...messages.sovereigntyBody} />}
-        />
-
-        {/* Standard cross-space link (same shape as KornerSettings —
-            eventually a shared component when the bespoke Kommons +
-            Kuestions pages also inherit it). */}
-        <SettingsSection
-          heading={<FormattedMessage {...messages.proposeSection} />}
-          hint={<FormattedMessage {...messages.proposeHint} />}
-        >
-          <ProposeButton space='klot'>
-            <FormattedMessage
-              {...messages.proposeCTA}
-              values={{ name: 'Klot' }}
-            />
-          </ProposeButton>
-        </SettingsSection>
-
-        <SettingsSection
-          variant='danger'
-          heading={<FormattedMessage {...messages.dangerTitle} />}
-          hint={<FormattedMessage {...messages.dangerLead} />}
-        >
-          <button
-            type='button'
-            onClick={handleClearLogs}
-            className='klot-card__log-btn klot-card__log-btn--danger'
-            disabled={clearing}
-          >
-            {clearing ? (
-              <FormattedMessage {...messages.clearing} />
-            ) : (
-              <FormattedMessage {...messages.clearLogs} />
-            )}
-          </button>
-        </SettingsSection>
-
-        {error && <p className='klot__error'>{error}</p>}
-
-        <AllSettingsFooter />
-      </div>
-    </Stage>
+      {error && <p className='klot__error'>{error}</p>}
+    </div>
   );
 };
-
-// eslint-disable-next-line import/no-default-export
-export default KlotSettings;

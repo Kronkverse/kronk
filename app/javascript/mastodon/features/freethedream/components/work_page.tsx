@@ -64,7 +64,7 @@ const WorkView: React.FC<{
     refresh();
   }, [refresh]);
 
-  return (
+  const page = (
     <KornerDetail
       className='freethedream-detail'
       title={intl.formatMessage(workMessages[list])}
@@ -85,4 +85,6 @@ const WorkView: React.FC<{
       )}
     </KornerDetail>
   );
+
+  return page;
 };

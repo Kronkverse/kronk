@@ -44,6 +44,10 @@ class Kronk::ProposalBoardStats
     my_stakes[id] || 0
   end
 
+  def pull_requests(id)
+    pull_requests_by_proposal[id] || []
+  end
+
   def my_balance
     return nil if @account_id.nil?
 
@@ -51,6 +55,10 @@ class Kronk::ProposalBoardStats
   end
 
   private
+
+  def pull_requests_by_proposal
+    @pull_requests_by_proposal ||= ProposalPullRequest.where(proposal_id: @ids).group_by(&:proposal_id)
+  end
 
   def task_counts
     @task_counts ||= Task.where(proposal_id: @ids).group(:proposal_id, :status).count

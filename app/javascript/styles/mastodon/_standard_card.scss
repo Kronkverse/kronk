@@ -124,24 +124,24 @@
   // under them (Tal, 2026-11-17). Colour and the rest stay in :where(). A
   // korner rule loaded later still wins.
   &__badge {
-    font-size: 0.6875rem;
-    font-weight: 600;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
   }
 
   &__title {
     font-family: var(--font-display);
-    font-size: 1.0625rem;
-    font-weight: 400;
+    font-size: var(--type-md);
+    font-weight: var(--weight-regular);
     line-height: 1.25;
   }
 
   &__meta {
-    font-size: 0.8125rem;
+    font-size: var(--type-sm);
     line-height: 1.4;
   }
 
   &__body {
-    font-size: 0.875rem;
+    font-size: var(--type-base);
     line-height: 1.5;
   }
 
@@ -221,7 +221,7 @@
 
   &--portrait &__title {
     margin-block-start: auto;
-    font-size: 1.125rem;
+    font-size: var(--type-md);
     text-shadow: 0 1px 8px rgb(0 0 0 / 65%);
   }
 

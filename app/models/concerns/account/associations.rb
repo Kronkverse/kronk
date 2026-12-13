@@ -139,6 +139,9 @@ module Account::Associations
     # Karporn — car posts this account owns. Same single-author shape.
     has_many :owned_kars, class_name: 'Kar', foreign_key: :owner_id, inverse_of: :owner, dependent: :destroy
 
+    # Library — this account's reflections on books (one per book).
+    has_many :library_reflections, inverse_of: :account, dependent: :destroy
+
     # Kollection — apps this account keeps. The app belongs to Kronk, so
     # it stays when its keeper goes (docs/spaces/kollection.md).
     has_many :kept_kollection_apps, class_name: 'KollectionApp', foreign_key: :keeper_id, inverse_of: :keeper, dependent: :nullify

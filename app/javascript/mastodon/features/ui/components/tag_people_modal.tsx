@@ -108,6 +108,7 @@ export const TagPeopleModal: React.FC<{
       const newTag: PendingTag = {
         accountId: account.id,
         accountName: account.display_name || account.username,
+        account,
         x: 0.5,
         y: 0.5,
       };
@@ -174,7 +175,10 @@ export const TagPeopleModal: React.FC<{
         <ul className='tag-people-modal__tag-list'>
           {tags.map((tag) => (
             <li key={tag.accountId}>
-              <span>{tag.accountName}</span>
+              <span className='tag-people-modal__tagged'>
+                <Avatar account={tag.account} size={24} />
+                {tag.accountName}
+              </span>
               <RemoveTagButton
                 accountId={tag.accountId}
                 label={intl.formatMessage(messages.remove)}

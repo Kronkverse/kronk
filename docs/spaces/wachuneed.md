@@ -43,7 +43,8 @@ wanted-ad proposals (Kommons #117396143164043201 and #116512978534279538):
 
 Rows from before the column read as `offer`. A wanted listing has a category
 like any other, carries a "Wanted" chip on its tile and detail page (it read
-"Looking for" until 2026-11-16; something on offer says "Offered"), and
+"Looking for" until 2026-11-16); something on offer says "For sale" on both
+(Offered, and nothing on its page, until 2026-12-11), and
 its feed card badge reads WANTED instead of LISTING (LOOKING FOR until
 2026-11-16). Answering one works
 the same way: "Message the poster".
@@ -54,27 +55,46 @@ Tal, 2026-11-16: members post jobs and things they want to buy, with money
 attached, for others in the community to take on ("record how to play a
 song on guitar", design work, architecture, a gardener at $38 an hour). A
 new listing, from **+** or **Post a wanted ad** (`/hub/wachuneed/new`,
-`?kind=wanted`), asks **What are you posting?** first
-(`posting_chooser.tsx`; Tal, 2026-11-17: + only offered things, "maybe we
-can work that in so there's only one type though, like, post a 'job'").
-It is What are you offering?'s five choices, then, under a rule and a
-**Looking for** heading, the two kinds of wanted ad, the same large
-choices (`KindChooser` in `offering_chooser.tsx`). The choice goes in the
-address (`?kind=wanted&looking=`):
+`?kind=wanted`), offers **Buy** and **Sell** first
+(`posting_chooser.tsx`; Tal, 2026-12-11: "The first should be options of
+Buy and Sell … the categories should be the same if you're buying or
+selling, but they'll get presented differently"). Then the same kinds on
+either side, the same large choices (`KindChooser` in
+`offering_chooser.tsx`), with **Back to Buy or Sell** under them:
+**Something**, **Appointment**, **Service**, **Trip or delivery**,
+**Tickets**, **A lesson** and **A job**. `?kind=wanted` opens on Buy.
+Both steps are names only (Tal, 2026-12-13): no question over Buy and
+Sell, and no line under any choice; until then it asked **Are you buying
+or selling?** and each choice said what it was for.
+Sell makes a listing on offer (What are you offering?, below; Sell → A job
+is `offering: job`, on the job composer). Buy makes a wanted ad, the
+choice in the address (`?kind=wanted&looking=`):
 
-| `looking_for` | In the chooser | Its line                                          | On the ad's page |
-| ------------- | -------------- | ------------------------------------------------- | ---------------- |
-| `job`         | A job          | Someone to do work: a gardener, a design, repairs | A job done       |
-| `thing`       | Something      | To buy or borrow: a bike, a trailer, a tent       | Something to buy |
+| On Buy          | `looking_for`                                                        |
+| --------------- | -------------------------------------------------------------------- |
+| Something       | `thing`                                                              |
+| A job           | `job`                                                                |
+| Everything else | the same name: `appointment`, `service`, `trip`, `tickets`, `lesson` |
 
-Two more kinds were asked for between 2026-11-16 and 2026-11-17 and are
-no longer offered: `made` (Something made: a video, a design, a painting)
-and `help` (Someone for a time: a photographer, a band, a hand moving).
-Ads that have them keep them, and their pages say so.
+From 2026-11-17 to 2026-12-11 it was one **What are you posting?** list:
+the things on offer, then a **Looking for** heading with A job and
+Something; the product read "Something to buy" on the Sell side, which
+read as a wanted ad. `made` (Something made) and `help` (Someone for a
+time), asked for between 2026-11-16 and 2026-11-17, are no longer offered;
+ads that have them keep them, and their pages say so. The kinds Buy gained
+on 2026-12-11 ask what the older non-thing ones do (where, by when, how
+many people) until each is refined.
 
 The composer is then the listing composer (photos, name, description, the
-price; see Prices), with **Change what you are looking for** (back to What are you posting?) under its
-title. For anything but a thing it also asks (`wanted_details_field.tsx`):
+price; see Prices), with **Change what you are looking for** (back to Buy or Sell) under its
+title. A job, wanted or on offer, asks for photos, a title, a description and the money
+behind it, under **$**: no kind of price, no **For**, no where, by when or
+how many people (Tal, 2026-11-26, Kommons "Wachuneed Composer"). A quiet
+chip at the end of the amount's box says what it is for (Tal, 2026-12-10):
+**AUD** (the whole job, the default), **$/hr** (`price_unit: hour`),
+**$/unit** (`unit`) or **ONO**, or nearest offer (`price_type: ono`).
+Saving an older job keeps its where, date and people as they were. For the older
+kinds it also asks (`wanted_details_field.tsx`):
 
 - **Where** (`listings.where_mode`): Online, In person, or Online or in
   person; with in person, **Area (suburb or town)**, kept as the listing's
@@ -144,12 +164,13 @@ Tal, 2026-11-16: a job can be ongoing ("I need a gardener, $38 an hour"),
 and that should show on the card. So a listing's price has a kind
 (`listings.price_type`, `Listing::PRICE_TYPES`) and, when it has an amount,
 what the amount is for (`listings.price_unit`, `Listing::PRICE_UNITS`:
-`hour`, `day`, `week`, `month`, `session`; null is the whole thing).
+`hour`, `day`, `week`, `month`, `session`, `unit`; null is the whole thing).
 
 | `price_type` | Composer says (offer / wanted)      | Card says      |
 | ------------ | ----------------------------------- | -------------- |
 | `fixed`      | A set price / A set amount          | A$38.00 / hour |
 | `up_to`      | (wanted only) Up to                 | Up to A$500.00 |
+| `ono`        | (a job's chip) ONO                  | A$120.00 ONO   |
 | `offers`     | Open to offers                      | Open to offers |
 | `quote`      | Quote on request / Ask for quotes   | Quote          |
 | `trade`      | Trade or swap                       | Trade          |
@@ -162,7 +183,7 @@ A lesson (see Lessons) offers **A set price**, **Pay what you want** (its
 
 Null reads as `fixed`, as every older listing does; a `fixed` listing
 with no amount is still free or by arrangement and shows no price. Only
-`fixed` and `up_to` keep an amount and a unit: the model drops both from
+`fixed`, `up_to` and `ono` keep an amount (and the first two a unit): the model drops both from
 any other kind (`Listing#price_fits_type`), and a listing that comes in
 kinds has a price per kind and no type of its own. `up_to` is refused on
 something on offer. On the listing page a wanted ad's set amount reads
@@ -182,22 +203,27 @@ rotator header; Tal, 2026-11-16: everything on one page, your own, and
 Brands):
 
 - **Wachuneed** (default, `/hub/wachuneed`, `home_view.tsx`; titled All
-  until Tal, 2026-11-17): one page that scrolls down. In its top right
-  corner, **Filter**: a dropdown of All, Offered and Wanted
-  (`?show=offered|wanted`; pills until Tal asked for a dropdown on
-  2026-11-16, called Show and sitting above the grid until 2026-11-17).
-  Along the top, **Shops**: every shop with something on
-  offer, in a row that scrolls sideways, the next tile peeking in
-  (`<SpaceGrid layout='row'>`; left out when there are none). Under it, past
-  a hairline, **Listings** (headed Offered or Wanted when filtered;
-  2026-11-17): one grid of everyone's `live` listings, offered and wanted together, newest first
-  (up to 60, `INDEX_LIMIT`). Every tile says what kind of listing it is
-  (`listing_card.tsx`): **Offered** (a plain chip), **Wanted** (outlined in
-  the accent), **Sold out**, or **Mine** (tinted) on your own, from the
-  listing's `account_id`. Mine and a shop page, where every tile has one
-  owner, keep the kind instead (`markMine={false}`). With **Wanted**
-  chosen, **Post a wanted ad** sits beside the heading. With nothing to show, the page says so and
-  offers **List something** (or **Post a wanted ad** under Wanted).
+  until Tal, 2026-11-17): one page that scrolls down, four sections, each a
+  row that scrolls sideways with the next tile peeking in
+  (`<SpaceGrid layout='row'>`) and each left out when empty (Tal,
+  2026-11-26, Kommons "'Filter'"):
+  - **Shops**: every shop with something on offer (wide tiles).
+  - **Acquire**: what the community has on offer.
+  - **Earn**: what the community wants: jobs, and things to buy.
+  - **Offerings**: what you have shared with the community, your own live
+    listings, offered or wanted.
+
+  All from everyone's `live` listings, newest first (up to 60,
+  `INDEX_LIMIT`). Every tile says what kind of listing it is
+  (`listing_card.tsx`): **For sale** (a plain chip), **Wanted** (outlined in
+  the accent), **Sold out**, or **Mine · For sale** / **Mine · Wanted**
+  (tinted) on your own, from the listing's `account_id`. Mine and a shop page, where every tile has one
+  owner, keep the kind instead (`markMine={false}`). With nothing to show,
+  the page says so and offers **List something**. From 2026-11-16 to
+  2026-11-26 it was the shops along the top and one grid of everything
+  under them, narrowed by a **Filter** dropdown (All, Offered, Wanted;
+  `?show=`), which is gone.
+
 - **Mine** (`/hub/wachuneed/mine`, `wachugot_view.tsx`; Tal, 2026-11-16:
   "the jobs that I have going on, the things that I'm selling, the things
   that I've bought, as well as my shop front"). Top to bottom, each left
@@ -224,7 +250,7 @@ Brands):
 Until 2026-11-16 there were also **Offered**, **Desired**, **Shops** and
 **Requests** sections, and the landing was a row each of Offered, Desired
 and Shops with See all (Kommons "Home Page", 2026-10-29). Their addresses
-redirect: `/offered` and `/desired` to the pills, `/shops` to the one page,
+redirect: `/offered`, `/desired` and `/shops` to the one page,
 `/requests` to Mine (`config/routes.rb`, and `index.tsx` for links followed
 in the app). The sections were called Wachuneed, Wachumissing and Wachugot
 until 2026-10-12, and those addresses redirect too.
@@ -318,19 +344,19 @@ production, a delivery service and retreats, with a composer that is
 offer is picked first, and each kind has a short composer of its own
 (`offering_chooser.tsx`, `offering_composer.tsx`). What it offers is
 stored on the listing (`listings.offering`: `product`, `appointment`,
-`service`, `trip`, `tickets`; null is a product, as every older listing is), so
+`service`, `trip`, `tickets`, `lesson`, `job`; null is a product, as every older listing is), so
 **Edit** opens the same composer again.
 
-- **Where it is asked.** **+** opens **What are you posting?** (Wanted
-  ads, above), which starts with these five. **Add an item** in a shop
+- **Where it is asked.** **+** opens **Buy** and **Sell** (Wanted
+  ads, above); **Sell** lists these, and **A job**, by name only. **Add an item** in a shop
   opens **What are you
   offering?** first: five large choices, each with a line saying what it is
   for (`/hub/wachuneed/my-shop?item=new`, then `&offering=`). The quick
   **New listing** (+ on the Ж menu, or **List something**) asks the same
   question first (Tal, 2026-11-09): `/hub/wachuneed/new` is the picker, and
-  a choice sets `?offering=` (`product` for **Something to buy**, the
+  a choice sets `?offering=` (`product` for **Something**, the
   four-field form). A wanted ad is never asked. Every kind's composer carries the same link while new.
-- **Something to buy** is the product form as before: the shop item
+- **Something** (Something to buy until 2026-12-11) is the product form as before: the shop item
   composer in a shop, the listing composer elsewhere.
 - **Appointment** (consultations, sessions): **Lengths and prices**, a row
   each (how long, an optional name, a price). One length is the listing's

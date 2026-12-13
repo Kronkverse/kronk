@@ -8,7 +8,7 @@
   // meta run now (2026-09-13) and carries the few type rules it was
   // borrowing from that class.
   &__artist {
-    font-size: 13px;
+    font-size: var(--type-sm);
     line-height: 1.5;
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -22,14 +22,14 @@
   }
 
   &__genres {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: $dark-text-color;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
   }
 
   &__duration {
-    font-size: 12px;
+    font-size: var(--type-sm);
     color: $dark-text-color;
     font-variant-numeric: tabular-nums;
   }

@@ -102,6 +102,8 @@ import {
   Kollection,
   KollectionAppPage,
   KollectionSettings,
+  Library,
+  LibraryBookPage,
   Questions,
   BoothSetPage,
   BoothSamplePage,
@@ -110,12 +112,13 @@ import {
   ProfileSpace,
   ProfileSettingsPer,
   Mateship,
+  Verified,
   NudgesLegacyArchive,
   Krews,
   KrewDetail,
   KrewSettings,
-  Klot,
-  KlotSettings,
+  SacredMoon,
+  InflowSettings,
   Kommunity,
   KommonsSettings,
   KuestionsSettings,
@@ -296,20 +299,25 @@ class SwitchingColumnsArea extends PureComponent {
             <WrappedRoute path='/awawb' exact component={Awawb} content={children} />
             {/* Per-korner settings MUST come before any specific
                 /hub/<slug> route — otherwise non-exact korner routes
-                (e.g. /hub/klot) swallow /hub/<slug>/settings and the
+                (e.g. /hub/krew) swallow /hub/<slug>/settings and the
                 korner's default view renders instead of the settings
                 page. Standard L12 (docs/korners/korner_standard.md)
                 requires every korner reach its settings via this
                 route; placing it first here is what makes that
                 promise real. Regressed silently before this pass
-                because it originally sat after /hub/klot / /hub/krew
+                because it originally sat after /hub/krew
                 / /hub/huddle. */}
             {/* Bespoke settings pages MUST sit before the generic
                 `/hub/:slug/settings` mount below so they win the
                 match for their slug. Standard §L8 (revised alpha.254)
                 permits bespoke pages when the korner has live state
                 to render alongside its options. */}
-            {signedIn && <WrappedRoute path='/hub/klot/settings' exact component={KlotSettings} content={children} />}
+            {signedIn && <WrappedRoute path='/hub/inflow/settings' exact component={InflowSettings} content={children} />}
+            {/* Klot folded into Inflow as Your sacred moon (decisions.md,
+                2026-12-09). The server 301s these too; these catch in-app links. */}
+            <Redirect from='/hub/klot/settings' to='/hub/inflow/settings' exact />
+            <Redirect from='/hub/klot/circle' to='/hub/inflow/moon/circle' exact />
+            <Redirect from='/hub/klot' to='/hub/inflow/moon' />
             {signedIn && <WrappedRoute path='/hub/kommons/settings' exact component={KommonsSettings} content={children} />}
             {signedIn && <WrappedRoute path='/hub/kuestions/settings' exact component={KuestionsSettings} content={children} />}
             {signedIn && <WrappedRoute path='/hub/kollection/settings' exact component={KollectionSettings} content={children} />}
@@ -392,6 +400,10 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path={['/hub/kalendar/events', '/hub/kalendar/me', '/hub/kalendar/list', '/hub/kalendar/birthdays']} exact component={Kalendar} content={children} />}
             {signedIn && <WrappedRoute path={["/kalendar/:id", "/hub/kalendar/:id"]} exact component={EventDetail} content={children} />}
             {signedIn && <WrappedRoute path={["/kalendar", "/hub/kalendar"]} component={Kalendar} content={children} />}
+            {/* Your sacred moon — the cycle tracker inside Inflow (was Klot).
+                Before /hub/inflow, which is not exact. Signed-in only: it
+                reads /api/v1/klot/self straight away. */}
+            {signedIn && <WrappedRoute path='/hub/inflow/moon' component={SacredMoon} content={children} />}
             {signedIn && <WrappedRoute path="/hub/inflow" component={InflowVeil} content={children} />}
             {signedIn && <WrappedRoute path="/nudges/legacy" component={NudgesLegacyArchive} content={children} />}
             {/* Krews (docs/spaces/krew.md). Route order matters: /hub/krew/composer,
@@ -412,9 +424,6 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path={['/hub/krew/:krew/p/:id', '/hub/krew/:krew/i/:id']} component={FreeTheDream} content={children} />}
             {signedIn && <WrappedRoute path='/hub/krew/:id/settings' exact component={KrewSettings} content={children} />}
             {signedIn && <WrappedRoute path='/hub/krew/:id' component={KrewDetail} content={children} />}
-            {/* Klot — cycle tracker (docs/spaces/klot.md). Requires signed-in
-                because the client immediately hits /api/v1/klot/self. */}
-            {signedIn && <WrappedRoute path='/hub/klot' component={Klot} content={children} />}
             {/* Kommunity — whole-graph 3D orb view (docs/spaces/kommunity.md).
                 Reads the same Mates data the Kosmos background layer uses;
                 bundled synthesised edges until the Mates endpoint lands. */}
@@ -507,8 +516,13 @@ class SwitchingColumnsArea extends PureComponent {
                 a full load and redirects here inside the app. */}
             {signedIn && <Redirect from='/hub/you' to='/hub/kollection' />}
             {signedIn && <WrappedRoute path='/hub/kollection/composer' exact component={Kollection} componentParams={{ autoOpenComposer: true }} content={children} />}
-            {signedIn && <WrappedRoute path={['/hub/kollection/:id/edit', '/hub/kollection/:id']} exact component={KollectionAppPage} content={children} />}
+            {signedIn && <WrappedRoute path={['/hub/kollection/:id/edit', '/hub/kollection/:id/sign-in', '/hub/kollection/:id']} exact component={KollectionAppPage} content={children} />}
             {signedIn && <WrappedRoute path='/hub/kollection' exact component={Kollection} content={children} />}
+            {/* Library (docs/spaces/library.md), members only: the faces,
+                the composer over them, and a book's page. */}
+            {signedIn && <WrappedRoute path='/hub/library/composer' exact component={Library} componentParams={{ autoOpenComposer: true }} content={children} />}
+            {signedIn && <WrappedRoute path={['/hub/library', '/hub/library/all', '/hub/library/mine', '/hub/library/mates']} exact component={Library} content={children} />}
+            {signedIn && <WrappedRoute path='/hub/library/:id' exact component={LibraryBookPage} content={children} />}
             {signedIn && <WrappedRoute path='/hub/freethedream' component={FreeTheDream} content={children} />}
             <WrappedRoute path={['/publish', '/statuses/new']} component={Compose} content={children} />
 
@@ -520,6 +534,8 @@ class SwitchingColumnsArea extends PureComponent {
             {signedIn && <WrappedRoute path='/@:acct/settings' exact component={ProfileSettingsPer} content={children} />}
             {/* What you and one Mate share; the two Mates only (docs/spaces/profile.md, Mateship). */}
             {signedIn && <WrappedRoute path='/@:acct/mateship' exact component={Mateship} content={children} />}
+            {/* Who has verified someone, from the tick on their profile (docs/spaces/profile.md, Verification). */}
+            {signedIn && <WrappedRoute path='/@:acct/verified' exact component={Verified} content={children} />}
             {/* The profile space — one identity block, three faces turned
                 on the drum (Profile / Timeline / Mates). All three URLs
                 mount the same component; the face comes from the path.
@@ -894,7 +910,7 @@ class UI extends PureComponent {
   };
 
   handleHotkeyGoToDirect = () => {
-    this.props.history.push('/conversations');
+    this.props.history.push('/nudges');
   };
 
   handleHotkeyGoToStart = () => {

@@ -62,7 +62,7 @@ export const PHASES: Record<Phase, PhaseCopy> = {
 
 // react-intl messages for anything visible in chrome (page title etc.).
 export const klotMessages = defineMessages({
-  title: { id: 'klot.title', defaultMessage: 'Klot' },
+  title: { id: 'klot.title', defaultMessage: 'Your sacred moon' },
   lede: {
     id: 'klot.lede',
     defaultMessage: 'Track your cycle. Share the phase, not the data.',

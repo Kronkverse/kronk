@@ -8,6 +8,7 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
 
   SCOPES = %w(all mine).freeze
   STARTER_MAX = 20
+  INVITE_MAX = 40
 
   def index
     scope = Freethedream::Project.top_level.includes(:owner, :cover).recent
@@ -64,7 +65,7 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
   end
 
   def update
-    permit!(@project.owned_by?(current_account))
+    permit!(@project.editable_by?(current_account))
 
     attrs = project_params.except(:done, :cover_media_attachment_id, :joining, :krew_id, :chat)
     attrs = attrs.except(:kind, :threshold_people, :threshold_things) unless @project.top?
@@ -105,7 +106,7 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
   end
 
   def destroy
-    permit!(@project.owned_by?(current_account) && !@project.holds_others_work?(current_account))
+    permit!(@project.editable_by?(current_account) && !@project.holds_others_work?(current_account))
     @project.remove!
     render_empty
   end
@@ -149,6 +150,18 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
     render json: view.project(@project)
   end
 
+  # Ask people in the projekt into a Komponent (Kommons "Invite people",
+  # 2026-11-28; Tal: they get a Nudge and join themselves). Anyone in the
+  # projekt can. Ids not in the projekt, or already in it, are skipped.
+  def invite_gang
+    require_member!(@project.top)
+    raise Mastodon::NotPermittedError unless @project.gang?
+
+    ids = Array(params[:account_ids]).first(INVITE_MAX)
+    invited = Freethedream::GangNudges.invite(@project, current_account.id, ids)
+    render json: { invited: invited.map(&:to_s) }
+  end
+
   # Assign a fractal to someone in the projekt, or take them off it
   # (Kommons "Fractals", 2026-11-22). Nobody leads a Komponent, so anyone
   # in the projekt can.
@@ -174,6 +187,15 @@ class Api::V1::Freethedream::ProjectsController < Api::V1::Freethedream::BaseCon
     require_member!(@project.top)
     Freethedream::Read.mark!(@project, current_account)
     render_empty
+  end
+
+  # Fold this Komponent into another of the projekt's (Kommons "Editable
+  # names of Komponents"): whoever can edit both can.
+  def merge
+    other = Freethedream::Project.by_link!(params.require(:into))
+    permit!(@project.gang? && other.gang? && other.id != @project.id && other.root_id == @project.root_id &&
+            @project.editable_by?(current_account) && other.editable_by?(current_account))
+    render json: view.project(@project.merge_into!(other))
   end
 
   def take_over

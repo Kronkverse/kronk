@@ -72,8 +72,8 @@
     gap: 6px;
     padding: 12px 14px 0;
     margin: 0;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
     letter-spacing: 0.06em;
     text-transform: uppercase;
     color: var(--signal);
@@ -90,9 +90,9 @@
 
   &__type-tag {
     margin-inline-start: auto;
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.05em;
+    font-size: var(--type-xs);
+    font-weight: var(--weight-strong);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     opacity: 0.7;
   }
@@ -111,8 +111,8 @@
   }
 
   &__title {
-    font-size: 15px;
-    font-weight: 600;
+    font-size: var(--type-base);
+    font-weight: var(--weight-strong);
     line-height: 1.4;
     color: var(--text-primary);
     margin: 0 0 4px;
@@ -146,8 +146,8 @@
 
   &__action {
     margin-inline-start: auto;
-    font-size: 12px;
-    font-weight: 500;
+    font-size: var(--type-sm);
+    font-weight: var(--weight-strong);
     color: var(--accent-text);
     text-decoration: none;
     white-space: nowrap;

@@ -81,6 +81,13 @@ emits:
       - actor_account_id
       - recipient_account_id
       - project_id
+  # Someone in the projekt asked you into a Komponent (Kommons "Invite
+  # people", 2026-11-28). You join it yourself, from its page.
+  - name: freethedream.gang.invited
+    payload:
+      - actor_account_id
+      - recipient_account_id
+      - project_id
   # A projekt reached its threshold and has begun (docs/spaces/
   # freethedream.md, The threshold). Everyone in it hears, but whoever
   # tipped it over.
@@ -178,8 +185,9 @@ launch:
 feature_flag: # not-implemented
 enforced: true # live since 2026-10-13
 # Projekts live inside Krews (Tal, 2026-10-30): a Krew's page shows its
-# projekts and makes new ones, so the space is off the Hub and the rail.
-hub_visible: false
+# projekts and makes new ones. The space was off the Hub and the rail
+# from then until 2026-12-09, when it came back as a list of every projekt
+# you can see (Kommons "Projekts in Hub"); seeding stays in the Krew.
 
 nodes:
   - id: freethedream.index

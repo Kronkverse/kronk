@@ -66,8 +66,8 @@ and the Hub still shows it as live.
 - ◇ **No colour field.** No per-korner hex, hue or `--space-color`. Korners
   differ by icon, name and content.
 
-**Accepted exception** (deliberate, don't "fix" it): **Klot**'s
-`klot_phase_viewer` scope is enforced by an ownership check plus the
+**Accepted exception** (deliberate, don't "fix" it): Your sacred moon's
+(in Inflow; Klot until 2026-12-09) `klot_phase_viewer` scope is enforced by an ownership check plus the
 `PhaseShare` allowlist, not a shared policy layer, because none exists. It
 moves onto one if one is built.
 
@@ -170,7 +170,7 @@ system).
   `min`/`max`.
 - ◇ **Shared widgets by default, bespoke when there is state.** Simple korners
   use the framework page. A korner with live state to show next to its
-  settings (Klot's phase and share list, Kommons' tokens) may build its own
+  settings (Kommons' tokens, Kollection's connected apps) may build its own
   page, which must still follow L12.
 
 ### L9 — Tests and docs
@@ -448,7 +448,7 @@ aside) in both themes and under any Personal Appearance setting.
   it or drop it.
 - **A korner test harness.** L9's spec rises to a must once a cheap one
   exists.
-- **A shared authorisation layer**, which would retire Klot's exception
+- **A shared authorisation layer**, which would retire Your sacred moon's exception
   (see [`adding_a_korner.md`](adding_a_korner.md#7-security-and-access-control)).
 
 ## History

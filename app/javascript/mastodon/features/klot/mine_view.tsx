@@ -25,6 +25,7 @@ import { DayCard } from './components/day_card';
 import { SharedWith } from './components/shared_with';
 import { monthGrid, monthOf, todayIso } from './dates';
 import type { Month } from './dates';
+import { inStepWithMoon, moonAgeOn, moonQuarter } from './moon';
 import { PHASES } from './phases';
 
 // My cycle (docs/spaces/klot.md). Top to bottom: where you are now, the
@@ -47,6 +48,15 @@ const messages = defineMessages({
   loadFailed: {
     id: 'klot.mine.load_failed',
     defaultMessage: 'Your cycle did not load. Please try again.',
+  },
+  tonight: {
+    id: 'klot.mine.tonight_moon',
+    defaultMessage:
+      'Outside your ring is tonight’s moon: {quarter, select, new {the new moon} waxing {waxing} full {the full moon} other {waning}}.',
+  },
+  inStep: {
+    id: 'klot.mine.in_step',
+    defaultMessage: 'You and the moon are in step tonight.',
   },
   removeConfirm: {
     id: 'klot.mine.remove_confirm',
@@ -180,6 +190,7 @@ export const KlotMineView = () => {
     return error ? <p className='klot__error'>{error}</p> : <LoadingState />;
   }
 
+  const moonAge = moonAgeOn(todayIso());
   const phaseKey = self.phase;
   const phaseCopy = phaseKey ? PHASES[phaseKey] : null;
   const accentStyle = phaseCopy
@@ -195,6 +206,7 @@ export const KlotMineView = () => {
           periodLength={self.period_length}
           activePhase={phaseKey}
           currentDay={self.day_of_cycle}
+          moonAge={moonAge}
         />
         <div className='klot-mine__ring-center'>
           {phaseCopy ? (
@@ -227,6 +239,16 @@ export const KlotMineView = () => {
           )}
         </div>
       </div>
+
+      <p className='klot-mine__ring-hint'>
+        {intl.formatMessage(messages.tonight, {
+          quarter: moonQuarter(moonAge),
+        })}
+        {self.day_of_cycle !== null &&
+          inStepWithMoon(self.day_of_cycle, self.cycle_length, moonAge) && (
+            <> {intl.formatMessage(messages.inStep)}</>
+          )}
+      </p>
 
       <DayCard
         self={self}

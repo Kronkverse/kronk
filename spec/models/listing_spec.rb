@@ -140,6 +140,11 @@ RSpec.describe Listing do
       expect(listing).to have_attributes(price_cents: nil, price_unit: nil)
     end
 
+    it 'keeps an amount on or nearest offer, and a unit of one' do
+      expect(build(kind: 'wanted', price_type: 'ono', price_cents: 12_000)).to have_attributes(valid?: true, price_cents: 12_000)
+      expect(build(kind: 'wanted', price_type: 'fixed', price_cents: 500, price_unit: 'unit')).to be_valid
+    end
+
     it 'allows up to only on something wanted' do
       expect(build(kind: 'wanted', price_type: 'up_to', price_cents: 50_000)).to be_valid
       expect(build(kind: 'offer', price_type: 'up_to', price_cents: 50_000)).to_not be_valid
