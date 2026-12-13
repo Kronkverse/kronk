@@ -1,3 +1,5 @@
+import { useCallback, useState } from 'react';
+
 import { defineMessages, useIntl } from 'react-intl';
 
 import { Link } from 'react-router-dom';
@@ -7,7 +9,10 @@ import { Link } from 'react-router-dom';
 // idea of which people, and how many"). Each picture opens that person,
 // unless the row is itself a button (`linked={false}`): a Krew's faces open
 // its People. `total` is how many there are when `people` is only the first
-// few. For any space with people (docs/design.md, Platform primitives).
+// few. `named`: the pictures are buttons, and hovering or tapping one shows
+// that person's name (tagged people under a photo; Tal, 2026-12-13: "just
+// the profile icons"). For any space with people (docs/design.md, Platform
+// primitives).
 
 const messages = defineMessages({
   more: {
@@ -36,8 +41,26 @@ export const PeopleRow: React.FC<{
   total?: number;
   // False inside something you tap as a whole: the pictures aren't links.
   linked?: boolean;
-}> = ({ people, max = 5, total, linked = true }) => {
+  // Hover or tap a picture to see the name, instead of opening the person.
+  named?: boolean;
+}> = ({ people, max = 5, total, linked = true, named = false }) => {
   const intl = useIntl();
+  const [openId, setOpenId] = useState<string | null>(null);
+
+  const handleNameClick = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      // Not the post or photo underneath.
+      e.stopPropagation();
+      const id = e.currentTarget.dataset.id ?? null;
+      setOpenId((current) => (current === id ? null : id));
+    },
+    [],
+  );
+
+  const handleNameBlur = useCallback(() => {
+    setOpenId(null);
+  }, []);
+
   if (people.length === 0) return null;
 
   const count = Math.max(total ?? 0, people.length);
@@ -53,7 +76,23 @@ export const PeopleRow: React.FC<{
       aria-label={intl.formatMessage(messages.label, { count })}
     >
       {shown.map((person) =>
-        linked ? (
+        named ? (
+          <button
+            key={person.id}
+            type='button'
+            data-id={person.id}
+            className='people-row__person people-row__person--named'
+            aria-label={person.display_name || person.acct}
+            aria-expanded={openId === person.id}
+            onClick={handleNameClick}
+            onBlur={handleNameBlur}
+          >
+            <img src={person.avatar} alt='' />
+            <span className='people-row__name' aria-hidden='true'>
+              {person.display_name || person.acct}
+            </span>
+          </button>
+        ) : linked ? (
           <Link
             key={person.id}
             to={`/@${person.acct}`}
