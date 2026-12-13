@@ -4,7 +4,7 @@
 # REST::ArtPieceSummarySerializer with year/make/model + optional
 # location instead of `kind`.
 class REST::KarSummarySerializer < ActiveModel::Serializer
-  attributes :id, :title, :year, :make, :model, :visibility, :photo_count
+  attributes :id, :slug, :title, :year, :make, :model, :visibility, :photo_count
   attribute :cover_url
   attribute :owner_acct
   attribute :location_label

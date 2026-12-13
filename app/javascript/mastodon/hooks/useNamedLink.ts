@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { useHistory, useLocation } from 'react-router';
 
@@ -6,12 +6,19 @@ import { useHistory, useLocation } from 'react-router';
 // by its old number or a name it had before a rename, put its current name
 // in the address bar, without a new history entry. `param` is the URL
 // segment the page was opened with.
+//
+// A page that moves to another record without remounting (Next chapter)
+// still holds the last record for a moment; its name would send the
+// address back. So the name the page held when `param` changed is left
+// alone until the new record arrives.
 export function useNamedLink(param: string, slug: string | undefined) {
   const history = useHistory();
   const { pathname, search, hash } = useLocation();
+  const held = useRef<{ param: string; slug?: string }>({ param });
 
   useEffect(() => {
-    if (!slug || param === slug) return;
+    if (held.current.param !== param) held.current = { param, slug };
+    if (!slug || param === slug || slug === held.current.slug) return;
 
     const segment = `/${encodeURIComponent(param)}`;
     const at = pathname.indexOf(segment);

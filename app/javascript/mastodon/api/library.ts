@@ -23,6 +23,7 @@ export interface ApiLibraryPhotoJSON {
 export interface ApiLibraryReflectionJSON {
   id: string;
   book_id: string;
+  book_slug: string;
   body: string | null;
   lendable: boolean;
   visibility: ReachValue | null;
@@ -36,6 +37,8 @@ export interface ApiLibraryReflectionJSON {
 
 export interface ApiLibraryBookJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   author: string;
   reflection_count: number;

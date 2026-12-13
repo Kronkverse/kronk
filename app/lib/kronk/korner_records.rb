@@ -144,10 +144,12 @@ module Kronk
 
     # The record's page, from the `path:` on its korner's primary resource
     # (`/hub/albutts/albums/:id`, `/hub/krew/:slug`); `/hub/<slug>/<id>`
-    # when the manifest doesn't say.
+    # when the manifest doesn't say. A record reached by its name
+    # (Kronk::NamedLink) has that name in place of `:id`.
     def path_for(slug, record)
       template = primary_resource(slug)&.dig('path').presence || "/hub/#{slug}/:id"
-      template.gsub(/:(id|slug)\b/) { record.public_send(Regexp.last_match(1)).to_s }
+      named = record.class.include?(Kronk::NamedLink)
+      template.gsub(/:(id|slug)\b/) { record.public_send(named ? :slug : Regexp.last_match(1)).to_s }
     end
 
     # What `manifest`'s korner is missing to take part in attaching, as
@@ -175,6 +177,27 @@ module Kronk
       gaps << "#{manifest.slug}: add `path:` to its primary resource (its record page, e.g. /hub/#{manifest.slug}/:id)" if primary['path'].blank?
       gaps << "#{manifest.slug}: include Kronk::AttachmentSource in #{model.name}, with attachment_source_slug '#{manifest.slug}'" unless model.include?(Kronk::AttachmentSource) && model.attachment_source_slug == manifest.slug
       gaps.map { |gap| "#{gap}, or opt out with `no_attachments: <why>`" }
+    end
+
+    # What `manifest`'s korner is missing for its pages to be reached by
+    # name rather than a counting number (decisions.md, 2026-10-22), as
+    # sentences for `korners doctor` and the spec. Every resource whose
+    # `path:` takes `:id` names a model that includes Kronk::NamedLink, or
+    # says why its pages keep their numbers with `numbered: <why>` (a
+    # record with no title to name it by). A resource with no page has
+    # nothing to answer.
+    def named_link_gaps(manifest)
+      Array(manifest.resources).filter_map do |resource|
+        next unless resource.is_a?(Hash) && resource['path'].to_s.match?(%r{/:id\b})
+        next if resource['numbered'].present?
+
+        model = resource['name'].to_s.singularize.classify.safe_constantize
+        next if model.is_a?(Class) && model.include?(Kronk::NamedLink)
+
+        "#{manifest.slug}: `#{resource['path']}` opens a #{model&.name || resource['name']} by its number; " \
+          'include Kronk::NamedLink in the model so its page is reached by name (decisions.md, 2026-10-22), ' \
+          'or say why not with `numbered: <why>` on the resource'
+      end
     end
 
     def takes_links?(entries, key)

@@ -45,6 +45,8 @@ resources:
   - name: booth_sets
     primary: true
     path: /hub/booth/sets/:id
+    # Pages are reached by name (decisions.md, 2026-10-22); sets are not yet.
+    numbered: Not moved to names yet (2026-12-13). Same recipe as Cinema, left for its own PR so this one stays reviewable.
   - name: booth_lives
 
 storage:

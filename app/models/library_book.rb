@@ -8,9 +8,12 @@
 class LibraryBook < ApplicationRecord
   include Searchable
   include Kronk::AttachmentSource
+  include Kronk::NamedLink
 
   self.attachment_source_slug = 'library'
   searchable_as :library_books
+  # Pages of the Library at the same depth as a book (/hub/library/mine).
+  self.named_link_reserved = %w(composer all mine mates settings).freeze
 
   has_many :reflections, class_name: 'LibraryReflection',
                          dependent: :destroy, inverse_of: :book

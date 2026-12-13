@@ -93,7 +93,7 @@ post on it is a reflection with the same standing as theirs.
     see (`<PeopleRow>`, three then "+N", a name on hover; Tal, 2026-12-13:
     in place of the "1 reflection" chip). Rotator faces
     are **All books / Mine / Mates'**.
-- **`/hub/library/:id` book page** (`features/library/book_page.tsx`, on
+- **`/hub/library/:name` book page** (`features/library/book_page.tsx`, on
   `<Stage>` + `<KornerDetail>`): the newest photo you can see as its cover,
   the title, "by" the author, and the faces of who reflected that you can
   see (`<PeopleRow named>`, hover or tap for the name). Then
@@ -101,7 +101,11 @@ post on it is a reflection with the same standing as theirs.
   whether they can lend their copy, the text and their photos. A lendable
   one carries **Ask to borrow** (not shown to its own writer). The Ж menu
   offers **Add your reflection** in place of Add a book, or **Edit your
-  reflection** once you have one. A book you can't see is not found.
+  reflection** once you have one. A book you can't see is not found. The
+  book is what is named in the address (`/hub/library/the-dispossessed`,
+  `Kronk::NamedLink`; an old number still opens it, and two books with the
+  same title by different writers count up, `kindred-2`). A reflection has
+  no page of its own: it is read on its book's.
 - **Home feed**: one card per reflection, the first one included (see Feed
   projection).
 

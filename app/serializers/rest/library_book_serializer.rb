@@ -12,7 +12,7 @@ class REST::LibraryBookSerializer < ActiveModel::Serializer
   # One more than a face row shows, so it can draw six rather than "+1".
   REFLECTORS_SHOWN = 6
 
-  attributes :id, :title, :author, :reflection_count, :reflectors, :cover_url, :created_at, :updated_at
+  attributes :id, :slug, :title, :author, :reflection_count, :reflectors, :cover_url, :created_at, :updated_at
 
   has_many :reflections, serializer: REST::LibraryReflectionSerializer, if: -> { instance_options[:with_reflections] }
 

@@ -34,6 +34,7 @@ resources:
   - name: proposals
     primary: true # /governance is the canonical entry — moves under /hub/kommons in §4 migration
     path: /hub/kommons/p/:id
+    numbered: A proposal's number is how releases find it. bin/release and Kronk::GithubPulls read `/hub/kommons/p/<number>` and `Proposal:` lines in PR bodies, so a named link pasted into a PR would not mark its proposal shipped. Move both together, if Tal wants it (2026-12-13).
   - name: proposal_votes
   - name: proposal_attachments # mockups/briefs attached to a proposal for implementers
   - name: proposal_backings # token stakes on a proposal (token ledger, #366)

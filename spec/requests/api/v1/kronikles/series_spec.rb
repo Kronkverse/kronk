@@ -75,7 +75,8 @@ RSpec.describe 'Kronikles Series' do
       get "/api/v1/kronikles/chronicles/#{third.id}", headers: headers_for(reader)
 
       expect(response.parsed_body[:series]).to include(id: series.id.to_s, title: 'The long walk', chapter_count: 2)
-      expect(response.parsed_body[:chapter]).to eq('number' => 2, 'count' => 2, 'previous_id' => first.id.to_s, 'next_id' => nil)
+      expect(response.parsed_body[:chapter]).to eq('number' => 2, 'count' => 2, 'previous_id' => first.id.to_s, 'next_id' => nil,
+                                                   'previous_slug' => first.slug, 'next_slug' => nil)
     end
 
     it 'has no Series when it is in none' do

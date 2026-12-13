@@ -28,6 +28,7 @@ resources:
   - name: huddle_sessions
     primary: true
     path: /hub/huddle/kuddle/:id # a Room is a Kuddle to people; /room/:id redirects
+    numbered: Not moved to names yet (2026-12-13). A Kuddle's address is built in several places across the call screens, Krew pages, events and the FOMO notifier; its own PR.
   - name: huddle_participants
 
 storage:

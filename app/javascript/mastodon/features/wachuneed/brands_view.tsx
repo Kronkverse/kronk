@@ -128,7 +128,7 @@ export const WachuneedBrands: React.FC = () => {
   }, [history, search]);
   const handleSaved = useCallback(
     (brand: ApiBrandJSON | null) => {
-      if (brand) history.replace(`${BRANDS_PATH}/${brand.id}`);
+      if (brand) history.replace(`${BRANDS_PATH}/${brand.slug}`);
     },
     [history],
   );

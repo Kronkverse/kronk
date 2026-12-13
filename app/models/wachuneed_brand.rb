@@ -9,6 +9,9 @@
 # Seen by every signed-in member, like the rest of Wachuneed's browse; there
 # is no reach to pick. Not seen by anyone its proposer blocks.
 class WachuneedBrand < ApplicationRecord
+  # Its page is reached by its name: /hub/wachuneed/brands/patagonia.
+  include Kronk::NamedLink
+
   # How many backers a brand needs to be listed, the proposer included.
   BACKERS_TO_LIST = 3
 
@@ -49,6 +52,15 @@ class WachuneedBrand < ApplicationRecord
   scope :shown_to, lambda { |viewer|
     where.not(account_id: Block.where(target_account_id: viewer.id).select(:account_id))
   }
+
+  # Kronk::NamedLink names the page after the brand.
+  def title
+    name
+  end
+
+  def will_save_change_to_title?
+    will_save_change_to_name?
+  end
 
   def backers_count
     backings.loaded? ? backings.size : backings.count

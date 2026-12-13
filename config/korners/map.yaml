@@ -86,6 +86,7 @@ resources:
   - name: map_places # Places: the linkable record (docs/spaces/map.md, Places)
     primary: true
     path: /hub/map/places/:id
+    numbered: A Place is often someone's home or a private spot, seen only through what its maker Konnected it to, and many are called the same ("Home"). A name in its address would carry that name into every link shared to it. Left on numbers for Tal to decide (2026-12-13).
   - name: presence_states # one pin per account, Mates-only; never linkable
   - name: anthemos_links # Anthemos phones linked by their public key
   - name: live_shares # live location to named Mates; the point is in Redis only

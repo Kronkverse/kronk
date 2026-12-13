@@ -43,15 +43,15 @@ export const ChapterNav: React.FC<Props> = ({ chronicle, placement }) => {
   const history = useHistory();
   const series = chronicle.series;
   const chapter = chronicle.chapter;
-  const previousId = chapter?.previous_id;
-  const nextId = chapter?.next_id;
+  const previousSlug = chapter?.previous_slug;
+  const nextSlug = chapter?.next_slug;
 
   const goPrevious = useCallback(() => {
-    if (previousId) history.push(`/hub/kronikles/${previousId}`);
-  }, [history, previousId]);
+    if (previousSlug) history.push(`/hub/kronikles/${previousSlug}`);
+  }, [history, previousSlug]);
   const goNext = useCallback(() => {
-    if (nextId) history.push(`/hub/kronikles/${nextId}`);
-  }, [history, nextId]);
+    if (nextSlug) history.push(`/hub/kronikles/${nextSlug}`);
+  }, [history, nextSlug]);
   const goContents = useCallback(() => {
     if (series) history.push(`/hub/kronikles/series/${series.id}`);
   }, [history, series]);
@@ -85,7 +85,7 @@ export const ChapterNav: React.FC<Props> = ({ chronicle, placement }) => {
           label={intl.formatMessage(messages.previous)}
           icon={ChevronLeftIcon}
           iconId='chevron_left'
-          disabled={!previousId}
+          disabled={!previousSlug}
           onClick={goPrevious}
         />
         <KornerPill
@@ -98,9 +98,9 @@ export const ChapterNav: React.FC<Props> = ({ chronicle, placement }) => {
           label={intl.formatMessage(messages.next)}
           icon={ChevronRightIcon}
           iconId='chevron_right'
-          disabled={!nextId}
+          disabled={!nextSlug}
           onClick={goNext}
-          variant={nextId ? 'primary' : 'default'}
+          variant={nextSlug ? 'primary' : 'default'}
         />
       </KornerActionBar>
     </nav>

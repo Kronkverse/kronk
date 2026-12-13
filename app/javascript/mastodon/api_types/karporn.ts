@@ -20,6 +20,8 @@ export interface ApiKarPhotoJSON {
 
 export interface ApiKarJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   description: string | null;
   year: number;
@@ -44,6 +46,8 @@ export interface ApiKarJSON {
 
 export interface KarSummaryJSON {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   year: number;
   make: string;

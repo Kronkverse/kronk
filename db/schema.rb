@@ -486,9 +486,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.integer "visibility", default: 0, null: false
     t.decimal "width", precision: 8, scale: 2
     t.integer "year_made"
+    t.string "slug", null: false
     t.index ["cover_media_attachment_id"], name: "index_art_pieces_on_cover_media_attachment_id"
     t.index ["kind"], name: "index_art_pieces_on_kind"
     t.index ["owner_id"], name: "index_art_pieces_on_owner_id"
+    t.index ["slug"], name: "index_art_pieces_on_slug", unique: true
     t.index ["status_id"], name: "index_art_pieces_on_status_id_unique", unique: true, where: "(status_id IS NOT NULL)"
     t.index ["visibility"], name: "index_art_pieces_on_visibility"
   end
@@ -829,10 +831,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.datetime "updated_at", null: false
     t.integer "visibility", default: 0, null: false
     t.bigint "cover_media_attachment_id"
+    t.string "slug", null: false
     t.index ["cover_media_attachment_id"], name: "index_chronicles_on_cover_media_attachment_id"
     t.index ["kind"], name: "index_chronicles_on_kind"
     t.index ["owner_id"], name: "index_chronicles_on_owner_id"
     t.index ["series_id", "series_position"], name: "index_chronicles_on_series_id_and_series_position"
+    t.index ["slug"], name: "index_chronicles_on_slug", unique: true
     t.index ["status_id"], name: "index_chronicles_on_status_id_unique", unique: true, where: "(status_id IS NOT NULL)"
     t.index ["visibility"], name: "index_chronicles_on_visibility"
   end
@@ -1143,7 +1147,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.datetime "updated_at", null: false
     t.bigint "video_media_attachment_id"
     t.integer "visibility", default: 0, null: false
+    t.string "slug", null: false
     t.index ["owner_id"], name: "index_films_on_owner_id"
+    t.index ["slug"], name: "index_films_on_slug", unique: true
     t.index ["status_id"], name: "index_films_on_status_id_unique", unique: true, where: "(status_id IS NOT NULL)"
     t.index ["video_media_attachment_id"], name: "index_films_on_video_media_attachment_id"
     t.index ["visibility"], name: "index_films_on_visibility"
@@ -1527,9 +1533,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.datetime "updated_at", null: false
     t.integer "visibility", default: 0, null: false
     t.integer "year", null: false
+    t.string "slug", null: false
     t.index ["cover_media_attachment_id"], name: "index_kars_on_cover_media_attachment_id"
     t.index ["make", "model"], name: "index_kars_on_make_and_model"
     t.index ["owner_id"], name: "index_kars_on_owner_id"
+    t.index ["slug"], name: "index_kars_on_slug", unique: true
     t.index ["status_id"], name: "index_kars_on_status_id_unique", unique: true, where: "(status_id IS NOT NULL)"
     t.index ["visibility"], name: "index_kars_on_visibility"
   end
@@ -1723,7 +1731,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.string "match_key", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "slug", null: false
     t.index ["match_key"], name: "index_library_books_on_match_key", unique: true
+    t.index ["slug"], name: "index_library_books_on_slug", unique: true
   end
 
   create_table "library_reflection_photos", force: :cascade do |t|
@@ -3181,9 +3191,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_140000) do
     t.datetime "updated_at", null: false
     t.string "url", null: false
     t.text "why", null: false
+    t.string "slug", null: false
     t.index "lower((name)::text)", name: "index_wachuneed_brands_on_lower_name", unique: true
     t.index ["account_id"], name: "index_wachuneed_brands_on_account_id"
     t.index ["media_attachment_id"], name: "index_wachuneed_brands_on_media_attachment_id"
+    t.index ["slug"], name: "index_wachuneed_brands_on_slug", unique: true
   end
 
   create_table "web_push_subscriptions", force: :cascade do |t|

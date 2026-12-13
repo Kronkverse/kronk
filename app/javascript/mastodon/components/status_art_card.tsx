@@ -19,6 +19,8 @@ const messages = defineMessages({
 
 export interface ArtSummary {
   id: string;
+  // Its page's name in the address (Kronk::NamedLink).
+  slug: string;
   title: string;
   kind: ArtKind;
   visibility: 'public' | 'mates' | 'orbit' | 'self_only';
@@ -41,7 +43,7 @@ export const StatusArtCard: React.FC<{ piece: ArtSummary }> = ({ piece }) => {
       korner='Art'
       variant='art'
       className='status-art-card'
-      to={`/hub/art/pieces/${piece.id}`}
+      to={`/hub/art/pieces/${piece.slug}`}
       badge={{
         icon: PaletteIcon,
         iconId: 'palette',

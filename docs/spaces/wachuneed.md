@@ -862,7 +862,8 @@ sold through it, it has no reach, and it never reaches the feed.
   find it and back it; its tile says "1 of 3 backers". Brands lists A to Z,
   Proposed newest first; nothing is ranked. If a backer takes their backing
   back and a brand falls below three, it goes back to Proposed.
-- **A brand's page** (`/hub/wachuneed/brands/:id`, `brand_page.tsx`) is
+- **A brand's page** (`/hub/wachuneed/brands/:name`, by name,
+  `Kronk::NamedLink`; an old number still opens it; `brand_page.tsx`) is
   the standard detail page (`<KornerDetail>`): the picture as the hero, the
   name, then a facts line with its website (opens in a new tab,
   `rel="noopener noreferrer nofollow"`), the category, how many back it and

@@ -105,7 +105,7 @@ class Api::V1::Nudges::MessagesController < Api::BaseController
   end
 
   def with_book_link(body, reflection)
-    link = "#{root_url}hub/library/#{reflection.library_book_id}"
+    link = "#{root_url}hub/library/#{reflection.book.slug}"
     return body if body.include?(link)
 
     [body.presence, link].compact.join("\n\n")
