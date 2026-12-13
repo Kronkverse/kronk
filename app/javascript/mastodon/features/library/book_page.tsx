@@ -32,7 +32,8 @@ import { ReflectionComposer } from './reflection_composer';
 // One book in the Library (docs/spaces/library.md, Where you see it), at
 // /hub/library/:id, on <Stage> + <KornerDetail>: the newest photo you can
 // see as its cover, its title and author, then every reflection you can
-// see, newest first, each with its writer, text and photos. On a lendable
+// see, newest first, each with its writer and text (photos are the book's,
+// under its cover). On a lendable
 // one, Ask to borrow opens a chat with its writer, with the question
 // already in the box; the reflection rides along so a writer who isn't
 // your Mate can still be asked (as Wachuneed's "Message the poster" does).
@@ -130,20 +131,6 @@ const Reflection: React.FC<{
         <p className='library-reflection__body'>
           <LinkifiedText text={reflection.body} />
         </p>
-      )}
-      {reflection.photos.length > 0 && (
-        <ul className='library-reflection__photos'>
-          {reflection.photos.map(
-            (photo) =>
-              photo.url && (
-                <li key={photo.id}>
-                  <a href={photo.url} target='_blank' rel='noopener'>
-                    <img src={photo.url} alt='' loading='lazy' />
-                  </a>
-                </li>
-              ),
-          )}
-        </ul>
       )}
       {reflection.lendable && !reflection.is_owner && (
         <KornerActionBar>
@@ -264,6 +251,8 @@ export const LibraryBookPage: React.FC<{ multiColumn?: boolean }> = () => {
     );
 
   const bookRef = { id: book.id, title: book.title, author: book.author };
+  // The book's other photos, under its cover; a reflection shows none.
+  const morePhotos = (book.photos ?? []).slice(1);
 
   return (
     <Stage>
@@ -287,6 +276,20 @@ export const LibraryBookPage: React.FC<{ multiColumn?: boolean }> = () => {
           />
         }
       >
+        {morePhotos.length > 0 && (
+          <ul className='library-book__photos'>
+            {morePhotos.map(
+              (photo) =>
+                photo.url && (
+                  <li key={photo.id}>
+                    <a href={photo.url} target='_blank' rel='noopener'>
+                      <img src={photo.url} alt='' loading='lazy' />
+                    </a>
+                  </li>
+                ),
+            )}
+          </ul>
+        )}
         {(book.reflections ?? []).map((reflection) => (
           <Reflection key={reflection.id} reflection={reflection} book={book} />
         ))}

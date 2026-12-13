@@ -196,6 +196,36 @@ RSpec.describe 'Library' do
       post "/api/v1/library/reflections/#{created['id']}/photos", headers: headers_for(alice), params: { photo: { media_id: theirs.id } }
       expect(response).to have_http_status(422)
     end
+
+    # docs/spaces/library.md, Photos: a book's photos come in with the
+    # reflection it was added with, show as the book's and never under a
+    # reflection, and are seen by whoever can see that reflection.
+    it 'shows them as the book’s, not the reflection’s, to whoever can see the reflection they came with' do
+      mate!(alice, bob)
+      created = reflect(alice, visibility: 'mates')
+      own = Fabricate(:media_attachment, account: alice.account)
+      post "/api/v1/library/reflections/#{created['id']}/photos", headers: headers_for(alice), params: { photo: { media_id: own.id } }
+      reflect(carol, visibility: 'public', body: 'Mine too.')
+
+      get "/api/v1/library/books/#{created['book_slug']}", headers: headers_for(bob)
+      expect(response.parsed_body['photos'].size).to eq 1
+      expect(response.parsed_body['cover_url']).to eq response.parsed_body['photos'].first['url']
+      expect(response.parsed_body['reflections']).to all(satisfy { |reflection| !reflection.key?('photos') })
+
+      get "/api/v1/library/books/#{created['book_slug']}", headers: headers_for(carol)
+      expect(response.parsed_body['photos']).to eq []
+      expect(response.parsed_body['cover_url']).to be_nil
+    end
+
+    it 'puts the book’s cover on a later reflection’s card, for someone who can see the photo' do
+      created = reflect(alice)
+      own = Fabricate(:media_attachment, account: alice.account)
+      post "/api/v1/library/reflections/#{created['id']}/photos", headers: headers_for(alice), params: { photo: { media_id: own.id } }
+      later = LibraryReflection.find(reflect(bob, body: 'Me too.')['id'])
+
+      card = REST::LibraryReflectionSummarySerializer.new(later, scope: carol, scope_name: :current_user).as_json
+      expect(card[:cover_url]).to be_present
+    end
   end
 
   describe 'Ask to borrow' do

@@ -24,7 +24,9 @@ Answers from Tal's question round (2026-12-11), which this doc follows:
 - There is no read / listened / format marker.
 - **Ask to borrow** appears only on a reflection marked **I can lend my
   copy**.
-- **Photos are optional**, on every post.
+- **Photos are optional**, and they are the book's: added with the book,
+  they become its cover, not pictures of the reflection (Tal, 2026-12-13,
+  see Photos).
 - **Author is required.**
 
 From the second round (2026-12-11):
@@ -61,9 +63,8 @@ applies to it.
 
 - **Book**: required.
 - **Text**: optional, plain text, up to 10,000 chars. Someone can just say
-  "read this", with a photo.
-- **Photos**: zero or more, ordered by `position` (Karporn's shape: a
-  media attachment per row).
+  "read this".
+- No photos of its own. See Photos.
 - **I can lend my copy**: boolean, off by default. The writer can switch it
   on or off at any time (when the book is lent out, for example).
 - **Visibility**: the usual reach ladder, `public / orbit / mates /
@@ -84,6 +85,32 @@ self_only`, plus Krews (`krew_ids`) and people by name on a gated tier
 The first person to post a book makes it. They don't own it: anyone else's
 post on it is a reflection with the same standing as theirs.
 
+### Photos
+
+Tal (2026-12-13): "a reflection probably doesn't need an image, and when I
+posted this book, I added a photo and a comment, the photo landed as both
+the book cover image, as well as the reflection image, don't need both."
+
+- **Photos are the book's.** Whoever adds a book can add photos with it; they
+  become its cover (the first) and its other pictures, shown under the cover
+  on the book's page and on the book card in the feed. A reflection shows
+  none.
+- **Only with a book being added.** Reflecting on a book already here, from
+  its page or a match picked in the composer, and editing your reflection,
+  offer no photos. The API doesn't refuse them, because a book someone keeps
+  private is quietly joined (see Composer) and a refusal would tell you it
+  exists; such photos are the book's like any other.
+- **Who sees them.** A book has no audience of its own, so its photos are
+  kept with the reflection they were added with
+  (`library_reflection_photos`, zero or more, ordered by `position`) and are
+  seen by whoever can see that reflection. Someone who sees the book only
+  through another person's reflection sees a title card.
+- **Before this** (#2742 to #2779) a reflection carried its own photos,
+  shown under it. Nothing was deleted: those photos are now shown as the
+  book's, so a book whose photos came from a later reflection keeps them as
+  its cover. They can no longer be taken off from the edit form; the
+  `DELETE /api/v1/library/photos/:id` route still removes one.
+
 ## Where you see it
 
 - **`/hub/library` directory** (`features/library/index.tsx`, `<KornerShell>`
@@ -98,7 +125,8 @@ post on it is a reflection with the same standing as theirs.
   the title, "by" the author, and the faces of who reflected that you can
   see (`<PeopleRow named>`, hover or tap for the name). Then
   those reflections, newest first: the writer (`<PersonRow>`), the date,
-  whether they can lend their copy, the text and their photos. A lendable
+  whether they can lend their copy, and the text. Above them, under the
+  cover, the book's other photos you can see (see Photos). A lendable
   one carries **Ask to borrow** (not shown to its own writer). The Ж menu
   offers **Add your reflection** in place of Add a book, or **Edit your
   reflection** once you have one. A book you can't see is not found. The
@@ -123,9 +151,10 @@ post on it is a reflection with the same standing as theirs.
    this one** undoes the pick.
 2. **Author**: required.
 3. **Your reflection**: textarea, optional.
-4. **Photos**: drop them on the box or click it to choose (`<PhotoDropZone>`);
-   optional, several, `image/*`, uploaded one by one after
-   the reflection is saved.
+4. **Photos of the book**, only when adding one (not when a match is picked,
+   on a book's page, or when editing): drop them on the box or click it to
+   choose (`<PhotoDropZone>`); optional, several, `image/*`, uploaded one by
+   one after the reflection is saved. They become the book's (see Photos).
 5. **I can lend my copy**: a check box.
 6. **Reach**: `<ReachDropdown>` in the header slot, with Krews and people.
 
@@ -162,7 +191,7 @@ instead. Then `POST /api/v1/media` →
 writer's own uploads only) for each photo.
 
 Editing a reflection (Ж → **Edit reflection** on the book page) changes its
-text, photos and lend switch. **Delete reflection** sits at the foot of
+text and lend switch. **Delete reflection** sits at the foot of
 that form. Its reach is locked after posting. Deleting it removes its feed
 post too, and the book with it if it was the last reflection.
 
@@ -199,7 +228,9 @@ message carries the book's link, so the lender sees which book.
 - `Library::PublishReflection` makes one Status per reflection when it is
   created, at the reflection's reach, stamped `source_korner='library'`.
 - `StatusLibraryCard` (`components/status_library_card.tsx`, on
-  `<StatusKornerCard>`) shows the first photo if there is one, the title,
+  `<StatusKornerCard>`) shows the book's cover as the viewer sees it (the
+  reflection's own photo when it added the book, else the photo of a
+  reflection on the book they can see), the title,
   "by" the author, and the start of the reflection text. Tapping it opens
   the book page.
 - `StatusSerializer` gets `has_one :library_reflection` with a visibility
@@ -219,15 +250,15 @@ message carries the book's link, so the lender sees which book.
 
 API (`config/routes/api.rb`, `namespace :library`):
 
-| Route                                            | What                                                          |
-| ------------------------------------------------ | ------------------------------------------------------------- |
-| `GET /api/v1/library/books?scope=all/mine/mates` | The directory: books with a reflection you can see            |
-| `GET /api/v1/library/books?q=`                   | The composer's matches                                        |
-| `GET /api/v1/library/books/:id`                  | A book and the reflections you can see; 404 if there are none |
-| `POST /api/v1/library/reflections`               | Add a book, or your reflection on one                         |
-| `PATCH/DELETE /api/v1/library/reflections/:id`   | Edit (text, lending) or delete your reflection                |
-| `POST /api/v1/library/reflections/:id/photos`    | Add a photo                                                   |
-| `DELETE /api/v1/library/photos/:id`              | Remove one                                                    |
+| Route                                            | What                                                           |
+| ------------------------------------------------ | -------------------------------------------------------------- |
+| `GET /api/v1/library/books?scope=all/mine/mates` | The directory: books with a reflection you can see             |
+| `GET /api/v1/library/books?q=`                   | The composer's matches                                         |
+| `GET /api/v1/library/books/:id`                  | A book and the reflections you can see; 404 if there are none  |
+| `POST /api/v1/library/reflections`               | Add a book, or your reflection on one                          |
+| `PATCH/DELETE /api/v1/library/reflections/:id`   | Edit (text, lending) or delete your reflection                 |
+| `POST /api/v1/library/reflections/:id/photos`    | Add a photo of the book, with the reflection it was added with |
+| `DELETE /api/v1/library/photos/:id`              | Remove one                                                     |
 
 Each list checks the newest 200 reflections (or search hits) one by one
 for the viewer, as `Kronk::KornerRecords.findable` does. Each book carries

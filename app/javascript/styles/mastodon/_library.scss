@@ -1,7 +1,7 @@
 // Library — /hub/library. Books people have read, and their reflections.
 // See docs/spaces/library.md. The grid, the book's page and the composer are
 // the kit's (SpaceGrid, KornerDetail, ComposeShell); this sizes only what is
-// the Library's own: a book with no photo, a reflection, its photos, and the
+// the Library's own: a book with no photo, the book's photos, a reflection, and the
 // composer's matches and photo tiles.
 
 // A book with no photo you can see: its title, set like a cover.
@@ -28,6 +28,20 @@
   border-radius: var(--radius-large);
 }
 
+// The book's other photos, under its cover.
+.library-book__photos {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  overflow-x: auto;
+
+  img {
+    display: block;
+    height: 10rem;
+    border-radius: var(--radius-medium);
+  }
+}
+
 .library-reflection {
   padding: 1rem 0;
   border-top: 1px solid var(--border-default);
@@ -37,19 +51,6 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     color: var(--text-primary);
-  }
-
-  &__photos {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-    overflow-x: auto;
-
-    img {
-      display: block;
-      height: 10rem;
-      border-radius: var(--radius-medium);
-    }
   }
 
   &__error {

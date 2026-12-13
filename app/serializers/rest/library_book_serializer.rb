@@ -16,6 +16,10 @@ class REST::LibraryBookSerializer < ActiveModel::Serializer
 
   has_many :reflections, serializer: REST::LibraryReflectionSerializer, if: -> { instance_options[:with_reflections] }
 
+  # On its page: every photo of the book the viewer can see, the cover
+  # first. They come from reflections, never shown under one.
+  attribute :photos, if: -> { instance_options[:with_reflections] }
+
   def id
     object.id.to_s
   end
@@ -48,6 +52,11 @@ class REST::LibraryBookSerializer < ActiveModel::Serializer
 
   def reflections
     visible
+  end
+
+  def photos
+    visible.flat_map { |reflection| reflection.photos.ordered.to_a }
+           .filter_map { |photo| (url = photo.rendered_url) && { id: photo.id.to_s, url: url } }
   end
 
   private
