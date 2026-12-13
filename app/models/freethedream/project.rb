@@ -66,6 +66,9 @@ module Freethedream
     has_many :gang_members, class_name: 'Freethedream::GangMember', dependent: nil
     has_many :assignments, class_name: 'Freethedream::Assignment', dependent: nil
     has_many :activities, class_name: 'Freethedream::Activity', dependent: nil
+    # Its own schedule, kept with no event (Tal, 2026-12-13).
+    has_many :schedule_lines, -> { in_order }, class_name: 'EventScheduleLine', foreign_key: :freethedream_project_id,
+                                               inverse_of: :freethedream_project, dependent: :delete_all
 
     enum :joining, { open: 0, by_request: 1 }, suffix: :joining, validate: true
 

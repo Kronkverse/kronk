@@ -77,20 +77,9 @@ class Api::V1::Events::SchedulesController < Api::BaseController
 
   def schedule_json
     {
-      lines: @event.schedule_lines.reload.map { |line| line_json(line) },
+      lines: @event.schedule_lines.reload.map(&:as_line_json),
       can_edit: editor?,
       projekt: @projekt && { id: @projekt.id.to_s, slug: @projekt.slug, krew_slug: @projekt.krew&.slug, title: @projekt.title.to_s },
-    }
-  end
-
-  def line_json(line)
-    {
-      id: line.id.to_s,
-      day: line.day.iso8601,
-      start: EventScheduleLine.clock(line.start_minute),
-      end: EventScheduleLine.clock(line.end_minute),
-      title: line.title,
-      note: line.note,
     }
   end
 end

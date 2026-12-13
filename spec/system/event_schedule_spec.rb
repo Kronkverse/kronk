@@ -99,9 +99,41 @@ RSpec.describe 'Event schedule', :js, :streaming do
     within('.attachment-picker') { click_on 'Schedule' }
 
     expect(page).to have_no_css('.attachment-picker')
-    within('.event-schedule--projekt') { expect(page).to have_text('Konnect an event and its schedule is kept here.') }
+    # With no event it is the projekt's own (Tal, 2026-12-13).
+    within('.event-schedule--projekt') { expect(page).to have_button('More options') }
     within('.konnected-squares') { expect(page).to have_button('Schedule') }
     expect(doof.reload.spaces).to contain_exactly('kalendar', 'schedule')
+  end
+
+  # Tal, 2026-12-13: "should be able to create a schedule without needing
+  # to create/konnect an event first".
+  it 'is kept on a projekt with no event', :aggregate_failures do
+    ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
+    doof = Freethedream::Project.create!(title: 'Doof crew', owner: bob.account, spaces: %w(kalendar schedule))
+    day = starts.to_date
+
+    visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}"
+    within('.event-schedule--projekt') do
+      expect(page).to have_no_text('Konnect an event')
+      find('.event-schedule__quick-what').fill_in(with: 'Tal arrives')
+      set_time(find('.event-schedule__quick-day'), day.iso8601)
+      set_time(find('.event-schedule__quick-time'), '16:00')
+      click_on 'Add'
+      expect(page).to have_css('.event-schedule__what', text: 'Tal arrives')
+      # No event to frame it: no Starts or Ends, and the day has its date.
+      expect(page).to have_no_css('.event-schedule__bound')
+      expect(page).to have_css('.event-schedule__day', count: 1)
+      click_on 'More options'
+    end
+    within(page.document.find('.compose-shell')) do
+      fill_in placeholder: 'What happens', with: 'Long table dinner'
+      set_time(find_field('Day'), (day + 1).iso8601)
+      set_time(find_field('Starts'), '18:30')
+      click_on 'Save'
+    end
+    within('.event-schedule--projekt') { expect(page).to have_css('.event-schedule__day', count: 2) }
+    expect(doof.schedule_lines.pluck(:title, :start_minute)).to contain_exactly(['Tal arrives', 960], ['Long table dinner', 1110])
+    expect(Event.count).to eq 0
   end
 
   # Kommons "Schedule" (Tal, 2026-12-11): a small thing in one step.

@@ -86,7 +86,8 @@ module Freethedream
         # A projekt whose events already have a schedule keeps its Schedule
         # section from before it was a Konnect tool.
         spaces: project.shown_spaces(has_events: project_events.any?,
-                                     has_schedule: EventScheduleLine.exists?(event_id: project_events.pluck(:id))),
+                                     has_schedule: project.schedule_lines.exists? ||
+                                                   EventScheduleLine.exists?(event_id: project_events.pluck(:id))),
         section_order: project.section_order,
         # Its own Kuddle, once someone has Konnected one (HuddleSession space).
         kuddle_id: HuddleSession.spaces.not_retired.where(freethedream_project_id: project.id).pick(:id)&.to_s,

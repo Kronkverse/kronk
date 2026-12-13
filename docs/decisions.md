@@ -17,6 +17,22 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-13 — A projekt keeps schedule lines of its own
+
+Tal: "should be able to create a schedule without needing to
+create/konnect an event first". A schedule line belonged to an event, so
+a projekt with Schedule on and no event could only say to Konnect one.
+
+- **A line is an event's or a projekt's**, never both
+  (`event_schedule_lines.freethedream_project_id`, `event_id` now
+  nullable, a check constraint for exactly one). A projekt's lines have no
+  event frame: no Starts/Ends, dated columns.
+- **Not a hidden event made for it.** That would show in Kalendar and
+  feeds as an event nobody made, with dates nobody chose.
+- **An event added later doesn't take them over.** The projekt's lines
+  stay its own beside the event's schedule; nothing is moved or merged.
+- Kept by anyone in the projekt (`konnectable_by?`, as Konnect).
+
 ## 2026-12-11 — Kollection apps take an uploaded .apk, unchecked for now
 
 An app in Kollection can carry its own Android file, uploaded by whoever can
