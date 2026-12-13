@@ -43,7 +43,7 @@ export const KrewProjekts: React.FC<{
   const history = useHistory();
   const handleNew = useCallback(() => {
     history.push({
-      pathname: '/hub/krew/composer/projekt',
+      pathname: '/hub/freethedream/composer',
       search: konnectSearch('krew', krewId),
     });
   }, [history, krewId]);
