@@ -97,7 +97,7 @@ const messages = defineMessages({
   spacesIntro: {
     id: 'setup.spaces.intro',
     defaultMessage:
-      'A space you’re tuned in to can reach your feed and your Nudges. Tune in or out of any of them. You can still visit every space from the Hub.',
+      'Kronk is made of korners: small spaces, each for one thing. The ones switched on can show up in your feed and your Nudges. You start with a few; switch on any others you like. Every korner is on the Hub either way.',
   },
   peopleTitle: { id: 'setup.people.title', defaultMessage: 'A few people' },
   peopleIntro: {
@@ -281,20 +281,42 @@ const SpaceRow: React.FC<{ korner: ApiKornerJSON }> = ({ korner }) => {
   );
 };
 
-// Every live space on the Hub, as the member stands now: tuned in to all
-// but the opt-in ones (Kommons), so leaving this alone changes nothing.
+// Every live space on the Hub, as the member stands now: the few a new
+// member starts tuned in to first, then the rest, each by name. The order is
+// taken once, so a row stays where it is when its switch is flipped.
 const SpacesStep: React.FC = () => {
-  const korners = useKorners()
-    .filter((k) => k.enforced !== false)
-    .sort((a, b) => a.name.localeCompare(b.name));
+  const korners = useKorners().filter((k) => k.enforced !== false);
+  const [order, setOrder] = useState<string[] | null>(null);
 
   if (korners.length === 0) return null;
 
+  if (order === null) {
+    setOrder(
+      korners
+        .slice()
+        .sort(
+          (a, b) =>
+            Number(a.tuned_in === false) - Number(b.tuned_in === false) ||
+            a.name.localeCompare(b.name),
+        )
+        .map((k) => k.slug),
+    );
+    return null;
+  }
+
+  const place = (slug: string) => {
+    const at = order.indexOf(slug);
+    return at === -1 ? order.length : at;
+  };
+
   return (
     <ul className='settings-nav__list setup__spaces'>
-      {korners.map((korner) => (
-        <SpaceRow key={korner.slug} korner={korner} />
-      ))}
+      {korners
+        .slice()
+        .sort((a, b) => place(a.slug) - place(b.slug))
+        .map((korner) => (
+          <SpaceRow key={korner.slug} korner={korner} />
+        ))}
     </ul>
   );
 };

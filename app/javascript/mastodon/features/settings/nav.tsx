@@ -251,18 +251,18 @@ const pillMessages = defineMessages({
   },
 });
 
-// A bare toggle switch to tune in/out of a korner without leaving the Hub
-// settings list. Optimistic: dispatches the new state (so every surface reading
-// state.korners updates at once), fires the server call, and re-dispatches the
-// old value on failure. It's a sibling of the row's Link (not nested in the
-// anchor) and stops the click from also navigating into the korner's settings.
-export const TuneToggle: React.FC<{ korner: ApiKornerJSON }> = ({ korner }) => {
+// Tune in or out of a korner from wherever its toggle sits (Settings, the
+// first-run steps, a Hub tile). Optimistic: dispatches the new state (so every
+// surface reading state.korners updates at once), fires the server call, and
+// re-dispatches the old value on failure. It stops the click from also
+// following a link the toggle sits beside.
+export const useTuneToggle = (korner: ApiKornerJSON) => {
   const intl = useIntl();
   const dispatch = useAppDispatch();
   const tunedIn = korner.tuned_in !== false;
   const [busy, setBusy] = useState(false);
 
-  const handleToggle = useCallback(
+  const toggle = useCallback(
     (event: React.MouseEvent) => {
       event.preventDefault();
       event.stopPropagation();
@@ -289,13 +289,21 @@ export const TuneToggle: React.FC<{ korner: ApiKornerJSON }> = ({ korner }) => {
     { name: korner.name },
   );
 
+  return { tunedIn, toggle, label };
+};
+
+// A bare toggle switch to tune in/out of a korner without leaving the list
+// it sits in. A sibling of the row's Link, not nested in the anchor.
+export const TuneToggle: React.FC<{ korner: ApiKornerJSON }> = ({ korner }) => {
+  const { tunedIn, toggle, label } = useTuneToggle(korner);
+
   return (
     <button
       type='button'
       className={classNames('settings-nav__toggle', {
         'settings-nav__toggle--on': tunedIn,
       })}
-      onClick={handleToggle}
+      onClick={toggle}
       aria-pressed={tunedIn}
       aria-label={label}
       title={label}
