@@ -36,10 +36,11 @@ const messages = defineMessages({
     id: 'kalendar.schedule.add_for',
     defaultMessage: 'Add a schedule',
   },
-  empty: {
-    id: 'kalendar.schedule.empty',
-    defaultMessage: 'Nothing on the schedule yet.',
+  eventStarts: {
+    id: 'kalendar.schedule.event_starts',
+    defaultMessage: 'Starts',
   },
+  eventEnds: { id: 'kalendar.schedule.event_ends', defaultMessage: 'Ends' },
   keptBy: {
     id: 'kalendar.schedule.kept_by',
     defaultMessage: 'Kept by the people in {projekt}.',
@@ -165,18 +166,53 @@ const failure = (e: unknown): string => {
   return e instanceof Error ? e.message : String(e);
 };
 
+// Where the event itself starts and ends on the grid: a day and a clock.
+const clockKey = (d: Date) => `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+const eventBounds = (startTime: string, endTime: string | null) => {
+  const start = new Date(startTime);
+  const end = endTime ? new Date(endTime) : null;
+  return {
+    start: `${dayKey(start)} ${clockKey(start)}`,
+    end: end ? `${dayKey(end)} ${clockKey(end)}` : null,
+  };
+};
+
 // The grid: a time down the side, a column for each day (a heading over
 // each only when there is more than one), and each line in its day's
 // column on its start time's row. Lines that start together share a cell.
+// The event's own start and end are marked in it, so an empty schedule is
+// already the frame of the event (Kommons "Schedule", Tal, 2026-12-11),
+// and lines before or after it sit outside them.
 const ScheduleGrid: React.FC<{
   days: string[];
   lines: ScheduleLine[];
+  startTime: string;
+  endTime: string | null;
   onPick?: (line: ScheduleLine) => void;
-}> = ({ days, lines, onPick }) => {
+}> = ({ days, lines, startTime, endTime, onPick }) => {
   const intl = useIntl();
+  const bounds = useMemo(
+    () => eventBounds(startTime, endTime),
+    [startTime, endTime],
+  );
+  const boundLabel = (cell: string) =>
+    cell === bounds.start
+      ? intl.formatMessage(messages.eventStarts)
+      : cell === bounds.end
+        ? intl.formatMessage(messages.eventEnds)
+        : null;
   const starts = useMemo(
-    () => Array.from(new Set(lines.map((line) => line.start))).sort(),
-    [lines],
+    () =>
+      Array.from(
+        new Set([
+          ...lines.map((line) => line.start),
+          ...[bounds.start, bounds.end]
+            .filter((cell): cell is string => cell !== null)
+            .filter((cell) => days.includes(cell.slice(0, 10)))
+            .map((cell) => cell.slice(11)),
+        ]),
+      ).sort(),
+    [lines, bounds, days],
   );
   const multi = days.length > 1;
   const headRows = multi ? 1 : 0;
@@ -219,8 +255,9 @@ const ScheduleGrid: React.FC<{
         ))}
         {days.map((day, col) =>
           starts.map((start, row) => {
-            const here = cells.get(`${day} ${start}`);
-            if (!here) return null;
+            const here = cells.get(`${day} ${start}`) ?? [];
+            const bound = boundLabel(`${day} ${start}`);
+            if (here.length === 0 && !bound) return null;
             return (
               <ul
                 key={`${day} ${start}`}
@@ -228,6 +265,7 @@ const ScheduleGrid: React.FC<{
                 style={{ gridColumn: col + 2, gridRow: row + 1 + headRows }}
                 aria-label={multi ? formatDay(intl, day) : undefined}
               >
+                {bound && <li className='event-schedule__bound'>{bound}</li>}
                 {here.map((line) => (
                   <li key={line.id}>
                     <ScheduleEntry line={line} onPick={onPick} />
@@ -453,17 +491,13 @@ export const ScheduleBody: React.FC<{
 
   return (
     <>
-      {empty ? (
-        <p className='event-schedule__empty'>
-          {intl.formatMessage(messages.empty)}
-        </p>
-      ) : (
-        <ScheduleGrid
-          days={days}
-          lines={schedule.lines}
-          onPick={schedule.can_edit ? setEditing : undefined}
-        />
-      )}
+      <ScheduleGrid
+        days={days}
+        lines={schedule.lines}
+        startTime={startTime}
+        endTime={endTime}
+        onPick={schedule.can_edit ? setEditing : undefined}
+      />
       {schedule.can_edit && showAdd && (
         <div className='event-schedule__actions'>
           <KornerPill

@@ -12,14 +12,15 @@ import type {
   AttachmentKind,
 } from 'mastodon/api/attachments';
 import { apiSearchAttachmentCandidates } from 'mastodon/api/attachments';
+import type { ApiKornerToolJSON } from 'mastodon/api_types/korners';
 import { Icon } from 'mastodon/components/icon';
 import { KonnectMap } from 'mastodon/components/konnect_map';
 import { useAttachTargets } from 'mastodon/hooks/useAttachTargets';
 import { useAttachments } from 'mastodon/hooks/useAttachments';
 import type { KonnectTarget } from 'mastodon/hooks/useKonnect';
 import { konnectSearch } from 'mastodon/hooks/useKonnect';
-import { useKorner } from 'mastodon/hooks/useKorner';
-import { useKornerIcon } from 'mastodon/hooks/useKornerIcon';
+import { useAllKorners, useKorner } from 'mastodon/hooks/useKorner';
+import { kornerIcon, useKornerIcon } from 'mastodon/hooks/useKornerIcon';
 import { useRecordName } from 'mastodon/hooks/useRecordName';
 import { errorText } from 'mastodon/utils/api_error';
 
@@ -218,6 +219,44 @@ export const AttachmentPicker: React.FC<AttachmentPickerProps> = ({
   const [searching, setSearching] = useState(false);
   const [attaching, setAttaching] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // A korner's tools for this page (Kalendar's Schedule), each a tile that
+  // turns its section on here, when the page turns that one on.
+  const allKorners = useAllKorners();
+  const tools = useMemo(
+    () =>
+      onPick || !onTurnOnSpace || onlySlug
+        ? []
+        : allKorners.flatMap((korner) =>
+            (korner.konnect?.tools ?? []).filter(
+              (tool) =>
+                tool.to.includes(sourceSlug) &&
+                turnOnSlugs?.includes(tool.key) === true,
+            ),
+          ),
+    [allKorners, onPick, onTurnOnSpace, onlySlug, sourceSlug, turnOnSlugs],
+  );
+  const handleTool = useCallback(
+    (tool: ApiKornerToolJSON) => {
+      if (!onTurnOnSpace) return;
+      setAttaching(true);
+      onTurnOnSpace(tool.key)
+        .then(() => {
+          onClose();
+          return undefined;
+        })
+        .catch((e: unknown) => {
+          const message = errorText(e);
+          setError(
+            message
+              ? intl.formatMessage(messages.attachError, { message })
+              : intl.formatMessage(messages.attachErrorBare),
+          );
+          setAttaching(false);
+        });
+    },
+    [onTurnOnSpace, onClose, intl],
+  );
   const inputRef = useRef<HTMLInputElement>(null);
 
   // Picked a space that is turned on, not searched.
@@ -471,7 +510,16 @@ export const AttachmentPicker: React.FC<AttachmentPickerProps> = ({
                       onSelect={setTarget}
                     />
                   ))}
+                  {tools.map((tool) => (
+                    <ToolTile
+                      key={tool.key}
+                      tool={tool}
+                      disabled={attaching}
+                      onSelect={handleTool}
+                    />
+                  ))}
                 </ul>
+                {error && <p className='attachment-picker__status'>{error}</p>}
               </>
             )}
 
@@ -632,6 +680,31 @@ const TargetTile: React.FC<TargetTileProps> = ({
       >
         <Icon className='space-tile__glyph' />
         <span className='space-tile__name'>{manifest?.name ?? slug}</span>
+      </button>
+    </li>
+  );
+};
+
+// A korner's tool (Kalendar's Schedule), as a space tile.
+const ToolTile: React.FC<{
+  tool: ApiKornerToolJSON;
+  disabled: boolean;
+  onSelect: (tool: ApiKornerToolJSON) => void;
+}> = ({ tool, disabled, onSelect }) => {
+  const Glyph = kornerIcon(tool.key, { icon: { material: tool.icon } });
+  const handleClick = useCallback(() => {
+    onSelect(tool);
+  }, [onSelect, tool]);
+  return (
+    <li>
+      <button
+        type='button'
+        className='space-tile'
+        onClick={handleClick}
+        disabled={disabled}
+      >
+        <Icon id={tool.key} icon={Glyph} className='space-tile__glyph' />
+        <span className='space-tile__name'>{tool.name}</span>
       </button>
     </li>
   );

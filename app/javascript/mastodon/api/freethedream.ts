@@ -43,6 +43,7 @@ export interface FtdProjectParams {
 // Activity (Freethedream::Project::SECTION_KEYS).
 export const FTD_SPACES = [
   'kalendar',
+  'schedule',
   'albutts',
   'kronikles',
   'kuestions',

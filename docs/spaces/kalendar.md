@@ -163,6 +163,11 @@ everyone wherever they are.
   that start together share a cell. One day is one column, a list. On a
   phone the days scroll sideways with the next one peeking; the page
   doesn't.
+- **The event's frame.** The grid marks where the event itself starts and
+  ends (Kommons "Schedule", Tal, 2026-12-11), so an empty schedule is
+  already the event's frame and a line before or after it sits outside.
+- **A Kalendar tool.** A projekt turns its Schedule on from Konnect, a tile
+  of its own (`konnect.tools` in the manifest; decisions.md, 2026-12-11).
 - **Where.** On the event's page, a **Schedule** section above Konnected,
   with "Kept by the people in {projekt}" when a projekt keeps it, and
   nothing at all when there's none and the viewer can't start one. On a
