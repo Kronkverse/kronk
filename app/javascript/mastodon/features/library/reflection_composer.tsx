@@ -11,7 +11,6 @@ import DeleteIcon from '@/material-icons/400-24px/delete.svg?react';
 import {
   apiAddLibraryPhoto,
   apiCreateLibraryReflection,
-  apiDeleteLibraryPhoto,
   apiDeleteLibraryReflection,
   apiSearchLibraryBooks,
   apiUpdateLibraryReflection,
@@ -43,8 +42,10 @@ import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
 // as the title is typed, books already here show underneath (Kronk Search
 // forgives typos); picking one locks the title and author, so the
 // reflection joins that book's page. Opened from a book's page it starts
-// with that book. Editing your reflection changes its text, photos and the
-// lend switch; its reach is fixed once posted. One reflection per person
+// with that book. Photos go with a book being added, and become the book's
+// (its cover); a reflection on a book already here, and an edit, are text.
+// Editing your reflection changes its text and the lend switch; its reach
+// is fixed once posted. One reflection per person
 // per book: adding a book you have already reflected on opens that
 // reflection instead.
 
@@ -159,8 +160,9 @@ export const ReflectionComposer: React.FC<Props> = ({
   const [lendable, setLendable] = useState(
     editing?.reflection.lendable ?? false,
   );
-  const [kept, setKept] = useState(editing?.reflection.photos ?? []);
   const [drafts, setDrafts] = useState<PhotoDraft[]>([]);
+  // Photos are the book's: only a book being added takes them.
+  const takesPhotos = !isEdit && !picked;
   const [visibility, setVisibility] = useState<ReachValue>(
     editing?.reflection.visibility ?? 'public',
   );
@@ -259,13 +261,6 @@ export const ReflectionComposer: React.FC<Props> = ({
     },
     [],
   );
-  const handleRemoveKept = useCallback(
-    (e: React.MouseEvent<HTMLButtonElement>) => {
-      const id = e.currentTarget.dataset.id;
-      setKept((prev) => prev.filter((p) => p.id !== id));
-    },
-    [],
-  );
 
   // New photos go up one by one after the reflection is saved; the ones
   // that fail are counted, not fatal.
@@ -298,10 +293,6 @@ export const ReflectionComposer: React.FC<Props> = ({
             editing.reflection.id,
             fields,
           );
-          const keptIds = new Set(kept.map((p) => p.id));
-          for (const photo of editing.reflection.photos) {
-            if (!keptIds.has(photo.id)) await apiDeleteLibraryPhoto(photo.id);
-          }
         } else {
           saved = await apiCreateLibraryReflection(
             picked
@@ -313,7 +304,7 @@ export const ReflectionComposer: React.FC<Props> = ({
             people,
           );
         }
-        await uploadDrafts(saved.id);
+        if (takesPhotos) await uploadDrafts(saved.id);
         onSaved(saved);
       } catch (e) {
         setPending(false);
@@ -333,12 +324,12 @@ export const ReflectionComposer: React.FC<Props> = ({
     editing,
     history,
     intl,
-    kept,
     krewIds,
     lendable,
     onSaved,
     people,
     picked,
+    takesPhotos,
     title,
     uploadDrafts,
     visibility,
@@ -485,23 +476,8 @@ export const ReflectionComposer: React.FC<Props> = ({
         disabled={pending}
       />
 
-      {(kept.length > 0 || drafts.length > 0) && (
+      {takesPhotos && drafts.length > 0 && (
         <ul className='library-composer__photos'>
-          {kept.map((p) => (
-            <li key={p.id} className='library-composer__photo'>
-              {p.url && <img src={p.url} alt='' />}
-              <button
-                type='button'
-                className='library-composer__photo-remove'
-                data-id={p.id}
-                onClick={handleRemoveKept}
-                disabled={pending}
-                aria-label={intl.formatMessage(messages.removePhoto)}
-              >
-                <Icon id='close' icon={CloseIcon} />
-              </button>
-            </li>
-          ))}
           {drafts.map((d) => (
             <li key={d.key} className='library-composer__photo'>
               <img src={d.preview} alt='' />
@@ -520,7 +496,9 @@ export const ReflectionComposer: React.FC<Props> = ({
         </ul>
       )}
 
-      <PhotoDropZone onFiles={handleFiles} disabled={pending} />
+      {takesPhotos && (
+        <PhotoDropZone onFiles={handleFiles} disabled={pending} />
+      )}
 
       <ComposeCheck
         label={intl.formatMessage(messages.lend)}

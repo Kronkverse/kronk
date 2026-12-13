@@ -1,6 +1,11 @@
 # frozen_string_literal: true
 
-# Photos on a Library reflection: its writer's own uploads.
+# A book's photos (docs/spaces/library.md, Photos): the uploads of whoever
+# added the book, kept with their reflection so they are seen by whoever can
+# see that reflection, and shown as the book's, never under the reflection.
+# The composer offers them only when adding a book. Not refused here for a
+# reflection on a book already there: a book someone else keeps private is
+# quietly joined, and a refusal would tell the writer it exists.
 class Api::V1::Library::PhotosController < Api::BaseController
   before_action -> { doorkeeper_authorize! :write, :'write:statuses' }
   before_action :require_user!
