@@ -33,6 +33,15 @@ RSpec.describe 'Event schedule', :js, :streaming do
     expect(page.document).to have_no_css('.compose-shell')
   end
 
+  # Capybara sets a time field by script, which a React-controlled input
+  # never hears; set it through the native setter, as typing would.
+  def set_time(field, value)
+    page.execute_script(<<~JS, field, value)
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(arguments[0], arguments[1]);
+      arguments[0].dispatchEvent(new Event('input', { bubbles: true }));
+    JS
+  end
+
   def konnect_to_projekt
     doof = Freethedream::Project.create!(title: 'Doof crew', owner: bob.account, spaces: %w(kalendar schedule))
     KornerAttachment.create!(source_slug: 'kalendar', source_id: event.id, target_slug: 'freethedream', target_id: doof.id,
@@ -100,7 +109,7 @@ RSpec.describe 'Event schedule', :js, :streaming do
     visit "/hub/kalendar/#{event.id}"
     within('#event-schedule') do
       find('.event-schedule__quick-what').fill_in(with: 'Tal arrives')
-      find('.event-schedule__quick-time').fill_in(with: Time.zone.parse('16:00'))
+      set_time(find('.event-schedule__quick-time'), '16:00')
       click_on 'Add'
       expect(page).to have_css('.event-schedule__what', text: 'Tal arrives')
       expect(find('.event-schedule__quick-what').value).to eq ''
@@ -116,7 +125,8 @@ RSpec.describe 'Event schedule', :js, :streaming do
     within('#event-schedule') do
       expect(page).to have_no_css('.event-schedule__day')
       expect(page).to have_css('.event-schedule__what', text: 'Warm up')
-      expect(page).to have_button('Add')
+      # Add waits for something written; the full sheet is always there.
+      expect(page).to have_button('More options')
     end
   end
 end
