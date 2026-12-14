@@ -124,4 +124,15 @@ describe('alertsReducer', () => {
       ),
     ).toHaveLength(0);
   });
+
+  test('an unexpected error says what failed', () => {
+    const [alert] = run(
+      showAlertForError(
+        new TypeError("Cannot read properties of undefined (reading 'id')"),
+      ) as ReturnType<typeof showAlert>,
+    );
+    expect(alert?.values).toEqual({
+      detail: "TypeError: Cannot read properties of undefined (reading 'id')",
+    });
+  });
 });

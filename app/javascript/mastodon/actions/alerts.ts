@@ -17,6 +17,10 @@ const messages = defineMessages({
     id: 'alert.unexpected.message',
     defaultMessage: 'An unexpected error occurred.',
   },
+  unexpectedDetail: {
+    id: 'alert.unexpected.detail',
+    defaultMessage: 'An unexpected error occurred. ({detail})',
+  },
   rateLimitedTitle: {
     id: 'alert.rate_limited.title',
     defaultMessage: 'Rate limited',
@@ -55,6 +59,24 @@ const messages = defineMessages({
 const isMediaUpload = (error: AxiosError) =>
   !!error.config?.url?.match(/^\/api\/v[12]\/media/) &&
   ['post', 'put'].includes((error.config.method ?? '').toLowerCase());
+
+const errorDetail = (error: unknown): string | null => {
+  let detail: string;
+  if (error instanceof AxiosError) {
+    const method = (error.config?.method ?? '').toUpperCase();
+    const url = (error.config?.url ?? '').split('?')[0];
+    detail = [`${method} ${url}`.trim(), error.code ?? error.message]
+      .filter(Boolean)
+      .join(' · ');
+  } else if (error instanceof Error) {
+    detail = `${error.name}: ${error.message}`;
+  } else if (typeof error === 'string') {
+    detail = error;
+  } else {
+    return null;
+  }
+  return detail.length > 140 ? `${detail.slice(0, 139)}…` : detail;
+};
 
 export const dismissAlert = createAction<{ key: number }>('alerts/dismiss');
 
@@ -149,9 +171,14 @@ export const showAlertForError = (error: unknown, skipNotFound = false) => {
 
   console.error(error);
 
+  // What failed, in a few words, so a screenshot of the toast says where to
+  // look: a phone has no console to read (Tal, 2026-12-14).
+  const detail = errorDetail(error);
+
   return showAlert({
     title: messages.unexpectedTitle,
-    message: messages.unexpectedMessage,
+    message: detail ? messages.unexpectedDetail : messages.unexpectedMessage,
+    values: detail ? { detail } : undefined,
     error: true,
   });
 };
