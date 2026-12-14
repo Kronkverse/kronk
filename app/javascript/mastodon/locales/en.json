@@ -236,6 +236,7 @@
   "alert.rate_limited.title": "Rate limited",
   "alert.server_error.message": "The server didn’t answer. Try again shortly.",
   "alert.server_error.title": "Kronk is having a moment",
+  "alert.unexpected.detail": "An unexpected error occurred. ({detail})",
   "alert.unexpected.message": "An unexpected error occurred.",
   "alert.unexpected.title": "Oops!",
   "alert.upload_dropped.message": "The connection dropped while it was sending. Keep Kronk open until it’s sent, and try again.",
