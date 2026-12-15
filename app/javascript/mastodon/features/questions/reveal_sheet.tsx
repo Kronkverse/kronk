@@ -160,11 +160,7 @@ export const RevealSheet: React.FC<RevealSheetProps> = ({
 
       {/* A Konnected record with something to show (a Place's map) keeps a
           card of its own; its square is under the title. */}
-      <AttachmentSection
-        korner='kuestions'
-        recordId={kuestion.id}
-        cardsOnly
-      />
+      <AttachmentSection korner='kuestions' recordId={kuestion.id} cardsOnly />
 
       <div className='kuestions-sheet__actions kuestions-sheet__actions--single'>
         <button type='button' className='kuestions-btn' onClick={onNext}>

@@ -34,7 +34,6 @@ import { AccountMultiSelect } from 'mastodon/components/account_multi_select';
 import type { AccountLite } from 'mastodon/components/account_multi_select';
 import { AttachmentSection } from 'mastodon/components/attachment_section';
 import { Avatar } from 'mastodon/components/avatar';
-import { Icon } from 'mastodon/components/icon';
 import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { PeopleRow } from 'mastodon/components/people_row';
 import { PersonList } from 'mastodon/components/person_row';

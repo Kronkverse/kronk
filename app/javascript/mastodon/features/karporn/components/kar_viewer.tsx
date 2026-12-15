@@ -215,11 +215,7 @@ export const KarViewer: React.FC<Props> = ({ kar, onChange }) => {
 
       {/* A Konnected record with something to show (a Place's map) keeps a
           card of its own; its square is under the title. */}
-      <AttachmentSection
-        korner='karporn'
-        recordId={kar.id}
-        cardsOnly
-      />
+      <AttachmentSection korner='karporn' recordId={kar.id} cardsOnly />
 
       {editing && (
         <KarComposer

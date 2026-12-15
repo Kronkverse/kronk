@@ -570,11 +570,7 @@ const ListingDetailBody: React.FC<{ id: string }> = ({ id }) => {
 
       {/* A Konnected record with something to show (a Place's map) keeps a
           card of its own; its square is under the title. */}
-      <AttachmentSection
-        korner='wachuneed'
-        recordId={listing.id}
-        cardsOnly
-      />
+      <AttachmentSection korner='wachuneed' recordId={listing.id} cardsOnly />
 
       {listing.account ? (
         <footer className='wachuneed-detail__poster'>

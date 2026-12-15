@@ -204,11 +204,7 @@ export const FilmViewer: React.FC<Props> = ({ film, onChange }) => {
 
       {/* A Konnected record with something to show (a Place's map) keeps a
           card of its own; its square is under the title. */}
-      <AttachmentSection
-        korner='cinema'
-        recordId={film.id}
-        cardsOnly
-      />
+      <AttachmentSection korner='cinema' recordId={film.id} cardsOnly />
 
       {editing && (
         <FilmComposer

@@ -220,11 +220,7 @@ export const ChronicleReader: React.FC<Props> = ({ chronicle, onChange }) => {
 
       {/* A Konnected record with something to show (a Place's map) keeps a
           card of its own; its square is under the title. */}
-      <AttachmentSection
-        korner='kronikles'
-        recordId={chronicle.id}
-        cardsOnly
-      />
+      <AttachmentSection korner='kronikles' recordId={chronicle.id} cardsOnly />
 
       {editing && (
         <ChronicleComposer

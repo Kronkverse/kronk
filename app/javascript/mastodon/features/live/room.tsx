@@ -188,11 +188,7 @@ export const LiveRoom: React.FC = () => {
           <CallRecordings kind='kuddle' id={room.id} />
           {/* A Konnected record with something to show (a Place's map) keeps a
               card of its own; its square is under the title. */}
-          <AttachmentSection
-            korner='huddle'
-            recordId={room.id}
-            cardsOnly
-          />
+          <AttachmentSection korner='huddle' recordId={room.id} cardsOnly />
         </div>
       </div>
       <Helmet>

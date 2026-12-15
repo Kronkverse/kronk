@@ -38,8 +38,11 @@ import { MapPinPreview } from 'mastodon/components/map_pin_preview';
 import { ShareSheet } from 'mastodon/components/share_sheet';
 import { Stage } from 'mastodon/components/stage';
 import { EventComposer } from 'mastodon/features/kalendar/event_composer';
-import { JumpSquare, scrollToSection } from 'mastodon/features/krew/krew_detail';
 import { searchInvitees } from 'mastodon/features/kalendar/invitee_search';
+import {
+  JumpSquare,
+  scrollToSection,
+} from 'mastodon/features/krew/krew_detail';
 import { useRegisterPageAction } from 'mastodon/features/ui/components/page_action_context';
 import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
 import { useNamedLink } from 'mastodon/hooks/useNamedLink';
