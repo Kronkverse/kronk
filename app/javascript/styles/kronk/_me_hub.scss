@@ -71,7 +71,7 @@ body:has(.me-hub) .columns-area__panels__main {
 }
 
 // ── The dashboard (2026-12-11; docs/spaces/profile.md, Me: the dashboard).
-// Title, then the shared `<Dashboard>` (`_dashboard.scss`): your korners,
+// Title, then the shared `<Dashboard>` (`_space_dashboard.scss`): your korners,
 // Nudges | the wheel round you | Around you now, then Coming up.
 .me-dash {
   grid-template-rows: auto auto;

@@ -2,7 +2,7 @@
 // along the top, then left box | the wheel round the space's picture |
 // right box, then a wide box at the bottom. Built from the Me dashboard
 // (2026-12-11), its first user. Tokens only.
-.dashboard {
+.space-dash {
   container-type: inline-size;
   display: grid;
   align-content: start;
@@ -10,12 +10,12 @@
   width: 100%;
 }
 
-.dashboard__top {
+.space-dash__top {
   justify-self: center;
   max-width: 100%;
 }
 
-.dashboard__middle {
+.space-dash__middle {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-areas: 'left centre right';
@@ -26,28 +26,28 @@
   justify-self: center;
 }
 
-.dashboard__left {
+.space-dash__left {
   grid-area: left;
   min-width: 0;
 }
 
-.dashboard__centre {
+.space-dash__centre {
   grid-area: centre;
   justify-self: center;
 }
 
-.dashboard__right {
+.space-dash__right {
   grid-area: right;
   min-width: 0;
 }
 
-.dashboard__bottom {
+.space-dash__bottom {
   width: 100%;
   max-width: 60rem;
   justify-self: center;
 }
 
-.dashboard__box {
+.space-dash__box {
   min-width: 0;
   padding: 0.75rem;
   background: var(--surface-card);
@@ -73,7 +73,7 @@
   }
 }
 
-.dashboard__row {
+.space-dash__row {
   display: flex;
   gap: 0.6rem;
   align-items: center;
@@ -81,13 +81,13 @@
   color: var(--text-primary);
   text-decoration: none;
 
-  &:hover .dashboard__row-title,
-  &:focus-visible .dashboard__row-title {
+  &:hover .space-dash__row-title,
+  &:focus-visible .space-dash__row-title {
     color: var(--accent-text);
   }
 }
 
-.dashboard__row-pic {
+.space-dash__row-pic {
   flex: none;
   width: 2rem;
   height: 2rem;
@@ -107,29 +107,29 @@
   }
 }
 
-.dashboard__row-text {
+.space-dash__row-text {
   display: flex;
   flex-direction: column;
   min-width: 0;
 }
 
-.dashboard__row-title,
-.dashboard__row-line {
+.space-dash__row-title,
+.space-dash__row-line {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 
-.dashboard__row-title {
+.space-dash__row-title {
   font-size: var(--type-sm);
 }
 
-.dashboard__row-line {
+.space-dash__row-line {
   font-size: var(--type-xs);
   color: var(--text-secondary);
 }
 
-.dashboard__empty {
+.space-dash__empty {
   margin: 0;
   font-size: var(--type-sm);
   color: var(--text-muted);
@@ -139,7 +139,7 @@
 // reading column): the wheel takes the row and the two boxes sit side by
 // side under it.
 @container (width < 56rem) {
-  .dashboard__middle {
+  .space-dash__middle {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'centre centre'
@@ -151,15 +151,15 @@
 // On a phone the side boxes are half the width each, so they show faces
 // and icons, not lines of text.
 @media (width <= 40rem) {
-  .dashboard__middle {
+  .space-dash__middle {
     gap: 0.5rem;
   }
 
-  .dashboard__middle .dashboard__row-text {
+  .space-dash__middle .space-dash__row-text {
     display: none;
   }
 
-  .dashboard__middle .dashboard__box ul {
+  .space-dash__middle .space-dash__box ul {
     flex-flow: row wrap;
   }
 }

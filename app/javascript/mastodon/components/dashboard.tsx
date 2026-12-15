@@ -35,14 +35,14 @@ export const Dashboard: React.FC<{
   bottom?: React.ReactNode;
   className?: string;
 }> = ({ top, left, centre, right, bottom, className }) => (
-  <div className={classNames('dashboard', className)}>
-    {top && <div className='dashboard__top'>{top}</div>}
-    <div className='dashboard__middle'>
-      {left && <div className='dashboard__left'>{left}</div>}
-      <div className='dashboard__centre'>{centre}</div>
-      {right && <div className='dashboard__right'>{right}</div>}
+  <div className={classNames('space-dash', className)}>
+    {top && <div className='space-dash__top'>{top}</div>}
+    <div className='space-dash__middle'>
+      {left && <div className='space-dash__left'>{left}</div>}
+      <div className='space-dash__centre'>{centre}</div>
+      {right && <div className='space-dash__right'>{right}</div>}
     </div>
-    {bottom && <div className='dashboard__bottom'>{bottom}</div>}
+    {bottom && <div className='space-dash__bottom'>{bottom}</div>}
   </div>
 );
 
@@ -55,19 +55,19 @@ export const DashboardRow: React.FC<{
   iconId?: string;
 }> = ({ to, title, line, image, icon, iconId }) => (
   <li>
-    <Link to={to} className='dashboard__row'>
+    <Link to={to} className='space-dash__row'>
       {image ? (
-        <img className='dashboard__row-pic' src={image} alt='' />
+        <img className='space-dash__row-pic' src={image} alt='' />
       ) : (
         icon && (
-          <span className='dashboard__row-pic dashboard__row-pic--icon'>
+          <span className='space-dash__row-pic space-dash__row-pic--icon'>
             <Icon id={iconId ?? 'space'} icon={icon} />
           </span>
         )
       )}
-      <span className='dashboard__row-text'>
-        <span className='dashboard__row-title'>{title}</span>
-        {line && <span className='dashboard__row-line'>{line}</span>}
+      <span className='space-dash__row-text'>
+        <span className='space-dash__row-title'>{title}</span>
+        {line && <span className='space-dash__row-line'>{line}</span>}
       </span>
     </Link>
   </li>
@@ -83,14 +83,14 @@ export const DashboardBox: React.FC<{
 }> = ({ title, to, empty, children, className }) => {
   const rows = children.filter(Boolean);
   return (
-    <section className={classNames('dashboard__box', className)}>
+    <section className={classNames('space-dash__box', className)}>
       <h2 className='korner-section-heading'>
         {to ? <Link to={to}>{title}</Link> : title}
       </h2>
       {rows.length > 0 ? (
         <ul>{rows}</ul>
       ) : (
-        <p className='dashboard__empty'>{empty}</p>
+        <p className='space-dash__empty'>{empty}</p>
       )}
     </section>
   );
