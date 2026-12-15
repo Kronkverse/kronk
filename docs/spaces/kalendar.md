@@ -130,7 +130,7 @@ page, as albums and films do (decisions.md, 2026-10-27). It edits title,
 description, start and end, and cover, and saves them with a `PATCH`; Delete
 event is at its foot. It has no reach control (an event's audience is its
 post's, set when it is posted), no invitees (the page's Invite) and no
-Konnect row: the page's Konnected section, still there underneath, is where
+Konnect row: the page's Konnected squares, under its description, are where
 an album, a Huddle Room, a Krew or a Place is Konnected or Diskonnected. It
 sends no `event_type`, `rsvp_enabled` or `recurrence_rule`, so an event keeps
 what it has. An older event with an address typed into it
@@ -166,11 +166,14 @@ everyone wherever they are.
 - **The event's frame.** The grid marks where the event itself starts and
   ends (Kommons "Schedule", Tal, 2026-12-11), so an empty schedule is
   already the event's frame and a line before or after it sits outside.
-- **A Kalendar tool.** A projekt turns its Schedule on from Konnect, a tile
-  of its own (`konnect.tools` in the manifest; decisions.md, 2026-12-11).
-- **Where.** On the event's page, a **Schedule** section above Konnected,
-  with "Kept by the people in {projekt}" when a projekt keeps it, and
-  nothing at all when there's none and the viewer can't start one. On a
+- **A Kalendar tool.** A projekt, and an event's host on its page, turns
+  Schedule on from Konnect, a tile of its own (`konnect.tools` in the
+  manifest; decisions.md, 2026-12-11 and 2026-12-15).
+- **Where.** On the event's page, a **Schedule** section once it has a
+  line, or once the host picks Schedule in Konnect to start one (not
+  stored: an event's schedule with no lines is gone on the next visit),
+  with "Kept by the people in {projekt}" when a projekt keeps it, and an
+  hourglass square among the Konnected squares that scrolls to it. On a
   projekt's page, under its Events (docs/spaces/freethedream.md).
 - **Editing.** A small line takes one step (Kommons "Schedule", Tal,
   2026-12-11: "add little things, like when they're planning to arrive, or

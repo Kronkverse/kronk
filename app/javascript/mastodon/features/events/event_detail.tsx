@@ -39,11 +39,15 @@ import { ShareSheet } from 'mastodon/components/share_sheet';
 import { Stage } from 'mastodon/components/stage';
 import { EventComposer } from 'mastodon/features/kalendar/event_composer';
 import { searchInvitees } from 'mastodon/features/kalendar/invitee_search';
+import {
+  JumpSquare,
+  scrollToSection,
+} from 'mastodon/features/krew/krew_detail';
 import { useRegisterPageAction } from 'mastodon/features/ui/components/page_action_context';
 import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
 import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 
-import { EventSchedule } from './event_schedule';
+import { EVENT_SCHEDULE_ID, EventSchedule } from './event_schedule';
 import { parseOsmUrl } from './parse_osm_url';
 
 const messages = defineMessages({
@@ -98,6 +102,7 @@ const messages = defineMessages({
     id: 'events.detail.no_results',
     defaultMessage: 'No results found',
   },
+  schedule: { id: 'events.detail.schedule', defaultMessage: 'Schedule' },
 });
 
 interface Attendee {
@@ -422,6 +427,18 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
     setShareOpen(false);
   }, []);
 
+  // Schedule is a Konnect tile, as on a projekt (Tal, 2026-12-15): the
+  // host turns it on from Konnect to start one, and while it shows, a
+  // square under the description leads to it.
+  const [scheduleOn, setScheduleOn] = useState(false);
+  const [scheduleShown, setScheduleShown] = useState(false);
+  const turnOnSchedule = useCallback(async (slug: string) => {
+    if (slug !== 'schedule') return;
+    setScheduleOn(true);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    scrollToSection(EVENT_SCHEDULE_ID);
+  }, []);
+
   if (loading || !event) {
     return (
       <Stage label={intl.formatMessage(messages.stageEvent)}>
@@ -549,6 +566,27 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
             )}
           </div>
         )}
+
+        {/* What it's Konnected to, as small squares under its
+            description, as on a projekt (Tal, 2026-12-15). */}
+        <AttachmentSection
+          korner='kalendar'
+          recordId={event.id}
+          canManage={event.is_owner}
+          leading={
+            scheduleShown ? (
+              <JumpSquare
+                slug='kalendar'
+                target={EVENT_SCHEDULE_ID}
+                label={intl.formatMessage(messages.schedule)}
+                material='hourglass'
+              />
+            ) : undefined
+          }
+          onTurnOnSpace={turnOnSchedule}
+          turnOnSlugs={scheduleShown ? [] : ['schedule']}
+          squares
+        />
 
         <div className='event-detail__when'>
           <div className='event-detail__when__weekday'>
@@ -722,27 +760,20 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
           </Link>
         )}
 
-        {/* KornerAttachments (docs/korners/adding_a_korner.md (Korner attachments) §4.2).
-            Reads from the `/api/v1/attachments?source=kalendar/<id>`
-            endpoint; the manifest's `attaches:` list drives which
-            target korners Konnect offers (Phase 3:
-            Albutts spawn + Booth link). Renders nothing when there
-            are no attachments and the viewer can't add any, so a
-            non-owner reading a plain event sees no chrome added. */}
         {/* What happens when (Tal, 2026-11-18). Kept by the host, or by
-            the projekt it's Konnected to; nothing when there's none and
-            the viewer can't start one. */}
+            the projekt it's Konnected to; nothing until it has lines or
+            the host turns it on from Konnect. */}
         <EventSchedule
           eventId={event.id}
           startTime={event.start_time}
           endTime={event.end_time}
+          turnedOn={scheduleOn}
+          onShown={setScheduleShown}
         />
 
-        <AttachmentSection
-          korner='kalendar'
-          recordId={event.id}
-          canManage={event.is_owner}
-        />
+        {/* A Konnected record with something to show (a Place's map)
+            keeps a card of its own; its square is up top with the rest. */}
+        <AttachmentSection korner='kalendar' recordId={event.id} cardsOnly />
 
         {showInvite && (
           <div className='event-detail__invite'>

@@ -148,6 +148,16 @@ export const FilmViewer: React.FC<Props> = ({ film, onChange }) => {
         </div>
       </header>
 
+      {/* What it's Konnected to, as small squares under its title, as on a
+          projekt (Tal, 2026-12-15). */}
+      <AttachmentSection
+        korner='cinema'
+        recordId={film.id}
+        canManage={film.is_owner}
+        onAudienceChange={handleAudienceChange}
+        squares
+      />
+
       {film.video_url ? (
         // Captions aren't authored yet — the composer doesn't capture
         // a track file, and adding a mandatory-caption gate before the
@@ -192,12 +202,9 @@ export const FilmViewer: React.FC<Props> = ({ film, onChange }) => {
         </>
       )}
 
-      <AttachmentSection
-        korner='cinema'
-        recordId={film.id}
-        canManage={film.is_owner}
-        onAudienceChange={handleAudienceChange}
-      />
+      {/* A Konnected record with something to show (a Place's map) keeps a
+          card of its own; its square is under the title. */}
+      <AttachmentSection korner='cinema' recordId={film.id} cardsOnly />
 
       {editing && (
         <FilmComposer

@@ -1074,38 +1074,40 @@ no shared cache.
 
 #### 4.2 `<AttachmentSection>`
 
-`components/attachment_section.tsx`. The **Konnected** block on a detail
-page (on screen an attachment is a Konnection: Konnect, Konnected,
+`components/attachment_section.tsx`. What a detail page is **Konnected**
+to (on screen an attachment is a Konnection: Konnect, Konnected,
 Diskonnect), showing both ends: what the record links to and what links to
-it, one space tile per record (`_space_tiles.scss`), with a Konnect tile and
-a × on each for whoever looks after it when its korner can attach to
-anything (`useAttachTargets`, wildcards included). A page on
-`<KornerDetail>` passes `attached={{ korner, id, canManage }}` and gets it;
-the bespoke pages (album, art piece, film, kar, chronicle, proposal, Krew,
-listing, and the Kuestions reveal sheet) mount it themselves, and the event
-page keeps its own spot. Huddle rooms don't show it: the room is the call,
-and the client can't tell who hosts it.
+it. On every detail page it is a row of small squares under the title
+(`squares`, Tal, 2026-12-15, as on a projekt since 2026-11-26), one per
+record, with + (Konnect) and a pencil that shows Diskonnect for whoever
+looks after it when its korner can attach to anything (`useAttachTargets`,
+wildcards included). A page on `<KornerDetail>` passes
+`attached={{ korner, id, canManage }}` and gets it; the bespoke pages
+(album, film, kar, chronicle, proposal, Krew, projekt, event, listing, a
+Kuddle room, and the Kuestions reveal sheet) mount it themselves, squares
+under their title and a second, `cardsOnly`, lower down.
 
-A Konnected record with something to show is a **card** above the tiles
+A Konnected record with something to show is a **card** in that second
+instance
 (`components/konnected_card.tsx`; decisions.md, 2026-10-26): a Place its
 map, an album its photos, an event its date and where, a Booth set, film,
 kar or listing its picture, a kronikle its opening lines. Each end in the
 attachments API carries `preview` from `Kronk::KonnectedPreview`
 (`app/lib/kronk/konnected_preview.rb`), one small builder per korner; a
 korner with no builder, or a record with nothing to draw (an album with no
-photos), stays a tile. A new korner whose records have a picture, a place or
+photos), is only a square. A new korner whose records have a picture, a place or
 a time adds a builder there and, if it is a new shape, a case in
 `KonnectedCard`.
 
 A page that already shows a linked record its own way leaves it out with
 `exclude` (a list of `{ slug, id }`, also on `attached`), so it isn't listed
 twice: an emergence's event card shows its Kalendar event and its Krew row
-its Krew, and a Krew album names its Krew, so their Konnected blocks skip
+its Krew, and a Krew album names its Krew, so their Konnected squares skip
 those. `excludeSlugs` leaves out a whole korner, and `leading` puts the
-page's own tiles first in the same grid: the Krew page has one section,
-Spaces, with its Albutts and Kalendar tiles (which list its albums and
-events, so those two korners are skipped) and then the rest of what it's
-Konnected to.
+page's own squares first in the same row: the Krew page's and a projekt's
+squares for their spaces and sections (which list their albums and events,
+so those korners are skipped), an event's Schedule, and then the rest of
+what it's Konnected to.
 
 #### 4.3 `<AttachmentPicker>`
 

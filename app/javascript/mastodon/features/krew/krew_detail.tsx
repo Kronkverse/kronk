@@ -34,7 +34,6 @@ import { AccountMultiSelect } from 'mastodon/components/account_multi_select';
 import type { AccountLite } from 'mastodon/components/account_multi_select';
 import { AttachmentSection } from 'mastodon/components/attachment_section';
 import { Avatar } from 'mastodon/components/avatar';
-import { Icon } from 'mastodon/components/icon';
 import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { PeopleRow } from 'mastodon/components/people_row';
 import { PersonList } from 'mastodon/components/person_row';
@@ -147,7 +146,6 @@ const messages = defineMessages({
   },
   accept: { id: 'krew.detail.request_accept', defaultMessage: 'Let them in' },
   decline: { id: 'krew.detail.request_decline', defaultMessage: 'Decline' },
-  spaces: { id: 'krew.detail.spaces', defaultMessage: 'Spaces' },
   projektsTile: { id: 'krew.detail.tile.projekts', defaultMessage: 'Projekts' },
   chatTile: { id: 'krew.detail.tile.chat', defaultMessage: 'Chat' },
   kuestions: { id: 'krew.detail.kuestions', defaultMessage: 'Kuestions' },
@@ -164,7 +162,6 @@ const messages = defineMessages({
     id: 'krew.detail.kuddles',
     defaultMessage: '{count, plural, one {Kuddle} other {Kuddles}}',
   },
-  konnect: { id: 'krew.detail.konnect', defaultMessage: 'Konnect' },
   editKrew: { id: 'krew.detail.edit', defaultMessage: 'Edit Krew' },
   changeImage: {
     id: 'krew.detail.change_image',
@@ -261,34 +258,16 @@ const JoinRequestRow: React.FC<{
   );
 };
 
-// A tile for something with its own section further down the page (a
-// space, the projekts, the chat, a Kuddle): tapping it scrolls there.
+// For something with its own section further down the page (a space, the
+// projekts, the chat, a Kuddle): tapping its square scrolls there.
 export const scrollToSection = (target: string) => {
   document
     .getElementById(target)
     ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
-export const JumpTile: React.FC<{
-  slug: string;
-  target: string;
-  label: string;
-}> = ({ slug, target, label }) => {
-  const handle = useCallback(() => {
-    scrollToSection(target);
-  }, [target]);
-  return (
-    <li>
-      <button type='button' className='space-tile' onClick={handle}>
-        <KrewSpaceIcon slug={slug} className='space-tile__glyph' />
-        <span className='space-tile__name'>{label}</span>
-      </button>
-    </li>
-  );
-};
-
-// The same, as a small square under a page's title, beside what it's
-// Konnected to (`<AttachmentSection squares>`; Tal, 2026-11-26).
+// A small square under a page's title, beside what it's Konnected to
+// (`<AttachmentSection squares>`; Tal, 2026-11-26).
 export const JumpSquare: React.FC<{
   slug: string;
   target: string;
@@ -394,8 +373,8 @@ const useSpaceLabel = (slug: PanelSpace) => {
   return own ? intl.formatMessage(own) : (korner?.name ?? slug);
 };
 
-const SpaceTile: React.FC<{ slug: PanelSpace }> = ({ slug }) => (
-  <JumpTile
+const SpaceSquare: React.FC<{ slug: PanelSpace }> = ({ slug }) => (
+  <JumpSquare
     slug={slug}
     target={spaceSectionId(slug)}
     label={useSpaceLabel(slug)}
@@ -696,29 +675,6 @@ export const KrewDetail = () => {
     };
   }, [scrollTarget, krew, kuddles]);
 
-  // Konnect opens the picker straight away (Tal 2026-10-22: no extra step).
-  // It is also how a space gets onto the page: Konnecting or making an album
-  // or an event turns that space on (decisions.md, 2026-10-25).
-  const renderKonnect = useCallback(
-    (openPicker: () => void) => (
-      <li>
-        <button
-          type='button'
-          className='space-tile space-tile--action'
-          onClick={openPicker}
-        >
-          <span className='space-tile__glyph' aria-hidden='true'>
-            <Icon id='add' icon={AddIcon} />
-          </span>
-          <span className='space-tile__name'>
-            <FormattedMessage {...messages.konnect} />
-          </span>
-        </button>
-      </li>
-    ),
-    [],
-  );
-
   const frameKuestions = useCallback(
     (row: React.ReactNode, title: React.ReactNode) => (
       <section
@@ -732,12 +688,12 @@ export const KrewDetail = () => {
     [],
   );
 
-  // Tiles for what has its own section further down: tapping one scrolls
-  // there.
-  const jumpTiles = [
+  // Squares for what has its own section further down: tapping one
+  // scrolls there.
+  const jumpSquares = [
     ...(projektCount > 0
       ? [
-          <JumpTile
+          <JumpSquare
             key='projekts'
             slug='freethedream'
             target={SECTION_IDS.projekts}
@@ -747,7 +703,7 @@ export const KrewDetail = () => {
       : []),
     ...(isMember && kuestionsOn
       ? [
-          <JumpTile
+          <JumpSquare
             key='kuestions'
             slug='kuestions'
             target={SECTION_IDS.kuestions}
@@ -757,7 +713,7 @@ export const KrewDetail = () => {
       : []),
     ...(chatOn
       ? [
-          <JumpTile
+          <JumpSquare
             key='chat'
             slug='nudges'
             target={SECTION_IDS.chat}
@@ -767,7 +723,7 @@ export const KrewDetail = () => {
       : []),
     ...(kuddles.length > 0
       ? [
-          <JumpTile
+          <JumpSquare
             key='kuddles'
             slug='huddle'
             target={SECTION_IDS.kuddles}
@@ -894,6 +850,31 @@ export const KrewDetail = () => {
               asking={isMember ? requestCount : 0}
               open={peopleOpen}
               onToggle={togglePeople}
+            />
+
+            {/* What it has and what it's Konnected to, as small squares
+                under its name and faces, as on a projekt (Tal, 2026-12-15:
+                the Krew page hadn't followed): a square for each space and
+                section it has, scrolling there, then what it's Konnected
+                to elsewhere, then Konnect. */}
+            <AttachmentSection
+              korner='krew'
+              recordId={krew.id}
+              canManage={isMember && !krew.archived}
+              excludeSlugs={konnectedSkip}
+              leading={
+                isMember
+                  ? [
+                      ...shownSpaces.map((slug) => (
+                        <SpaceSquare key={slug} slug={slug} />
+                      )),
+                      ...jumpSquares,
+                    ]
+                  : undefined
+              }
+              onTurnOnSpace={turnOnSpace}
+              turnOnSlugs={TURN_ON_SPACES}
+              squares
             />
 
             {/* Members reach Settings (which carries Leave) via the floating
@@ -1156,32 +1137,14 @@ export const KrewDetail = () => {
               ],
             ])}
 
-            {/* Its Konnect tiles, just above its posts (Tal, 2026-11-10): a
-                tile for each thing it has, each opening in place or
-                scrolling to its section, then what it's Konnected to
-                elsewhere, then Konnect. */}
+            {/* A Konnected record with something to show (a Place's map)
+                keeps a section of its own; its square is under the
+                Krew's name with the rest. */}
             <AttachmentSection
               korner='krew'
               recordId={krew.id}
-              canManage={isMember && !krew.archived}
-              heading={
-                isMember ? <FormattedMessage {...messages.spaces} /> : undefined
-              }
               excludeSlugs={konnectedSkip}
-              leading={
-                isMember
-                  ? [
-                      ...shownSpaces.map((slug) => (
-                        <SpaceTile key={slug} slug={slug} />
-                      )),
-                      ...jumpTiles,
-                    ]
-                  : undefined
-              }
-              renderKonnect={renderKonnect}
-              onTurnOnSpace={turnOnSpace}
-              turnOnSlugs={TURN_ON_SPACES}
-              cardsApart
+              cardsOnly
             />
 
             {/* The Krew's posts, last, so the page scrolls on into them. */}

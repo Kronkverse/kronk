@@ -142,6 +142,15 @@ export const RevealSheet: React.FC<RevealSheetProps> = ({
         <KuestionShare kuestion={kuestion} />
       </div>
 
+      {/* What it's Konnected to, as small squares under its title, as on a
+          projekt (Tal, 2026-12-15). */}
+      <AttachmentSection
+        korner='kuestions'
+        recordId={kuestion.id}
+        canManage={kuestion.asked_by_me}
+        squares
+      />
+
       {kuestion.answer_format === 'text' && kuestion.answers && (
         <TextReveal answers={kuestion.answers} />
       )}
@@ -149,11 +158,9 @@ export const RevealSheet: React.FC<RevealSheetProps> = ({
       {(kuestion.answer_format === 'mc' || kuestion.answer_format === 'yn') &&
         kuestion.aggregate && <ChoiceReveal aggregate={kuestion.aggregate} />}
 
-      <AttachmentSection
-        korner='kuestions'
-        recordId={kuestion.id}
-        canManage={kuestion.asked_by_me}
-      />
+      {/* A Konnected record with something to show (a Place's map) keeps a
+          card of its own; its square is under the title. */}
+      <AttachmentSection korner='kuestions' recordId={kuestion.id} cardsOnly />
 
       <div className='kuestions-sheet__actions kuestions-sheet__actions--single'>
         <button type='button' className='kuestions-btn' onClick={onNext}>
