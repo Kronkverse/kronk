@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { defineMessages, FormattedDate, useIntl } from 'react-intl';
 
-import { Link } from 'react-router-dom';
-
-import type { IconProp } from 'mastodon/components/icon';
-import { Icon } from 'mastodon/components/icon';
+import {
+  DashboardBox,
+  DashboardRow,
+  useDashboardLoad,
+} from 'mastodon/components/dashboard';
 import { kornerIcon } from 'mastodon/hooks/useKornerIcon';
 
 import type {
@@ -62,85 +63,18 @@ const messages = defineMessages({
   },
 });
 
-const Row: React.FC<{
-  to: string;
-  title: React.ReactNode;
-  line?: React.ReactNode;
-  image?: string | null;
-  icon?: IconProp;
-  iconId?: string;
-}> = ({ to, title, line, image, icon, iconId }) => (
-  <li>
-    <Link to={to} className='me-dash__row'>
-      {image ? (
-        <img className='me-dash__row-pic' src={image} alt='' />
-      ) : (
-        icon && (
-          <span className='me-dash__row-pic me-dash__row-pic--icon'>
-            <Icon id={iconId ?? 'space'} icon={icon} />
-          </span>
-        )
-      )}
-      <span className='me-dash__row-text'>
-        <span className='me-dash__row-title'>{title}</span>
-        {line && <span className='me-dash__row-line'>{line}</span>}
-      </span>
-    </Link>
-  </li>
-);
-
-const Box: React.FC<{
-  className: string;
-  title: string;
-  to: string;
-  empty: string;
-  children: React.ReactNode[];
-}> = ({ className, title, to, empty, children }) => {
-  const rows = children.filter(Boolean);
-  return (
-    <section className={`me-dash__box ${className}`}>
-      <h2 className='korner-section-heading'>
-        <Link to={to}>{title}</Link>
-      </h2>
-      {rows.length > 0 ? (
-        <ul>{rows}</ul>
-      ) : (
-        <p className='me-dash__empty'>{empty}</p>
-      )}
-    </section>
-  );
-};
-
-const useLoad = <T,>(load: () => Promise<T>): T | null => {
-  const [data, setData] = useState<T | null>(null);
-  useEffect(() => {
-    let cancelled = false;
-    load()
-      .then((d) => {
-        if (!cancelled) setData(d);
-        return undefined;
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [load]);
-  return data;
-};
-
 export const NudgesBox: React.FC = () => {
   const intl = useIntl();
-  const data: NudgesSnapshot | null = useLoad(loadNudges);
+  const data: NudgesSnapshot | null = useDashboardLoad(loadNudges);
   return (
-    <Box
-      className='me-dash__box--nudges'
+    <DashboardBox
       title={intl.formatMessage(messages.nudges)}
       to='/nudges'
       empty={intl.formatMessage(messages.noNudges)}
     >
       {[
         data && data.unseen > 0 && (
-          <Row
+          <DashboardRow
             key='notifications'
             to='/nudges'
             icon={kornerIcon('nudges')}
@@ -151,7 +85,7 @@ export const NudgesBox: React.FC = () => {
           />
         ),
         ...(data?.chats ?? []).map((chat) => (
-          <Row
+          <DashboardRow
             key={chat.id}
             to={`/nudges/${chat.id}`}
             image={chat.other_account?.avatar}
@@ -166,24 +100,23 @@ export const NudgesBox: React.FC = () => {
           />
         )),
       ]}
-    </Box>
+    </DashboardBox>
   );
 };
 
 export const AroundBox: React.FC<{ myId: string }> = ({ myId }) => {
   const intl = useIntl();
   const [load] = useState(() => () => loadAround(myId));
-  const data: AroundSnapshot | null = useLoad(load);
+  const data: AroundSnapshot | null = useDashboardLoad(load);
   return (
-    <Box
-      className='me-dash__box--around'
+    <DashboardBox
       title={intl.formatMessage(messages.around)}
       to='/hub/moments'
       empty={intl.formatMessage(messages.noAround)}
     >
       {[
         ...(data?.moments ?? []).map((m) => (
-          <Row
+          <DashboardRow
             key={`m${m.id}`}
             to='/hub/moments'
             image={m.account.avatar}
@@ -192,7 +125,7 @@ export const AroundBox: React.FC<{ myId: string }> = ({ myId }) => {
           />
         )),
         data && data.huddle > 0 && (
-          <Row
+          <DashboardRow
             key='huddle'
             to='/hub/huddle'
             icon={kornerIcon('huddle')}
@@ -201,7 +134,7 @@ export const AroundBox: React.FC<{ myId: string }> = ({ myId }) => {
           />
         ),
         ...(data?.rooms ?? []).map((r) => (
-          <Row
+          <DashboardRow
             key={`r${r.id}`}
             to='/hub/huddle'
             icon={kornerIcon('huddle')}
@@ -211,7 +144,7 @@ export const AroundBox: React.FC<{ myId: string }> = ({ myId }) => {
           />
         )),
         ...(data?.live ?? []).map((l) => (
-          <Row
+          <DashboardRow
             key={`l${l.id}`}
             to='/hub/map'
             image={l.avatar}
@@ -220,23 +153,22 @@ export const AroundBox: React.FC<{ myId: string }> = ({ myId }) => {
           />
         )),
       ]}
-    </Box>
+    </DashboardBox>
   );
 };
 
 export const ComingUpBox: React.FC = () => {
   const intl = useIntl();
-  const data: ComingUpSnapshot | null = useLoad(loadComingUp);
+  const data: ComingUpSnapshot | null = useDashboardLoad(loadComingUp);
   return (
-    <Box
-      className='me-dash__box--coming'
+    <DashboardBox
       title={intl.formatMessage(messages.comingUp)}
       to='/hub/kalendar'
       empty={intl.formatMessage(messages.noComingUp)}
     >
       {[
         ...(data?.events ?? []).map((e) => (
-          <Row
+          <DashboardRow
             key={`e${e.id}`}
             to={`/hub/kalendar/${e.id}`}
             icon={kornerIcon('kalendar')}
@@ -255,7 +187,7 @@ export const ComingUpBox: React.FC = () => {
           />
         )),
         data && data.requests.length > 0 && (
-          <Row
+          <DashboardRow
             key='requests'
             to='/mate_requests'
             image={data.requests[0]?.avatar}
@@ -265,7 +197,7 @@ export const ComingUpBox: React.FC = () => {
           />
         ),
         ...(data?.rosesBack ?? []).map((a) => (
-          <Row
+          <DashboardRow
             key={`rose${a.id}`}
             to={`/@${a.acct}`}
             image={a.avatar}
@@ -274,6 +206,6 @@ export const ComingUpBox: React.FC = () => {
           />
         )),
       ]}
-    </Box>
+    </DashboardBox>
   );
 };

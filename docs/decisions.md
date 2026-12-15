@@ -17,6 +17,26 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-15 — One dashboard layout across Kronk, the Krew page first
+
+Tal: "Krew pages need to be more of a dashboard situation, rather than the
+list form ... design a universal, kronk wide dashboard layout, given we
+just built one for the /me space ... the center piece would be the Krew
+image and name instead, with the sections around it as standard, but
+different things can be selected to populate those sections."
+
+- **One layout, `<Dashboard>`** (`components/dashboard.tsx`), taken out of
+  Me's: a row along the top, a box left and right of a `<KronkWheel>`
+  round the space's picture, a wide box below. Boxes are
+  `<DashboardBox>` rows that each open the thing in its own space. Me now
+  runs on it, unchanged to look at.
+- **The Krew page is the second**: its Konnected squares on top, What's
+  new | its photo in the wheel | Happening now, then Coming up, then its
+  sections and posts as before.
+- **What fills each box is the space's choice in code for now.** Letting
+  people pick what goes in each box (Tal's "different things can be
+  selected") is the next step, once the layout has been seen on shadow.
+
 ## 2026-12-15 — Konnected squares on every page; Schedule on events from Konnect
 
 Tal, planning an event for a projekt in a Krew: "the connected spaces on an

@@ -529,7 +529,9 @@ deliberate act on one person, not a button beside every name in a list
 
 `/me` is a dashboard of what's recent around you (Tal, 2026-12-10 and
 2026-12-11), with the wheel it used to be still round your avatar in the
-middle (Tal, 2026-12-13; `features/me_hub/`).
+middle (Tal, 2026-12-13; `features/me_hub/`). It is built on Kronk's
+shared `<Dashboard>` (docs/design.md, Platform primitives), which the Krew
+page uses too (Tal, 2026-12-15).
 
 ```
    [k][k][k][k][k][k]      pinned, then recent korners,
