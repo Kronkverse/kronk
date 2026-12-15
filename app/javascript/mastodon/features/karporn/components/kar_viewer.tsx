@@ -168,6 +168,15 @@ export const KarViewer: React.FC<Props> = ({ kar, onChange }) => {
         </div>
       </header>
 
+      {/* What it's Konnected to, as small squares under its title, as on a
+          projekt (Tal, 2026-12-15). */}
+      <AttachmentSection
+        korner='karporn'
+        recordId={kar.id}
+        canManage={kar.is_owner}
+        squares
+      />
+
       {kar.cover_url && (
         <img className='karporn-viewer__cover' src={kar.cover_url} alt='' />
       )}
@@ -204,10 +213,12 @@ export const KarViewer: React.FC<Props> = ({ kar, onChange }) => {
         </section>
       )}
 
+      {/* A Konnected record with something to show (a Place's map) keeps a
+          card of its own; its square is under the title. */}
       <AttachmentSection
         korner='karporn'
         recordId={kar.id}
-        canManage={kar.is_owner}
+        cardsOnly
       />
 
       {editing && (

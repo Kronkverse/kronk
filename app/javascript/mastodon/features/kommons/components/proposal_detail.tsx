@@ -528,6 +528,15 @@ export const ProposalDetail: React.FC<{
               )}
             </div>
 
+            {/* What it's Konnected to, as small squares under its title, as on a
+                projekt (Tal, 2026-12-15). */}
+            <AttachmentSection
+              korner='kommons'
+              recordId={proposal.id}
+              canManage={isProposer || isClaimant}
+              squares
+            />
+
             {/* Stripped back (Tal 2026-10-10): no kind label, no size, no
                 section boxes or headings, no how-it-works copy. What it is,
                 who and where, support, then the conversation. Explaining
@@ -586,10 +595,12 @@ export const ProposalDetail: React.FC<{
 
             <ProposalBacking proposal={proposal} onUpdate={onVoteUpdate} />
 
+            {/* A Konnected record with something to show (a Place's map) keeps a
+                card of its own; its square is under the title. */}
             <AttachmentSection
               korner='kommons'
               recordId={proposal.id}
-              canManage={isProposer || isClaimant}
+              cardsOnly
             />
 
             <ProposalComments proposalId={proposal.id} />

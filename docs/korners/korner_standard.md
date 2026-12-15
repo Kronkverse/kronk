@@ -365,10 +365,12 @@ in every korner:
   drafts line, for every korner that takes Konnections. One exception: the
   Kommons proposal composer has no row; a proposal is Konnected from its
   page (decisions.md, 2026-10-29).
-- **On a record's page**: the Konnected section, in the `attached` slot of
-  `<KornerDetail>`: its Konnections both ways as space tiles, and, for
-  whoever looks after the record, a Konnect tile at the end and Diskonnect on
-  each tile. A page doesn't place its own `<AttachmentSection>`.
+- **On a record's page**: the Konnected squares, from the `attached` slot
+  of `<KornerDetail>`, under its title: its Konnections both ways as small
+  squares, and, for whoever looks after the record, + (Konnect) and a pencil
+  that shows Diskonnect. A Konnected record with something to show (a
+  Place's map) is also a card under the body. A page on `<KornerDetail>`
+  doesn't place its own `<AttachmentSection>`.
 - **The words**: Konnect, Konnected, Diskonnect, and New … for making
   something to Konnect.
 

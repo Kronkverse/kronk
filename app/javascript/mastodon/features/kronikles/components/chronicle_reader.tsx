@@ -181,6 +181,15 @@ export const ChronicleReader: React.FC<Props> = ({ chronicle, onChange }) => {
         </div>
       </header>
 
+      {/* What it's Konnected to, as small squares under its title, as on a
+          projekt (Tal, 2026-12-15). */}
+      <AttachmentSection
+        korner='kronikles'
+        recordId={chronicle.id}
+        canManage={chronicle.is_owner}
+        squares
+      />
+
       <div className='kronikles-reader__body'>
         <RenderMarkdown source={chronicle.body} pictures={chronicle.pictures} />
       </div>
@@ -209,10 +218,12 @@ export const ChronicleReader: React.FC<Props> = ({ chronicle, onChange }) => {
 
       <ChapterNav chronicle={chronicle} placement='foot' />
 
+      {/* A Konnected record with something to show (a Place's map) keeps a
+          card of its own; its square is under the title. */}
       <AttachmentSection
         korner='kronikles'
         recordId={chronicle.id}
-        canManage={chronicle.is_owner}
+        cardsOnly
       />
 
       {editing && (

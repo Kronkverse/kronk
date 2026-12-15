@@ -393,6 +393,15 @@ const ListingDetailBody: React.FC<{ id: string }> = ({ id }) => {
         </div>
       </header>
 
+      {/* What it's Konnected to, as small squares under its title, as on a
+          projekt (Tal, 2026-12-15). */}
+      <AttachmentSection
+        korner='wachuneed'
+        recordId={listing.id}
+        canManage={isOwner}
+        squares
+      />
+
       {stateNotice ? (
         <p className='wachuneed-detail__notice'>
           {intl.formatMessage(stateNotice)}
@@ -559,10 +568,12 @@ const ListingDetailBody: React.FC<{ id: string }> = ({ id }) => {
         </Link>
       ) : null}
 
+      {/* A Konnected record with something to show (a Place's map) keeps a
+          card of its own; its square is under the title. */}
       <AttachmentSection
         korner='wachuneed'
         recordId={listing.id}
-        canManage={isOwner}
+        cardsOnly
       />
 
       {listing.account ? (

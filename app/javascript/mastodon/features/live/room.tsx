@@ -164,6 +164,14 @@ export const LiveRoom: React.FC = () => {
               />
             </div>
           </div>
+          {/* What it's Konnected to, as small squares under its title, as on a
+              projekt (Tal, 2026-12-15). */}
+          <AttachmentSection
+            korner='huddle'
+            recordId={room.id}
+            canManage={room.is_host ?? false}
+            squares
+          />
           {/* The call is drawn over this box (jitsi_session.ts). */}
           <div ref={slotRef} style={jitsiWrapStyle} data-huddle-slot='docked' />
           {joinFailed && (
@@ -178,10 +186,12 @@ export const LiveRoom: React.FC = () => {
             inputPicker
           />
           <CallRecordings kind='kuddle' id={room.id} />
+          {/* A Konnected record with something to show (a Place's map) keeps a
+              card of its own; its square is under the title. */}
           <AttachmentSection
             korner='huddle'
             recordId={room.id}
-            canManage={room.is_host ?? false}
+            cardsOnly
           />
         </div>
       </div>

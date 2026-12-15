@@ -207,12 +207,16 @@ All in `app/javascript/mastodon/features/krew/`.
   rearrange the sections in Settings, **Page order** (Tal,
   2026-11-08; `krews.section_order`, the kit's `<ArrangeList>`): each
   space's section, Projekts, Kuestions, Chat and Kuddles move as a whole,
-  and the Spaces tiles follow. Spaces sit just above Posts (Tal,
-  2026-11-10: not at the top of the page), and Posts stay last. What's left
-  out of the saved order keeps its place below it:
-  - **Spaces**: after the sections, a tile for each thing the Krew has, each scrolling
+  and its squares follow. Posts stay last. What's left out of the saved
+  order keeps its place below it:
+  - **Konnected squares**: under the name, description and faces, as on a
+    projekt (Tal, 2026-12-15; `AttachmentSection squares`, docs/design.md),
+    a small square for each thing the Krew has, each scrolling
     down to its section. Then what the Krew is Konnected to elsewhere (a
-    listing…), and last **Konnect** (a +). A space gets its tile and
+    listing…), **+** (Konnect) and the pencil that shows Diskonnect. Until
+    then they were Spaces tiles just above Posts (2026-11-10). A
+    Konnected record with something to show (a Place's map) also keeps a
+    card above Posts (`AttachmentSection cardsOnly`). A space gets its square and
     section once it is picked in Konnect, once something is made in it, or
     once it is turned on in Settings. Picking **Albutts**, **Kalendar**,
     **Kuestions** or a work in Konnect turns that space on and goes to its

@@ -54,9 +54,11 @@ interface KornerDetailProps {
   // badge goes (useSpaceBack) and no second chip is drawn; the chip is
   // only for pages with no badge, like a profile's.
   back?: { href: string; label: React.ReactNode };
-  // The record this page shows, for the Konnected block under the body:
-  // what it's Konnected to both ways, with Konnect for whoever looks after
-  // it (`canManage`). Every detail page passes it, so a Konnection shows
+  // The record this page shows: what it's Konnected to both ways, as
+  // small squares under its title, with Konnect for whoever looks after it
+  // (`canManage`), and a Konnected record with something to show (a
+  // Place's map) as a card under the body (Tal, 2026-12-15: every page as
+  // a projekt's). Every detail page passes it, so a Konnection shows
   // wherever either end is (decisions.md, 2026-10-21). `exclude` leaves
   // out records the page already shows in its own way.
   attached?: {
@@ -121,6 +123,17 @@ export const KornerDetail: React.FC<KornerDetailProps> = ({
         {subtitle && <p className='korner-detail__subtitle'>{subtitle}</p>}
         {meta && <div className='korner-detail__meta'>{meta}</div>}
         {konnected}
+        {!konnected && attached && (
+          <AttachmentSection
+            korner={attached.korner}
+            recordId={attached.id}
+            canManage={attached.canManage}
+            exclude={attached.exclude}
+            excludeSlugs={attached.excludeSlugs}
+            onKonnections={attached.onKonnections}
+            squares
+          />
+        )}
         {actions && <div className='korner-detail__actions'>{actions}</div>}
         {children && <div className='korner-detail__body'>{children}</div>}
         {attached && (
@@ -130,7 +143,7 @@ export const KornerDetail: React.FC<KornerDetailProps> = ({
             canManage={attached.canManage}
             exclude={attached.exclude}
             excludeSlugs={attached.excludeSlugs}
-            onKonnections={attached.onKonnections}
+            cardsOnly
           />
         )}
       </div>
