@@ -7,6 +7,10 @@ independently from the upstream Mastodon version. See the **Versioning** section
 
 ## Kronk
 
+### [2.1.20 "Rose"] - 2026-12-15
+
+- Oops says what failed (#2792)
+
 ### [2.1.19 "Rose"] - 2026-12-13
 
 - Home opens without a turn (#2719)
