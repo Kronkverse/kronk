@@ -661,13 +661,20 @@ export const ScheduleBody: React.FC<{
   );
 };
 
-// The event page's Schedule section. Nothing at all when there's no
-// schedule and the viewer can't start one.
+// Where the event page's Schedule section is, for its square.
+export const EVENT_SCHEDULE_ID = 'event-schedule';
+
+// The event page's Schedule section. Like a projekt's, it is a Konnect
+// tile (Tal, 2026-12-15): nothing shows until it has lines, or until the
+// host picks Schedule in Konnect (`turnedOn`) to start one.
 export const EventSchedule: React.FC<{
   eventId: string;
   startTime: string;
   endTime: string | null;
-}> = ({ eventId, startTime, endTime }) => {
+  turnedOn: boolean;
+  // Whether it shows, for the page's square that leads to it.
+  onShown: (shown: boolean) => void;
+}> = ({ eventId, startTime, endTime, turnedOn, onShown }) => {
   const intl = useIntl();
   const [schedule, setSchedule] = useState<Schedule | null>(null);
 
@@ -685,11 +692,17 @@ export const EventSchedule: React.FC<{
     };
   }, [eventId]);
 
-  if (!schedule) return null;
-  if (schedule.lines.length === 0 && !schedule.can_edit) return null;
+  const shown =
+    !!schedule &&
+    (schedule.lines.length > 0 || (turnedOn && schedule.can_edit));
+  useEffect(() => {
+    onShown(shown);
+  }, [shown, onShown]);
+
+  if (!schedule || !shown) return null;
 
   return (
-    <section className='event-schedule' id='event-schedule'>
+    <section className='event-schedule' id={EVENT_SCHEDULE_ID}>
       <h3 className='korner-section-heading'>
         {intl.formatMessage(messages.title)}
       </h3>

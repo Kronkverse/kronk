@@ -17,6 +17,28 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-15 — Konnected squares on every page; Schedule on events from Konnect
+
+Tal, planning an event for a projekt in a Krew: "the connected spaces on an
+event have not been updated to how they work on projects now ... check
+site-wide and move everything across", and "the schedule isn't on the
+connected, it pops up automatically on an event space".
+
+- **Every detail page shows what it's Konnected to as the projekt does**
+  (2026-11-26): small squares under its title, + and a pencil for
+  Diskonnect and Same as, and a card lower down only for a record with
+  something to show (a Place's map). The Krew page's Spaces tiles above
+  Posts, the event page's Konnected block and every other page's block
+  at the foot are gone.
+- **An event's Schedule is a Konnect tile**, as a projekt's is
+  (2026-12-11): it shows once it has a line, or once the host picks it in
+  Konnect, and then has a square. Turning it on isn't stored: an event's
+  schedule is its lines, so one left empty is gone on the next visit.
+  Projekt members who keep an event's schedule still start it from the
+  projekt's page.
+
+Supersedes the Krew page's "Spaces sit just above Posts" (2026-11-10).
+
 ## 2026-12-13 — Me is quiet, not hidden
 
 Tal: "I'd really like to be able to add posts (such as books to the
