@@ -1228,3 +1228,45 @@ $krew-column-width: 720px;
     }
   }
 }
+
+// ── The dashboard (Tal, 2026-12-15) ─────────────────────────────────
+// The Krew page is a `<Dashboard>` (`_space_dashboard.scss`) under its name: on a
+// wide screen the page widens for it, as a projekt's does, while its name,
+// description, faces, people and posts stay a reading column, centred.
+.krew-detail {
+  @media (width >= 1000px) {
+    max-width: 76rem;
+  }
+
+  &__header {
+    justify-content: center;
+    text-align: center;
+  }
+
+  &__submeta {
+    justify-content: center;
+  }
+
+  &__header,
+  &__description,
+  &__actions,
+  &__people,
+  &__posts {
+    max-width: $krew-column-width;
+    margin-inline: auto;
+  }
+
+  &__description {
+    text-align: center;
+  }
+
+  &__faces {
+    display: flex;
+    width: fit-content;
+    margin-inline: auto;
+  }
+}
+
+.krew-dash {
+  margin-block: 1.25rem 0.5rem;
+}
