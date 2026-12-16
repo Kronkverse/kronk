@@ -192,8 +192,20 @@ All in `app/javascript/mastodon/features/krew/`.
   Requirements can be an event or a region, as in Settings; a row left
   unfinished stops the Krew being made and says what it is missing.
   `/hub/krew/new` is an alias.
-- **`/hub/krew/:id`** (`krew_detail.tsx`, accepts slug or id): image, name
-  (with the same access icon), description, then the way in for someone
+- **`/hub/krew/:id`** (`krew_detail.tsx`, accepts slug or id): name (with
+  the same access icon) and description, centred, then **the dashboard**
+  (Tal, 2026-12-15: "Krew pages need to be more of a dashboard situation";
+  the shared `<Dashboard>`, docs/design.md, as Me's): the Konnected squares
+  along the top; **What's new** on the left (for members: how much of the
+  chat is unread when it has one, then the latest few things done in it,
+  `GET /api/v1/krews/:id/activity`); in the middle the Krew's photo with
+  the wheel round it (People for everyone; for members Invite, Chat and
+  Kuddle when it has them, and Settings); **Happening now** on the right
+  (its Kuddles with people in them); **Coming up** below (its next events,
+  and its Kuestions you haven't answered). `krew_dashboard.tsx`. Someone
+  not in it sees the photo, the wheel's People and the squares. The photo
+  is changed in Settings, no longer on the page. On a wide screen the page
+  widens for the dashboard; the rest stays a reading column. Then the way in for someone
   not in it (Join, Ask to join, or a note that it needs an invite; a
   requirement-gated Krew lists its requirements above Join). Under the name are **the faces**: a few
   of the people in it, how many, and for members a badge when people are
@@ -209,7 +221,7 @@ All in `app/javascript/mastodon/features/krew/`.
   space's section, Projekts, Kuestions, Chat and Kuddles move as a whole,
   and its squares follow. Posts stay last. What's left out of the saved
   order keeps its place below it:
-  - **Konnected squares**: under the name, description and faces, as on a
+  - **Konnected squares**: along the top of the dashboard, as on a
     projekt (Tal, 2026-12-15; `AttachmentSection squares`, docs/design.md),
     a small square for each thing the Krew has, each scrolling
     down to its section. Then what the Krew is Konnected to elsewhere (a
