@@ -89,6 +89,17 @@ describe('alertsReducer', () => {
     ).toHaveLength(0);
   });
 
+  test('a read that timed out shows nothing', () => {
+    const timedOut = new AxiosError('timeout', AxiosError.ETIMEDOUT, {
+      method: 'get',
+      url: '/api/v1/timelines/home',
+      headers: new AxiosHeaders(),
+    });
+    expect(
+      run(showAlertForError(timedOut) as ReturnType<typeof showAlert>),
+    ).toHaveLength(0);
+  });
+
   test('a write that never reached the server still says so', () => {
     expect(
       run(

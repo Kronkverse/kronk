@@ -144,13 +144,16 @@ export const showAlertForError = (error: unknown, skipNotFound = false) => {
     return ignoreAlert();
   }
 
-  // A read that never reached the server. On a phone this is mostly the
-  // browser freezing the page in the background and failing what was in
-  // flight when it comes back; the feed simply loads on the next try.
-  // Something the member did (a post, a froth) still says it failed.
+  // A read that never reached the server, or whose answer never reached
+  // the phone (ETIMEDOUT: a dropped mobile connection; on 2026-12-16 the
+  // server answered the timed-out home feed in 3 s). On a phone this is
+  // mostly the browser freezing the page in the background, or a weak
+  // signal; the feed simply loads on the next try. Something the member
+  // did (a post, a froth) still says it failed.
   if (
     error instanceof AxiosError &&
-    error.code === AxiosError.ERR_NETWORK &&
+    (error.code === AxiosError.ERR_NETWORK ||
+      error.code === AxiosError.ETIMEDOUT) &&
     (error.config?.method ?? 'get').toLowerCase() === 'get'
   ) {
     return ignoreAlert();
