@@ -21,7 +21,7 @@ RSpec.describe 'Event schedule', :js, :streaming do
   before { as_a_logged_in_user }
 
   def add_line(what, day:, start:, until_time: nil)
-    click_on 'More options'
+    click_on 'Add', exact: true
     # The sheet opens in a portal, outside whatever section the button is in.
     within(page.document.find('.compose-shell')) do
       fill_in placeholder: 'What happens', with: what
@@ -44,7 +44,7 @@ RSpec.describe 'Event schedule', :js, :streaming do
 
   # The full sheet, its day and time set as typed (set_time).
   def add_line_as_typed(what, day:, start:)
-    click_on 'More options'
+    click_on 'Add', exact: true
     within(page.document.find('.compose-shell')) do
       fill_in placeholder: 'What happens', with: what
       set_time(find_field('Day'), day.iso8601)
@@ -112,7 +112,7 @@ RSpec.describe 'Event schedule', :js, :streaming do
 
     expect(page).to have_no_css('.attachment-picker')
     # With no event it is the projekt's own (Tal, 2026-12-13).
-    within('.event-schedule--projekt') { expect(page).to have_button('More options') }
+    within('.event-schedule--projekt') { expect(page).to have_button('Add', exact: true) }
     within('.konnected-squares') { expect(page).to have_button('Schedule') }
     expect(doof.reload.spaces).to contain_exactly('kalendar', 'schedule')
   end
@@ -130,7 +130,7 @@ RSpec.describe 'Event schedule', :js, :streaming do
       find('.event-schedule__quick-what').fill_in(with: 'Tal arrives')
       set_time(find('.event-schedule__quick-day'), day.iso8601)
       set_time(find('.event-schedule__quick-time'), '16:00')
-      click_on 'Add'
+      click_on 'Quick add'
       expect(page).to have_css('.event-schedule__what', text: 'Tal arrives')
       # No event to frame it: no Starts or Ends, and the day has its date.
       expect(page).to have_no_css('.event-schedule__bound')
@@ -148,7 +148,7 @@ RSpec.describe 'Event schedule', :js, :streaming do
     within('#event-schedule') do
       find('.event-schedule__quick-what').fill_in(with: 'Tal arrives')
       set_time(find('.event-schedule__quick-time'), '16:00')
-      click_on 'Add'
+      click_on 'Quick add'
       expect(page).to have_css('.event-schedule__what', text: 'Tal arrives')
       expect(find('.event-schedule__quick-what').value).to eq ''
     end
@@ -163,8 +163,8 @@ RSpec.describe 'Event schedule', :js, :streaming do
     within('#event-schedule') do
       expect(page).to have_no_css('.event-schedule__day')
       expect(page).to have_css('.event-schedule__what', text: 'Warm up')
-      # Add waits for something written; the full sheet is always there.
-      expect(page).to have_button('More options')
+      # Quick add waits for something written; Add (the full sheet) is always there.
+      expect(page).to have_button('Add', exact: true)
     end
   end
 end

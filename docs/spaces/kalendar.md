@@ -178,7 +178,8 @@ everyone wherever they are.
 - **Editing.** A small line takes one step (Kommons "Schedule", Tal,
   2026-12-11: "add little things, like when they're planning to arrive, or
   leave"): a row under the grid of what, the day (when there's more than
-  one), a time, **Add**; it clears for the next. **More options** and a
+  one), a time, **Quick add**; it clears for the next. **Add** (for
+  something that runs a while, Kommons "Schedule", Tal 2026-12-14) and a
   tap on a line open the shared composer: what happens, day, starts, ends,
   note; **Take off the schedule** removes a line, after asking.
 - **API:** `GET /api/v1/events/:id/schedule` (`lines`, `can_edit`,

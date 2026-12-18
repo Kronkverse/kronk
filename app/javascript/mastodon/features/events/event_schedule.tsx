@@ -42,9 +42,9 @@ const messages = defineMessages({
     id: 'kalendar.schedule.quick_what',
     defaultMessage: 'Arriving, leaving, anything small',
   },
-  quickAdd: { id: 'kalendar.schedule.quick_add', defaultMessage: 'Add' },
+  quickAdd: { id: 'kalendar.schedule.quick_add', defaultMessage: 'Quick add' },
   quickTime: { id: 'kalendar.schedule.quick_time', defaultMessage: 'At' },
-  more: { id: 'kalendar.schedule.more', defaultMessage: 'More options' },
+  more: { id: 'kalendar.schedule.more', defaultMessage: 'Add' },
   keptBy: {
     id: 'kalendar.schedule.kept_by',
     defaultMessage: 'Kept by the people in {projekt}.',
