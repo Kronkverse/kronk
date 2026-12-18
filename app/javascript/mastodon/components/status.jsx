@@ -43,6 +43,7 @@ import { StatusThreadLabel } from './status_thread_label';
 import { VisibilityIcon } from './visibility_icon';
 import { IconButton } from './icon_button';
 import StatusReplies from './status_replies';
+import { StatusShareButton } from './status/share_button';
 
 const domParser = new DOMParser();
 
@@ -653,6 +654,9 @@ class Status extends ImmutablePureComponent {
                 <span className='status__visibility-icon'><VisibilityIcon visibility={status.get('visibility')} profileName={status.getIn(['profile_account', 'display_name']) || status.getIn(['profile_account', 'acct'])} /></span>
                 <RelativeTimestamp timestamp={status.get('created_at')} />{status.get('edited_at') && <abbr title={intl.formatMessage(messages.edited, { date: intl.formatDate(status.get('edited_at'), { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }) })}> *</abbr>}
               </Link>
+
+              {/* On the post's own page, Share sits beside the time. */}
+              {detailed && !isQuotedPost && <StatusShareButton status={status} />}
 
               <div className='status__identity'>
                 {/* A card that speaks for Kronk itself (New on the Hub) shows
