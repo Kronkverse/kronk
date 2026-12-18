@@ -249,6 +249,13 @@
     box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
   }
 
+  // Something that is over (a finished projekt) is greyed out, still there
+  // to open.
+  &--past {
+    opacity: 0.6;
+    filter: grayscale(1);
+  }
+
   // A card that is a different kind of thing from the tiles around it (a
   // shop among listings) is filled with Kronk purple.
   &--accent {

@@ -33,6 +33,20 @@ RSpec.describe 'Projekts', :js, :streaming do
     expect(page).to have_no_css('.space-card', text: 'Big Doof')
   end
 
+  # Kommons "Projekts finished" (Tal, 2026-12-18): greyed out for now.
+  it 'greys out projekts that are done or have ended', :aggregate_failures do
+    krew = Fabricate(:krew, seeded_by: bob.account, name: 'Mayhem')
+    Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, krew: krew)
+    Freethedream::Project.create!(title: 'Old Doof', owner: bob.account, krew: krew, ends_on: 3.days.ago.to_date)
+    Freethedream::Project.create!(title: 'Done Doof', owner: bob.account, krew: krew, done_at: 1.day.ago)
+
+    visit '/hub/freethedream'
+    expect(page).to have_css('.space-card--past', text: 'Old Doof')
+    expect(page).to have_css('.space-card--past', text: 'Done Doof')
+    expect(page).to have_css('.space-card', text: 'Mini Doof')
+    expect(page).to have_no_css('.space-card--past', text: 'Mini Doof')
+  end
+
   it 'sends its settings to your Krews' do
     visit '/hub/freethedream/settings'
     expect(page).to have_current_path('/hub/krew')
