@@ -21,6 +21,14 @@ describe('Awawb', () => {
     ).toBeTruthy();
     expect(screen.queryByText('Always was.')).toBeNull();
 
+    // Long enough to read: still there at four seconds.
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    expect(
+      screen.getByText(/acknowledges the Traditional Owners/),
+    ).toBeTruthy();
+
     act(() => {
       vi.advanceTimersByTime(4000);
     });
