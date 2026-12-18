@@ -154,7 +154,9 @@ all (`features/freethedream/index.tsx`).
 **Mine** (the ones you're in), the manifest's two views, as a grid of cards
 (`components/projekt_list.tsx`, `projects#index` with `scope`). Each card
 opens the projekt. Seeding stays in the Krew: the list has
-no New projekt card.
+no New projekt card. A finished projekt (marked done, or past its end
+date) is greyed out where it stands (Kommons "Projekts finished", Tal
+2026-12-18: "just grey them out for now").
 
 Until 2026-10-30 it was the other way round: seeding an emergence made a
 Krew of its own, named after it (`Project#ensure_krew!`, still there for an
