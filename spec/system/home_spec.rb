@@ -30,6 +30,20 @@ RSpec.describe 'Home page' do
         .and have_button(I18n.t('auth.login'))
     end
 
+    # Kommons "Kronk.info" (Tal, 2026-12-18).
+    context 'when sign-ups are closed' do
+      before { Setting.registrations_mode = 'none' }
+
+      it 'says joining is by invitation, with no Sign up or Log in link' do
+        visit root_path
+
+        expect(page)
+          .to have_text(I18n.t('kronk.landing.invite_only'))
+          .and have_no_link(I18n.t('auth.register'))
+          .and have_no_link(I18n.t('auth.login'))
+      end
+    end
+
     context 'when the landing page setting points somewhere else' do
       before { Setting.landing_page = 'trends' }
 

@@ -2,11 +2,18 @@
   - if user_signed_in?
     %li= link_to t('settings.account_settings'), edit_user_registration_path
   - else
-    - if controller_name != 'sessions'
+    -# The landing at `/` (home) and sign-in (sessions) are the sign-in
+    -# form, so no Log in link there (Kommons "Kronk.info", Tal 2026-12-18).
+    - unless %w(sessions home).include?(controller_name)
       %li= link_to_login t('auth.login')
 
+    -# With sign-ups closed, joining is by a Mate's invitation: say so,
+    -# rather than send people to joinmastodon.org.
     - if controller_name != 'registrations'
-      %li= link_to t('auth.register'), available_sign_up_path
+      - if closed_registrations? || omniauth_only?
+        %li= t('kronk.landing.invite_only')
+      - else
+        %li= link_to t('auth.register'), available_sign_up_path
 
     - if controller_name != 'passwords' && controller_name != 'registrations'
       %li= link_to t('auth.forgot_password'), new_user_password_path
