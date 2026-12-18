@@ -828,7 +828,8 @@ The same card three ways (`variant`):
   the grid), for things that hold other things; with it a `<SpaceCard>` can
   take `images` (up to three, one large and two stacked), an `avatar` in the
   image's corner, and `tone='accent'` for a Kronk purple fill: Wachuneed's
-  shops among its listings. `<SpaceGrid layout='masonry'>`
+  shops among its listings. `tone='past'` greys a card out for something
+  that is over (a finished projekt). `<SpaceGrid layout='masonry'>`
   is the same cards with each image in its own shape, stacked down columns
   (two on a phone, three from 720px), for a collection whose images are the
   work itself and a square crop would cut it: an Art portfolio (@mangobee,

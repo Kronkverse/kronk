@@ -39,6 +39,17 @@ const messages = defineMessages({
   done: { id: 'freethedream.list.done', defaultMessage: 'Done' },
 });
 
+// Finished: marked done, or its end date has gone by (Kommons "Projekts
+// finished", Tal 2026-12-18: "just grey them out for now").
+const today = () => {
+  const d = new Date();
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+};
+
+const finished = (p: FtdProjectSummary, day: string) =>
+  p.done || (!!p.ends_on && p.ends_on < day);
+
 export const ProjektList: React.FC<{ scope: 'all' | 'mine' }> = ({ scope }) => {
   const intl = useIntl();
   const projektGlyph = useKornerIcon('freethedream');
@@ -75,6 +86,8 @@ export const ProjektList: React.FC<{ scope: 'all' | 'mine' }> = ({ scope }) => {
       />
     );
 
+  const day = today();
+
   return (
     <SpaceGrid>
       {projekts.map((p) => (
@@ -85,6 +98,7 @@ export const ProjektList: React.FC<{ scope: 'all' | 'mine' }> = ({ scope }) => {
           placeholder={<Icon id='korner-freethedream' icon={projektGlyph} />}
           title={p.title}
           meta={p.done ? intl.formatMessage(messages.done) : undefined}
+          tone={finished(p, day) ? 'past' : undefined}
         />
       ))}
     </SpaceGrid>
