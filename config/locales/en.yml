@@ -1647,6 +1647,7 @@ en:
     kommunity:
       orb_failed: Could not load kommunity orb.
     landing:
+      invite_only: Kronk is invite only. To join, ask a Kronk member for an invitation.
       link_about: About Kronk
       link_how: How it works
       og_description: A small community, built together.
