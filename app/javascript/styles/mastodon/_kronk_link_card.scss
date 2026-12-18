@@ -11,6 +11,9 @@
 }
 
 .standard-card.kronk-link-card {
+  // The flow card is 100% wide; count the padding inside that, or the card
+  // runs past the post's right edge and is cut off there.
+  box-sizing: border-box;
   display: grid;
   grid-template-columns: 1fr;
   align-content: start;
