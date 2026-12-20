@@ -73,7 +73,10 @@ export const KindChoices = <K extends string>({
 );
 
 // `children` follow the choices: a second set under its own heading.
+// `korner` is whose composer it heads: Wachuneed's, or another korner's
+// first step built the same way (Kalendar's Activity or Checkpoint).
 export const KindChooser = <K extends string>({
+  korner = 'wachuneed',
   label,
   question,
   choices,
@@ -81,6 +84,7 @@ export const KindChooser = <K extends string>({
   onCancel,
   children,
 }: {
+  korner?: string;
   label: string;
   question?: string;
   choices: KindChoice<K>[];
@@ -89,7 +93,7 @@ export const KindChooser = <K extends string>({
   children?: React.ReactNode;
 }) => (
   <ComposeShell
-    korner='wachuneed'
+    korner={korner}
     label={label}
     submitLabel=''
     hideSubmit
