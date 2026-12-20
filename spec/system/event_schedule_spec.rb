@@ -20,14 +20,19 @@ RSpec.describe 'Event schedule', :js, :streaming do
 
   before { as_a_logged_in_user }
 
+  # Add, then Activity (with an end) or Checkpoint (one time).
   def add_line(what, day:, start:, until_time: nil)
     click_on 'Add', exact: true
     # The sheet opens in a portal, outside whatever section the button is in.
     within(page.document.find('.compose-shell')) do
+      click_on until_time ? 'Activity' : 'Checkpoint'
+    end
+    within(page.document.find('.compose-shell')) do
       fill_in placeholder: 'What happens', with: what
       fill_in 'Day', with: day
-      fill_in 'Starts', with: Time.zone.parse(start)
-      fill_in 'Ends (optional)', with: Time.zone.parse(until_time) if until_time
+      fill_in until_time ? 'Starts' : 'At', with: Time.zone.parse(start)
+      # Ends has no default, so it has to be set as typed for Save to see it.
+      set_time(find_field('Ends'), until_time) if until_time
       click_on 'Save'
     end
     expect(page.document).to have_no_css('.compose-shell')
@@ -42,13 +47,17 @@ RSpec.describe 'Event schedule', :js, :streaming do
     JS
   end
 
-  # The full sheet, its day and time set as typed (set_time).
-  def add_line_as_typed(what, day:, start:)
+  # The same, its day and times set as typed (set_time).
+  def add_line_as_typed(what, day:, start:, until_time: nil)
     click_on 'Add', exact: true
+    within(page.document.find('.compose-shell')) do
+      click_on until_time ? 'Activity' : 'Checkpoint'
+    end
     within(page.document.find('.compose-shell')) do
       fill_in placeholder: 'What happens', with: what
       set_time(find_field('Day'), day.iso8601)
-      set_time(find_field('Starts'), start)
+      set_time(find_field(until_time ? 'Starts' : 'At'), start)
+      set_time(find_field('Ends'), until_time) if until_time
       click_on 'Save'
     end
     expect(page.document).to have_no_css('.compose-shell')
@@ -88,7 +97,7 @@ RSpec.describe 'Event schedule', :js, :streaming do
       expect(page).to have_css('.event-schedule__day', count: 2)
       expect(page).to have_css('.event-schedule__what', text: 'Long table dinner')
       expect(page).to have_text('until')
-      find('.event-schedule__entry', text: 'Doors').click
+      find('.event-schedule__checkpoint', text: 'Doors').click
     end
     within('.compose-shell') do
       fill_in placeholder: 'What happens', with: 'Doors open'
@@ -127,32 +136,60 @@ RSpec.describe 'Event schedule', :js, :streaming do
     visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}"
     within('.event-schedule--projekt') do
       expect(page).to have_no_text('Konnect an event')
-      find('.event-schedule__quick-what').fill_in(with: 'Tal arrives')
-      set_time(find('.event-schedule__quick-day'), day.iso8601)
-      set_time(find('.event-schedule__quick-time'), '16:00')
-      click_on 'Quick add'
+      add_line_as_typed('Tal arrives', day: day, start: '16:00')
       expect(page).to have_css('.event-schedule__what', text: 'Tal arrives')
       # No event to frame it: no Starts or Ends, and the day has its date.
       expect(page).to have_no_css('.event-schedule__bound')
       expect(page).to have_css('.event-schedule__day', count: 1)
-      add_line_as_typed('Long table dinner', day: day + 1, start: '18:30')
+      add_line_as_typed('Long table dinner', day: day + 1, start: '18:30', until_time: '20:00')
       expect(page).to have_css('.event-schedule__day', count: 2)
     end
-    expect(doof.schedule_lines.pluck(:title, :start_minute)).to contain_exactly(['Tal arrives', 960], ['Long table dinner', 1110])
+    expect(doof.schedule_lines.pluck(:title, :start_minute, :end_minute)).to contain_exactly(['Tal arrives', 960, nil], ['Long table dinner', 1110, 1200])
     expect(Event.count).to eq 0
   end
 
-  # Kommons "Schedule" (Tal, 2026-12-11): a small thing in one step.
-  it 'takes a small line in one step, and stays open for the next', :aggregate_failures do
-    visit "/hub/kalendar/#{event.id}"
-    within('#event-schedule') do
-      find('.event-schedule__quick-what').fill_in(with: 'Tal arrives')
-      set_time(find('.event-schedule__quick-time'), '16:00')
-      click_on 'Quick add'
-      expect(page).to have_css('.event-schedule__what', text: 'Tal arrives')
-      expect(find('.event-schedule__quick-what').value).to eq ''
+  # Kommons "Schedule" (Tal, 2026-12-20): an Activity runs a while and
+  # spans its time; a Checkpoint is a moment, a line at its time.
+  it 'shows an Activity across its time and a Checkpoint as a line', :aggregate_failures do
+    ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
+    doof = Freethedream::Project.create!(title: 'Doof crew', owner: bob.account, spaces: %w(kalendar schedule))
+    day = starts.to_date
+    doof.schedule_lines.create!(day: day, start_minute: 600, end_minute: 720, title: 'Weaving workshop')
+    doof.schedule_lines.create!(day: day, start_minute: 660, end_minute: 690, title: 'Smoking ceremony')
+    doof.schedule_lines.create!(day: day, start_minute: 630, title: 'Tal arrives')
+
+    visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}"
+    within('.event-schedule--projekt') do
+      expect(page).to have_css('.event-schedule__checkpoint', text: 'Tal arrives')
+      expect(page).to have_css('.event-schedule__entry--activity', text: 'Weaving workshop')
+      # Rows: 10:00, 10:30, 11:00, 11:30, 12:00, two each. 10:00 to 12:00
+      # runs from 10:00's Activity row to 12:00's moment row.
+      workshop = find('.event-schedule__span', text: 'Weaving workshop')
+      ceremony = find('.event-schedule__span', text: 'Smoking ceremony')
+      # grid-area: row start / column / row end.
+      expect(workshop[:style]).to include('grid-area: 3 / 2 / 10')
+      # The two overlap, so they sit side by side, in the day's second lane.
+      expect(ceremony[:style]).to include('grid-area: 7 / 3 / 8')
+      expect(page).to have_no_css('.event-schedule__checkpoint', text: 'Weaving workshop')
     end
-    expect(event.schedule_lines.pluck(:title, :start_minute)).to eq [['Tal arrives', 960]]
+  end
+
+  it 'asks Activity or Checkpoint, and an Activity needs an end', :aggregate_failures do
+    ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
+    doof = Freethedream::Project.create!(title: 'Doof crew', owner: bob.account, spaces: %w(kalendar schedule))
+
+    visit "/hub/krew/#{doof.reload.krew.slug}/p/#{doof.slug}"
+    within('.event-schedule--projekt') { click_on 'Add', exact: true }
+    within(page.document.find('.compose-shell')) do
+      expect(page).to have_button('Activity')
+      expect(page).to have_button('Checkpoint')
+      click_on 'Activity'
+    end
+    within(page.document.find('.compose-shell')) do
+      fill_in placeholder: 'What happens', with: 'Weaving workshop'
+      expect(page).to have_field('Ends')
+      expect(page).to have_button('Save', disabled: true)
+    end
   end
 
   it 'reads as a list on a one-day event, for its host to keep' do
@@ -163,7 +200,8 @@ RSpec.describe 'Event schedule', :js, :streaming do
     within('#event-schedule') do
       expect(page).to have_no_css('.event-schedule__day')
       expect(page).to have_css('.event-schedule__what', text: 'Warm up')
-      # Quick add waits for something written; Add (the full sheet) is always there.
+      # A line with no end is a Checkpoint.
+      expect(page).to have_css('.event-schedule__checkpoint', text: 'Warm up')
       expect(page).to have_button('Add', exact: true)
     end
   end

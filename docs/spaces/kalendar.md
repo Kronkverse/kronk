@@ -159,10 +159,12 @@ everyone wherever they are.
   the event can read it.
 - **How it reads.** A grid (`features/events/event_schedule.tsx`): a column
   for each day the event runs, as the viewer's calendar has it, up to 14,
-  plus any other day a line is on, and times running down the side; lines
-  that start together share a cell. One day is one column, a list. On a
-  phone the days scroll sideways with the next one peeking; the page
-  doesn't.
+  plus any other day a line is on, and times running down the side. A line
+  is an **Activity** (it has an end: a workshop, a ceremony), drawn as a
+  block from its start down to its end, overlapping ones side by side, or
+  a **Checkpoint** (no end: an arrival), a purple line at its time (Kommons
+  "Schedule", Tal, 2026-12-20). One day is one column, a list. On a phone
+  the days scroll sideways with the next one peeking; the page doesn't.
 - **The event's frame.** The grid marks where the event itself starts and
   ends (Kommons "Schedule", Tal, 2026-12-11), so an empty schedule is
   already the event's frame and a line before or after it sits outside.
@@ -175,13 +177,13 @@ everyone wherever they are.
   with "Kept by the people in {projekt}" when a projekt keeps it, and an
   hourglass square among the Konnected squares that scrolls to it. On a
   projekt's page, under its Events (docs/spaces/freethedream.md).
-- **Editing.** A small line takes one step (Kommons "Schedule", Tal,
-  2026-12-11: "add little things, like when they're planning to arrive, or
-  leave"): a row under the grid of what, the day (when there's more than
-  one), a time, **Quick add**; it clears for the next. **Add** (for
-  something that runs a while, Kommons "Schedule", Tal 2026-12-14) and a
-  tap on a line open the shared composer: what happens, day, starts, ends,
-  note; **Take off the schedule** removes a line, after asking.
+- **Editing.** **Add** asks **Activity** or **Checkpoint** first, as
+  Wachuneed's + asks Buy or Sell, then opens that one's composer: an
+  Activity takes what happens, day, starts, ends (needed) and a note; a
+  Checkpoint takes what happens, day, one time (**At**) and a note. A tap on
+  a line opens its own kind's composer; **Take off the schedule** removes
+  it, after asking. (The one-step quick row of 2026-12-11 folded into
+  Checkpoint, Tal, 2026-12-20.)
 - **API:** `GET /api/v1/events/:id/schedule` (`lines`, `can_edit`,
   `projekt`), and `POST`/`PATCH`/`DELETE`
   `/api/v1/events/:id/schedule/lines[/:line_id]` (`day`, `start`, `end` as
@@ -191,8 +193,8 @@ everyone wherever they are.
   belongs to an event or to a projekt, never both
   (`event_schedule_lines.freethedream_project_id`, a check constraint
   holds it to one). A projekt's lines have no event to frame them: no
-  Starts/Ends marks, each column headed with its date, and the quick row
-  picks any date. Kept by anyone in the projekt (`konnectable_by?`), read
+  Starts/Ends marks, each column headed with its date, and a line can be
+  on any date. Kept by anyone in the projekt (`konnectable_by?`), read
   by whoever can see it: `GET /api/v1/freethedream/projects/:id/schedule`
   and `POST`/`PATCH`/`DELETE` `…/schedule/lines[/:line_id]`, the same
   shape. No event is made for them, so nothing shows in Kalendar.
