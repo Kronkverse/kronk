@@ -163,8 +163,10 @@ everyone wherever they are.
   is an **Activity** (it has an end: a workshop, a ceremony), drawn as a
   block from its start down to its end, overlapping ones side by side, or
   a **Checkpoint** (no end: an arrival), a purple line at its time (Kommons
-  "Schedule", Tal, 2026-12-20). One day is one column, a list. On a phone
-  the days scroll sideways with the next one peeking; the page doesn't.
+  "Schedule", Tal, 2026-12-20). One day is one column, a list. Days are
+  narrow enough to see a weekend at a glance (Tal, 2026-12-20): two and
+  the edge of the next on a phone, three or more on a wide screen; past
+  that they scroll sideways. The page doesn't.
 - **The event's frame.** The grid marks where the event itself starts and
   ends (Kommons "Schedule", Tal, 2026-12-11), so an empty schedule is
   already the event's frame and a line before or after it sits outside.

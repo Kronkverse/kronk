@@ -293,8 +293,11 @@ const ScheduleGrid: React.FC<{
     .map((day) => {
       const n = lanes.get(day) ?? 1;
       // With days side by side each is wide enough to read
-      // (--schedule-day-min); one day just shares the width out.
-      const min = multi ? `calc(var(--schedule-day-min) / ${n})` : '0';
+      // (--schedule-day-min), and a day with Activities side by side widens
+      // so each lane still holds a word; one day just shares the width out.
+      const min = multi
+        ? `max(calc(var(--schedule-day-min) / ${n}), 5.5rem)`
+        : '0';
       return `repeat(${n}, minmax(${min}, 1fr))`;
     })
     .join(' ');
@@ -304,7 +307,7 @@ const ScheduleGrid: React.FC<{
   const rows = [
     ...(multi ? ['auto'] : []),
     ...times.map((_, i) =>
-      i < times.length - 1 ? 'auto minmax(2.5rem, auto)' : 'auto auto',
+      i < times.length - 1 ? 'auto minmax(2rem, auto)' : 'auto auto',
     ),
   ].join(' ');
   const spanDay = (day: string) =>
