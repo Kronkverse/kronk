@@ -23,7 +23,7 @@ RSpec.describe 'Konnected sources come back to the Krew', :js, :streaming do
 
   it 'backs up from a new album to the Krew it was made from' do
     visit "/hub/krew/#{krew.slug}"
-    within('.attachment-section') { click_on 'Albutts' }
+    within('.konnected-squares') { click_on 'Albutts' }
     within('.krew-detail__albums') { click_on 'New' }
     find('.compose-title').set('Open studio')
     click_on 'Create album'
