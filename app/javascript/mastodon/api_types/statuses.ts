@@ -153,6 +153,8 @@ export interface ApiStatusJSON {
   // Froths and Bookmarks only: this post stands in for a comment on it, the
   // one frothed or bookmarked (docs/spaces/feed.md (Comments)).
   kronk_comment_id?: string;
+  // A comment its writer removed while it had replies: shown as removed.
+  comment_removed?: boolean;
   // Feed projection discriminator (docs/spaces/feed.md (How korners reach the feed)): the
   // korner slug this Status projects a card for; null for an ordinary post.
   source_korner?: string | null;

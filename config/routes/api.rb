@@ -29,6 +29,7 @@ namespace :api, format: false do
         post :unfavourite, to: 'favourites#destroy'
 
         resource :profile_post, only: :destroy
+        resource :comment, only: :destroy
 
         resource :bookmark, only: :create
         post :unbookmark, to: 'bookmarks#destroy'

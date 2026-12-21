@@ -60,6 +60,68 @@ RSpec.describe 'Feed posts', :inline_jobs, :js, :streaming do
     end
   end
 
+  # Kommons "Edit comment" (Tal, 2026-12-21): your own comment has a ⋯ menu.
+  describe 'your own comment' do
+    let(:post)    { PostStatusService.new.call(bob.account, text: 'Who has a ladder?') }
+    let(:comment) { PostStatusService.new.call(bob.account, text: 'Mine is bent', thread: post) }
+    let(:sam)     { Fabricate(:account, username: 'sam', display_name: 'Sam') }
+
+    before { ignore_js_error(/Failed to load resource: the server responded with a status of 404/) }
+
+    def comment_menu(text, pick)
+      within('.status-replies__item', text: text) { click_on 'Comment options' }
+      find('.privacy-dropdown__option', text: pick).click
+    end
+
+    it 'is edited in place, and only yours has the menu', :aggregate_failures do
+      comment
+      PostStatusService.new.call(sam, text: 'Borrow mine', thread: post)
+      visit "/@#{bob.account.username}/#{post.id}"
+
+      within('.status-replies__item', text: 'Borrow mine') { expect(page).to have_no_button('Comment options') }
+      comment_menu('Mine is bent', 'Edit')
+      within('.status-replies__item__edit') do
+        find('textarea').set('Mine is fixed now')
+        click_on 'Save'
+      end
+
+      expect(page).to have_css('.status-replies__item__text', text: 'Mine is fixed now')
+      expect(page).to have_css('.status-replies__item__edited', text: 'edited')
+      expect(comment.reload.text).to eq 'Mine is fixed now'
+    end
+
+    it 'is deleted after asking when nobody has replied', :aggregate_failures do
+      comment
+      visit "/@#{bob.account.username}/#{post.id}"
+
+      comment_menu('Mine is bent', 'Delete')
+      within('.confirm-dialog__panel') { click_on 'Delete' }
+
+      expect(page).to have_no_css('.status-replies__item', text: 'Mine is bent')
+      expect(Status.find_by(id: comment.id)).to be_nil
+    end
+
+    it 'stays as removed when it has replies, which keep their place', :aggregate_failures do
+      PostStatusService.new.call(sam, text: 'Mine is fine', thread: comment)
+      visit "/@#{bob.account.username}/#{post.id}"
+
+      comment_menu('Mine is bent', 'Delete')
+      within('.confirm-dialog__panel') do
+        expect(page).to have_content('It will show as removed, and the replies to it stay where they are.')
+        click_on 'Delete'
+      end
+
+      expect(page).to have_css('.status-replies__item__text--removed', text: 'This comment has been removed')
+      expect(page).to have_no_content('Mine is bent')
+      within('.status-replies__item', text: 'This comment has been removed') do
+        expect(page).to have_no_button('Comment options')
+        click_on '1 reply'
+        expect(page).to have_css('.status-replies__item', text: 'Mine is fine')
+      end
+      expect(comment.reload).to have_attributes(text: '', comment_removed_at: be_present)
+    end
+  end
+
   it 'posts a comment as written, without tagging the person answered' do
     # The home feed asks the Huddle server how full the room is; there is none here.
     ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
