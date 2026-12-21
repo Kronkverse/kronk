@@ -412,7 +412,16 @@ no Invite.
   post, pinning it and who can see it live inside Edit, at the top of the
   composer (`features/compose/components/edit_indicator.jsx`). The froth
   count opens who frothed it at `/@<acct>/<id>/froths` (`/favourites`
-  still works for old links).
+  still works for old links). **A comment under a post is Reply · Froth**,
+  and your own comment adds a **⋯** at the end of its row with **Edit**
+  (the comment becomes a box in place, Save or Cancel; it then shows
+  "edited" after its time) and **Delete** (after asking). A comment
+  nobody has replied to is deleted; one with replies stays in its place
+  as "This comment has been removed", its words gone, so the replies keep
+  their thread (`DELETE /api/v1/statuses/:id/comment`,
+  `statuses.comment_removed_at`; `components/status/comment_menu.tsx`;
+  Kommons "Edit comment", Tal 2026-12-21). A comment has no page of its
+  own, so it can't use the Ж menu's Edit.
 - **A person's row shows no follower or Mate count** (Tal, 2026-11-12,
   Kommons "Froths": how many Mates someone has isn't something to show).
   The shared `<Account>` row keeps its second line for a verified link or

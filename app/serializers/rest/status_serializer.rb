@@ -16,6 +16,8 @@ class REST::StatusSerializer < ActiveModel::Serializer
   # In Froths and Bookmarks a comment shows as the post it is on; this names
   # the comment (KronkCommentsAsPosts). Nothing else passes the marks.
   attribute :kronk_comment_id, if: -> { kronk_comment_marks&.key?(object.id) }
+  # A comment its writer removed while it had replies (Api::V1::Statuses::CommentsController).
+  attribute :comment_removed, if: -> { object.comment_removed_at.present? }
   attribute :favourited, if: :current_user?
   attribute :reblogged, if: :current_user?
   attribute :muted, if: :current_user?
@@ -74,6 +76,10 @@ class REST::StatusSerializer < ActiveModel::Serializer
 
   def post_type
     object.post_type
+  end
+
+  def comment_removed
+    true
   end
 
   def kronk_page
