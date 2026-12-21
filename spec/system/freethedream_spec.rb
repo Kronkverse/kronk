@@ -79,9 +79,9 @@ RSpec.describe 'Projekts', :js, :streaming do
     krew = Fabricate(:krew, seeded_by: bob.account, name: 'Mayhem')
 
     visit "/hub/krew/#{krew.slug}"
-    expect(page).to have_css('.attachment-section')
+    expect(page).to have_css('.konnected-squares')
     expect(page).to have_no_css('.krew-detail__projekts')
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
     within('.attachment-picker') do
       click_on 'Projekts'
       click_on 'Seed a projekt'
