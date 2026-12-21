@@ -36,6 +36,14 @@
   justify-self: center;
 }
 
+// The wheel sizes itself off the screen (94vw), but here it sits in the
+// dashboard, a little narrower than the screen on a phone: cap it to the
+// dashboard's own width (`.space-dash` is the container), or it crosses
+// the edge by a few pixels.
+.space-dash .kronk-wheel {
+  --kronk-wheel-max-total: min(100cqi, 94vw, 34rem);
+}
+
 .space-dash__right {
   grid-area: right;
   min-width: 0;

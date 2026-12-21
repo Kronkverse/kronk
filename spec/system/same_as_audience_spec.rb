@@ -68,7 +68,7 @@ RSpec.describe 'Same as: Konnections carrying audience', :js, :streaming do
   it "makes an album from a Growers event's Konnect picker, Same as the event by default" do
     event = growers_event
     visit "/hub/kalendar/#{event.id}"
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
     within('.attachment-picker') do
       click_on 'Albutts'
       click_on 'New album'
@@ -88,7 +88,7 @@ RSpec.describe 'Same as: Konnections carrying audience', :js, :streaming do
     expect_growers_only(album)
     expect_following('albutts', album, event)
     visit "/hub/kalendar/#{event.id}"
-    expect(page).to have_css('.attachment-section .space-tile', text: /Harvest photos.*Growers/m)
+    expect(page).to have_css(".konnected-squares .konnected-square[aria-label*='Harvest photos']")
   end
 
   it 'gives a film the Growers audience when Same as is chosen' do
@@ -126,7 +126,11 @@ RSpec.describe 'Same as: Konnections carrying audience', :js, :streaming do
 
     card = find('.attachment-section .konnected-cards > li', text: 'Harvest dinner')
     expect(card).to have_css('.konnected-card--leads', text: /Growers.*Same as/m)
-    card.click_on 'Stop following the Harvest dinner event'
+    # Same as is changed under the squares' pencil (2026-11-26).
+    within('.konnected-squares') do
+      click_on 'Change what’s Konnected'
+      click_on 'Stop following the Harvest dinner event'
+    end
     click_on 'Yes'
 
     expect(page).to have_no_css('.attachment-section .konnected-card--leads')
@@ -141,6 +145,8 @@ RSpec.describe 'Same as: Konnections carrying audience', :js, :streaming do
     link(album, 'albutts', event, 'kalendar')
     visit "/hub/albutts/albums/#{album.id}"
 
+    # The notes show with the squares' pencil on (2026-11-26).
+    within('.konnected-squares') { click_on 'Change what’s Konnected' }
     expect(page).to have_css('.attachment-section__note', text: 'Growers can’t open the Harvest photos album.')
     click_on 'Make it Same as the Harvest dinner event'
     click_on 'Yes'

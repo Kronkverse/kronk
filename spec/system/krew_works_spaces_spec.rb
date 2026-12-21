@@ -26,11 +26,11 @@ RSpec.describe 'Krew spaces: albums and works', :js, :streaming do
     ArtPiece.create!(owner: bob.account, title: 'Blue study')
 
     visit "/hub/krew/#{krew.slug}"
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
     within('.attachment-picker') { click_on 'Art' }
 
     expect(page).to have_no_css('.attachment-picker')
-    within('.attachment-section') { click_on 'Gallery' }
+    within('.konnected-squares') { click_on 'Gallery' }
     within('.space-shelf') do
       expect(page).to have_css('h3', text: /gallery/i)
       expect(page).to have_no_button('Add existing')
@@ -49,7 +49,7 @@ RSpec.describe 'Krew spaces: albums and works', :js, :streaming do
     krew.krew_korners.create!(korner: 'art')
 
     visit "/hub/krew/#{krew.slug}"
-    within('.attachment-section') { click_on 'Gallery' }
+    within('.konnected-squares') { click_on 'Gallery' }
     within('.space-shelf') { click_on 'New' }
 
     expect(page).to have_css('.compose-shell')
@@ -79,7 +79,7 @@ RSpec.describe 'Krew spaces: albums and works', :js, :streaming do
     krew.krew_korners.create!(korner: 'albutts')
 
     visit "/hub/krew/#{krew.slug}"
-    within('.attachment-section') { click_on 'Albutts' }
+    within('.konnected-squares') { click_on 'Albutts' }
     within('.krew-detail__albums') { click_on 'New' }
 
     expect(page).to have_css('.compose-shell__existing', text: 'Add existing')
