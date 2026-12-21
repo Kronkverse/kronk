@@ -158,6 +158,36 @@
       }
     }
 
+    // A comment edited since it was sent, after its time.
+    &__edited {
+      color: $darker-text-color;
+      font-size: var(--type-sm);
+    }
+
+    // A comment removed while it had replies: its place, kept for them.
+    &__text--removed {
+      color: $darker-text-color;
+      font-style: italic;
+    }
+
+    // Your own comment's ⋯ (comment_menu.tsx), at the end of the row.
+    &__more {
+      margin-inline-start: auto;
+
+      .icon {
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    // Editing your own comment: the box, then Save and Cancel under it.
+    &__edit {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
     // Per-reply inline reply input
     &__inline-reply {
       display: flex;
