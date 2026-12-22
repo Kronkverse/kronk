@@ -163,7 +163,11 @@ RSpec.describe 'Map', :inline_jobs, :js, :streaming do
     expect(page).to have_button('Trek')
     click_on 'Place'
 
-    # Greyed out until there's a pin or an address.
+    # A search only finds the area: no pin until the map is tapped, so a
+    # name and an address aren't enough.
+    expect(page).to have_text('tap the map where it is')
+    fill_in 'Name', with: 'Back paddock'
+    fill_in 'Address', with: 'Queenstown'
     expect(page).to have_button('Add place', disabled: true)
     expect(page).to have_no_button('Trek')
   end
