@@ -303,6 +303,7 @@ en:
         frothed: "%{who} frothed your question"
       map:
         challenged: "%{who} thinks your pin on the Map is out of date"
+        kustodian_invited: "%{who} asked you to look after a place with them"
         live_shared: "%{who} is sharing their live location with you"
       mates:
         mate_accepted: "%{who} is now your Mate"
@@ -696,6 +697,7 @@ en-GB:
         frothed: "%{who} frothed your question"
       map:
         challenged: "%{who} thinks your pin on the Map is out of date"
+        kustodian_invited: "%{who} asked you to look after a place with them"
         live_shared: "%{who} is sharing their live location with you"
       mates:
         mate_accepted: "%{who} is now your Mate"

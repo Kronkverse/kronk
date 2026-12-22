@@ -133,6 +133,29 @@ RSpec.describe 'Map', :inline_jobs, :js, :streaming do
     expect(page).to have_css('.map-event-pin', count: 1)
   end
 
+  # Sites, Kustodians (decisions.md, 2026-12-22): its maker looks after a
+  # Place, and someone asked to says yes on its page.
+  describe 'Kustodians' do
+    let(:sam) { Fabricate(:account, username: 'sam', display_name: 'Sam') }
+
+    it 'shows who looks after a Place, and lets someone asked say yes', :aggregate_failures do
+      place = MapPlace.create!(name: 'River flats', address: 'Back road', latitude: -36.5, longitude: 146.9, account: sam)
+      place.kustodianships.create!(account: bob.account, invited_by_account: sam)
+
+      visit "/hub/map/places/#{place.id}"
+
+      within('.map-kustodians') do
+        expect(page).to have_css('.map-kustodians__row', text: 'Sam')
+        expect(page).to have_text("You've been asked to look after this place.")
+        click_on 'Look after it'
+        expect(page).to have_no_text("You've been asked")
+        expect(page).to have_button('Invite a Kustodian')
+        expect(page).to have_button('Step down')
+      end
+      expect(place.kustodian?(bob.account)).to be true
+    end
+  end
+
   # decisions.md, 2026-11-23: no adding Places on the Map.
   it 'has no Place composer' do
     visit '/hub/map/places/new'

@@ -504,7 +504,11 @@ namespace :api, format: false do
 
       # Places — exact spots with an address, Map's linkable record: a
       # location is a Konnection to one (docs/spaces/map.md, Places).
-      resources :places, only: [:index, :show, :create, :update, :destroy]
+      resources :places, only: [:index, :show, :create, :update, :destroy] do
+        resources :kustodians, only: [:index, :create, :destroy], controller: 'places/kustodians' do
+          collection { post :accept }
+        end
+      end
 
       # The open list of First Nations Country names: anyone adds, a steward
       # takes one off (docs/spaces/map.md, First Nations Country).
