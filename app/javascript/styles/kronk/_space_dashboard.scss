@@ -36,11 +36,19 @@
   justify-self: center;
 }
 
-// The wheel sizes itself off the screen (94vw), but here it sits in the
-// dashboard, a little narrower than the screen on a phone: cap it to the
-// dashboard's own width (`.space-dash` is the container), or it crosses
-// the edge by a few pixels.
+// Every dashboard's wheel is the same size (Tal, 2026-12-22: "standardise
+// these for all dashboard spaces"). The wheel grows its ring with its
+// spokes, but the picture in the middle doesn't shrink, so a Krew's four or
+// five spokes sat on its photo. Here the ring is never smaller than Me's
+// (seven spokes), whatever the count. The wheel sizes itself off the screen
+// (94vw), but here it sits in the dashboard, a little narrower than the
+// screen on a phone: cap it to the dashboard's own width (`.space-dash` is
+// the container), or it crosses the edge by a few pixels.
 .space-dash .kronk-wheel {
+  --kronk-wheel-natural-radius: max(
+    calc(var(--kronk-wheel-count) * 1.4rem),
+    calc(7 * 1.4rem)
+  );
   --kronk-wheel-max-total: min(100cqi, 94vw, 34rem);
 }
 
