@@ -143,6 +143,9 @@ const BoothSamplePackPage: React.FC<{ multiColumn: boolean }> = () => {
             })}
           </Link>
         }
+        description={
+          pack.description ? <LinkifiedText text={pack.description} /> : null
+        }
         meta={
           <KornerMeta
             items={[
@@ -173,11 +176,6 @@ const BoothSamplePackPage: React.FC<{ multiColumn: boolean }> = () => {
           ) : undefined
         }
       >
-        {pack.description && (
-          <p className='booth-set__description'>
-            <LinkifiedText text={pack.description} />
-          </p>
-        )}
         <SpaceGrid className='booth-samples__grid'>
           {samples.map((sample) => (
             <SampleCard key={sample.id} sample={sample} showMaker={false} />

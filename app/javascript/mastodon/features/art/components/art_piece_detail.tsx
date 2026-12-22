@@ -160,6 +160,33 @@ export const ArtPieceDetail: React.FC<Props> = ({ piece, onChange }) => {
         ) : null
       }
       title={piece.title}
+      // The artist's words straight under the title, like the label beside
+      // a work in a gallery (@mangobee, 2026-10-26); the header's
+      // description since 2026-12-22. A long one folds to four lines
+      // behind Read more.
+      description={
+        piece.description ? (
+          <div className='art-piece-detail__about'>
+            <p
+              className={`art-piece-detail__description${aboutOpen ? '' : ' art-piece-detail__description--folded'}`}
+            >
+              <LinkifiedText text={piece.description} />
+            </p>
+            {piece.description.length > ABOUT_FOLD && (
+              <button
+                type='button'
+                className='art-piece-detail__read-more'
+                onClick={toggleAbout}
+                aria-expanded={aboutOpen}
+              >
+                {intl.formatMessage(
+                  aboutOpen ? messages.readLess : messages.readMore,
+                )}
+              </button>
+            )}
+          </div>
+        ) : null
+      }
       meta={
         <KornerMeta
           items={[
@@ -187,31 +214,6 @@ export const ArtPieceDetail: React.FC<Props> = ({ piece, onChange }) => {
 
       {!mainUrl && (
         <EmptyState title={intl.formatMessage(messages.emptyPhotos)} />
-      )}
-
-      {/* The artist's words straight under the title, like the label
-          beside a work in a gallery (@mangobee, 2026-10-26). A long one
-          folds to four lines behind Read more. */}
-      {piece.description && (
-        <div className='art-piece-detail__about'>
-          <p
-            className={`art-piece-detail__description${aboutOpen ? '' : ' art-piece-detail__description--folded'}`}
-          >
-            <LinkifiedText text={piece.description} />
-          </p>
-          {piece.description.length > ABOUT_FOLD && (
-            <button
-              type='button'
-              className='art-piece-detail__read-more'
-              onClick={toggleAbout}
-              aria-expanded={aboutOpen}
-            >
-              {intl.formatMessage(
-                aboutOpen ? messages.readLess : messages.readMore,
-              )}
-            </button>
-          )}
-        </div>
       )}
 
       {/* Its mediums lead back to the artist's portfolio, filtered to that

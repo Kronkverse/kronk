@@ -6,22 +6,6 @@
   gap: 1.5rem;
   margin-top: 1.5rem;
 
-  &__part-of {
-    margin: 0 0 0.75rem;
-    color: var(--text-secondary);
-    font-size: var(--type-sm);
-
-    a {
-      color: var(--accent-text);
-      text-decoration: none;
-
-      &:hover,
-      &:focus-visible {
-        text-decoration: underline;
-      }
-    }
-  }
-
   &__space {
     display: flex;
     flex-direction: column;
