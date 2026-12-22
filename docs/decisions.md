@@ -17,6 +17,18 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-22 — An event is on the Map only through a Place
+
+**Decision.** An event shows on the Map only through a Place its host
+Konnected it to (Tal: "the idea is that it can't be on the map without it
+being tied to a Place"). Its own old `location_url` (from before locations
+became Konnections, 2026-10-23) no longer makes or moves a pin, where until
+now it won over the Place. The API no longer takes a new one (it can still be
+cleared, as the composer's Remove location does). Migration
+`20261222140000` gave every event still pinned only that way a Place of its
+host's, linked by them, with them as its Kustodian, as the October migration
+did. The old column stays; the event page still reads it as a fallback.
+
 ## 2026-12-22 — Sites: Kustodians look after a Place
 
 **Decision.** Kommons "Sites" (Tal, 2026-12-21, `SITE.md`) puts a Site, a
