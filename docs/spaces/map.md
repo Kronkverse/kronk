@@ -425,9 +425,13 @@ invite), `POST /:id/kustodians/accept`, `DELETE /:id/kustodians/:account_id`
 The Map shows only your events: the ones you host, and the ones you're
 going to or interested in (decisions.md, 2026-10-27). Other events you could
 see stay in Kalendar. `GET /api/v1/map/events` returns those of them that are
-upcoming, that you're still allowed to see, and that have a parseable
-OpenStreetMap `location_url`, or no `location_url` and a Konnected Place
-(pinned at the Place, with its name). The event page's location link goes to
+upcoming, that you're still allowed to see, and that its host has Konnected to
+a Place of theirs (pinned at the Place, with its name). **An event is on the
+Map only through a Place** (Tal, 2026-12-22: it "can't be on the map without
+being tied to a Place"): its own old `location_url` no longer makes or moves a
+pin, the API no longer takes a new one (it can still be cleared), and
+migration `20261222140000` gave every event still pinned that way a Place of
+its host's, with its host as Kustodian. The event page's location link goes to
 `/hub/map?event=<slug>`, which focuses that event; the Map asks for
 `?event=<slug>` too, so that one event gets its pin even when you haven't
 answered it, if you may see it.

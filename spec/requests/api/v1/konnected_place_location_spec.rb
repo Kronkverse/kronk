@@ -24,11 +24,13 @@ RSpec.describe 'Location from a Konnected Place' do
                              kind: 'link', created_by_account: by.account)
   end
 
-  def create_event(title, visibility: 'public', **params)
+  # An own `location_url` is what an event made before 2026-12-22 may have;
+  # the API no longer takes one, so it's set on the row.
+  def create_event(title, visibility: 'public', location_url: nil, **params)
     post '/api/v1/events', headers: headers_for(author),
                            params: { title: title, start_time: 2.days.from_now.iso8601, visibility: visibility, **params }
     expect(response).to have_http_status(200)
-    Event.find(response.parsed_body['id'])
+    Event.find(response.parsed_body['id']).tap { |event| event.update_columns(location_url: location_url) if location_url }
   end
 
   def pins_for_events(user)
@@ -141,11 +143,21 @@ RSpec.describe 'Location from a Konnected Place' do
       expect(pin['place']).to include('id' => place.id.to_s, 'name' => 'Fitzroy Gardens', 'url' => "/hub/map/places/#{place.id}")
     end
 
-    it 'names no Place for an event pinned by its own location' do
-      own = create_event('Own spot', location_url: 'https://www.openstreetmap.org/?mlat=-37.81&mlon=144.96')
+    # An event is on the Map only through its Place (decisions.md,
+    # 2026-12-22): an old own location no longer moves or makes a pin.
+    it 'pins an event at its Place, whatever its own old location says', :aggregate_failures do
+      own = create_event('Own spot', location_url: 'https://www.openstreetmap.org/?mlat=-33.87&mlon=151.21')
       link('kalendar', own.id)
 
-      expect(pins_for(author)['Own spot']['place']).to be_nil
+      pin = pins_for(author)['Own spot']
+      expect(pin['place']).to include('id' => place.id.to_s)
+      expect(pin['lat']).to be_within(0.0001).of(-37.8136)
+    end
+
+    it 'leaves out an event with only an old own location' do
+      create_event('Old pin', location_url: 'https://www.openstreetmap.org/?mlat=-37.81&mlon=144.96')
+
+      expect(pins_for(author)).to_not have_key('Old pin')
     end
 
     it "keeps to the event's reach" do

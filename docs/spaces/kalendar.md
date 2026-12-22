@@ -242,10 +242,10 @@ Kalendar is the source side of `korner_attachments`
   was retired 2026-10-23; the API ignores it. Albums spawned before then are
   still deleted with their event (`kind: spawn` rows cascade).
 - **Map:** your events (the ones you host, are going to or are interested
-  in) whose `location_url` is a parseable OpenStreetMap link, or that have
-  none and a Konnected Place, show as pins on Map
+  in) that their host Konnected to a Place show as pins on Map, at the Place
   (`/api/v1/map/events`), and the event page links to
-  `/hub/map?event=<slug>`.
+  `/hub/map?event=<slug>`. Only through a Place (2026-12-22): an event's own
+  old `location_url` doesn't pin it, and the API no longer takes one.
 
 `kalendar.event.created` is still published on create, but nothing subscribes.
 

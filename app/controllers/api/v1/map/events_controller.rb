@@ -2,12 +2,12 @@
 
 # Map — event pins. Only *your* events: the ones you host, and the ones
 # you've said you're going to or interested in (Tal, Kommons "Events on
-# Map", 2026-10-27). Events with a parseable OSM `location_url`, and
-# events with none that are Konnected to a Place (Kronk::RecordPlace: a
-# location is a Konnection now), surface on the Map as spiral markers,
-# filtered by the caller's visibility on the underlying Event (see
-# `Event#visible_to?` and `Event.visible_to`). An event's own
-# `location_url` wins over its Place. Tapping a pin opens a preview card
+# Map", 2026-10-27). An event is on the Map only through a Place its host
+# Konnected it to (Kronk::RecordPlace; Tal, 2026-12-22: it "can't be on the
+# map without being tied to a Place"): its own old `location_url` no longer
+# makes a pin. They surface as spiral markers, filtered by the caller's
+# visibility on the underlying Event (see `Event#visible_to?` and
+# `Event.visible_to`). Tapping a pin opens a preview card
 # with the essentials + a link to /kalendar/<slug>. A pin that stands on
 # its Place says which (`place`), so the Map draws the two as one marker
 # instead of a Place pin over an event pin (docs/spaces/map.md, Events).
@@ -79,10 +79,9 @@ class Api::V1::Map::EventsController < Api::BaseController
     nil
   end
 
-  # An own `location_url`, or a Place Konnected by the event's host.
+  # A Place Konnected by the event's host.
   def pinned
-    url = Event.arel_table[:location_url]
-    url.not_eq(nil).and(url.not_eq('')).or(Kronk::RecordPlace.konnected_condition(Event))
+    Kronk::RecordPlace.konnected_condition(Event)
   end
 
   # `visible_to` (the scope) only handles invite-only; the event's own reach
@@ -96,7 +95,7 @@ class Api::V1::Map::EventsController < Api::BaseController
 
     MAX_SCANS.times do |page|
       batch = candidate_events.offset(page * MAX_PINS).limit(MAX_PINS).to_a
-      Kronk::RecordPlace.preload(batch.select { |event| event.location_url.blank? })
+      Kronk::RecordPlace.preload(batch)
 
       batch.each do |event|
         next unless event.visible_to?(current_account)
@@ -112,10 +111,8 @@ class Api::V1::Map::EventsController < Api::BaseController
     found
   end
 
-  # The event's own pin; or, with no `location_url`, its Place's point.
+  # Its Place's point.
   def pin_for(event)
-    return Kronk::OsmPin.parse(event.location_url) if event.location_url.present?
-
     place = event.konnected_place
     place && { lat: place.latitude.to_f, lng: place.longitude.to_f, zoom: nil, place: place }
   end
