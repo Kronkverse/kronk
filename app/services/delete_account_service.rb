@@ -200,9 +200,17 @@ class DeleteAccountService < BaseService
   # Kronk — a Map Place is an exact spot, often someone's home, and it
   # outlived its maker: kept accounts kept their rows, and their links out
   # to other people's records kept them on show. They go with the account
-  # (`destroy`, so their Konnections go too, Kronk::AttachmentSource).
+  # (`destroy`, so their Konnections go too, Kronk::AttachmentSource),
+  # unless someone else looks after it: then it stays theirs (Kustodians,
+  # decisions.md 2026-12-22), its maker cleared.
   def purge_map_places!
-    MapPlace.where(account_id: @account.id).find_each(&:destroy)
+    MapPlace.where(account_id: @account.id).find_each do |place|
+      if place.kustodianships.accepted.where.not(account_id: @account.id).exists?
+        place.update!(account: nil)
+      else
+        place.destroy
+      end
+    end
   end
 
   def purge_statuses!

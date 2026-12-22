@@ -87,7 +87,8 @@ RSpec.describe 'Nudges directed listens config' do # rubocop:disable RSpec/Descr
     # news of a Komponent the recipient joined, since they asked to hear it,
     # from whoever in the projekt is talking or adding there; asking to use a
     # Booth sample, its answer, and a set crediting it, since musicians
-    # needn't be Mates.
+    # needn't be Mates; and an invite to look after a Place, since a
+    # Kustodian may ask someone who can see it without being their Mate.
     it 'leaves the Mate gate on for every listen that does not opt in' do
       declared = Kronk::KornerRegistry.find('nudges').listens.select { |e| e.is_a?(Hash) }
       directed = declared.select { |e| e['directed'] == true }.pluck('event')
@@ -127,7 +128,8 @@ RSpec.describe 'Nudges directed listens config' do # rubocop:disable RSpec/Descr
         'wachuneed.pitch.done',
         'wachuneed.brand.listed',
         'albutts.contribution.granted',
-        'albutts.album.shared'
+        'albutts.album.shared',
+        'map.place.kustodian_invited'
       )
     end
   end
