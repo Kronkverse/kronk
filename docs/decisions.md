@@ -33,6 +33,7 @@ creation (and anywhere else that asks for a location)". This reverses
 2026-11-23 (no "New place" on the Map): since then a Place has become what
 an event's pin stands on and what a Site will be drawn on, so making one
 straight from the Map is the way in.
+
 ## 2026-12-22 — An event is on the Map only through a Place
 
 **Decision.** An event shows on the Map only through a Place its host
