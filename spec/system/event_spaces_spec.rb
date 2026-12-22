@@ -42,7 +42,7 @@ RSpec.describe 'Event spaces', :js, :streaming do
     end
 
     it 'names what it is part of and shows each one live', :aggregate_failures do
-      within('.event-spaces__part-of') do
+      within('.korner-detail__part-of') do
         expect(page).to have_link('Mayhem New Years')
         expect(page).to have_link('Mayhem 2027')
       end
@@ -91,11 +91,26 @@ RSpec.describe 'Event spaces', :js, :streaming do
     expect(page).to have_css('.albutts-lightbox', text: 'Ember photos')
   end
 
+  # The header is a Krew's (2026-12-22): its description, then who's going.
+  it "heads the page like a Krew's, with who's going", :aggregate_failures do
+    event.update!(description: 'A night by the fire.')
+    event.rsvps.create!(account: bob.account, status: :going)
+
+    visit "/hub/kalendar/#{event.id}"
+
+    within('.korner-detail') do
+      expect(page).to have_css('.korner-detail__description', text: 'A night by the fire.')
+      expect(page).to have_css('.korner-detail__faces', text: '1 going')
+    end
+    find('.event-detail__faces').click
+    expect(page).to have_css('#event-going', text: /going/i)
+  end
+
   it 'shows nothing extra when it is Konnected to no Krew or projekt' do
     visit "/hub/kalendar/#{event.id}"
 
     expect(page).to have_css('.korner-detail', text: 'Ember')
-    expect(page).to have_no_css('.event-spaces__part-of')
+    expect(page).to have_no_css('.korner-detail__part-of')
     expect(page).to have_no_css('.event-spaces')
   end
 end

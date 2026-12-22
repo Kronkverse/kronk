@@ -1,3 +1,5 @@
+import { useCallback, useState } from 'react';
+
 import classNames from 'classnames';
 
 import type { ApiAttachmentJSON } from 'mastodon/api/attachments';
@@ -8,6 +10,7 @@ import { useSpaceBadgeSlug } from './auto_space_badge';
 import { BackToKorner } from './back_to_korner';
 import type { IconProp } from './icon';
 import { Icon } from './icon';
+import { PartOf, partOfHomes } from './part_of';
 import { useSpaceBack } from './space_back';
 
 // KornerDetail — the shell every korner's detail page mounts inside.
@@ -25,6 +28,12 @@ import { useSpaceBack } from './space_back';
 // vertical scroll only), a back link (Tal 2026-08-17), a hero
 // above the title, a title with optional glyph, a subtitle under,
 // a meta line and actions row under that. Body starts underneath.
+//
+// The header is a Krew page's (Tal, 2026-12-22: "standardise the title
+// section for such pages, to match what we have for krews"; docs/design.md,
+// The detail header): title, its sub-line, Part of (the Krews and projekts
+// it's Konnected to), the description, the faces, the facts line, then the
+// squares, all centred.
 
 interface KornerDetailProps {
   title: React.ReactNode;
@@ -34,6 +43,13 @@ interface KornerDetailProps {
   titleIcon?: IconProp;
   titleIconId?: string;
   subtitle?: React.ReactNode;
+  // What it is about, centred under the title, as a Krew's is.
+  description?: React.ReactNode;
+  // Who is in it, as a Krew's faces: an event's people going, a projekt's.
+  faces?: React.ReactNode;
+  // "Part of …" (components/part_of.tsx), for a page that draws its own
+  // squares (`konnected`); with `attached` it comes from those.
+  partOf?: React.ReactNode;
   hero?: React.ReactNode;
   meta?: React.ReactNode;
   // What the page is Konnected to, as small squares under its title, meta
@@ -88,6 +104,9 @@ export const KornerDetail: React.FC<KornerDetailProps> = ({
   titleIcon,
   titleIconId,
   subtitle,
+  description,
+  faces,
+  partOf,
   hero,
   meta,
   konnected,
@@ -101,6 +120,20 @@ export const KornerDetail: React.FC<KornerDetailProps> = ({
   const badgeSlug = useSpaceBadgeSlug();
   const toBadge = badgeTakes(back, badgeSlug);
   useSpaceBack(toBadge ? back : null);
+
+  // What it's Konnected to, for Part of, from the squares' own list.
+  const [links, setLinks] = useState<ApiAttachmentJSON[]>([]);
+  const passOn = attached?.onKonnections;
+  const handleKonnections = useCallback(
+    (rows: ApiAttachmentJSON[]) => {
+      setLinks(rows);
+      passOn?.(rows);
+    },
+    [passOn],
+  );
+  const homes = attached
+    ? partOfHomes(links, attached.korner, attached.id)
+    : [];
 
   return (
     <div className='stage-column'>
@@ -121,6 +154,11 @@ export const KornerDetail: React.FC<KornerDetailProps> = ({
           <span className='korner-detail__title-text'>{title}</span>
         </h1>
         {subtitle && <p className='korner-detail__subtitle'>{subtitle}</p>}
+        {partOf ?? <PartOf homes={homes} />}
+        {description && (
+          <div className='korner-detail__description'>{description}</div>
+        )}
+        {faces && <div className='korner-detail__faces'>{faces}</div>}
         {meta && <div className='korner-detail__meta'>{meta}</div>}
         {konnected}
         {!konnected && attached && (
@@ -130,7 +168,7 @@ export const KornerDetail: React.FC<KornerDetailProps> = ({
             canManage={attached.canManage}
             exclude={attached.exclude}
             excludeSlugs={attached.excludeSlugs}
-            onKonnections={attached.onKonnections}
+            onKonnections={handleKonnections}
             squares
           />
         )}

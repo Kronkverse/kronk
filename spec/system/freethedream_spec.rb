@@ -421,7 +421,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     expect(page).to have_current_path("/hub/freethedream/p/#{doof.slug}")
     # No Krew row of its own: it is part of the Krew.
     expect(page).to have_no_css('.freethedream-dreamers')
-    find('.freethedream-detail__krew', text: krew.name).click
+    within('.korner-detail__part-of') { click_on krew.name }
 
     expect(page).to have_current_path("/hub/krew/#{krew.slug}")
     expect(page).to have_css('.krew-detail__projekts .space-card', text: 'Mini Doof')
@@ -430,8 +430,8 @@ RSpec.describe 'Projekts', :js, :streaming do
     find('.krew-detail__projekts .space-card', text: 'Mini Doof').click
     expect(page).to have_current_path("/hub/freethedream/p/#{doof.slug}")
 
-    # Its Krew is a link from it.
-    find('.freethedream-detail__krew', text: krew.name).click
+    # Its Krew is a link from it, in Part of (2026-12-22).
+    within('.korner-detail__part-of') { click_on krew.name }
     expect(page).to have_current_path("/hub/krew/#{krew.slug}")
   end
 

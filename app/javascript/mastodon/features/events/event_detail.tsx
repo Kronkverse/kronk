@@ -36,6 +36,8 @@ import { Icon } from 'mastodon/components/icon';
 import { KornerDetail } from 'mastodon/components/korner_detail';
 import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { MapPinPreview } from 'mastodon/components/map_pin_preview';
+import { PartOf, partOfHomes } from 'mastodon/components/part_of';
+import { PeopleRow } from 'mastodon/components/people_row';
 import { ShareSheet } from 'mastodon/components/share_sheet';
 import { Stage } from 'mastodon/components/stage';
 import { EventComposer } from 'mastodon/features/kalendar/event_composer';
@@ -49,16 +51,23 @@ import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
 import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 
 import { EVENT_SCHEDULE_ID, EventSchedule } from './event_schedule';
-import {
-  EventPartOf,
-  EventSpaces,
-  eventSpaceSectionId,
-  eventSpaces,
-} from './event_spaces';
+import { EventSpaces, eventSpaceSectionId, eventSpaces } from './event_spaces';
 import { parseOsmUrl } from './parse_osm_url';
+
+// Where the Going list is, for the header's faces.
+const EVENT_GOING_ID = 'event-going';
+const scrollToGoing = () => {
+  document
+    .getElementById(EVENT_GOING_ID)
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 
 const messages = defineMessages({
   going: { id: 'events.detail.going', defaultMessage: 'Going' },
+  goingCount: {
+    id: 'events.detail.going_count',
+    defaultMessage: '{count, plural, one {# going} other {# going}}',
+  },
   interested: { id: 'events.detail.interested', defaultMessage: 'Interested' },
   notGoing: { id: 'events.detail.not_going', defaultMessage: "Can't go" },
   deleteTitle: {
@@ -526,6 +535,58 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
     );
   };
 
+  // The header is a Krew's (Tal, 2026-12-22): Part of, the description,
+  // then the faces of who's going, which lead to the Going list below as a
+  // Krew's faces open People. The description is right under the title (Tal
+  // 2026-08-28); when it overflows its clamped box a soft veil fades it out
+  // with a "Read more" chip below, and once expanded it reads through.
+  const descriptionBlock = event.description ? (
+    <div
+      className={`event-detail__description${
+        descOverflows && !descExpanded
+          ? ' event-detail__description--clamped'
+          : ''
+      }`}
+    >
+      <div ref={descRef} className='event-detail__description__text'>
+        <LinkifiedText text={event.description} />
+      </div>
+      {descOverflows && !descExpanded && (
+        <button
+          type='button'
+          className='event-detail__description__more'
+          onClick={handleExpandDesc}
+        >
+          {intl.formatMessage(messages.readMore)}
+        </button>
+      )}
+    </div>
+  ) : null;
+  const goingFaces =
+    goingAttendees.length > 0 ? (
+      <button
+        type='button'
+        className='event-detail__faces'
+        onClick={scrollToGoing}
+      >
+        <PeopleRow
+          people={goingAttendees.map((a) => ({
+            id: a.id,
+            acct: a.username,
+            display_name: a.display_name,
+            avatar: a.avatar,
+          }))}
+          total={goingAttendees.length}
+          linked={false}
+        />
+        <span>
+          {intl.formatMessage(messages.goingCount, {
+            count: goingAttendees.length,
+          })}
+        </span>
+      </button>
+    ) : null;
+
   return (
     <Stage label={event.title}>
       <Helmet>
@@ -563,38 +624,12 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
         // pre-manifest.
         titleIcon={event.event_type === 'huddle' ? VideocamIcon : SpiralIcon}
         titleIconId={event.event_type === 'huddle' ? 'videocam' : 'spiral'}
+        partOf={
+          <PartOf homes={partOfHomes(konnections, 'kalendar', event.id)} />
+        }
+        description={descriptionBlock}
+        faces={goingFaces}
       >
-        {/* Description first, right under the title (Tal 2026-08-28
-            — "Description should be directly under the event name").
-            When the text overflows the clamped box, a soft veil fades
-            it out with a "Read more" chip below. Once expanded the
-            veil is dropped and the full text reads through. */}
-        {/* What it's part of, at a glance (Tal, 2026-12-22). */}
-        <EventPartOf spaces={spaces} />
-
-        {event.description && (
-          <div
-            className={`event-detail__description${
-              descOverflows && !descExpanded
-                ? ' event-detail__description--clamped'
-                : ''
-            }`}
-          >
-            <div ref={descRef} className='event-detail__description__text'>
-              <LinkifiedText text={event.description} />
-            </div>
-            {descOverflows && !descExpanded && (
-              <button
-                type='button'
-                className='event-detail__description__more'
-                onClick={handleExpandDesc}
-              >
-                {intl.formatMessage(messages.readMore)}
-              </button>
-            )}
-          </div>
-        )}
-
         {/* What it's Konnected to, as small squares under its
             description, as on a projekt (Tal, 2026-12-15). */}
         <AttachmentSection
@@ -872,7 +907,7 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
             RSVP state in #1603); if the DB still holds pre-existing
             interested rows they'll simply not render here. */}
         {goingAttendees.length > 0 && (
-          <div className='event-detail__going'>
+          <div className='event-detail__going' id={EVENT_GOING_ID}>
             <div className='event-detail__going__header'>
               <span className='event-detail__going__label'>
                 {intl.formatMessage(messages.going)}

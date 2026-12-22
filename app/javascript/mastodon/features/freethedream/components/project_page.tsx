@@ -26,6 +26,8 @@ import { KornerDetail } from 'mastodon/components/korner_detail';
 import { KornerMeta } from 'mastodon/components/korner_meta';
 import { KornerPill } from 'mastodon/components/korner_pill';
 import { LinkifiedText } from 'mastodon/components/linkified_text';
+import { PartOf } from 'mastodon/components/part_of';
+import type { PartOfHome } from 'mastodon/components/part_of';
 import { PeopleRow } from 'mastodon/components/people_row';
 import { useSpaceBack } from 'mastodon/components/space_back';
 import { SpaceShelf } from 'mastodon/components/space_shelf';
@@ -86,7 +88,6 @@ const spaceSectionId = (slug: FtdSpace) => `projekt-space-${slug}`;
 const noop = () => undefined;
 
 const messages = defineMessages({
-  inKrew: { id: 'freethedream.detail.in_krew', defaultMessage: 'In {krew}' },
   events: { id: 'freethedream.events.title', defaultMessage: 'Events' },
   albums: { id: 'freethedream.albums.title', defaultMessage: 'Albums' },
   kronikles: {
@@ -335,6 +336,27 @@ const ProjectView: React.FC<{
   // fractal's to its gang, and a projekt's to the Krew it lives in (Tal,
   // 2026-10-30).
   const parent = project.ancestors[project.ancestors.length - 1];
+  const partOfHomes: PartOfHome[] = project.top
+    ? project.krew
+      ? [
+          {
+            slug: 'krew',
+            id: project.krew.id,
+            title: project.krew.name,
+            url: `/hub/krew/${project.krew.slug}`,
+          },
+        ]
+      : []
+    : parent
+      ? [
+          {
+            slug: 'freethedream',
+            id: parent.id,
+            title: parent.title,
+            url: projectPath(parent),
+          },
+        ]
+      : [];
   const krew = project.krew;
   useSpaceBack(
     parent
@@ -542,28 +564,16 @@ const ProjectView: React.FC<{
         ) : null
       }
       title={project.title}
-      subtitle={
-        project.description && (
-          <span className='freethedream-detail__about'>
-            <LinkifiedText text={project.description} />
-          </span>
-        )
+      // The header is a Krew's (2026-12-22): what it's part of (its Krew,
+      // or for a Komponent the projekt it's in), its description, then
+      // who's in it. A projekt has its own korner since 2026-12-12, so the
+      // way to its Krew is here, not the badge.
+      partOf={<PartOf homes={partOfHomes} />}
+      description={
+        project.description && <LinkifiedText text={project.description} />
       }
-      meta={
+      faces={
         <>
-          {meta}
-          {/* The Krew it belongs to: a projekt has its own korner since
-              2026-12-12, so the way to its Krew is here, not the badge. */}
-          {project.top && project.krew && (
-            <Link
-              className='freethedream-detail__krew'
-              to={`/hub/krew/${project.krew.slug}`}
-            >
-              {intl.formatMessage(messages.inKrew, {
-                krew: project.krew.name,
-              })}
-            </Link>
-          )}
           {/* Who's in it, at a glance (Tal, 2026-11-10); a projekt's
               Krew on its dashboard (2026-11-30). */}
           <PeopleRow
@@ -576,6 +586,7 @@ const ProjectView: React.FC<{
           />
         </>
       }
+      meta={meta}
       konnected={konnected}
       actions={gangBar}
     >
