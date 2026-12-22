@@ -17,8 +17,9 @@ import { TrekComposer } from './trek_composer';
 // What the Map's + opens (Tal, 2026-12-22; decisions.md): first Trek or
 // Place, as Wachuneed's + asks Buy or Sell and the schedule's Add asks
 // Activity or Checkpoint. Trek is the trek composer; Place is the map the
-// Konnect picker opens (`<KonnectMap>`): an existing Place is picked as it
-// is, or a new one made where the pin drops, and either way its page opens.
+// Konnect picker opens (`<KonnectMap making>`): the search takes the map to
+// an area, the person taps where the Place is and names it, and the new
+// Place's page opens.
 
 type Kind = 'trek' | 'place';
 
@@ -48,7 +49,12 @@ export const MapComposer: React.FC<{
     return <TrekComposer onCancel={onCancel} onCreated={onTrekCreated} />;
   if (kind === 'place')
     return (
-      <KonnectMap onPicked={handlePlace} onCancel={onCancel} exclude={[]} />
+      <KonnectMap
+        onPicked={handlePlace}
+        onCancel={onCancel}
+        exclude={[]}
+        making
+      />
     );
 
   const choices: KindChoice<Kind>[] = [

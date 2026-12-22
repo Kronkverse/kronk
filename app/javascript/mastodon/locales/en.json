@@ -443,6 +443,7 @@
   "attachment_picker.new_place.konnect_failed": "Couldn't Konnect {place}: {error}",
   "attachment_picker.new_place.name": "Name",
   "attachment_picker.new_place.name_placeholder": "Fitzroy Gardens",
+  "attachment_picker.new_place.need_pin": "Search to find the area, then tap the map where it is.",
   "attachment_picker.new_place.need_where": "Give an address or pin it on the map.",
   "attachment_picker.new_place.pinned": "Pinned at {lat}, {lng}",
   "attachment_picker.no_results": "No matches.",

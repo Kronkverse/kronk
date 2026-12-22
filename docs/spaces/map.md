@@ -380,11 +380,15 @@ and `longitude` as exact decimals, `account_id` of its maker).
   for its maker, and the Konnected block.
 - **Making one**: from the Map's +, **Place** (Tal, 2026-12-22, reversing
   2026-11-23's "no New place", since a Place is now where a Site and an
-  event's pin stand), which opens the same map as the Konnect picker
-  (below): an existing Place found there opens its page, a new one is made
-  and its page opens. Or where a record's location is chosen, in the
-  Konnect picker. Either way the search lists the Places you can see
-  first; so does a Wachuneed booking's from and to.
+  event's pin stand), which opens the Konnect picker's map in its making
+  mode (`<KonnectMap making>`): the search only takes the map to an area
+  (searching "Queenstown" goes to Queenstown, nothing is pinned or filled
+  in), no existing Places are offered, and the crosshair appears only once
+  you tap the spot (or Centre on me); after that, dragging moves it. Then
+  a name (and an address, if you like) and **Add place** make it and open
+  its page. Or a Place is made where a record's location is chosen, in
+  the Konnect picker, whose search lists the Places you can see first; so
+  does a Wachuneed booking's from and to.
 - **A Place, from a composer.** Composers have no location fields
   (decisions.md, 2026-10-23, "Location fields become Konnect → Map"). In
   a composer's Konnect picker, picking Map opens the map at once
