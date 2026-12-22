@@ -545,7 +545,8 @@ export const AlbumDetail: React.FC<AlbumDetailProps> = ({
   );
 };
 
-const PhotoTile: React.FC<{
+// Also on an event's page, where a Konnected album is live (event_spaces.tsx).
+export const PhotoTile: React.FC<{
   photo: ApiAlbumPhotoJSON;
   // Opens the photo, or ticks it while selecting.
   onOpen: (photoId: string) => void;
