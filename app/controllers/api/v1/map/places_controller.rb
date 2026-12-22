@@ -9,18 +9,20 @@
 #   GET    /api/v1/map/places/:id
 #   POST   /api/v1/map/places        { name, address?, latitude, longitude }
 #                                    or { name, address } to find the spot
-#   PATCH  /api/v1/map/places/:id    the maker only
-#   DELETE /api/v1/map/places/:id    the maker only
+#   PATCH  /api/v1/map/places/:id    its Kustodians
+#   DELETE /api/v1/map/places/:id    its Kustodians
 #
-# A Place is seen by whoever can see something Konnected to it, and its
-# maker (MapPlace#visible_to?). One you can't see answers 404 everywhere,
-# as if it weren't there, so a guessed id says nothing. Anyone can make one.
+# A Place is seen by whoever can see something its Kustodians Konnected to
+# it, and its Kustodians (MapPlace#visible_to?); someone invited to look
+# after it sees it too, to say yes. One you can't see answers 404
+# everywhere, as if it weren't there, so a guessed id says nothing. Anyone
+# can make one, and is its first Kustodian.
 class Api::V1::Map::PlacesController < Api::BaseController
   before_action -> { doorkeeper_authorize! :read, :'read:accounts' }, only: [:index, :show]
   before_action -> { doorkeeper_authorize! :write, :'write:accounts' }, only: [:create, :update, :destroy]
   before_action :require_user!
   before_action :set_place, only: [:show, :update, :destroy]
-  before_action :require_maker!, only: [:update, :destroy]
+  before_action :require_kustodian!, only: [:update, :destroy]
 
   DEFAULT_LIMIT = 100
   MAX_LIMIT = 200
@@ -70,11 +72,14 @@ class Api::V1::Map::PlacesController < Api::BaseController
 
   def set_place
     @place = MapPlace.find_by(id: params[:id])
-    render json: { error: 'Place not found' }, status: 404 unless @place&.visible_to?(current_account)
+    return if @place&.visible_to?(current_account)
+    return if action_name == 'show' && @place&.kustodianships&.invited&.exists?(account_id: current_account.id)
+
+    render json: { error: 'Place not found' }, status: 404
   end
 
-  def require_maker!
-    render json: { error: 'Only whoever made this place can change it' }, status: 403 unless @place.account_id == current_account.id
+  def require_kustodian!
+    render json: { error: 'Only a Kustodian can change this place' }, status: 403 unless @place.kustodian?(current_account)
   end
 
   def place_params
@@ -147,7 +152,11 @@ class Api::V1::Map::PlacesController < Api::BaseController
         acct: place.account.acct,
         display_name: place.account.display_name.presence || place.account.username,
       },
-      is_owner: place.account_id == current_account.id,
+      # Whether you look after it (a Kustodian; decisions.md, 2026-12-22).
+      is_owner: place.kustodian_ids.include?(current_account.id),
+      # You've been asked to look after it and haven't said yet.
+      kustodian_invited: !place.kustodian_ids.include?(current_account.id) &&
+        place.kustodianships.invited.exists?(account_id: current_account.id),
       created_at: place.created_at.iso8601,
     }
   end

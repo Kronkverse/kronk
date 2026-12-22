@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1979,6 +1979,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
     t.index ["shape_id"], name: "index_map_country_names_on_shape_id"
   end
 
+  create_table "map_place_kustodians", force: :cascade do |t|
+    t.datetime "accepted_at"
+    t.bigint "account_id", null: false
+    t.datetime "created_at", null: false
+    t.bigint "invited_by_account_id"
+    t.bigint "map_place_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["account_id"], name: "index_map_place_kustodians_on_account_id"
+    t.index ["map_place_id", "account_id"], name: "index_map_place_kustodians_on_map_place_id_and_account_id", unique: true
+  end
+
   create_table "map_places", force: :cascade do |t|
     t.bigint "account_id"
     t.text "address"
@@ -3508,6 +3519,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_120000) do
   add_foreign_key "login_activities", "users", on_delete: :cascade
   add_foreign_key "map_country_names", "accounts", column: "removed_by_account_id", on_delete: :nullify
   add_foreign_key "map_country_names", "accounts", on_delete: :nullify
+  add_foreign_key "map_place_kustodians", "accounts", column: "invited_by_account_id", on_delete: :nullify
+  add_foreign_key "map_place_kustodians", "accounts", on_delete: :cascade
+  add_foreign_key "map_place_kustodians", "map_places", on_delete: :cascade
   add_foreign_key "map_places", "accounts", on_delete: :nullify
   add_foreign_key "markers", "users", on_delete: :cascade
   add_foreign_key "mate_tune_outs", "accounts", column: "target_account_id", on_delete: :cascade

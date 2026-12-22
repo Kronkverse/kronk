@@ -19,12 +19,13 @@ import { MapPinPreview } from 'mastodon/components/map_pin_preview';
 import { useConfirmThen } from 'mastodon/hooks/useConfirmDialog';
 
 import { CountryLine } from './country_line';
+import { Kustodians } from './kustodians';
 
 // A Place's page, /hub/map/places/:id (the `path:` on map.yaml's primary
 // resource, so every Konnection to a Place opens here). Built from the
 // kit: <KornerDetail> with the pin as its hero, the address as subtitle,
-// who made it in <KornerMeta>, and the Konnected block (`attached`)
-// listing what links to it, with Konnect for its maker.
+// who made it in <KornerMeta>, the Konnected block (`attached`) listing
+// what links to it, with Konnect for its Kustodians, and who they are.
 
 const messages = defineMessages({
   back: { id: 'map.place.back', defaultMessage: 'Map' },
@@ -51,9 +52,16 @@ export const PlacePage: React.FC<{ id: string }> = ({ id }) => {
   const [state, setState] = useState<'loading' | 'ready' | 'gone'>('loading');
   const [deleting, setDeleting] = useState(false);
 
+  // Bumped when your answer to an invite, or stepping down, changes what
+  // you can do here.
+  const [version, setVersion] = useState(0);
+  const reload = useCallback(() => {
+    setVersion((v) => v + 1);
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
-    setState('loading');
+    if (version === 0) setState('loading');
     void apiGetMapPlace(id)
       .then((found) => {
         if (cancelled) return;
@@ -66,7 +74,7 @@ export const PlacePage: React.FC<{ id: string }> = ({ id }) => {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, version]);
 
   const seeOnMap = useCallback(() => {
     // A location object: a query inside a pushed string lands in the
@@ -162,6 +170,12 @@ export const PlacePage: React.FC<{ id: string }> = ({ id }) => {
       attached={{ korner: 'map', id: place.id, canManage: place.is_owner }}
     >
       <CountryLine country={place.country} />
+      <Kustodians
+        placeId={place.id}
+        isKustodian={place.is_owner}
+        invited={!!place.kustodian_invited}
+        onChanged={reload}
+      />
       {confirmDialog}
     </KornerDetail>
   );

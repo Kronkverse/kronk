@@ -127,6 +127,13 @@ emits:
     payload:
       - actor_account_id
       - recipient_account_id
+  # A Kustodian asks you to look after a Place with them (decisions.md,
+  # 2026-12-22, for Sites).
+  - name: map.place.kustodian_invited
+    payload:
+      - actor_account_id
+      - recipient_account_id
+      - place_id
   # A Mate starts sharing their live location with you from Anthemos.
   - name: map.live.started
     payload:

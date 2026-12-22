@@ -487,6 +487,18 @@ listens:
     interaction: interactive
     cta_label: 'Edit location'
     cta_route: '/hub/map?place=1'
+  # A Kustodian asks you to look after a Place with them (Sites, 2026-12-22).
+  # `directed`: they invite a Mate or someone who can already see the Place,
+  # so it reaches only someone they chose. The CTA opens the Place's card on
+  # the Map (Open place goes on to where you say yes or no). The Nudge
+  # doesn't name the Place.
+  - event: map.place.kustodian_invited
+    source_korner: map
+    verb: kustodian_invited
+    interaction: interactive
+    directed: true
+    cta_label: 'See the place'
+    cta_route: '/hub/map?map_place={place_id}'
   # A Mate started sharing their live location with you from Anthemos. Only
   # Mates can be named in a share, so the Mate gate lets it through. The CTA
   # opens the Map on them.

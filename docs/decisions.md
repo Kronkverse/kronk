@@ -17,6 +17,36 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-22 — Sites: Kustodians look after a Place
+
+**Decision.** Kommons "Sites" (Tal, 2026-12-21, `SITE.md`) puts a Site, a
+detailed plan of a Place's ground, on Map Places. Its first phase is
+**Kustodians**: a Place is looked after by its Kustodians, its maker the
+first, and any Kustodian invites more. Tal's answers on the recon
+(2026-12-22):
+
+- **A Place stays while any Kustodian is here.** A suspended or deleted
+  maker no longer takes a Place someone else looks after with them (before,
+  a suspended maker hid it from everyone and a deleted one deleted it).
+- **What any Kustodian Konnects it to counts toward who sees it**, not only
+  the maker's links. A link by someone who isn't a Kustodian still never
+  widens it (2026-10-27 holds for them).
+- **A Place links to a projekt**, both ways (for the Site tile on a
+  projekt, a later phase).
+- **An event at a Site is asked for, not taken**: someone making an event
+  asks to host it at a Place they can see, and a Kustodian approves; only
+  then does the event show the Place's name and pin (a later phase,
+  replacing "only the maker's events show it").
+- **House rule for Site records**: plain ids and real deletes, as every
+  Kronk table; snowflake ids and 410 tombstones can come later for all.
+
+Built here: `map_place_kustodians` (`MapPlaceKustodian`), each existing
+Place's maker backfilled as its first; invite (a Mate, or someone who can
+already see the Place, as a directed Nudge, `map.place.kustodian_invited`),
+accept, step down (never the last), take back an open invite; nobody takes
+another Kustodian off. `MapPlace` visibility, its list SQL and
+`KornerRecords::LOOKED_AFTER_BY` follow Kustodians. docs/spaces/map.md.
+
 ## 2026-12-22 — Every detail page is headed like a Krew
 
 **Decision.** The shared detail header (`<KornerDetail>`) takes the Krew page's

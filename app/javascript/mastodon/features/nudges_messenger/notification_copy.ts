@@ -181,6 +181,10 @@ const sentences = defineMessages({
     id: 'nudges.notification.map.challenged',
     defaultMessage: '{who} thinks your pin on the Map is out of date',
   },
+  mapKustodianInvited: {
+    id: 'nudges.notification.map.kustodian_invited',
+    defaultMessage: '{who} asked you to look after a place with them',
+  },
   mapLiveShared: {
     id: 'nudges.notification.map.live_shared',
     defaultMessage: '{who} is sharing their live location with you',
@@ -272,6 +276,7 @@ const SENTENCES: Record<string, MessageDescriptor | undefined> = {
   'booth.sample_declined': sentences.boothSampleDeclined,
   'booth.sample_used': sentences.boothSampleUsed,
   'map.challenged': sentences.mapChallenged,
+  'map.kustodian_invited': sentences.mapKustodianInvited,
   'map.live_shared': sentences.mapLiveShared,
   'rose.received': sentences.roseReceived,
   'huddle.gathering': sentences.huddleGathering,

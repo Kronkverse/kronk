@@ -324,28 +324,40 @@ Place, not a field on each space's record (decisions.md, 2026-10-23).
 Model: `MapPlace` (`map_places`: `name` up to 120, `address`, `latitude`
 and `longitude` as exact decimals, `account_id` of its maker).
 
-- **A Place is seen by its maker, and by whoever can see something its
-  maker Konnected it to** (`MapPlace#visible_to?`, Tal 2026-10-23;
-  decisions.md 2026-10-27). It has no audience of its own: a Place its
-  maker linked from their Mates-only party is seen by that party's Mates,
+- **A Place is seen by its Kustodians, and by whoever can see something a
+  Kustodian Konnected it to** (`MapPlace#visible_to?`, Tal 2026-10-23;
+  decisions.md 2026-10-27 and 2026-12-22). It has no audience of its own:
+  a Place linked from a Mates-only party is seen by that party's Mates,
   one linked from a public event by every member, and one with no such
-  link by its maker alone. A link someone else makes to it never widens
-  it. A suspended or deleted maker's Places are seen by nobody else.
+  link by its Kustodians alone. A link someone who isn't a Kustodian makes
+  to it never widens it. A Place whose Kustodians are all suspended or gone
+  is seen by nobody else; while one is still here it stays as it was.
   "Can see" is the linked record's own rule
   (`Kronk::KornerRecords.visible?`). One you can't see answers
   404 everywhere (its page, `GET /places/:id`, the map, the Konnect
   picker), so a guessed id says nothing. It says where something is, never
   who is there: presence (people's pins) is separate, Mates-only and
   coarsened, and never takes part in Konnecting.
-- **Its maker looks after it**: they edit and delete it and decide what it
-  links out to. Anyone who can see a Place can Konnect their own record to
-  it; that doesn't widen who sees the Place, and doesn't make it the
+- **Kustodians look after it** (Kommons "Sites", decisions.md 2026-12-22;
+  `map_place_kustodians`, `MapPlaceKustodian`): they edit and delete it and
+  decide what it links out to (`KornerRecords::LOOKED_AFTER_BY`). Its maker
+  is the first (every Place made before 2026-12-22 got its maker in the
+  migration). A Kustodian **invites** a Mate, or someone who can already
+  see the Place; the invite is a Nudge (`map.place.kustodian_invited`,
+  directed, "See the place", opening its card on the Map), the invitee sees
+  the Place to say yes on its page, and
+  looks after it once they **accept**. Anyone **steps down** or turns an
+  invite down themselves, except the last Kustodian, who invites someone
+  to hand over to first; a Kustodian takes back an invite not yet taken up.
+  Nobody takes another Kustodian off. Open invites show only to Kustodians
+  and the invitee. Anyone who can see a Place can Konnect their own record
+  to it; that doesn't widen who sees the Place, and doesn't make it the
   record's location (below). Deleting the maker's account deletes their
-  Places and their Konnections (`DeleteAccountService`); a row whose
-  `account_id` is nulled is seen by nobody.
+  Places and their Konnections (`DeleteAccountService`), except a Place
+  another Kustodian still looks after, which stays theirs.
 - **How lists check it.** Who sees a linked event or album has no SQL
-  form, so a list reads Places the viewer made or that have a Konnection
-  their maker made (`made_or_konnected`, at most 1000 rows, after the box
+  form, so a list reads Places the viewer looks after or that have a
+  Konnection one of its Kustodians made (`made_or_konnected`, at most 1000 rows, after the box
   or search narrows them), loads those Konnections in one query and their
   other ends in one per korner (`MapPlace.preload_konnections`), and
   checks each in Ruby (`MapPlace.visible_among`). The Konnect picker does the
@@ -403,7 +415,10 @@ and `longitude` as exact decimals, `account_id` of its maker).
 API, all under `/api/v1/map/places`: `GET` (with `bbox=<west>,<south>,
 <east>,<north>`, or `near=<lat>,<lng>` and `radius_km`, and `q` for name or
 address), `GET /:id`, `POST` (`name`, `address`, `latitude`, `longitude`;
-or `name` and `address` alone), `PATCH` and `DELETE` (the maker only).
+or `name` and `address` alone), `PATCH` and `DELETE` (its Kustodians).
+Kustodians: `GET /:id/kustodians`, `POST /:id/kustodians` (`account_id`,
+invite), `POST /:id/kustodians/accept`, `DELETE /:id/kustodians/:account_id`
+(step down, turn down, or take back an invite).
 
 ## Events
 
