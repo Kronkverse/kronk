@@ -807,7 +807,13 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
 
         {/* A Konnected record with something to show (a Place's map)
             keeps a card of its own; its square is up top with the rest. */}
-        <AttachmentSection korner='kalendar' recordId={event.id} cardsOnly />
+        <AttachmentSection
+          korner='kalendar'
+          recordId={event.id}
+          // Not again for what is live above.
+          exclude={spaces.map(({ slug, id }) => ({ slug, id }))}
+          cardsOnly
+        />
 
         {showInvite && (
           <div className='event-detail__invite'>
