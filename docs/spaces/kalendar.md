@@ -257,9 +257,13 @@ card is `StatusEventCard`.
 of** names its Krews and projekts. Lower down, each Konnected Krew is a
 section with its faces and, for members, its chat; each projekt has its
 wheel, what's new and, for members, its chat; each Kuddle is its call (the
-one the event's own call already shows is left out). Only what the viewer
-can see shows. Their squares at the top scroll to these sections rather
-than leaving the page. Albums and the other korners follow, one at a time.
+one the event's own call already shows is left out); each album is its
+photos in the album's grid (the first twelve), each opening the lightbox
+and taking froths and replies, with **Add photos** for whoever may add to
+it (phase 2, 2026-12-22), and no second card for it further down. Only what
+the viewer can see shows. Their squares at the top scroll to these sections
+rather than leaving the page. Booth sets, films, Kronikles, listings, kars
+and art follow, one at a time.
 
 ## Open
 

@@ -66,6 +66,31 @@ RSpec.describe 'Event spaces', :js, :streaming do
     end
   end
 
+  # Phase 2 (2026-12-22): a Konnected album is its photos, live.
+  it "shows a Konnected album's photos, to open and add to", :aggregate_failures do
+    ignore_js_error(/Failed to load resource: the server responded with a status of 404/)
+    album = Album.create!(owner: bob.account, title: 'Ember photos', visibility: :public)
+    media = Fabricate(:media_attachment, account: bob.account)
+    status = Fabricate(:status, account: bob.account, media_attachments: [media])
+    AlbumPhoto.create!(album: album, contributor: bob.account, status: status)
+    konnect('albutts', album.id)
+
+    visit "/hub/kalendar/#{event.id}"
+
+    # It loads after the event and its Konnections.
+    expect(page).to have_css("#event-space-albutts-#{album.id}", wait: 15)
+    within("#event-space-albutts-#{album.id}") do
+      expect(page).to have_css('.korner-section-heading', text: /Ember photos/i)
+      expect(page).to have_css('.albutts-photo', count: 1)
+      expect(page).to have_button('Add photos')
+      expect(page).to have_link('Open the album')
+    end
+    # Not a second time as a card further down.
+    expect(page).to have_no_css('.konnected-cards', text: 'Ember photos')
+    find("#event-space-albutts-#{album.id} .albutts-photo__trigger").click
+    expect(page).to have_css('.albutts-lightbox', text: 'Ember photos')
+  end
+
   it 'shows nothing extra when it is Konnected to no Krew or projekt' do
     visit "/hub/kalendar/#{event.id}"
 

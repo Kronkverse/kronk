@@ -42,6 +42,19 @@
     font-size: var(--type-sm);
   }
 
+  &__empty {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--type-sm);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
   &__open {
     align-self: flex-start;
     color: var(--accent-text);
