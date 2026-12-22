@@ -55,7 +55,11 @@ import { MapNeedsWebGL } from './map_needs_webgl';
 // me" is reported through `onPin` at once, and the children (the Place's
 // name and address) take the footer's place, so there is no "Pin here".
 // `searchPlaces` lists existing Places above the search results, before
-// typing too; picking one calls `onPickPlace`.
+// typing too; picking one calls `onPickPlace`. With `searchMovesOnly` (the
+// Map's own Place composer) a search result only takes the map there: the
+// pin is where the person then taps (Tal, 2026-12-22, "searching and
+// selecting 'Queenstown' would take me to queenstown on the map, so i could
+// then drop a pin").
 //
 // Without WebGL there is no map to aim: the map area says so, and the
 // search and "Centre on me" still work — picking a result or locating
@@ -126,6 +130,7 @@ interface Props {
   onPin: (location: PinnedLocation) => void;
   searchPlaces?: (query: string) => Promise<PlacePick[]>;
   onPickPlace?: (place: PlacePick) => void;
+  searchMovesOnly?: boolean;
   children?: React.ReactNode;
 }
 
@@ -147,6 +152,7 @@ export const MapPinPicker: React.FC<Props> = ({
   onPin,
   searchPlaces,
   onPickPlace,
+  searchMovesOnly = false,
   children,
 }) => {
   const intl = useIntl();
@@ -170,37 +176,50 @@ export const MapPinPicker: React.FC<Props> = ({
   // The label of the search result the crosshair sits on; cleared when
   // the map is clicked elsewhere.
   const pickedLabelRef = useRef<string | null>(null);
+  // With `searchMovesOnly` there is no pin until the person taps one (or
+  // "Centre on me"): until then the crosshair is hidden and dragging only
+  // looks around. Read from the map's listeners, so a ref as well.
+  const [tapped, setTapped] = useState(!searchMovesOnly);
+  const tappedRef = useRef(tapped);
+  const markTapped = useCallback(() => {
+    tappedRef.current = true;
+    setTapped(true);
+  }, []);
 
   // `report`: the person asked (the button), not the opening guess.
-  const centreOnMe = useCallback((report = false) => {
-    const map = mapRef.current;
-    // Navigator.geolocation is always defined per the DOM types; the
-    // error callback below handles the case where the user denies
-    // permission or the request times out.
-    if (!map) return;
-    setLocating(true);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        pickedLabelRef.current = null;
-        map.easeTo({
-          center: [pos.coords.longitude, pos.coords.latitude],
-          zoom: LOCAL_ZOOM,
-          duration: 600,
-        });
-        setLocating(false);
-        if (report)
-          reportRef.current?.({
-            lng: pos.coords.longitude,
-            lat: pos.coords.latitude,
+  const centreOnMe = useCallback(
+    (report = false) => {
+      const map = mapRef.current;
+      // Navigator.geolocation is always defined per the DOM types; the
+      // error callback below handles the case where the user denies
+      // permission or the request times out.
+      if (!map) return;
+      setLocating(true);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          pickedLabelRef.current = null;
+          map.easeTo({
+            center: [pos.coords.longitude, pos.coords.latitude],
             zoom: LOCAL_ZOOM,
+            duration: 600,
           });
-      },
-      () => {
-        setLocating(false);
-      },
-      { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
-    );
-  }, []);
+          setLocating(false);
+          if (report) markTapped();
+          if (report)
+            reportRef.current?.({
+              lng: pos.coords.longitude,
+              lat: pos.coords.latitude,
+              zoom: LOCAL_ZOOM,
+            });
+        },
+        () => {
+          setLocating(false);
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
+      );
+    },
+    [markTapped],
+  );
 
   const centreOnMeClick = useCallback(() => {
     centreOnMe(true);
@@ -274,6 +293,7 @@ export const MapPinPicker: React.FC<Props> = ({
       setResultsOpen(false);
     });
     map.on('dragend', () => {
+      if (!tappedRef.current) return;
       const centre = map.getCenter();
       reportRef.current?.({
         lng: centre.lng,
@@ -285,6 +305,7 @@ export const MapPinPicker: React.FC<Props> = ({
       pickedLabelRef.current = null;
       setResultsOpen(false);
       map.easeTo({ center: e.lngLat, duration: 300 });
+      markTapped();
       reportRef.current?.({
         lng: e.lngLat.lng,
         lat: e.lngLat.lat,
@@ -304,7 +325,7 @@ export const MapPinPicker: React.FC<Props> = ({
       map.remove();
       mapRef.current = null;
     };
-  }, [initial, centreOnMe, noMap]);
+  }, [initial, centreOnMe, noMap, markTapped]);
 
   // Debounced geocoder query via Kronk's server-side proxy at
   // `/api/v1/map/geocode` (see `mastodon/api/map.ts`). Same endpoint
@@ -398,8 +419,9 @@ export const MapPinPicker: React.FC<Props> = ({
         return;
       }
       map.easeTo({ center: [r.lng, r.lat], zoom: LOCAL_ZOOM, duration: 600 });
-      pickedLabelRef.current = r.label;
       setResultsOpen(false);
+      if (searchMovesOnly) return;
+      pickedLabelRef.current = r.label;
       reportRef.current?.({
         lng: r.lng,
         lat: r.lat,
@@ -407,7 +429,7 @@ export const MapPinPicker: React.FC<Props> = ({
         label: r.label,
       });
     },
-    [noMap, onPin],
+    [noMap, onPin, searchMovesOnly],
   );
 
   const handleResultClick = useCallback<
@@ -591,7 +613,9 @@ export const MapPinPicker: React.FC<Props> = ({
           </div>
         ) : (
           <div className='map-pin-picker__map' ref={containerRef}>
-            <span className='map-pin-picker__crosshair' aria-hidden='true' />
+            {tapped && (
+              <span className='map-pin-picker__crosshair' aria-hidden='true' />
+            )}
             <button
               type='button'
               className='map-pin-picker__locate'
