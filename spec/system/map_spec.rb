@@ -156,17 +156,21 @@ RSpec.describe 'Map', :inline_jobs, :js, :streaming do
     end
   end
 
-  # decisions.md, 2026-11-23: no adding Places on the Map.
-  it 'has no Place composer' do
-    visit '/hub/map/places/new'
+  # decisions.md, 2026-12-22: the Map's + asks Trek or Place first.
+  it 'offers a Trek or a Place, and Place opens the map to add one', :aggregate_failures do
+    visit '/hub/map/composer'
 
-    expect(page).to have_css('.map-mates')
-    expect(page).to have_no_css('.compose-shell')
-    expect(page).to have_no_button('Add place')
+    expect(page).to have_button('Trek')
+    click_on 'Place'
+
+    # Greyed out until there's a pin or an address.
+    expect(page).to have_button('Add place', disabled: true)
+    expect(page).to have_no_button('Trek')
   end
 
   it 'logs a trek on the day it happened, not the day it was posted' do
     visit '/hub/map/composer'
+    click_on 'Trek'
 
     fill_in 'Morning run', with: 'Coast walk'
     fill_in 'Distance (km)', with: '8'

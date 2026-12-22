@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { defineMessages, useIntl } from 'react-intl';
 
+import { apiSearchAttachmentCandidates } from 'mastodon/api/attachments';
+import { apiGetMapPlace } from 'mastodon/api/map_places';
 import { apiGetListingTimes } from 'mastodon/api/wachuneed_requests';
 import type {
   ApiRouteJSON,
@@ -16,7 +18,10 @@ import {
 } from 'mastodon/components/compose_fields';
 import { KornerPill } from 'mastodon/components/korner_pill';
 import { MapPinPicker } from 'mastodon/components/map_pin_picker';
-import type { PinnedLocation } from 'mastodon/components/map_pin_picker';
+import type {
+  PinnedLocation,
+  PlacePick,
+} from 'mastodon/components/map_pin_picker';
 import { MapPinPreview } from 'mastodon/components/map_pin_preview';
 
 // What a booked listing asks of the person booking it, on its page
@@ -216,6 +221,20 @@ const TimeField: React.FC<{
   );
 };
 
+// Places you can see are listed in the map's search, as in the Konnect
+// picker (Tal, 2026-12-22: anywhere that asks for a location); picking one
+// drops the pin at it, with its name.
+const searchPlaces = async (q: string): Promise<PlacePick[]> => {
+  const rows = await apiSearchAttachmentCandidates('map', q, 5);
+  return rows
+    .filter((row) => row.title !== null)
+    .map((row) => ({
+      id: row.id,
+      title: row.title ?? '',
+      subtitle: row.subtitle,
+    }));
+};
+
 const RouteEnd: React.FC<{
   end: 'from' | 'to';
   point: ApiRoutePointJSON | undefined;
@@ -234,6 +253,19 @@ const RouteEnd: React.FC<{
     (pin: PinnedLocation) => {
       onChange(end, { lat: pin.lat, lng: pin.lng, name: pin.label });
       setPicking(false);
+    },
+    [end, onChange],
+  );
+  const handlePlace = useCallback(
+    (place: PlacePick) => {
+      void apiGetMapPlace(place.id).then((found) => {
+        onChange(end, {
+          lat: found.latitude,
+          lng: found.longitude,
+          name: found.name,
+        });
+        setPicking(false);
+      });
     },
     [end, onChange],
   );
@@ -271,6 +303,8 @@ const RouteEnd: React.FC<{
           initial={point ? { ...point, zoom: 14 } : undefined}
           onCancel={close}
           onPin={handlePin}
+          searchPlaces={searchPlaces}
+          onPickPlace={handlePlace}
         />
       )}
     </div>

@@ -17,6 +17,22 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-22 — The Map's + asks Trek or Place
+
+**Decision.** The Map's + (and `/hub/map/composer`) first asks **Trek** or
+**Place**, as Wachuneed's + asks Buy or Sell. Trek is the trek composer as
+it was. Place opens the map the Konnect picker opens: a Place you can see is
+found in its search and its page opens, or a new one is made where the pin
+drops and its page opens. Every map that asks for a location lists the
+Places you can see in its search (the Konnect picker already did; a
+Wachuneed booking's from and to now do too).
+
+**Why.** Tal: "the Place one will be the maps option for creating a Place on
+the Map. Places will need to be able to be in the search bar for an event
+creation (and anywhere else that asks for a location)". This reverses
+2026-11-23 (no "New place" on the Map): since then a Place has become what
+an event's pin stands on and what a Site will be drawn on, so making one
+straight from the Map is the way in.
 ## 2026-12-22 — An event is on the Map only through a Place
 
 **Decision.** An event shows on the Map only through a Place its host

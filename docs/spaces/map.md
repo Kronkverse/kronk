@@ -32,10 +32,11 @@ The header rotator cycles three faces (manifest `views:`). Frontend is
   2026-10-21).
 
 Also: `/hub/map/treks/:id` (a trek's detail page; feed cards link here),
-`/hub/map/composer` (the trek composer in the shared compose-shell
-overlay; `/hub/map/logger` is a legacy alias for it), and for Places
-`/hub/map/places/:id` (a Place's page). There is no Place composer on
-the Map (decisions.md, 2026-11-23). The legacy bare
+`/hub/map/composer` (what the Map's + opens, in the shared compose-shell
+overlay: first **Trek** or **Place**, `map_composer.tsx`, decisions.md
+2026-12-22; Trek is the trek composer, Place the Konnect picker's map;
+`/hub/map/logger` is a legacy alias for it), and for Places
+`/hub/map/places/:id` (a Place's page). The legacy bare
 `/hub/map/treks` opens **My treks**.
 
 The basemap is self-hosted OpenStreetMap: a Protomaps `.pmtiles` file in
@@ -377,11 +378,13 @@ and `longitude` as exact decimals, `account_id` of its maker).
 - **Its page** (`place_page.tsx`) is a `<KornerDetail>`: the pin as hero
   (`<MapPinPreview>`), the address, who added it, See on the map, Delete
   for its maker, and the Konnected block.
-- **Making one** happens only where a record's location is chosen, in
-  the Konnect picker (below). The Map has no Place composer and offers no
-  "New place": Tal, 2026-11-23, "I don't understand nor do i see the point
-  of adding a 'place' to the map" (decisions.md). Places stay as the
-  records locations Konnect to; nothing was removed from the data.
+- **Making one**: from the Map's +, **Place** (Tal, 2026-12-22, reversing
+  2026-11-23's "no New place", since a Place is now where a Site and an
+  event's pin stand), which opens the same map as the Konnect picker
+  (below): an existing Place found there opens its page, a new one is made
+  and its page opens. Or where a record's location is chosen, in the
+  Konnect picker. Either way the search lists the Places you can see
+  first; so does a Wachuneed booking's from and to.
 - **A Place, from a composer.** Composers have no location fields
   (decisions.md, 2026-10-23, "Location fields become Konnect → Map"). In
   a composer's Konnect picker, picking Map opens the map at once
