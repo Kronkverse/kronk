@@ -8,9 +8,9 @@ import { useHistory, useLocation } from 'react-router-dom';
 import { FeedDrum } from 'mastodon/components/feed_drum';
 import { Stage } from 'mastodon/components/stage';
 
+import { MapComposer } from './map_composer';
 import { MatesView } from './mates_view';
 import { PlacePage } from './place_page';
-import { TrekComposer } from './trek_composer';
 import { TreksView } from './treks_view';
 
 // Map — three browse faces (Mates / My treks / Mates' treks) plus the
@@ -36,7 +36,8 @@ const messages = defineMessages({
 // between them. `composer` is NOT a browse face — it's the korner's
 // compose action (manifest `compose.route`), opened from the Ж menu
 // bubble — but it still resolves here so /hub/map/composer opens the
-// TrekComposer overlay on top of the Mates landing. `treks-detail` is
+// composer (Trek or Place first, map_composer.tsx) on top of the Mates
+// landing. `treks-detail` is
 // the deep-link surface at /hub/map/treks/:id (feed cards link here)
 // and is detected by regex rather than a URL segment so trek IDs
 // (numeric) can't clash with the scope segments.
@@ -58,9 +59,9 @@ const ROTATOR_FACES = ['mates', 'mates-treks', 'my-treks'] as const;
 
 const HUB_ROUTE_RE = /^\/hub\/map(?:\/([a-z0-9-]+))?/;
 const TREK_DETAIL_RE = /^\/hub\/map\/treks\/\d+$/;
-// Places (docs/spaces/map.md, Places): a Place's page. There is no Place
-// composer on the Map (Tal, 2026-11-23): a Place is made where a record's
-// location is chosen, in the Konnect picker (konnect_map.tsx).
+// Places (docs/spaces/map.md, Places): a Place's page. A Place is made from
+// the Map's + (Place, 2026-12-22) or where a record's location is chosen,
+// in the Konnect picker; both are konnect_map.tsx.
 const PLACE_DETAIL_RE = /^\/hub\/map\/places\/(\d+)\/?$/;
 
 const resolveView = (pathname: string): MapView => {
@@ -168,7 +169,7 @@ const MapV2: React.FC<{ multiColumn?: boolean }> = () => {
       </div>
 
       {view === 'composer' && (
-        <TrekComposer onCancel={closeComposer} onCreated={onTrekCreated} />
+        <MapComposer onCancel={closeComposer} onTrekCreated={onTrekCreated} />
       )}
     </Stage>
   );
