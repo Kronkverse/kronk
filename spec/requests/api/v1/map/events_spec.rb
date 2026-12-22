@@ -10,7 +10,9 @@ require 'rails_helper'
 RSpec.describe 'Map event pins' do
   let(:author)   { Fabricate(:user) }
   let(:stranger) { Fabricate(:user) }
-  let(:location) { 'https://www.openstreetmap.org/?mlat=-37.81&mlon=144.96' }
+  # Its host's Place: an event is on the Map only through one (decisions.md,
+  # 2026-12-22).
+  let(:place) { MapPlace.create!(name: 'Fitzroy Gardens', latitude: -37.81, longitude: 144.96, account: author.account) }
 
   def headers_for(user)
     token = Fabricate(:accessible_access_token, resource_owner_id: user.id, scopes: 'read write')
@@ -19,9 +21,12 @@ RSpec.describe 'Map event pins' do
 
   def create_event(title, visibility, start: 2.days.from_now)
     post '/api/v1/events', headers: headers_for(author),
-                           params: { title: title, start_time: start.iso8601, location_url: location, visibility: visibility }
+                           params: { title: title, start_time: start.iso8601, visibility: visibility }
     expect(response).to have_http_status(200)
-    Event.find(response.parsed_body['id'])
+    event = Event.find(response.parsed_body['id'])
+    KornerAttachment.create!(source_slug: 'kalendar', source_id: event.id, target_slug: 'map', target_id: place.id,
+                             kind: 'link', created_by_account: author.account)
+    event
   end
 
   def pin_titles_for(user, params = {})
@@ -106,5 +111,29 @@ RSpec.describe 'Map event pins' do
     get '/api/v1/map/events', headers: headers_for(author)
     counts = response.parsed_body.to_h { |pin| [pin['title'], pin['going_count']] }
     expect(counts).to eq('Open picnic' => 1, 'Just me' => 0)
+  end
+
+  # A location is a Konnected Place: an old-style link can be cleared, never
+  # set (decisions.md, 2026-12-22).
+  describe 'an own location link' do
+    let(:old) { 'https://www.openstreetmap.org/?mlat=-37.81&mlon=144.96' }
+
+    it "isn't taken on a new event" do
+      post '/api/v1/events', headers: headers_for(author),
+                             params: { title: 'Old style', start_time: 2.days.from_now.iso8601, location_url: old, visibility: 'public' }
+
+      expect(Event.find(response.parsed_body['id']).location_url).to be_blank
+    end
+
+    it 'is cleared, but not set, on an edit', :aggregate_failures do
+      event = Event.find_by!(title: 'Open picnic')
+      event.update_columns(location_url: old)
+
+      patch "/api/v1/events/#{event.id}", headers: headers_for(author), params: { location_url: '' }
+      expect(event.reload.location_url).to be_blank
+
+      patch "/api/v1/events/#{event.id}", headers: headers_for(author), params: { location_url: old }
+      expect(event.reload.location_url).to be_blank
+    end
   end
 end
