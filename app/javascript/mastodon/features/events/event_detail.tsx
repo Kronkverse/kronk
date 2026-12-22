@@ -29,6 +29,7 @@ import ShareIcon from '@/material-icons/400-24px/share.svg?react';
 import SpiralIcon from '@/material-icons/400-24px/spiral.svg?react';
 import StarIcon from '@/material-icons/400-24px/star.svg?react';
 import api from 'mastodon/api';
+import type { ApiAttachmentJSON } from 'mastodon/api/attachments';
 import { AttachmentSection } from 'mastodon/components/attachment_section';
 import { CopyIconButton } from 'mastodon/components/copy_icon_button';
 import { Icon } from 'mastodon/components/icon';
@@ -48,6 +49,12 @@ import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
 import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 
 import { EVENT_SCHEDULE_ID, EventSchedule } from './event_schedule';
+import {
+  EventPartOf,
+  EventSpaces,
+  eventSpaceSectionId,
+  eventSpaces,
+} from './event_spaces';
 import { parseOsmUrl } from './parse_osm_url';
 
 const messages = defineMessages({
@@ -195,6 +202,24 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
     [],
   );
   const [notGoingAttendees, setNotGoingAttendees] = useState<Attendee[]>([]);
+  // The Krews, projekts and Kuddles it's Konnected to, from the list its
+  // squares load, for "Part of" and their live sections (event_spaces.tsx).
+  const [konnections, setKonnections] = useState<ApiAttachmentJSON[]>([]);
+  const handleKonnections = useCallback((rows: ApiAttachmentJSON[]) => {
+    setKonnections(rows);
+  }, []);
+  const spaces = useMemo(
+    () => (event ? eventSpaces(konnections, event.id) : []),
+    [konnections, event],
+  );
+  const jumpToSpace = useCallback(
+    (slug: string, id: string) =>
+      spaces.some((s) => s.slug === slug && s.id === id) &&
+      !(slug === 'huddle' && id === event?.kuddle?.id)
+        ? eventSpaceSectionId({ slug, id })
+        : undefined,
+    [spaces, event],
+  );
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
@@ -544,6 +569,9 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
             When the text overflows the clamped box, a soft veil fades
             it out with a "Read more" chip below. Once expanded the
             veil is dropped and the full text reads through. */}
+        {/* What it's part of, at a glance (Tal, 2026-12-22). */}
+        <EventPartOf spaces={spaces} />
+
         {event.description && (
           <div
             className={`event-detail__description${
@@ -585,6 +613,8 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
           }
           onTurnOnSpace={turnOnSchedule}
           turnOnSlugs={scheduleShown ? [] : ['schedule']}
+          onKonnections={handleKonnections}
+          jumpTo={jumpToSpace}
           squares
         />
 
@@ -770,6 +800,10 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
           turnedOn={scheduleOn}
           onShown={setScheduleShown}
         />
+
+        {/* The Krews, projekts and Kuddles it's Konnected to, live
+            here rather than a tap away (Tal, 2026-12-22). */}
+        <EventSpaces spaces={spaces} skipKuddle={event.kuddle?.id} />
 
         {/* A Konnected record with something to show (a Place's map)
             keeps a card of its own; its square is up top with the rest. */}

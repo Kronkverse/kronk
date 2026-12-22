@@ -17,6 +17,32 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-22 — What an event is Konnected to lives on its page
+
+**Decision.** A space Konnected to an event shows on the event's page as a
+live, usable section, not a link away (Tal: "instead of linking to the other
+pages, there should be an embeddedness of the konnected spaces into the event
+page"). Asked how deep, Tal chose live sections over cards. A Krew or projekt
+the event belongs to is both named and peeked into: "it's important for people
+to know from a glance which is a part of which, but also … to be able to peek
+into those spaces also (if one has the visibility)". So:
+
+- Under the title, **Part of** names the Krews and projekts it is Konnected
+  to, each a link.
+- Below the event's own sections, each one has a **live section**: a Krew's
+  faces and its chat, a projekt's wheel, what's new and its chat, a Kuddle's
+  call. Only what the viewer can see: the Konnections come from the
+  attachments API, which already leaves out what they can't, and each space's
+  own API answers only them (a chat only for members).
+- Their **squares** at the top jump to those sections instead of leaving the
+  page, as a Krew page's do.
+
+**Built one korner at a time.** Phase 1 (this) is Krew, projekt and Kuddle,
+from components their own pages already use (`KrewChat`, the projekt `Wheel`
+and `Updates`, `KuddleFrame`). Next: the album (photos in place, Add photos),
+then Booth sets, films, Kronikles, listings, kars and art, each live.
+`features/events/event_spaces.tsx`; docs/spaces/kalendar.md.
+
 ## 2026-12-15 — One dashboard layout across Kronk, the Krew page first
 
 Tal: "Krew pages need to be more of a dashboard situation, rather than the

@@ -252,6 +252,15 @@ Kalendar is the source side of `korner_attachments`
 Events are searchable through `Kronk::Search` as `kalendar_events`, and the feed
 card is `StatusEventCard`.
 
+**On the event's page, what it's Konnected to is live** (decisions.md,
+2026-12-22; `features/events/event_spaces.tsx`). Under the title, **Part
+of** names its Krews and projekts. Lower down, each Konnected Krew is a
+section with its faces and, for members, its chat; each projekt has its
+wheel, what's new and, for members, its chat; each Kuddle is its call (the
+one the event's own call already shows is left out). Only what the viewer
+can see shows. Their squares at the top scroll to these sections rather
+than leaving the page. Albums and the other korners follow, one at a time.
+
 ## Open
 
 - **Recurring events.** `recurrence_rule` can be saved, and the schema has
