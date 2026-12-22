@@ -67,8 +67,8 @@ accepts:
 # Korner attachments §2.6). A location is a Konnection to a Place
 # (decisions.md, 2026-10-23, "Location fields become Konnect → Map"). The
 # Konnect picker's map makes the Place where a record's location is chosen
-# (components/konnect_map.tsx); the Map itself has no Place composer and
-# offers no "New place" (decisions.md, 2026-11-23).
+# (components/konnect_map.tsx); the Map's + opens the same map under
+# Place (decisions.md, 2026-12-22).
 konnect:
   # Where it Konnects (the Konnect grid, decisions.md 2026-11-08): its
   # kind, and per korner `space` (turns a section on there) or `link`
@@ -174,7 +174,7 @@ header:
 # ComposeShell overlay (see the comment above on `views:` for why the
 # legacy /hub/map/logger URL still resolves).
 compose:
-  label: 'Log a trek'
+  label: 'Add to the Map'
   route: '/hub/map/composer'
 
 hub_teaser:
