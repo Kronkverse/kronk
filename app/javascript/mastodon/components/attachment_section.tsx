@@ -175,6 +175,10 @@ interface AttachmentSectionProps {
   // own section").
   cardsApart?: boolean;
   squares?: boolean;
+  // With `squares`: the id of a section on this page that shows a
+  // Konnected record live, so its square scrolls there rather than leaving
+  // the page (the event page's Krew, projekt and Kuddle, 2026-12-22).
+  jumpTo?: (slug: string, id: string) => string | undefined;
   cardsOnly?: boolean;
   // Under the grid, inside the section (the Krew page's tray). A function
   // gets the one that opens the picker.
@@ -199,6 +203,7 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({
   renderKonnect,
   onAudienceChange,
   onKonnections,
+  jumpTo,
   onTurnOnSpace,
   turnOnSlugs,
   cardsApart = false,
@@ -445,6 +450,11 @@ export const AttachmentSection: React.FC<AttachmentSectionProps> = ({
             <KonnectedSquare
               key={link.attachment.id}
               link={link}
+              jumpTarget={
+                link.other.id
+                  ? jumpTo?.(link.otherSlug, link.other.id)
+                  : undefined
+              }
               editing={editing}
               canRemove={canRemove(link)}
               canFollow={canFollow && followable(link)}
@@ -750,9 +760,12 @@ const KonnectedTile: React.FC<KonnectedTileProps> = ({
 // The other record as a square under the page's title: its space's icon, a
 // way there, its name on hover and to screen readers. While editing, the ×
 // and Same as sit on its corner, as on a tile.
-const KonnectedSquare: React.FC<KonnectedTileProps & { editing: boolean }> = ({
+const KonnectedSquare: React.FC<
+  KonnectedTileProps & { editing: boolean; jumpTarget?: string }
+> = ({
   link,
   editing,
+  jumpTarget,
   canRemove,
   canFollow,
   onRemove,
@@ -773,6 +786,12 @@ const KonnectedSquare: React.FC<KonnectedTileProps & { editing: boolean }> = ({
   const handleFollow = useCallback(() => {
     onFollow(link, !following);
   }, [link, following, onFollow]);
+  const handleJump = useCallback(() => {
+    if (!jumpTarget) return;
+    document
+      .getElementById(jumpTarget)
+      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [jumpTarget]);
   const followLabel = intl.formatMessage(
     following ? messages.unfollow : messages.follow,
     { title: named },
@@ -781,7 +800,17 @@ const KonnectedSquare: React.FC<KonnectedTileProps & { editing: boolean }> = ({
 
   return (
     <li className='konnected-squares__item'>
-      {other.url ? (
+      {jumpTarget ? (
+        <button
+          type='button'
+          className={squareClass}
+          onClick={handleJump}
+          aria-label={label}
+          title={label}
+        >
+          <OtherIcon className='konnected-square__icon' />
+        </button>
+      ) : other.url ? (
         <Link
           to={other.url}
           className={squareClass}
