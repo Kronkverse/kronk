@@ -40,7 +40,6 @@ import { useAppDispatch } from 'mastodon/store';
 // space's own API answers only them. Their squares at the top jump here.
 
 const messages = defineMessages({
-  partOf: { id: 'event.part_of', defaultMessage: 'Part of {spaces}' },
   inKrew: {
     id: 'event.spaces.in_krew',
     defaultMessage:
@@ -107,32 +106,6 @@ export const eventSpaces = (
       },
     ];
   });
-};
-
-// "Part of Mayhem New Years · Mayhem 2027", under the event's title.
-export const EventPartOf: React.FC<{ spaces: EventSpace[] }> = ({ spaces }) => {
-  const intl = useIntl();
-  const homes = spaces.filter(
-    (s) => s.slug === 'krew' || s.slug === 'freethedream',
-  );
-  if (homes.length === 0) return null;
-
-  const names = homes.map((space, i) => (
-    <span key={`${space.slug}-${space.id}`}>
-      {i > 0 && ' · '}
-      {space.url ? (
-        <Link to={space.url}>{space.title}</Link>
-      ) : (
-        <span>{space.title}</span>
-      )}
-    </span>
-  ));
-
-  return (
-    <p className='event-spaces__part-of'>
-      {intl.formatMessage(messages.partOf, { spaces: names })}
-    </p>
-  );
 };
 
 // Loads `load` for `id`; null until it answers, and if it can't (a space

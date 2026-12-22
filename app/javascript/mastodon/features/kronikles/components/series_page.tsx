@@ -232,7 +232,7 @@ const SeriesPage: React.FC<PageProps> = ({
         ) : undefined
       }
       title={series.title}
-      subtitle={series.description || undefined}
+      description={series.description || undefined}
       meta={
         <KornerMeta
           items={[

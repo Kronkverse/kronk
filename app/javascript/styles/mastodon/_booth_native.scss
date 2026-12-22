@@ -940,13 +940,6 @@
   @include kronk-label;
 }
 
-.booth-set__description {
-  margin: 1.5rem 0 0;
-  color: var(--text-secondary);
-  line-height: 1.55;
-  white-space: pre-wrap;
-}
-
 // ── composer extras ─────────────────────────────────────────────────
 // "More details" folds the optional fields away; the feed row posts the
 // set as it uploads.

@@ -347,6 +347,9 @@ const BoothSetPage: React.FC<{ multiColumn: boolean }> = () => {
         }
         title={set.title}
         subtitle={set.artist_name}
+        description={
+          set.description ? <LinkifiedText text={set.description} /> : null
+        }
         meta={
           <KornerMeta
             items={[
@@ -463,12 +466,6 @@ const BoothSetPage: React.FC<{ multiColumn: boolean }> = () => {
             </div>
           )}
         </section>
-
-        {set.description && (
-          <p className='booth-set__description'>
-            <LinkifiedText text={set.description} />
-          </p>
-        )}
 
         <Tracklist set={set} />
 

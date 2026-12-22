@@ -17,6 +17,28 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-22 — Every detail page is headed like a Krew
+
+**Decision.** The shared detail header (`<KornerDetail>`) takes the Krew page's
+shape: title, sub-line, **Part of**, description, faces, facts, squares, all
+centred, the title in the Krew's white serif rather than the korner header's
+big purple (Tal: "standardise the title section for such pages, to match what
+we have for krews, given the profile view, the description and integrate in
+the 'part of' section also"). Asked, Tal chose every detail page, not the
+event alone, and an event's faces as who's going.
+
+- **Part of** names the Krews and projekts a record is Konnected to; it comes
+  from the page's Konnections by itself (`attached`), or is passed by a page
+  that draws its own squares (an event, a projekt: its Krew, or a
+  Komponent's projekt). It replaces the event's own line (2026-12-22, below)
+  and the projekt's "In {krew}" link.
+- **The description** moves into the header on events, projekts, art pieces,
+  Booth sets, live rooms, sample packs, Kronikle series and shops. A
+  Kollection app keeps its "About this app" section, a long text with a
+  heading of its own.
+- Pages with a header of their own (album, film, kar, Wachuneed listing,
+  Kronikle) move onto `<KornerDetail>` next, so they get it too.
+
 ## 2026-12-22 — What an event is Konnected to lives on its page
 
 **Decision.** A space Konnected to an event shows on the event's page as a
@@ -28,7 +50,7 @@ to know from a glance which is a part of which, but also … to be able to peek
 into those spaces also (if one has the visibility)". So:
 
 - Under the title, **Part of** names the Krews and projekts it is Konnected
-  to, each a link.
+  to, each a link (since the same day, the shared header's; above).
 - Below the event's own sections, each one has a **live section**: a Krew's
   faces and its chat, a projekt's wheel, what's new and its chat, a Kuddle's
   call. Only what the viewer can see: the Konnections come from the
