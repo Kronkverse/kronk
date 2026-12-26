@@ -146,11 +146,19 @@ export const apiGetKrews = (
   } = {},
 ) => apiRequestGet<ApiKrewJSON[]>('v1/krews', params);
 
-export const apiGetKrew = (id: string) =>
-  apiRequestGet<ApiKrewJSON>(`v1/krews/${id}`);
+// `inviteToken`: the invite link's key, which lets someone outside an
+// invite-only Krew see it before joining.
+export const apiGetKrew = (id: string, inviteToken?: string | null) =>
+  apiRequestGet<ApiKrewJSON>(
+    `v1/krews/${id}`,
+    inviteToken ? { k: inviteToken } : undefined,
+  );
 
-export const apiGetKrewMembers = (id: string) =>
-  apiRequestGet<ApiAccountJSON[]>(`v1/krews/${id}/members`);
+export const apiGetKrewMembers = (id: string, inviteToken?: string | null) =>
+  apiRequestGet<ApiAccountJSON[]>(
+    `v1/krews/${id}/members`,
+    inviteToken ? { k: inviteToken } : undefined,
+  );
 
 // What's happening at the top of the Krew page (members only): the last
 // few things done in it, and how much of its chat the viewer hasn't read.

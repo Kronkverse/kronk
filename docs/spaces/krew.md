@@ -365,6 +365,10 @@ two can't collide.
 
 - **People lists 40.** `GET :id/members` returns the first 40, so a bigger
   Krew's People list stops there with no way to see the rest.
+- **An invite-only Krew** (2026-12-26) answers its page and its people
+  only to its members, whoever holds its invite link (`?k=`), and anyone
+  with a pending invite; anyone else gets a 404, as if it weren't there
+  (`require_krew_in_reach!` in `krews_controller.rb`).
 - **The page for someone outside the Krew** is its name, description,
   faces and the way in. The chat and the spaces are for members,
   even when a Krew album or post is shown to everyone.
@@ -376,9 +380,6 @@ two can't collide.
   chose hidden; "Ask to join" is the listed kind of closed Krew for now.
 - **A big Krew and its requests.** Every member is nudged about every
   request. Fine at today's sizes; a large Krew may want that narrowed.
-- **The Krew page and its members list are readable by anyone with the
-  address**, invite-only Krews included (`show` and `members` do not check
-  membership).
 - **Search misses new Krews.** Indexing keys off the old `discoverable`
   column, but create and update now translate `discoverable` into `access` and
   never write the column. Krews created this way are probably never indexed

@@ -21,6 +21,7 @@ class Api::V1::KrewsController < Api::BaseController
   before_action -> { doorkeeper_authorize! :write, :'write:accounts' }, only: MANAGEMENT_ACTIONS
   before_action :require_user!, only: MANAGEMENT_ACTIONS + [:chat, :activity]
   before_action :set_krew, only: MEMBER_ACTIONS
+  before_action :require_krew_in_reach!, only: [:show, :members]
 
   DEFAULT_LIMIT = 40
   # Faces on each row of the list: as many as the row shows, and one more.
@@ -273,6 +274,23 @@ class Api::V1::KrewsController < Api::BaseController
 
   def set_krew
     @krew = Krew.find_by(slug: params[:id]) || Krew.find(params[:id])
+  end
+
+  # An invite-only Krew isn't listed, so its page and its people are for
+  # its members, whoever holds its invite link (`k`), and whoever has been
+  # invited and not yet answered. Anyone else is told it isn't there, so
+  # its name and people don't reach someone who only has its address.
+  def require_krew_in_reach!
+    return unless @krew.invite_only?
+    return if params[:k].present? && ActiveSupport::SecurityUtils.secure_compare(params[:k].to_s, @krew.invite_token.to_s)
+    return if current_account && (@krew.member?(current_account) || invited?(current_account))
+
+    raise ActiveRecord::RecordNotFound
+  end
+
+  def invited?(account)
+    Nudges::ConversationMembership.pending.joins(:conversation)
+                                  .exists?(account_id: account.id, conversation: { kind: Nudges::Conversation::KREW, krew_id: @krew.id })
   end
 
   def create_params
