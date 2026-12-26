@@ -7,6 +7,31 @@ independently from the upstream Mastodon version. See the **Versioning** section
 
 ## Kronk
 
+### [2.1.21 "Rose"] - 2026-12-22
+
+- Konnected squares everywhere (#2795)
+- Krew dashboard (#2796)
+- Quiet read timeouts (#2797)
+- Link cards inside the post (#2798)
+- Share on the post page (#2800)
+- Acknowledgement long enough to read (#2799)
+- Finished projekts greyed out (#2802)
+- Schedule: Quick add and Add (#2801)
+- Invite only on the landing (#2803)
+- Schedule: Activity and Checkpoint (#2804)
+- Schedule at a glance (#2805)
+- Browser tests green (#2806)
+- Edit and delete comments (#2807)
+- Dashboard wheels one size (#2808)
+- Event spaces, live (#2809)
+- Event album, live (#2810)
+- Detail pages headed like a Krew (#2811)
+- Kustodians (#2812)
+- Map pins only through Places (#2813)
+- Map composer: Trek or Place (#2814)
+- Yarn cache key hashing (#2816)
+- Place composer pinning (#2815)
+
 ### [2.1.20 "Rose"] - 2026-12-15
 
 - Oops says what failed (#2792)
