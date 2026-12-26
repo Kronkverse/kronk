@@ -432,13 +432,16 @@ export const KrewDetail = () => {
     if (!id) return;
     setError(null);
     try {
-      const [k, m] = await Promise.all([apiGetKrew(id), apiGetKrewMembers(id)]);
+      const [k, m] = await Promise.all([
+        apiGetKrew(id, inviteToken),
+        apiGetKrewMembers(id, inviteToken),
+      ]);
       setKrew(k);
       setMembers(m);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : String(e));
     }
-  }, [id]);
+  }, [id, inviteToken]);
 
   useEffect(() => {
     void refetch();
