@@ -28,6 +28,25 @@ import {
 // via the `error` return so callers can render a state banner if they
 // want to.
 
+// One record's Konnected list can be on a page twice: the squares under
+// its title and the cards lower down (`<AttachmentSection squares>` and
+// `cardsOnly`, 2026-12-15). Each holds its own copy, so a change made from
+// one is announced, and every copy of that record's list reads it again.
+// Otherwise a Konnected Place's map, or a Same as change, only showed after
+// a reload.
+const CHANGED = 'kronk:attachments-changed';
+
+interface ChangedDetail {
+  slug: string;
+  id: string;
+}
+
+const announceChange = (slug: string, id: string) => {
+  window.dispatchEvent(
+    new CustomEvent<ChangedDetail>(CHANGED, { detail: { slug, id } }),
+  );
+};
+
 interface UseAttachmentsResult {
   attached: ApiAttachmentJSON[];
   attachedFrom: ApiAttachmentJSON[];
@@ -93,9 +112,24 @@ export const useAttachments = (
     };
   }, [sourceSlug, idStr, tick]);
 
+  // Read again when another copy of this record's list changes it.
+  useEffect(() => {
+    if (!idStr) return undefined;
+    const onChanged = (e: Event) => {
+      const { slug, id } = (e as CustomEvent<ChangedDetail>).detail;
+      if (slug === sourceSlug && id === idStr) setTick((t) => t + 1);
+    };
+    window.addEventListener(CHANGED, onChanged);
+    return () => {
+      window.removeEventListener(CHANGED, onChanged);
+    };
+  }, [sourceSlug, idStr]);
+
+  // Every copy reads again, this one included (it hears its own news).
   const refresh = useCallback(() => {
-    setTick((t) => t + 1);
-  }, []);
+    if (idStr) announceChange(sourceSlug, idStr);
+    else setTick((t) => t + 1);
+  }, [sourceSlug, idStr]);
 
   const addLink = useCallback(
     async (
@@ -115,16 +149,21 @@ export const useAttachments = (
         metadata,
       });
       setAttached((prev) => [created, ...prev]);
+      announceChange(sourceSlug, idStr);
       return created;
     },
     [sourceSlug, idStr],
   );
 
-  const removeLink = useCallback(async (attachmentId: string) => {
-    await apiDeleteAttachment(attachmentId);
-    setAttached((prev) => prev.filter((a) => a.id !== attachmentId));
-    setAttachedFrom((prev) => prev.filter((a) => a.id !== attachmentId));
-  }, []);
+  const removeLink = useCallback(
+    async (attachmentId: string) => {
+      await apiDeleteAttachment(attachmentId);
+      setAttached((prev) => prev.filter((a) => a.id !== attachmentId));
+      setAttachedFrom((prev) => prev.filter((a) => a.id !== attachmentId));
+      if (idStr) announceChange(sourceSlug, idStr);
+    },
+    [sourceSlug, idStr],
+  );
 
   return {
     attached,

@@ -36,6 +36,9 @@ module Kronk
       # Whoever proposed it, and whoever has claimed it to build.
       'Proposal' => ->(proposal, account) { account.id.in?([proposal.created_by_account_id, proposal.claimed_by_account_id]) },
       'Question' => ->(question, account) { question.created_by_account_id == account.id },
+      # Its Kustodians: its maker, and whoever they invited (decisions.md,
+      # 2026-12-22, for Sites).
+      'MapPlace' => ->(place, account) { place.kustodian?(account) },
       # Anyone in the Krew, not only its seeder.
       'Krew' => ->(krew, account) { krew.member?(account) },
       # Whoever may edit it: its owner, and for a Komponent anyone in the

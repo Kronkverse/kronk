@@ -44,7 +44,7 @@ RSpec.describe 'Editing an event', :js, :streaming do
 
     expect(page).to have_no_css('.compose-shell')
     expect(page).to have_css('.korner-detail', text: 'Dawn swim')
-    expect(page).to have_css('.attachment-section')
+    expect(page).to have_css('.konnected-squares')
     expect(event.reload).to have_attributes(title: 'Dawn swim', description: 'Bring a towel')
   end
 

@@ -130,7 +130,7 @@ page, as albums and films do (decisions.md, 2026-10-27). It edits title,
 description, start and end, and cover, and saves them with a `PATCH`; Delete
 event is at its foot. It has no reach control (an event's audience is its
 post's, set when it is posted), no invitees (the page's Invite) and no
-Konnect row: the page's Konnected section, still there underneath, is where
+Konnect row: the page's Konnected squares, under its description, are where
 an album, a Huddle Room, a Krew or a Place is Konnected or Diskonnected. It
 sends no `event_type`, `rsvp_enabled` or `recurrence_rule`, so an event keeps
 what it has. An older event with an address typed into it
@@ -159,25 +159,33 @@ everyone wherever they are.
   the event can read it.
 - **How it reads.** A grid (`features/events/event_schedule.tsx`): a column
   for each day the event runs, as the viewer's calendar has it, up to 14,
-  plus any other day a line is on, and times running down the side; lines
-  that start together share a cell. One day is one column, a list. On a
-  phone the days scroll sideways with the next one peeking; the page
-  doesn't.
+  plus any other day a line is on, and times running down the side. A line
+  is an **Activity** (it has an end: a workshop, a ceremony), drawn as a
+  block from its start down to its end, overlapping ones side by side, or
+  a **Checkpoint** (no end: an arrival), a purple line at its time (Kommons
+  "Schedule", Tal, 2026-12-20). One day is one column, a list. Days are
+  narrow enough to see a weekend at a glance (Tal, 2026-12-20): two and
+  the edge of the next on a phone, three or more on a wide screen; past
+  that they scroll sideways. The page doesn't.
 - **The event's frame.** The grid marks where the event itself starts and
   ends (Kommons "Schedule", Tal, 2026-12-11), so an empty schedule is
   already the event's frame and a line before or after it sits outside.
-- **A Kalendar tool.** A projekt turns its Schedule on from Konnect, a tile
-  of its own (`konnect.tools` in the manifest; decisions.md, 2026-12-11).
-- **Where.** On the event's page, a **Schedule** section above Konnected,
-  with "Kept by the people in {projekt}" when a projekt keeps it, and
-  nothing at all when there's none and the viewer can't start one. On a
+- **A Kalendar tool.** A projekt, and an event's host on its page, turns
+  Schedule on from Konnect, a tile of its own (`konnect.tools` in the
+  manifest; decisions.md, 2026-12-11 and 2026-12-15).
+- **Where.** On the event's page, a **Schedule** section once it has a
+  line, or once the host picks Schedule in Konnect to start one (not
+  stored: an event's schedule with no lines is gone on the next visit),
+  with "Kept by the people in {projekt}" when a projekt keeps it, and an
+  hourglass square among the Konnected squares that scrolls to it. On a
   projekt's page, under its Events (docs/spaces/freethedream.md).
-- **Editing.** A small line takes one step (Kommons "Schedule", Tal,
-  2026-12-11: "add little things, like when they're planning to arrive, or
-  leave"): a row under the grid of what, the day (when there's more than
-  one), a time, **Add**; it clears for the next. **More options** and a
-  tap on a line open the shared composer: what happens, day, starts, ends,
-  note; **Take off the schedule** removes a line, after asking.
+- **Editing.** **Add** asks **Activity** or **Checkpoint** first, as
+  Wachuneed's + asks Buy or Sell, then opens that one's composer: an
+  Activity takes what happens, day, starts, ends (needed) and a note; a
+  Checkpoint takes what happens, day, one time (**At**) and a note. A tap on
+  a line opens its own kind's composer; **Take off the schedule** removes
+  it, after asking. (The one-step quick row of 2026-12-11 folded into
+  Checkpoint, Tal, 2026-12-20.)
 - **API:** `GET /api/v1/events/:id/schedule` (`lines`, `can_edit`,
   `projekt`), and `POST`/`PATCH`/`DELETE`
   `/api/v1/events/:id/schedule/lines[/:line_id]` (`day`, `start`, `end` as
@@ -187,8 +195,8 @@ everyone wherever they are.
   belongs to an event or to a projekt, never both
   (`event_schedule_lines.freethedream_project_id`, a check constraint
   holds it to one). A projekt's lines have no event to frame them: no
-  Starts/Ends marks, each column headed with its date, and the quick row
-  picks any date. Kept by anyone in the projekt (`konnectable_by?`), read
+  Starts/Ends marks, each column headed with its date, and a line can be
+  on any date. Kept by anyone in the projekt (`konnectable_by?`), read
   by whoever can see it: `GET /api/v1/freethedream/projects/:id/schedule`
   and `POST`/`PATCH`/`DELETE` `…/schedule/lines[/:line_id]`, the same
   shape. No event is made for them, so nothing shows in Kalendar.
@@ -234,15 +242,28 @@ Kalendar is the source side of `korner_attachments`
   was retired 2026-10-23; the API ignores it. Albums spawned before then are
   still deleted with their event (`kind: spawn` rows cascade).
 - **Map:** your events (the ones you host, are going to or are interested
-  in) whose `location_url` is a parseable OpenStreetMap link, or that have
-  none and a Konnected Place, show as pins on Map
+  in) that their host Konnected to a Place show as pins on Map, at the Place
   (`/api/v1/map/events`), and the event page links to
-  `/hub/map?event=<slug>`.
+  `/hub/map?event=<slug>`. Only through a Place (2026-12-22): an event's own
+  old `location_url` doesn't pin it, and the API no longer takes one.
 
 `kalendar.event.created` is still published on create, but nothing subscribes.
 
 Events are searchable through `Kronk::Search` as `kalendar_events`, and the feed
 card is `StatusEventCard`.
+
+**On the event's page, what it's Konnected to is live** (decisions.md,
+2026-12-22; `features/events/event_spaces.tsx`). Under the title, **Part
+of** names its Krews and projekts. Lower down, each Konnected Krew is a
+section with its faces and, for members, its chat; each projekt has its
+wheel, what's new and, for members, its chat; each Kuddle is its call (the
+one the event's own call already shows is left out); each album is its
+photos in the album's grid (the first twelve), each opening the lightbox
+and taking froths and replies, with **Add photos** for whoever may add to
+it (phase 2, 2026-12-22), and no second card for it further down. Only what
+the viewer can see shows. Their squares at the top scroll to these sections
+rather than leaving the page. Booth sets, films, Kronikles, listings, kars
+and art follow, one at a time.
 
 ## Open
 

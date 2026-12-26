@@ -29,25 +29,45 @@ import ShareIcon from '@/material-icons/400-24px/share.svg?react';
 import SpiralIcon from '@/material-icons/400-24px/spiral.svg?react';
 import StarIcon from '@/material-icons/400-24px/star.svg?react';
 import api from 'mastodon/api';
+import type { ApiAttachmentJSON } from 'mastodon/api/attachments';
 import { AttachmentSection } from 'mastodon/components/attachment_section';
 import { CopyIconButton } from 'mastodon/components/copy_icon_button';
 import { Icon } from 'mastodon/components/icon';
 import { KornerDetail } from 'mastodon/components/korner_detail';
 import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { MapPinPreview } from 'mastodon/components/map_pin_preview';
+import { PartOf, partOfHomes } from 'mastodon/components/part_of';
+import { PeopleRow } from 'mastodon/components/people_row';
 import { ShareSheet } from 'mastodon/components/share_sheet';
 import { Stage } from 'mastodon/components/stage';
 import { EventComposer } from 'mastodon/features/kalendar/event_composer';
 import { searchInvitees } from 'mastodon/features/kalendar/invitee_search';
+import {
+  JumpSquare,
+  scrollToSection,
+} from 'mastodon/features/krew/krew_detail';
 import { useRegisterPageAction } from 'mastodon/features/ui/components/page_action_context';
 import { useConfirmDialog } from 'mastodon/hooks/useConfirmDialog';
 import { useNamedLink } from 'mastodon/hooks/useNamedLink';
 
-import { EventSchedule } from './event_schedule';
+import { EVENT_SCHEDULE_ID, EventSchedule } from './event_schedule';
+import { EventSpaces, eventSpaceSectionId, eventSpaces } from './event_spaces';
 import { parseOsmUrl } from './parse_osm_url';
+
+// Where the Going list is, for the header's faces.
+const EVENT_GOING_ID = 'event-going';
+const scrollToGoing = () => {
+  document
+    .getElementById(EVENT_GOING_ID)
+    ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 
 const messages = defineMessages({
   going: { id: 'events.detail.going', defaultMessage: 'Going' },
+  goingCount: {
+    id: 'events.detail.going_count',
+    defaultMessage: '{count, plural, one {# going} other {# going}}',
+  },
   interested: { id: 'events.detail.interested', defaultMessage: 'Interested' },
   notGoing: { id: 'events.detail.not_going', defaultMessage: "Can't go" },
   deleteTitle: {
@@ -98,6 +118,7 @@ const messages = defineMessages({
     id: 'events.detail.no_results',
     defaultMessage: 'No results found',
   },
+  schedule: { id: 'events.detail.schedule', defaultMessage: 'Schedule' },
 });
 
 interface Attendee {
@@ -190,6 +211,24 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
     [],
   );
   const [notGoingAttendees, setNotGoingAttendees] = useState<Attendee[]>([]);
+  // The Krews, projekts and Kuddles it's Konnected to, from the list its
+  // squares load, for "Part of" and their live sections (event_spaces.tsx).
+  const [konnections, setKonnections] = useState<ApiAttachmentJSON[]>([]);
+  const handleKonnections = useCallback((rows: ApiAttachmentJSON[]) => {
+    setKonnections(rows);
+  }, []);
+  const spaces = useMemo(
+    () => (event ? eventSpaces(konnections, event.id) : []),
+    [konnections, event],
+  );
+  const jumpToSpace = useCallback(
+    (slug: string, id: string) =>
+      spaces.some((s) => s.slug === slug && s.id === id) &&
+      !(slug === 'huddle' && id === event?.kuddle?.id)
+        ? eventSpaceSectionId({ slug, id })
+        : undefined,
+    [spaces, event],
+  );
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
@@ -422,6 +461,18 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
     setShareOpen(false);
   }, []);
 
+  // Schedule is a Konnect tile, as on a projekt (Tal, 2026-12-15): the
+  // host turns it on from Konnect to start one, and while it shows, a
+  // square under the description leads to it.
+  const [scheduleOn, setScheduleOn] = useState(false);
+  const [scheduleShown, setScheduleShown] = useState(false);
+  const turnOnSchedule = useCallback(async (slug: string) => {
+    if (slug !== 'schedule') return;
+    setScheduleOn(true);
+    await new Promise((resolve) => requestAnimationFrame(resolve));
+    scrollToSection(EVENT_SCHEDULE_ID);
+  }, []);
+
   if (loading || !event) {
     return (
       <Stage label={intl.formatMessage(messages.stageEvent)}>
@@ -484,6 +535,58 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
     );
   };
 
+  // The header is a Krew's (Tal, 2026-12-22): Part of, the description,
+  // then the faces of who's going, which lead to the Going list below as a
+  // Krew's faces open People. The description is right under the title (Tal
+  // 2026-08-28); when it overflows its clamped box a soft veil fades it out
+  // with a "Read more" chip below, and once expanded it reads through.
+  const descriptionBlock = event.description ? (
+    <div
+      className={`event-detail__description${
+        descOverflows && !descExpanded
+          ? ' event-detail__description--clamped'
+          : ''
+      }`}
+    >
+      <div ref={descRef} className='event-detail__description__text'>
+        <LinkifiedText text={event.description} />
+      </div>
+      {descOverflows && !descExpanded && (
+        <button
+          type='button'
+          className='event-detail__description__more'
+          onClick={handleExpandDesc}
+        >
+          {intl.formatMessage(messages.readMore)}
+        </button>
+      )}
+    </div>
+  ) : null;
+  const goingFaces =
+    goingAttendees.length > 0 ? (
+      <button
+        type='button'
+        className='event-detail__faces'
+        onClick={scrollToGoing}
+      >
+        <PeopleRow
+          people={goingAttendees.map((a) => ({
+            id: a.id,
+            acct: a.username,
+            display_name: a.display_name,
+            avatar: a.avatar,
+          }))}
+          total={goingAttendees.length}
+          linked={false}
+        />
+        <span>
+          {intl.formatMessage(messages.goingCount, {
+            count: goingAttendees.length,
+          })}
+        </span>
+      </button>
+    ) : null;
+
   return (
     <Stage label={event.title}>
       <Helmet>
@@ -521,34 +624,34 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
         // pre-manifest.
         titleIcon={event.event_type === 'huddle' ? VideocamIcon : SpiralIcon}
         titleIconId={event.event_type === 'huddle' ? 'videocam' : 'spiral'}
+        partOf={
+          <PartOf homes={partOfHomes(konnections, 'kalendar', event.id)} />
+        }
+        description={descriptionBlock}
+        faces={goingFaces}
       >
-        {/* Description first, right under the title (Tal 2026-08-28
-            — "Description should be directly under the event name").
-            When the text overflows the clamped box, a soft veil fades
-            it out with a "Read more" chip below. Once expanded the
-            veil is dropped and the full text reads through. */}
-        {event.description && (
-          <div
-            className={`event-detail__description${
-              descOverflows && !descExpanded
-                ? ' event-detail__description--clamped'
-                : ''
-            }`}
-          >
-            <div ref={descRef} className='event-detail__description__text'>
-              <LinkifiedText text={event.description} />
-            </div>
-            {descOverflows && !descExpanded && (
-              <button
-                type='button'
-                className='event-detail__description__more'
-                onClick={handleExpandDesc}
-              >
-                {intl.formatMessage(messages.readMore)}
-              </button>
-            )}
-          </div>
-        )}
+        {/* What it's Konnected to, as small squares under its
+            description, as on a projekt (Tal, 2026-12-15). */}
+        <AttachmentSection
+          korner='kalendar'
+          recordId={event.id}
+          canManage={event.is_owner}
+          leading={
+            scheduleShown ? (
+              <JumpSquare
+                slug='kalendar'
+                target={EVENT_SCHEDULE_ID}
+                label={intl.formatMessage(messages.schedule)}
+                material='hourglass'
+              />
+            ) : undefined
+          }
+          onTurnOnSpace={turnOnSchedule}
+          turnOnSlugs={scheduleShown ? [] : ['schedule']}
+          onKonnections={handleKonnections}
+          jumpTo={jumpToSpace}
+          squares
+        />
 
         <div className='event-detail__when'>
           <div className='event-detail__when__weekday'>
@@ -722,26 +825,29 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
           </Link>
         )}
 
-        {/* KornerAttachments (docs/korners/adding_a_korner.md (Korner attachments) §4.2).
-            Reads from the `/api/v1/attachments?source=kalendar/<id>`
-            endpoint; the manifest's `attaches:` list drives which
-            target korners Konnect offers (Phase 3:
-            Albutts spawn + Booth link). Renders nothing when there
-            are no attachments and the viewer can't add any, so a
-            non-owner reading a plain event sees no chrome added. */}
         {/* What happens when (Tal, 2026-11-18). Kept by the host, or by
-            the projekt it's Konnected to; nothing when there's none and
-            the viewer can't start one. */}
+            the projekt it's Konnected to; nothing until it has lines or
+            the host turns it on from Konnect. */}
         <EventSchedule
           eventId={event.id}
           startTime={event.start_time}
           endTime={event.end_time}
+          turnedOn={scheduleOn}
+          onShown={setScheduleShown}
         />
 
+        {/* The Krews, projekts and Kuddles it's Konnected to, live
+            here rather than a tap away (Tal, 2026-12-22). */}
+        <EventSpaces spaces={spaces} skipKuddle={event.kuddle?.id} />
+
+        {/* A Konnected record with something to show (a Place's map)
+            keeps a card of its own; its square is up top with the rest. */}
         <AttachmentSection
           korner='kalendar'
           recordId={event.id}
-          canManage={event.is_owner}
+          // Not again for what is live above.
+          exclude={spaces.map(({ slug, id }) => ({ slug, id }))}
+          cardsOnly
         />
 
         {showInvite && (
@@ -801,7 +907,7 @@ const EventDetail: React.FC<{ multiColumn?: boolean }> = () => {
             RSVP state in #1603); if the DB still holds pre-existing
             interested rows they'll simply not render here. */}
         {goingAttendees.length > 0 && (
-          <div className='event-detail__going'>
+          <div className='event-detail__going' id={EVENT_GOING_ID}>
             <div className='event-detail__going__header'>
               <span className='event-detail__going__label'>
                 {intl.formatMessage(messages.going)}

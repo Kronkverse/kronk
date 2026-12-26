@@ -7,9 +7,15 @@ require Rails.root.join('db', 'migrate', '20261023140100_move_location_pins_into
 # Place is seen by whoever sees the record (decisions.md, 2026-10-23, "Map
 # Places: location is a Konnection").
 RSpec.describe MoveLocationPinsIntoMapPlaces do
+  # Its Places are inserted directly, so they get their Kustodians as the
+  # later migration gives them (20261222120000, CreateMapPlaceKustodians):
+  # each Place's maker, accepted.
   def run!
     migration = described_class.new
     migration.suppress_messages { migration.up }
+    MapPlace.where.not(account_id: nil).find_each do |place|
+      place.kustodianships.find_or_create_by!(account_id: place.account_id) { |row| row.accepted_at = place.created_at }
+    end
   end
 
   let(:account) { Fabricate(:account) }

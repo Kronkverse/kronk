@@ -400,6 +400,20 @@ export const AlbumDetail: React.FC<AlbumDetailProps> = ({
         </div>
       </header>
 
+      {/* What it's Konnected to, as small squares under its title, as on a
+          projekt (Tal, 2026-12-15). */}
+      <AttachmentSection
+        korner='albutts'
+        recordId={album.id}
+        canManage={album.is_owner}
+        // A Krew's album names its Krew above.
+        exclude={
+          krewOfAlbum ? [{ slug: 'krew', id: krewOfAlbum.id }] : undefined
+        }
+        onAudienceChange={handleAudienceChange}
+        squares
+      />
+
       {/* Buttons on the page, not moons: the Ж menu is for making and
           editing, and a download is neither (Tal 2026-10-11). */}
       {album.is_owner && !album.krew_id && (
@@ -459,15 +473,16 @@ export const AlbumDetail: React.FC<AlbumDetailProps> = ({
         </ul>
       )}
 
+      {/* A Konnected record with something to show (a Place's map) keeps a
+          card of its own; its square is under the title. */}
       <AttachmentSection
         korner='albutts'
         recordId={album.id}
-        canManage={album.is_owner}
         // A Krew's album names its Krew above.
         exclude={
           krewOfAlbum ? [{ slug: 'krew', id: krewOfAlbum.id }] : undefined
         }
-        onAudienceChange={handleAudienceChange}
+        cardsOnly
       />
 
       {selecting && (
@@ -530,7 +545,8 @@ export const AlbumDetail: React.FC<AlbumDetailProps> = ({
   );
 };
 
-const PhotoTile: React.FC<{
+// Also on an event's page, where a Konnected album is live (event_spaces.tsx).
+export const PhotoTile: React.FC<{
   photo: ApiAlbumPhotoJSON;
   // Opens the photo, or ticks it while selecting.
   onOpen: (photoId: string) => void;

@@ -16,6 +16,8 @@ import { IconButton } from './icon_button';
 import api from '../api';
 import { importFetchedStatuses } from '../actions/importer';
 import { showAlertForError } from '../actions/alerts';
+import { deleteFromTimelines } from '../actions/timelines';
+import { CommentMenu } from './status/comment_menu';
 
 const messages = defineMessages({
   replyPlaceholder: { id: 'status.reply_placeholder', defaultMessage: 'Write a reply...' },
@@ -23,6 +25,10 @@ const messages = defineMessages({
   reply: { id: 'status.reply_inline', defaultMessage: 'Reply' },
   favourite: { id: 'status.favourite', defaultMessage: 'Froth' },
   removeFavourite: { id: 'status.remove_favourite', defaultMessage: 'Remove froth' },
+  save: { id: 'status_replies.save', defaultMessage: 'Save' },
+  cancel: { id: 'status_replies.cancel', defaultMessage: 'Cancel' },
+  edited: { id: 'status_replies.edited', defaultMessage: 'edited' },
+  removed: { id: 'status_replies.removed', defaultMessage: 'This comment has been removed' },
 });
 
 const mapStateToProps = (state) => ({
@@ -92,6 +98,10 @@ class ReplyItem extends PureComponent {
     currentAccount: ImmutablePropTypes.map,
     onReplySubmit: PropTypes.func.isRequired,
     onFrothToggle: PropTypes.func.isRequired,
+    // Your own comment's ⋯ menu (Kommons "Edit comment", 2026-12-21).
+    onLoadSource: PropTypes.func.isRequired,
+    onEditSave: PropTypes.func.isRequired,
+    onDelete: PropTypes.func.isRequired,
     intl: PropTypes.object.isRequired,
   };
 
@@ -109,6 +119,10 @@ class ReplyItem extends PureComponent {
     frothed: !!this.props.reply.favourited,
     frothCount: this.props.reply.favourites_count || 0,
     frothing: false,
+    // Editing your own comment in place: its text, from the server.
+    editing: false,
+    editText: '',
+    saving: false,
   };
 
   itemRef = createRef();
@@ -133,6 +147,47 @@ class ReplyItem extends PureComponent {
     }).catch(() => {
       this.setState({ frothed, frothCount, frothing: false });
     });
+  };
+
+  handleEdit = () => {
+    const { reply, onLoadSource } = this.props;
+    onLoadSource(reply.id).then((text) => {
+      this.setState({ editing: true, editText: text, showReplyInput: false });
+    }).catch(() => {});
+  };
+
+  handleEditChange = (editText) => {
+    this.setState({ editText });
+  };
+
+  handleEditCancel = () => {
+    this.setState({ editing: false, editText: '' });
+  };
+
+  handleEditKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      this.handleEditSave();
+    }
+    if (e.key === 'Escape') {
+      this.handleEditCancel();
+    }
+  };
+
+  handleEditSave = () => {
+    const { reply, onEditSave } = this.props;
+    const { editText, saving } = this.state;
+    if (editText.trim().length === 0 || saving) return;
+    this.setState({ saving: true });
+    onEditSave(reply.id, editText).then(() => {
+      this.setState({ editing: false, editText: '', saving: false });
+    }).catch(() => {
+      this.setState({ saving: false });
+    });
+  };
+
+  handleDelete = () => {
+    this.props.onDelete(this.props.reply.id);
   };
 
   handleToggleReply = () => {
@@ -183,9 +238,12 @@ class ReplyItem extends PureComponent {
   };
 
   render() {
-    const { reply, depth, rootId, rootAcct, highlightId, currentAccount, onReplySubmit, onFrothToggle, intl } = this.props;
-    const { showReplyInput, replyText, submitting, childrenExpanded, frothed, frothCount } = this.state;
+    const { reply, depth, rootId, rootAcct, highlightId, currentAccount, onReplySubmit, onFrothToggle, onLoadSource, onEditSave, onDelete, intl } = this.props;
+    const { showReplyInput, replyText, submitting, childrenExpanded, frothed, frothCount, editing, editText, saving } = this.state;
     const account = reply.account;
+    const mine = !!currentAccount && currentAccount.get('id') === account.id;
+    // Removed while it had replies: a placeholder that keeps their place.
+    const removed = !!reply.comment_removed;
     const avatarSize = depth === 0 ? 28 : 24;
     const childCount = reply.children ? reply.children.length : 0;
     const totalDescendants = countDescendants(reply);
@@ -206,18 +264,50 @@ class ReplyItem extends PureComponent {
               <Link to={`/@${rootAcct}/${rootId}?comment=${reply.id}`} className='status-replies__item__time'>
                 <RelativeTimestamp timestamp={reply.created_at} />
               </Link>
+              {reply.edited_at && !removed && (
+                <span className='status-replies__item__edited'>
+                  &middot; {intl.formatMessage(messages.edited)}
+                </span>
+              )}
             </div>
-            <div
-              className='status-replies__item__text'
-              dangerouslySetInnerHTML={{ __html: reply.content }}
-            />
+            {removed ? (
+              <div className='status-replies__item__text status-replies__item__text--removed'>
+                {intl.formatMessage(messages.removed)}
+              </div>
+            ) : editing ? (
+              <div className='status-replies__item__edit'>
+                <div className='status-replies__item__inline-reply__input-wrapper'>
+                  <CaptionTextarea
+                    rows={1}
+                    value={editText}
+                    onChange={this.handleEditChange}
+                    onKeyDown={this.handleEditKeyDown}
+                    disabled={saving}
+                    autoFocus
+                  />
+                </div>
+                <div className='status-replies__item__actions'>
+                  <button onClick={this.handleEditSave} disabled={saving || editText.trim().length === 0}>
+                    {intl.formatMessage(messages.save)}
+                  </button>
+                  <button onClick={this.handleEditCancel} disabled={saving}>
+                    {intl.formatMessage(messages.cancel)}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                className='status-replies__item__text'
+                dangerouslySetInnerHTML={{ __html: reply.content }}
+              />
+            )}
             <div className='status-replies__item__actions'>
-              {currentAccount && (
+              {currentAccount && !removed && (
                 <button onClick={this.handleToggleReply}>
                   {intl.formatMessage(messages.reply)}
                 </button>
               )}
-              {currentAccount && (
+              {currentAccount && !removed && (
                 <button
                   onClick={this.handleToggleFroth}
                   className={`status-replies__item__actions__froth${frothed ? ' status-replies__item__actions__froth--active' : ''}`}
@@ -241,6 +331,13 @@ class ReplyItem extends PureComponent {
                     />
                   )}
                 </button>
+              )}
+              {mine && !editing && !removed && (
+                <CommentMenu
+                  hasReplies={childCount > 0}
+                  onEdit={this.handleEdit}
+                  onDelete={this.handleDelete}
+                />
               )}
             </div>
             {showReplyInput && (
@@ -282,6 +379,9 @@ class ReplyItem extends PureComponent {
                 currentAccount={currentAccount}
                 onReplySubmit={onReplySubmit}
                 onFrothToggle={onFrothToggle}
+                onLoadSource={onLoadSource}
+                onEditSave={onEditSave}
+                onDelete={onDelete}
                 intl={intl}
               />
             ))}
@@ -433,6 +533,42 @@ class StatusReplies extends PureComponent {
     });
   };
 
+  // Your own comment: its text as written, to edit in place.
+  handleLoadSource = (id) => {
+    const { dispatch } = this.props;
+
+    return api().get(`/api/v1/statuses/${id}/source`).then(response => response.data.text).catch(error => {
+      dispatch(showAlertForError(error));
+      throw error;
+    });
+  };
+
+  handleEditSave = (id, text) => {
+    const { dispatch } = this.props;
+
+    return api().put(`/api/v1/statuses/${id}`, { status: text }).then(response => {
+      dispatch(importFetchedStatuses([response.data]));
+      this.fetchReplies(true);
+    }).catch(error => {
+      dispatch(showAlertForError(error));
+      throw error;
+    });
+  };
+
+  // Asked first, in the menu. One with replies stays as removed, so they
+  // keep their place; the server decides (Statuses::CommentsController).
+  handleDelete = (id) => {
+    const { dispatch } = this.props;
+
+    return api().delete(`/api/v1/statuses/${id}/comment`).then(response => {
+      if (response.data.comment_removed) dispatch(importFetchedStatuses([response.data]));
+      else dispatch(deleteFromTimelines(id));
+      this.fetchReplies(true);
+    }).catch(error => {
+      dispatch(showAlertForError(error));
+    });
+  };
+
   render() {
     const { repliesCount, currentAccount, intl, statusId, statusAcct, all, highlightId } = this.props;
     const { loading, replies, replyText, submitting } = this.state;
@@ -464,6 +600,9 @@ class StatusReplies extends PureComponent {
                       currentAccount={currentAccount}
                       onReplySubmit={this.handleInlineReplySubmit}
                       onFrothToggle={this.handleFrothToggle}
+                      onLoadSource={this.handleLoadSource}
+                      onEditSave={this.handleEditSave}
+                      onDelete={this.handleDelete}
                       intl={intl}
                     />
                   ))}

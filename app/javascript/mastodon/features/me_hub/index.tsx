@@ -54,6 +54,7 @@ import SettingsIcon from '@/material-icons/400-24px/settings.svg?react';
 import SwapIcon from '@/material-icons/400-24px/sync_alt.svg?react';
 import { openModal } from 'mastodon/actions/modal';
 import { Column } from 'mastodon/components/column';
+import { Dashboard } from 'mastodon/components/dashboard';
 import {
   KronkWheel,
   KronkWheelCentre,
@@ -254,36 +255,36 @@ export const MeHub: React.FC<MeHubProps> = () => {
           </p>
         </header>
 
-        {/* The dashboard (docs/spaces/profile.md, Me: the dashboard):
-            your korners along the top, Nudges on the left, you in the
-            middle with the wheel round you, what's around you on the
-            right, what's coming up below. Your avatar opens your
-            profile. */}
-        <KornerRows />
-
-        <div className='me-dash__middle'>
-          <NudgesBox />
-          <KronkWheel spokes={spokes} label={title} className='me-dash__wheel'>
-            <KronkWheelCentre
-              to={profilePath}
-              ariaLabel={intl.formatMessage(messages.yourProfile)}
-            >
-              {myAccount?.avatar ? (
-                <img
-                  src={myAccount.avatar}
-                  alt=''
-                  aria-hidden
-                  className='kronk-wheel__centre-avatar'
-                />
-              ) : (
-                <KronkWheelCentreGlyph>{displayGlyph}</KronkWheelCentreGlyph>
-              )}
-            </KronkWheelCentre>
-          </KronkWheel>
-          {me && <AroundBox myId={me} />}
-        </div>
-
-        <ComingUpBox />
+        {/* The dashboard (docs/spaces/profile.md, Me: the dashboard), on
+            the shared `<Dashboard>`: your korners along the top, Nudges on
+            the left, you in the middle with the wheel round you, what's
+            around you on the right, what's coming up below. Your avatar
+            opens your profile. */}
+        <Dashboard
+          top={<KornerRows />}
+          left={<NudgesBox />}
+          centre={
+            <KronkWheel spokes={spokes} label={title}>
+              <KronkWheelCentre
+                to={profilePath}
+                ariaLabel={intl.formatMessage(messages.yourProfile)}
+              >
+                {myAccount?.avatar ? (
+                  <img
+                    src={myAccount.avatar}
+                    alt=''
+                    aria-hidden
+                    className='kronk-wheel__centre-avatar'
+                  />
+                ) : (
+                  <KronkWheelCentreGlyph>{displayGlyph}</KronkWheelCentreGlyph>
+                )}
+              </KronkWheelCentre>
+            </KronkWheel>
+          }
+          right={me ? <AroundBox myId={me} /> : undefined}
+          bottom={<ComingUpBox />}
+        />
       </div>
     </Column>
   );

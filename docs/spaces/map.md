@@ -32,10 +32,11 @@ The header rotator cycles three faces (manifest `views:`). Frontend is
   2026-10-21).
 
 Also: `/hub/map/treks/:id` (a trek's detail page; feed cards link here),
-`/hub/map/composer` (the trek composer in the shared compose-shell
-overlay; `/hub/map/logger` is a legacy alias for it), and for Places
-`/hub/map/places/:id` (a Place's page). There is no Place composer on
-the Map (decisions.md, 2026-11-23). The legacy bare
+`/hub/map/composer` (what the Map's + opens, in the shared compose-shell
+overlay: first **Trek** or **Place**, `map_composer.tsx`, decisions.md
+2026-12-22; Trek is the trek composer, Place the Konnect picker's map;
+`/hub/map/logger` is a legacy alias for it), and for Places
+`/hub/map/places/:id` (a Place's page). The legacy bare
 `/hub/map/treks` opens **My treks**.
 
 The basemap is self-hosted OpenStreetMap: a Protomaps `.pmtiles` file in
@@ -324,28 +325,40 @@ Place, not a field on each space's record (decisions.md, 2026-10-23).
 Model: `MapPlace` (`map_places`: `name` up to 120, `address`, `latitude`
 and `longitude` as exact decimals, `account_id` of its maker).
 
-- **A Place is seen by its maker, and by whoever can see something its
-  maker Konnected it to** (`MapPlace#visible_to?`, Tal 2026-10-23;
-  decisions.md 2026-10-27). It has no audience of its own: a Place its
-  maker linked from their Mates-only party is seen by that party's Mates,
+- **A Place is seen by its Kustodians, and by whoever can see something a
+  Kustodian Konnected it to** (`MapPlace#visible_to?`, Tal 2026-10-23;
+  decisions.md 2026-10-27 and 2026-12-22). It has no audience of its own:
+  a Place linked from a Mates-only party is seen by that party's Mates,
   one linked from a public event by every member, and one with no such
-  link by its maker alone. A link someone else makes to it never widens
-  it. A suspended or deleted maker's Places are seen by nobody else.
+  link by its Kustodians alone. A link someone who isn't a Kustodian makes
+  to it never widens it. A Place whose Kustodians are all suspended or gone
+  is seen by nobody else; while one is still here it stays as it was.
   "Can see" is the linked record's own rule
   (`Kronk::KornerRecords.visible?`). One you can't see answers
   404 everywhere (its page, `GET /places/:id`, the map, the Konnect
   picker), so a guessed id says nothing. It says where something is, never
   who is there: presence (people's pins) is separate, Mates-only and
   coarsened, and never takes part in Konnecting.
-- **Its maker looks after it**: they edit and delete it and decide what it
-  links out to. Anyone who can see a Place can Konnect their own record to
-  it; that doesn't widen who sees the Place, and doesn't make it the
+- **Kustodians look after it** (Kommons "Sites", decisions.md 2026-12-22;
+  `map_place_kustodians`, `MapPlaceKustodian`): they edit and delete it and
+  decide what it links out to (`KornerRecords::LOOKED_AFTER_BY`). Its maker
+  is the first (every Place made before 2026-12-22 got its maker in the
+  migration). A Kustodian **invites** a Mate, or someone who can already
+  see the Place; the invite is a Nudge (`map.place.kustodian_invited`,
+  directed, "See the place", opening its card on the Map), the invitee sees
+  the Place to say yes on its page, and
+  looks after it once they **accept**. Anyone **steps down** or turns an
+  invite down themselves, except the last Kustodian, who invites someone
+  to hand over to first; a Kustodian takes back an invite not yet taken up.
+  Nobody takes another Kustodian off. Open invites show only to Kustodians
+  and the invitee. Anyone who can see a Place can Konnect their own record
+  to it; that doesn't widen who sees the Place, and doesn't make it the
   record's location (below). Deleting the maker's account deletes their
-  Places and their Konnections (`DeleteAccountService`); a row whose
-  `account_id` is nulled is seen by nobody.
+  Places and their Konnections (`DeleteAccountService`), except a Place
+  another Kustodian still looks after, which stays theirs.
 - **How lists check it.** Who sees a linked event or album has no SQL
-  form, so a list reads Places the viewer made or that have a Konnection
-  their maker made (`made_or_konnected`, at most 1000 rows, after the box
+  form, so a list reads Places the viewer looks after or that have a
+  Konnection one of its Kustodians made (`made_or_konnected`, at most 1000 rows, after the box
   or search narrows them), loads those Konnections in one query and their
   other ends in one per korner (`MapPlace.preload_konnections`), and
   checks each in Ruby (`MapPlace.visible_among`). The Konnect picker does the
@@ -365,11 +378,17 @@ and `longitude` as exact decimals, `account_id` of its maker).
 - **Its page** (`place_page.tsx`) is a `<KornerDetail>`: the pin as hero
   (`<MapPinPreview>`), the address, who added it, See on the map, Delete
   for its maker, and the Konnected block.
-- **Making one** happens only where a record's location is chosen, in
-  the Konnect picker (below). The Map has no Place composer and offers no
-  "New place": Tal, 2026-11-23, "I don't understand nor do i see the point
-  of adding a 'place' to the map" (decisions.md). Places stay as the
-  records locations Konnect to; nothing was removed from the data.
+- **Making one**: from the Map's +, **Place** (Tal, 2026-12-22, reversing
+  2026-11-23's "no New place", since a Place is now where a Site and an
+  event's pin stand), which opens the Konnect picker's map in its making
+  mode (`<KonnectMap making>`): the search only takes the map to an area
+  (searching "Queenstown" goes to Queenstown, nothing is pinned or filled
+  in), no existing Places are offered, and the crosshair appears only once
+  you tap the spot (or Centre on me); after that, dragging moves it. Then
+  a name (and an address, if you like) and **Add place** make it and open
+  its page. Or a Place is made where a record's location is chosen, in
+  the Konnect picker, whose search lists the Places you can see first; so
+  does a Wachuneed booking's from and to.
 - **A Place, from a composer.** Composers have no location fields
   (decisions.md, 2026-10-23, "Location fields become Konnect → Map"). In
   a composer's Konnect picker, picking Map opens the map at once
@@ -403,16 +422,23 @@ and `longitude` as exact decimals, `account_id` of its maker).
 API, all under `/api/v1/map/places`: `GET` (with `bbox=<west>,<south>,
 <east>,<north>`, or `near=<lat>,<lng>` and `radius_km`, and `q` for name or
 address), `GET /:id`, `POST` (`name`, `address`, `latitude`, `longitude`;
-or `name` and `address` alone), `PATCH` and `DELETE` (the maker only).
+or `name` and `address` alone), `PATCH` and `DELETE` (its Kustodians).
+Kustodians: `GET /:id/kustodians`, `POST /:id/kustodians` (`account_id`,
+invite), `POST /:id/kustodians/accept`, `DELETE /:id/kustodians/:account_id`
+(step down, turn down, or take back an invite).
 
 ## Events
 
 The Map shows only your events: the ones you host, and the ones you're
 going to or interested in (decisions.md, 2026-10-27). Other events you could
 see stay in Kalendar. `GET /api/v1/map/events` returns those of them that are
-upcoming, that you're still allowed to see, and that have a parseable
-OpenStreetMap `location_url`, or no `location_url` and a Konnected Place
-(pinned at the Place, with its name). The event page's location link goes to
+upcoming, that you're still allowed to see, and that its host has Konnected to
+a Place of theirs (pinned at the Place, with its name). **An event is on the
+Map only through a Place** (Tal, 2026-12-22: it "can't be on the map without
+being tied to a Place"): its own old `location_url` no longer makes or moves a
+pin, the API no longer takes a new one (it can still be cleared), and
+migration `20261222140000` gave every event still pinned that way a Place of
+its host's, with its host as Kustodian. The event page's location link goes to
 `/hub/map?event=<slug>`, which focuses that event; the Map asks for
 `?event=<slug>` too, so that one event gets its pin even when you haven't
 answered it, if you may see it.

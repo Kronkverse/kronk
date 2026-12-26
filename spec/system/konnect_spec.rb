@@ -102,7 +102,7 @@ RSpec.describe 'Konnecting from a composer', :js, :streaming do
     event = Event.create!(account: bob.account, title: 'Swim', start_time: 2.days.from_now, end_time: 2.days.from_now + 1.hour)
     visit "/hub/kalendar/#{event.id}"
 
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
     within('.attachment-picker') { click_on 'Map' }
     expect(page).to have_no_css('.attachment-picker__search')
     within('.map-pin-picker') { click_on 'Bondi Pavilion' }
@@ -124,9 +124,11 @@ RSpec.describe 'Konnecting from a composer', :js, :streaming do
     end
     visit "/hub/albutts/albums/#{ember.id}"
 
-    within('.attachment-section') do
-      expect(page).to have_css('.konnected-card', text: /event.*Ember/mi)
-      expect(page).to have_css('.space-tile', text: /Ember.*Krew/mi)
+    expect(page).to have_css('.attachment-section .konnected-card', text: /event.*Ember/mi)
+    within('.konnected-squares') do
+      expect(page).to have_css(".konnected-square[aria-label*='Ember'][aria-label*='Krew']")
+      # Diskonnect is under the pencil (2026-11-26).
+      click_on 'Change what’s Konnected'
       expect(page).to have_button('Diskonnect the Ember event')
       expect(page).to have_button('Diskonnect the Ember Krew')
     end

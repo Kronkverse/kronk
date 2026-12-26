@@ -323,7 +323,7 @@ const ShopBody: React.FC<{ acct: string }> = ({ acct }) => {
         ) : null
       }
       title={shop.name}
-      subtitle={
+      description={
         shop.description ? <LinkifiedText text={shop.description} /> : null
       }
       meta={

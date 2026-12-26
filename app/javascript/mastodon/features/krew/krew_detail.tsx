@@ -6,7 +6,9 @@ import { Link, useParams, useHistory, useLocation } from 'react-router-dom';
 
 import AddIcon from '@/material-icons/400-24px/add.svg?react';
 import EditIcon from '@/material-icons/400-24px/edit.svg?react';
-import PhotoCameraIcon from '@/material-icons/400-24px/photo_camera.svg?react';
+import GroupIcon from '@/material-icons/400-24px/group.svg?react';
+import PersonAddIcon from '@/material-icons/400-24px/person_add.svg?react';
+import SettingsIcon from '@/material-icons/400-24px/settings.svg?react';
 import { changeComposeKrewTargets } from 'mastodon/actions/compose';
 import { apiKrewKuddles, apiSpaceKuddle } from 'mastodon/api/huddle_spaces';
 import type { ApiSpaceKuddleJSON } from 'mastodon/api/huddle_spaces';
@@ -14,7 +16,6 @@ import {
   apiGetKrew,
   apiGetKrewMembers,
   apiGetKrewActivity,
-  apiSetKrewImage,
   apiJoinKrew,
   apiWithdrawKrewJoinRequest,
   apiGetKrewJoinRequests,
@@ -34,7 +35,13 @@ import { AccountMultiSelect } from 'mastodon/components/account_multi_select';
 import type { AccountLite } from 'mastodon/components/account_multi_select';
 import { AttachmentSection } from 'mastodon/components/attachment_section';
 import { Avatar } from 'mastodon/components/avatar';
-import { Icon } from 'mastodon/components/icon';
+import { Dashboard } from 'mastodon/components/dashboard';
+import type { KronkWheelSpoke } from 'mastodon/components/kronk_wheel';
+import {
+  KronkWheel,
+  KronkWheelCentre,
+  KronkWheelCentreGlyph,
+} from 'mastodon/components/kronk_wheel';
 import { LinkifiedText } from 'mastodon/components/linkified_text';
 import { PeopleRow } from 'mastodon/components/people_row';
 import { PersonList } from 'mastodon/components/person_row';
@@ -45,14 +52,15 @@ import { KuddleFrame } from 'mastodon/features/live/kuddle_frame';
 import { HomeKuestions } from 'mastodon/features/questions/home_kuestions';
 import { useRegisterPageAction } from 'mastodon/features/ui/components/page_action_context';
 import { useKorner } from 'mastodon/hooks/useKorner';
+import { kornerIcon } from 'mastodon/hooks/useKornerIcon';
 import { createAccountFromServerJSON } from 'mastodon/models/account';
 import { useAppDispatch } from 'mastodon/store';
 
 import { KrewAccessMark, requirementSummary } from './krew_access_mark';
 import { KrewAlbums } from './krew_albums';
 import { KrewChat } from './krew_chat';
+import { KrewComingUpBox, KrewNewsBox, KrewNowBox } from './krew_dashboard';
 import { KrewEvents } from './krew_events';
-import { KrewPhotoField } from './krew_photo_field';
 import { KrewPosts } from './krew_posts';
 import { KrewProjekts } from './krew_projekts';
 import { KrewSpaceIcon } from './krew_space_icon';
@@ -147,7 +155,6 @@ const messages = defineMessages({
   },
   accept: { id: 'krew.detail.request_accept', defaultMessage: 'Let them in' },
   decline: { id: 'krew.detail.request_decline', defaultMessage: 'Decline' },
-  spaces: { id: 'krew.detail.spaces', defaultMessage: 'Spaces' },
   projektsTile: { id: 'krew.detail.tile.projekts', defaultMessage: 'Projekts' },
   chatTile: { id: 'krew.detail.tile.chat', defaultMessage: 'Chat' },
   kuestions: { id: 'krew.detail.kuestions', defaultMessage: 'Kuestions' },
@@ -164,12 +171,10 @@ const messages = defineMessages({
     id: 'krew.detail.kuddles',
     defaultMessage: '{count, plural, one {Kuddle} other {Kuddles}}',
   },
-  konnect: { id: 'krew.detail.konnect', defaultMessage: 'Konnect' },
   editKrew: { id: 'krew.detail.edit', defaultMessage: 'Edit Krew' },
-  changeImage: {
-    id: 'krew.detail.change_image',
-    defaultMessage: 'Change photo',
-  },
+  people: { id: 'krew.detail.spoke.people', defaultMessage: 'People' },
+  kuddleSpoke: { id: 'krew.detail.spoke.kuddle', defaultMessage: 'Kuddle' },
+  settings: { id: 'krew.detail.spoke.settings', defaultMessage: 'Settings' },
   archived: { id: 'krew.detail.archived', defaultMessage: 'archived' },
   postTo: { id: 'krew.detail.post_to', defaultMessage: 'Post to {krew}' },
 });
@@ -261,34 +266,16 @@ const JoinRequestRow: React.FC<{
   );
 };
 
-// A tile for something with its own section further down the page (a
-// space, the projekts, the chat, a Kuddle): tapping it scrolls there.
+// For something with its own section further down the page (a space, the
+// projekts, the chat, a Kuddle): tapping its square scrolls there.
 export const scrollToSection = (target: string) => {
   document
     .getElementById(target)
     ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 };
 
-export const JumpTile: React.FC<{
-  slug: string;
-  target: string;
-  label: string;
-}> = ({ slug, target, label }) => {
-  const handle = useCallback(() => {
-    scrollToSection(target);
-  }, [target]);
-  return (
-    <li>
-      <button type='button' className='space-tile' onClick={handle}>
-        <KrewSpaceIcon slug={slug} className='space-tile__glyph' />
-        <span className='space-tile__name'>{label}</span>
-      </button>
-    </li>
-  );
-};
-
-// The same, as a small square under a page's title, beside what it's
-// Konnected to (`<AttachmentSection squares>`; Tal, 2026-11-26).
+// A small square under a page's title, beside what it's Konnected to
+// (`<AttachmentSection squares>`; Tal, 2026-11-26).
 export const JumpSquare: React.FC<{
   slug: string;
   target: string;
@@ -394,8 +381,8 @@ const useSpaceLabel = (slug: PanelSpace) => {
   return own ? intl.formatMessage(own) : (korner?.name ?? slug);
 };
 
-const SpaceTile: React.FC<{ slug: PanelSpace }> = ({ slug }) => (
-  <JumpTile
+const SpaceSquare: React.FC<{ slug: PanelSpace }> = ({ slug }) => (
+  <JumpSquare
     slug={slug}
     target={spaceSectionId(slug)}
     label={useSpaceLabel(slug)}
@@ -468,12 +455,13 @@ export const KrewDetail = () => {
   // Kuestions is a space the Krew turns on (decisions.md, 2026-11-08).
   const kuestionsOn = Boolean(krew?.korners.includes('kuestions'));
 
-  // The chat, for members of a Krew that has one. `cancelled` drops a late
+  // What's new and the chat, for members: the dashboard's What's new box
+  // and the chat section, when the Krew has one. `cancelled` drops a late
   // answer for a Krew you've already left, so moving quickly between Krews
   // can't show the previous one's. Non-fatal: the page works without it.
   useEffect(() => {
     setActivity(null);
-    if (!id || !isMember || !chatOn) return undefined;
+    if (!id || !isMember) return undefined;
     let cancelled = false;
     apiGetKrewActivity(id)
       .then((next) => {
@@ -485,7 +473,7 @@ export const KrewDetail = () => {
     return () => {
       cancelled = true;
     };
-  }, [id, isMember, chatOn]);
+  }, [id, isMember]);
   const handleChatRead = useCallback(() => {
     setActivity((prev) =>
       prev ? { ...prev, chat: { ...prev.chat, unread: 0 } } : prev,
@@ -594,22 +582,6 @@ export const KrewDetail = () => {
       });
   }, [id, invitees, intl]);
 
-  const handleImageChange = useCallback(
-    (file: File | null) => {
-      if (!file || !id) return;
-      setBusy(true);
-      apiSetKrewImage(id, file)
-        .then(refetch)
-        .catch((err: unknown) => {
-          setError(err instanceof Error ? err.message : String(err));
-        })
-        .finally(() => {
-          setBusy(false);
-        });
-    },
-    [id, refetch],
-  );
-
   // The way in for someone not in the Krew. A valid invite link joins any
   // Krew directly; the server checks the token, so holding one is enough to
   // offer Join.
@@ -696,29 +668,6 @@ export const KrewDetail = () => {
     };
   }, [scrollTarget, krew, kuddles]);
 
-  // Konnect opens the picker straight away (Tal 2026-10-22: no extra step).
-  // It is also how a space gets onto the page: Konnecting or making an album
-  // or an event turns that space on (decisions.md, 2026-10-25).
-  const renderKonnect = useCallback(
-    (openPicker: () => void) => (
-      <li>
-        <button
-          type='button'
-          className='space-tile space-tile--action'
-          onClick={openPicker}
-        >
-          <span className='space-tile__glyph' aria-hidden='true'>
-            <Icon id='add' icon={AddIcon} />
-          </span>
-          <span className='space-tile__name'>
-            <FormattedMessage {...messages.konnect} />
-          </span>
-        </button>
-      </li>
-    ),
-    [],
-  );
-
   const frameKuestions = useCallback(
     (row: React.ReactNode, title: React.ReactNode) => (
       <section
@@ -732,12 +681,12 @@ export const KrewDetail = () => {
     [],
   );
 
-  // Tiles for what has its own section further down: tapping one scrolls
-  // there.
-  const jumpTiles = [
+  // Squares for what has its own section further down: tapping one
+  // scrolls there.
+  const jumpSquares = [
     ...(projektCount > 0
       ? [
-          <JumpTile
+          <JumpSquare
             key='projekts'
             slug='freethedream'
             target={SECTION_IDS.projekts}
@@ -747,7 +696,7 @@ export const KrewDetail = () => {
       : []),
     ...(isMember && kuestionsOn
       ? [
-          <JumpTile
+          <JumpSquare
             key='kuestions'
             slug='kuestions'
             target={SECTION_IDS.kuestions}
@@ -757,7 +706,7 @@ export const KrewDetail = () => {
       : []),
     ...(chatOn
       ? [
-          <JumpTile
+          <JumpSquare
             key='chat'
             slug='nudges'
             target={SECTION_IDS.chat}
@@ -767,7 +716,7 @@ export const KrewDetail = () => {
       : []),
     ...(kuddles.length > 0
       ? [
-          <JumpTile
+          <JumpSquare
             key='kuddles'
             slug='huddle'
             target={SECTION_IDS.kuddles}
@@ -823,6 +772,59 @@ export const KrewDetail = () => {
     isMember && Boolean(krewSlug) && !krew?.archived,
   );
 
+  // The wheel round the Krew's photo on its dashboard (Tal, 2026-12-15):
+  // who is in it, and for members a way to invite, its chat and Kuddle
+  // when it has them, and its settings.
+  const ownKuddleId = ownKuddle?.id;
+  const krewArchived = Boolean(krew?.archived);
+  const spokes = useMemo<KronkWheelSpoke[]>(() => {
+    const list: KronkWheelSpoke[] = [
+      {
+        key: 'people',
+        label: intl.formatMessage(messages.people),
+        icon: GroupIcon,
+        onClick: togglePeople,
+      },
+    ];
+    if (!isMember) return list;
+    if (!krewArchived)
+      list.push({
+        key: 'invite',
+        label: intl.formatMessage(messages.invitePeople),
+        icon: PersonAddIcon,
+        onClick: () => {
+          setPeopleOpen(true);
+          setInviteOpen(true);
+        },
+      });
+    if (chatOn)
+      list.push({
+        key: 'chat',
+        label: intl.formatMessage(messages.chatTile),
+        icon: kornerIcon('nudges'),
+        onClick: () => {
+          scrollToSection(SECTION_IDS.chat);
+        },
+      });
+    if (ownKuddleId)
+      list.push({
+        key: 'kuddle',
+        label: intl.formatMessage(messages.kuddleSpoke),
+        icon: kornerIcon('huddle'),
+        onClick: () => {
+          scrollToSection(SECTION_IDS.kuddles);
+        },
+      });
+    if (!krewArchived)
+      list.push({
+        key: 'settings',
+        label: intl.formatMessage(messages.settings),
+        icon: SettingsIcon,
+        onClick: goEdit,
+      });
+    return list;
+  }, [intl, isMember, krewArchived, chatOn, ownKuddleId, togglePeople, goEdit]);
+
   return (
     <Stage label={krew?.name ?? intl.formatMessage(messages.title)}>
       <div className='scrollable krew-detail'>
@@ -837,32 +839,6 @@ export const KrewDetail = () => {
         {krew && (
           <>
             <header className='krew-detail__header'>
-              {krew.viewer_role && !krew.archived ? (
-                <KrewPhotoField
-                  name={krew.name}
-                  imageUrl={krew.image_url}
-                  label={intl.formatMessage(messages.changeImage)}
-                  icon={PhotoCameraIcon}
-                  disabled={busy}
-                  onPick={handleImageChange}
-                />
-              ) : (
-                <span
-                  className='krew-detail__avatar'
-                  aria-hidden='true'
-                  data-initial={initial(krew.name)}
-                >
-                  {krew.image_url ? (
-                    <img
-                      src={krew.image_url}
-                      alt=''
-                      className='krew-detail__avatar-img'
-                    />
-                  ) : (
-                    initial(krew.name)
-                  )}
-                </span>
-              )}
               <div className='krew-detail__identity'>
                 <h1 className='krew-detail__name'>
                   {krew.name}
@@ -894,6 +870,74 @@ export const KrewDetail = () => {
               asking={isMember ? requestCount : 0}
               open={peopleOpen}
               onToggle={togglePeople}
+            />
+
+            {/* The Krew's dashboard, on the shared `<Dashboard>` as Me's is
+                (Tal, 2026-12-15: "a standard, recognisable layout for
+                dashboards across kronk"): what it has and what it's
+                Konnected to as squares along the top, What's new | the
+                wheel round its photo | Happening now, then Coming up.
+                Someone not in it sees the photo and the squares. */}
+            <Dashboard
+              className='krew-dash'
+              top={
+                <AttachmentSection
+                  korner='krew'
+                  recordId={krew.id}
+                  canManage={isMember && !krew.archived}
+                  excludeSlugs={konnectedSkip}
+                  leading={
+                    isMember
+                      ? [
+                          ...shownSpaces.map((slug) => (
+                            <SpaceSquare key={slug} slug={slug} />
+                          )),
+                          ...jumpSquares,
+                        ]
+                      : undefined
+                  }
+                  onTurnOnSpace={turnOnSpace}
+                  turnOnSlugs={TURN_ON_SPACES}
+                  squares
+                />
+              }
+              left={
+                isMember ? (
+                  <KrewNewsBox
+                    activity={activity}
+                    chatOn={chatOn}
+                    chatTo={
+                      activity
+                        ? `/nudges/${activity.chat.conversation_id}`
+                        : '/nudges'
+                    }
+                  />
+                ) : undefined
+              }
+              centre={
+                <KronkWheel spokes={spokes} label={krew.name}>
+                  <KronkWheelCentre ariaLabel={krew.name}>
+                    {krew.image_url ? (
+                      <img
+                        src={krew.image_url}
+                        alt=''
+                        aria-hidden
+                        className='kronk-wheel__centre-avatar'
+                      />
+                    ) : (
+                      <KronkWheelCentreGlyph>
+                        {initial(krew.name)}
+                      </KronkWheelCentreGlyph>
+                    )}
+                  </KronkWheelCentre>
+                </KronkWheel>
+              }
+              right={isMember ? <KrewNowBox kuddles={kuddles} /> : undefined}
+              bottom={
+                isMember ? (
+                  <KrewComingUpBox krewId={krew.id} kuestionsOn={kuestionsOn} />
+                ) : undefined
+              }
             />
 
             {/* Members reach Settings (which carries Leave) via the floating
@@ -1156,32 +1200,14 @@ export const KrewDetail = () => {
               ],
             ])}
 
-            {/* Its Konnect tiles, just above its posts (Tal, 2026-11-10): a
-                tile for each thing it has, each opening in place or
-                scrolling to its section, then what it's Konnected to
-                elsewhere, then Konnect. */}
+            {/* A Konnected record with something to show (a Place's map)
+                keeps a section of its own; its square is under the
+                Krew's name with the rest. */}
             <AttachmentSection
               korner='krew'
               recordId={krew.id}
-              canManage={isMember && !krew.archived}
-              heading={
-                isMember ? <FormattedMessage {...messages.spaces} /> : undefined
-              }
               excludeSlugs={konnectedSkip}
-              leading={
-                isMember
-                  ? [
-                      ...shownSpaces.map((slug) => (
-                        <SpaceTile key={slug} slug={slug} />
-                      )),
-                      ...jumpTiles,
-                    ]
-                  : undefined
-              }
-              renderKonnect={renderKonnect}
-              onTurnOnSpace={turnOnSpace}
-              turnOnSlugs={TURN_ON_SPACES}
-              cardsApart
+              cardsOnly
             />
 
             {/* The Krew's posts, last, so the page scrolls on into them. */}

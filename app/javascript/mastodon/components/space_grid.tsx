@@ -97,7 +97,8 @@ interface SpaceCardProps {
   avatar?: string | null;
   // `accent` fills the card with Kronk purple, for a card that is a
   // different kind of thing from the tiles around it (a shop among listings).
-  tone?: 'accent';
+  // `past` greys it out, for something that is over (a finished projekt).
+  tone?: 'accent' | 'past';
   // Shown when there is no image — a glyph or emoji that hints at the kind of
   // thing this is. The tile keeps its square either way, so a grid of
   // image-less items still lines up.

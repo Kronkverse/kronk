@@ -28,13 +28,13 @@ RSpec.describe 'Kuestions in a Krew', :js, :streaming do
 
   it 'turns Kuestions on from Konnect, with Ask first', :aggregate_failures do
     visit "/hub/krew/#{krew.slug}"
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
     within('.attachment-picker') { click_on 'Kuestions' }
 
     within('.krew-detail__kuestions') do
       expect(page).to have_css('.space-grid__cell:first-child .home-kuestions__card--ask', text: 'Ask')
     end
-    within('.attachment-section') { expect(page).to have_button('Kuestions') }
+    within('.konnected-squares') { expect(page).to have_button('Kuestions') }
     expect(page).to have_no_css('.attachment-picker')
     expect(krew.krew_korners.pluck(:korner)).to include('kuestions')
   end
@@ -127,7 +127,8 @@ RSpec.describe 'Kuestions in a Krew', :js, :streaming do
 
     visit "/hub/krew/#{krew.slug}"
 
-    expect(page).to have_css('.attachment-section')
+    expect(page).to have_css('.konnected-squares')
+    within('.konnected-squares') { expect(page).to have_no_button('Kuestions') }
     expect(page).to have_no_css('.krew-detail__kuestions')
   end
 

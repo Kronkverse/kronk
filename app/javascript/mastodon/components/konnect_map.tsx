@@ -38,6 +38,10 @@ import { errorText } from 'mastodon/utils/api_error';
 // in the map's own panel, and the map can be used or closed again. A Place
 // made whose Konnection then failed is kept for the retry, so pressing Add
 // place again doesn't make a second one.
+//
+// `making` is the Map's own Place composer (map_composer.tsx): there the
+// search only takes the map to an area, no Places are offered, and a new
+// Place needs its pin tapped on the map and a name (Tal, 2026-12-22).
 
 const messages = defineMessages({
   name: { id: 'attachment_picker.new_place.name', defaultMessage: 'Name' },
@@ -60,6 +64,10 @@ const messages = defineMessages({
   needWhere: {
     id: 'attachment_picker.new_place.need_where',
     defaultMessage: 'Give an address or pin it on the map.',
+  },
+  needPin: {
+    id: 'attachment_picker.new_place.need_pin',
+    defaultMessage: 'Search to find the area, then tap the map where it is.',
   },
   cancel: {
     id: 'attachment_picker.new_place.cancel',
@@ -87,12 +95,14 @@ interface Props {
   onCancel: () => void;
   // Places already chosen, left out of the list.
   exclude: string[];
+  making?: boolean;
 }
 
 export const KonnectMap: React.FC<Props> = ({
   onPicked,
   onCancel,
   exclude,
+  making = false,
 }) => {
   const intl = useIntl();
   const names = useRecordName();
@@ -178,7 +188,7 @@ export const KonnectMap: React.FC<Props> = ({
     setAddress(e.currentTarget.value);
   }, []);
 
-  const hasWhere = pin !== null || address.trim() !== '';
+  const hasWhere = pin !== null || (!making && address.trim() !== '');
   const canAdd = name.trim() !== '' && hasWhere && !saving;
 
   const add = useCallback(async () => {
@@ -230,8 +240,9 @@ export const KonnectMap: React.FC<Props> = ({
     <MapPinPicker
       onCancel={cancel}
       onPin={handlePin}
-      searchPlaces={searchPlaces}
-      onPickPlace={pickPlace}
+      searchPlaces={making ? undefined : searchPlaces}
+      onPickPlace={making ? undefined : pickPlace}
+      searchMovesOnly={making}
     >
       <ComposeRow>
         <ComposeField label={intl.formatMessage(messages.name)}>
@@ -268,7 +279,9 @@ export const KonnectMap: React.FC<Props> = ({
           ) : (
             !hasWhere && (
               <ComposeHint>
-                {intl.formatMessage(messages.needWhere)}
+                {intl.formatMessage(
+                  making ? messages.needPin : messages.needWhere,
+                )}
               </ComposeHint>
             )
           )}

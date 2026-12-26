@@ -592,6 +592,9 @@ export const LiveRoom: React.FC<Props> = ({ id, announce }) => {
             })}
           </Link>
         }
+        description={
+          live.description ? <LinkifiedText text={live.description} /> : null
+        }
         meta={
           <KornerMeta
             items={[
@@ -786,12 +789,6 @@ export const LiveRoom: React.FC<Props> = ({ id, announce }) => {
         {!owner && state === 'scheduled' && (
           <p className='booth-live__waiting'>
             {intl.formatMessage(messages.waiting)}
-          </p>
-        )}
-
-        {live.description && (
-          <p className='booth-set__description'>
-            <LinkifiedText text={live.description} />
           </p>
         )}
 

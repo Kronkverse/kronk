@@ -161,13 +161,17 @@ class Api::V1::EventsController < Api::BaseController
     @event.image = current_account.media_attachments.find(params[:image_id])
   end
 
+  # A location is a Konnected Place (decisions.md, 2026-10-23 and
+  # 2026-12-22): an own `location_url` can be cleared, never set.
   def event_params
-    params.permit(
+    permitted = params.permit(
       :title, :description, :start_time, :end_time,
       :location_name, :location_url, :event_type,
       :rsvp_enabled, :max_attendees, :recurrence_rule,
       :invite_only
     )
+    permitted.delete(:location_url) if permitted[:location_url].present?
+    permitted
   end
 
   # The events of one Krew: those whose audience includes it.

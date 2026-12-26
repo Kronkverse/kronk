@@ -17,6 +17,155 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-22 — The Map's + asks Trek or Place
+
+**Decision.** The Map's + (and `/hub/map/composer`) first asks **Trek** or
+**Place**, as Wachuneed's + asks Buy or Sell. Trek is the trek composer as
+it was. Place opens the map the Konnect picker opens: a Place you can see is
+found in its search and its page opens, or a new one is made where the pin
+drops and its page opens. Every map that asks for a location lists the
+Places you can see in its search (the Konnect picker already did; a
+Wachuneed booking's from and to now do too).
+
+**Why.** Tal: "the Place one will be the maps option for creating a Place on
+the Map. Places will need to be able to be in the search bar for an event
+creation (and anywhere else that asks for a location)". This reverses
+2026-11-23 (no "New place" on the Map): since then a Place has become what
+an event's pin stands on and what a Site will be drawn on, so making one
+straight from the Map is the way in.
+
+## 2026-12-22 — An event is on the Map only through a Place
+
+**Decision.** An event shows on the Map only through a Place its host
+Konnected it to (Tal: "the idea is that it can't be on the map without it
+being tied to a Place"). Its own old `location_url` (from before locations
+became Konnections, 2026-10-23) no longer makes or moves a pin, where until
+now it won over the Place. The API no longer takes a new one (it can still be
+cleared, as the composer's Remove location does). Migration
+`20261222140000` gave every event still pinned only that way a Place of its
+host's, linked by them, with them as its Kustodian, as the October migration
+did. The old column stays; the event page still reads it as a fallback.
+
+## 2026-12-22 — Sites: Kustodians look after a Place
+
+**Decision.** Kommons "Sites" (Tal, 2026-12-21, `SITE.md`) puts a Site, a
+detailed plan of a Place's ground, on Map Places. Its first phase is
+**Kustodians**: a Place is looked after by its Kustodians, its maker the
+first, and any Kustodian invites more. Tal's answers on the recon
+(2026-12-22):
+
+- **A Place stays while any Kustodian is here.** A suspended or deleted
+  maker no longer takes a Place someone else looks after with them (before,
+  a suspended maker hid it from everyone and a deleted one deleted it).
+- **What any Kustodian Konnects it to counts toward who sees it**, not only
+  the maker's links. A link by someone who isn't a Kustodian still never
+  widens it (2026-10-27 holds for them).
+- **A Place links to a projekt**, both ways (for the Site tile on a
+  projekt, a later phase).
+- **An event at a Site is asked for, not taken**: someone making an event
+  asks to host it at a Place they can see, and a Kustodian approves; only
+  then does the event show the Place's name and pin (a later phase,
+  replacing "only the maker's events show it").
+- **House rule for Site records**: plain ids and real deletes, as every
+  Kronk table; snowflake ids and 410 tombstones can come later for all.
+
+Built here: `map_place_kustodians` (`MapPlaceKustodian`), each existing
+Place's maker backfilled as its first; invite (a Mate, or someone who can
+already see the Place, as a directed Nudge, `map.place.kustodian_invited`),
+accept, step down (never the last), take back an open invite; nobody takes
+another Kustodian off. `MapPlace` visibility, its list SQL and
+`KornerRecords::LOOKED_AFTER_BY` follow Kustodians. docs/spaces/map.md.
+
+## 2026-12-22 — Every detail page is headed like a Krew
+
+**Decision.** The shared detail header (`<KornerDetail>`) takes the Krew page's
+shape: title, sub-line, **Part of**, description, faces, facts, squares, all
+centred, the title in the Krew's white serif rather than the korner header's
+big purple (Tal: "standardise the title section for such pages, to match what
+we have for krews, given the profile view, the description and integrate in
+the 'part of' section also"). Asked, Tal chose every detail page, not the
+event alone, and an event's faces as who's going.
+
+- **Part of** names the Krews and projekts a record is Konnected to; it comes
+  from the page's Konnections by itself (`attached`), or is passed by a page
+  that draws its own squares (an event, a projekt: its Krew, or a
+  Komponent's projekt). It replaces the event's own line (2026-12-22, below)
+  and the projekt's "In {krew}" link.
+- **The description** moves into the header on events, projekts, art pieces,
+  Booth sets, live rooms, sample packs, Kronikle series and shops. A
+  Kollection app keeps its "About this app" section, a long text with a
+  heading of its own.
+- Pages with a header of their own (album, film, kar, Wachuneed listing,
+  Kronikle) move onto `<KornerDetail>` next, so they get it too.
+
+## 2026-12-22 — What an event is Konnected to lives on its page
+
+**Decision.** A space Konnected to an event shows on the event's page as a
+live, usable section, not a link away (Tal: "instead of linking to the other
+pages, there should be an embeddedness of the konnected spaces into the event
+page"). Asked how deep, Tal chose live sections over cards. A Krew or projekt
+the event belongs to is both named and peeked into: "it's important for people
+to know from a glance which is a part of which, but also … to be able to peek
+into those spaces also (if one has the visibility)". So:
+
+- Under the title, **Part of** names the Krews and projekts it is Konnected
+  to, each a link (since the same day, the shared header's; above).
+- Below the event's own sections, each one has a **live section**: a Krew's
+  faces and its chat, a projekt's wheel, what's new and its chat, a Kuddle's
+  call. Only what the viewer can see: the Konnections come from the
+  attachments API, which already leaves out what they can't, and each space's
+  own API answers only them (a chat only for members).
+- Their **squares** at the top jump to those sections instead of leaving the
+  page, as a Krew page's do.
+
+**Built one korner at a time.** Phase 1 (this) is Krew, projekt and Kuddle,
+from components their own pages already use (`KrewChat`, the projekt `Wheel`
+and `Updates`, `KuddleFrame`). Next: the album (photos in place, Add photos),
+then Booth sets, films, Kronikles, listings, kars and art, each live.
+`features/events/event_spaces.tsx`; docs/spaces/kalendar.md.
+
+## 2026-12-15 — One dashboard layout across Kronk, the Krew page first
+
+Tal: "Krew pages need to be more of a dashboard situation, rather than the
+list form ... design a universal, kronk wide dashboard layout, given we
+just built one for the /me space ... the center piece would be the Krew
+image and name instead, with the sections around it as standard, but
+different things can be selected to populate those sections."
+
+- **One layout, `<Dashboard>`** (`components/dashboard.tsx`), taken out of
+  Me's: a row along the top, a box left and right of a `<KronkWheel>`
+  round the space's picture, a wide box below. Boxes are
+  `<DashboardBox>` rows that each open the thing in its own space. Me now
+  runs on it, unchanged to look at.
+- **The Krew page is the second**: its Konnected squares on top, What's
+  new | its photo in the wheel | Happening now, then Coming up, then its
+  sections and posts as before.
+- **What fills each box is the space's choice in code for now.** Letting
+  people pick what goes in each box (Tal's "different things can be
+  selected") is the next step, once the layout has been seen on shadow.
+
+## 2026-12-15 — Konnected squares on every page; Schedule on events from Konnect
+
+Tal, planning an event for a projekt in a Krew: "the connected spaces on an
+event have not been updated to how they work on projects now ... check
+site-wide and move everything across", and "the schedule isn't on the
+connected, it pops up automatically on an event space".
+
+- **Every detail page shows what it's Konnected to as the projekt does**
+  (2026-11-26): small squares under its title, + and a pencil for
+  Diskonnect and Same as, and a card lower down only for a record with
+  something to show (a Place's map). The Krew page's Spaces tiles above
+  Posts, the event page's Konnected block and every other page's block
+  at the foot are gone.
+- **An event's Schedule is a Konnect tile**, as a projekt's is
+  (2026-12-11): it shows once it has a line, or once the host picks it in
+  Konnect, and then has a square. Turning it on isn't stored: an event's
+  schedule is its lines, so one left empty is gone on the next visit.
+  Projekt members who keep an event's schedule still start it from the
+  projekt's page.
+
+Supersedes the Krew page's "Spaces sit just above Posts" (2026-11-10).
+
 ## 2026-12-13 — Me is quiet, not hidden
 
 Tal: "I'd really like to be able to add posts (such as books to the

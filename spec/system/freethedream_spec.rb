@@ -33,6 +33,20 @@ RSpec.describe 'Projekts', :js, :streaming do
     expect(page).to have_no_css('.space-card', text: 'Big Doof')
   end
 
+  # Kommons "Projekts finished" (Tal, 2026-12-18): greyed out for now.
+  it 'greys out projekts that are done or have ended', :aggregate_failures do
+    krew = Fabricate(:krew, seeded_by: bob.account, name: 'Mayhem')
+    Freethedream::Project.create!(title: 'Mini Doof', owner: bob.account, krew: krew)
+    Freethedream::Project.create!(title: 'Old Doof', owner: bob.account, krew: krew, ends_on: 3.days.ago.to_date)
+    Freethedream::Project.create!(title: 'Done Doof', owner: bob.account, krew: krew, done_at: 1.day.ago)
+
+    visit '/hub/freethedream'
+    expect(page).to have_css('.space-card--past', text: 'Old Doof')
+    expect(page).to have_css('.space-card--past', text: 'Done Doof')
+    expect(page).to have_css('.space-card', text: 'Mini Doof')
+    expect(page).to have_no_css('.space-card--past', text: 'Mini Doof')
+  end
+
   it 'sends its settings to your Krews' do
     visit '/hub/freethedream/settings'
     expect(page).to have_current_path('/hub/krew')
@@ -65,9 +79,9 @@ RSpec.describe 'Projekts', :js, :streaming do
     krew = Fabricate(:krew, seeded_by: bob.account, name: 'Mayhem')
 
     visit "/hub/krew/#{krew.slug}"
-    expect(page).to have_css('.attachment-section')
+    expect(page).to have_css('.konnected-squares')
     expect(page).to have_no_css('.krew-detail__projekts')
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
     within('.attachment-picker') do
       click_on 'Projekts'
       click_on 'Seed a projekt'
@@ -407,7 +421,7 @@ RSpec.describe 'Projekts', :js, :streaming do
     expect(page).to have_current_path("/hub/freethedream/p/#{doof.slug}")
     # No Krew row of its own: it is part of the Krew.
     expect(page).to have_no_css('.freethedream-dreamers')
-    find('.freethedream-detail__krew', text: krew.name).click
+    within('.korner-detail__part-of') { click_on krew.name }
 
     expect(page).to have_current_path("/hub/krew/#{krew.slug}")
     expect(page).to have_css('.krew-detail__projekts .space-card', text: 'Mini Doof')
@@ -416,8 +430,8 @@ RSpec.describe 'Projekts', :js, :streaming do
     find('.krew-detail__projekts .space-card', text: 'Mini Doof').click
     expect(page).to have_current_path("/hub/freethedream/p/#{doof.slug}")
 
-    # Its Krew is a link from it.
-    find('.freethedream-detail__krew', text: krew.name).click
+    # Its Krew is a link from it, in Part of (2026-12-22).
+    within('.korner-detail__part-of') { click_on krew.name }
     expect(page).to have_current_path("/hub/krew/#{krew.slug}")
   end
 

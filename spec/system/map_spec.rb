@@ -133,17 +133,48 @@ RSpec.describe 'Map', :inline_jobs, :js, :streaming do
     expect(page).to have_css('.map-event-pin', count: 1)
   end
 
-  # decisions.md, 2026-11-23: no adding Places on the Map.
-  it 'has no Place composer' do
-    visit '/hub/map/places/new'
+  # Sites, Kustodians (decisions.md, 2026-12-22): its maker looks after a
+  # Place, and someone asked to says yes on its page.
+  describe 'Kustodians' do
+    let(:sam) { Fabricate(:account, username: 'sam', display_name: 'Sam') }
 
-    expect(page).to have_css('.map-mates')
-    expect(page).to have_no_css('.compose-shell')
-    expect(page).to have_no_button('Add place')
+    it 'shows who looks after a Place, and lets someone asked say yes', :aggregate_failures do
+      place = MapPlace.create!(name: 'River flats', address: 'Back road', latitude: -36.5, longitude: 146.9, account: sam)
+      place.kustodianships.create!(account: bob.account, invited_by_account: sam)
+
+      visit "/hub/map/places/#{place.id}"
+
+      within('.map-kustodians') do
+        expect(page).to have_css('.map-kustodians__row', text: 'Sam')
+        expect(page).to have_text("You've been asked to look after this place.")
+        click_on 'Look after it'
+        expect(page).to have_no_text("You've been asked")
+        expect(page).to have_button('Invite a Kustodian')
+        expect(page).to have_button('Step down')
+      end
+      expect(place.kustodian?(bob.account)).to be true
+    end
+  end
+
+  # decisions.md, 2026-12-22: the Map's + asks Trek or Place first.
+  it 'offers a Trek or a Place, and Place opens the map to add one', :aggregate_failures do
+    visit '/hub/map/composer'
+
+    expect(page).to have_button('Trek')
+    click_on 'Place'
+
+    # A search only finds the area: no pin until the map is tapped, so a
+    # name and an address aren't enough.
+    expect(page).to have_text('tap the map where it is')
+    fill_in 'Name', with: 'Back paddock'
+    fill_in 'Address', with: 'Queenstown'
+    expect(page).to have_button('Add place', disabled: true)
+    expect(page).to have_no_button('Trek')
   end
 
   it 'logs a trek on the day it happened, not the day it was posted' do
     visit '/hub/map/composer'
+    click_on 'Trek'
 
     fill_in 'Morning run', with: 'Coast walk'
     fill_in 'Distance (km)', with: '8'

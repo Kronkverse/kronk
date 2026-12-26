@@ -1799,6 +1799,12 @@
   order: 5;
 }
 
+// Share beside the time, on a post's own page (StatusShareButton).
+.status__share {
+  align-self: self-start;
+  order: 3;
+}
+
 .status__info {
   font-size: 15px;
   padding-bottom: 10px;

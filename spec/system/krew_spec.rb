@@ -44,17 +44,19 @@ RSpec.describe 'Krew page', :js, :streaming do
     end
   end
 
-  it 'puts the chat first, then the spaces, just above the posts' do
+  # docs/spaces/krew.md (2026-12-15): the squares along the top of the
+  # dashboard, the chat's section below it.
+  it 'puts the squares at the top, then the chat' do
     visit "/hub/krew/#{krew.slug}"
 
     expect(page).to have_css('.krew-detail__chat')
-    expect(page).to have_css('.attachment-section')
+    expect(page).to have_css('.konnected-squares')
     expect(page).to have_no_text("What's happening")
-    spaces_after_chat = page.evaluate_script(<<~JS)
-      !!(document.querySelector('.krew-detail__chat').compareDocumentPosition(
-        document.querySelector('.attachment-section')) & Node.DOCUMENT_POSITION_FOLLOWING)
+    chat_after_squares = page.evaluate_script(<<~JS)
+      !!(document.querySelector('.konnected-squares').compareDocumentPosition(
+        document.querySelector('.krew-detail__chat')) & Node.DOCUMENT_POSITION_FOLLOWING)
     JS
-    expect(spaces_after_chat).to be true
+    expect(chat_after_squares).to be true
     expect(plus_moon).to eq 'Post to Growers'
   end
 
@@ -62,30 +64,32 @@ RSpec.describe 'Krew page', :js, :streaming do
     krew.krew_korners.destroy_all
     visit "/hub/krew/#{krew.slug}"
 
-    expect(page).to have_css('.attachment-section .space-tile', text: /Konnect/i)
-    expect(page).to have_css('.attachment-section .space-tile', count: 1)
+    within('.konnected-squares') { expect(page).to have_button('Konnect') }
+    expect(page).to have_css('.konnected-squares__row > li', count: 1)
     expect(page).to have_no_css('.krew-detail__chat')
     expect(page).to have_no_css('.krew-detail__projekts')
     expect(page).to have_no_css('.krew-detail__kuddles')
   end
 
-  # decisions.md, 2026-10-25: Konnect is the one way in. A space's tile shows
-  # once the Krew has it; there is no separate Add a space.
-  it 'has a tile for each space the Krew has, then Konnect' do
+  # decisions.md, 2026-10-25: Konnect is the one way in. A space's square
+  # shows once the Krew has it; there is no separate Add a space.
+  it 'has a square for each space the Krew has, then Konnect' do
     krew.krew_korners.find_by(korner: 'kalendar').destroy
     visit "/hub/krew/#{krew.slug}"
 
-    expect(page).to have_css('.space-tile', text: 'Albutts')
-    expect(page).to have_no_css('.space-tile', text: 'Kalendar')
-    # Map has no Krew part yet, so it has no tile.
-    expect(page).to have_no_css('.space-tile', text: 'Map')
-    expect(page).to have_no_css('.space-tile', text: /Add a space/i)
-    expect(all('.attachment-section > .space-tiles > li').last).to have_text(/Konnect/i)
+    within('.konnected-squares') do
+      expect(page).to have_button('Albutts')
+      expect(page).to have_no_button('Kalendar')
+      # Map has no Krew part yet, so it has no square.
+      expect(page).to have_no_button('Map')
+      expect(page).to have_no_button(/Add a space/i)
+    end
+    expect(all('.konnected-squares__row > li').last).to have_button('Konnect')
   end
 
   it 'opens the Konnect picker straight from Konnect' do
     visit "/hub/krew/#{krew.slug}"
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
 
     expect(page).to have_css('.attachment-picker', text: 'Konnect something')
   end
@@ -95,7 +99,7 @@ RSpec.describe 'Krew page', :js, :streaming do
   it 'turns Albums on from Konnect, and its New makes a Krew album' do
     krew.krew_korners.find_by(korner: 'albutts').destroy
     visit "/hub/krew/#{krew.slug}"
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
     within('.attachment-picker') { click_on 'Albutts' }
 
     expect(page).to have_no_css('.attachment-picker')
@@ -108,7 +112,7 @@ RSpec.describe 'Krew page', :js, :streaming do
   it 'turns Kalendar on from Konnect, and its New makes an event for the Krew' do
     krew.krew_korners.find_by(korner: 'kalendar').destroy
     visit "/hub/krew/#{krew.slug}"
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
     within('.attachment-picker') { click_on 'Kalendar' }
 
     expect(page).to have_no_css('.attachment-picker')
@@ -121,7 +125,7 @@ RSpec.describe 'Krew page', :js, :streaming do
   # docs/spaces/huddle.md, A space's own Kuddle (Tal, 2026-11-10).
   it 'gives the Krew its own Kuddle from the Konnect picker' do
     visit "/hub/krew/#{krew.slug}"
-    within('.attachment-section') { click_on 'Konnect' }
+    within('.konnected-squares') { click_on 'Konnect' }
     within('.attachment-picker') { click_on 'Huddle' }
 
     within('#krew-kuddles .kuddle-frame') { expect(page).to have_link('Growers') }
@@ -169,7 +173,7 @@ RSpec.describe 'Krew page', :js, :streaming do
       expect(page).to have_text('On my way')
     end
 
-    within('.attachment-section') { click_on 'Chat' }
+    within('.konnected-squares') { click_on 'Chat' }
     expect(page).to have_css('.krew-detail__chat')
 
     # Open in Nudges lands on this chat, picked out in the list.
@@ -185,7 +189,8 @@ RSpec.describe 'Krew page', :js, :streaming do
     visit "/hub/krew/#{krew.slug}"
 
     expect(page).to have_css('.krew-detail__faces-asking', text: '1 asking to join')
-    expect(page).to have_no_button('Invite people')
+    # Invite is also on the wheel (2026-12-15); People is closed until asked.
+    expect(page).to have_no_css('.krew-detail__people')
     find('.krew-detail__faces').click
 
     within('.krew-detail__people') do

@@ -91,6 +91,7 @@
 @use 'mastodon/pwa_install_prompt';
 @use 'mastodon/events';
 @use 'mastodon/event_schedule';
+@use 'mastodon/event_spaces';
 @use 'mastodon/inflow';
 @use 'mastodon/inflow_veil';
 @use 'mastodon/kollection';
@@ -147,6 +148,7 @@
 @use 'kronk/form';
 @use 'kronk/scope_title';
 @use 'kronk/kalendar_spiral';
+@use 'kronk/space_dashboard';
 @use 'kronk/me_hub';
 @use 'kronk/settings_hub';
 @use 'kronk/art_hub';
