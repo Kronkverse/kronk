@@ -208,11 +208,10 @@ Rails.application.routes.draw do
     get '/@:account_username/settings', to: 'home#index'
     # What you and one Mate share (docs/spaces/profile.md, Mateship) — SPA-served.
     get '/@:account_username/mateship', to: 'home#index'
-    # Pretty personal invite: /@tal/invite → looks up Tal's evergreen
-    # personal invite (creating it if absent) and redirects to the
-    # canonical /invite/<code>. Must sit BEFORE the generic /:id
-    # status route so 'invite' isn't matched as a status id.
-    get '/@:account_username/invite', to: 'pretty_invites#show', as: :pretty_invite
+    # Pretty personal invite: /@tal/invite/<code> → checks the code is
+    # Tal's own invite and redirects to the canonical /invite/<code>.
+    # Without the code it 404s, so a username alone opens nothing.
+    get '/@:account_username/invite/:invite_code', to: 'pretty_invites#show', as: :pretty_invite
     get '/@:account_username/:id', to: 'statuses#show', as: :short_account_status
     get '/@:account_username/:id/embed', to: 'statuses#embed', as: :embed_short_account_status
   end
