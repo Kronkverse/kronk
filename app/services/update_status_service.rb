@@ -317,6 +317,8 @@ class UpdateStatusService < BaseService
     end
 
     ids.merge(@status.granted_accounts.merge(Account.local).where.not(id: author_id).reorder(nil).pluck(:id))
+    # Removed people stay removed, whatever Krew they share with the post.
+    ids.subtract(@status.excluded_accounts.pluck(:id))
     ids.delete(author_id)
     ids
   end

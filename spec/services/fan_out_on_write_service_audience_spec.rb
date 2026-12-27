@@ -42,6 +42,21 @@ RSpec.describe FanOutOnWriteService do
     end
   end
 
+  it 'skips a removed mate who is in one of the post\'s Krews', :inline_jobs do
+    krew = Krew.create!(slug: 'growers', name: 'Growers', access: 'open')
+    [alice, mate, removed].each { |a| krew.krew_memberships.create!(account: a) }
+    status = Fabricate(:status, account: alice, visibility: :mates)
+    status.krews << krew
+    status.excluded_accounts << removed
+
+    subject.call(status)
+
+    aggregate_failures do
+      expect(status.id).to be_in(home_ids(mate))
+      expect(status.id).to_not be_in(home_ids(removed))
+    end
+  end
+
   it 'delivers a self_only post to an added account (the "specific people" case)', :inline_jobs do
     status = Fabricate(:status, account: alice, visibility: :self_only)
     status.granted_accounts << added
