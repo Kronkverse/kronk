@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-# Kronk invite URLs are pretty: `/@<username>/invite` (Tal invited me →
-# `/@tal/invite`). Under the hood they still resolve to a personal
-# Invite row on the inviter's User; this shim looks up (or creates) the
-# evergreen personal invite for the named account and redirects to the
-# classic `/invite/<code>` path, where the existing signup flow takes
+# Kronk invite URLs are pretty: `/@<username>/invite/<code>` (Tal invited
+# me → `/@tal/invite/Xk7pQ2mR`). The username shows who invited you; the
+# code is the inviter's own invite, so a username alone opens nothing.
+# This shim checks the code belongs to the named member and redirects to
+# the classic `/invite/<code>` path, where the existing signup flow takes
 # over.
 #
 # Why redirect rather than serve inline: the four-step signup flow
@@ -13,21 +13,19 @@
 # Redirecting once at the front door means the step transitions don't
 # need to know about the pretty URL — one code path, not two.
 #
-# Anyone can hit this — no auth gate. The whole point of an invite link
-# is that a non-member follows it.
+# No auth gate: the whole point of an invite link is that a non-member
+# follows it. It never creates an invite; members get theirs from
+# `GET /api/v1/invites/personal`.
 class PrettyInvitesController < ApplicationController
   skip_before_action :require_functional!
   skip_before_action :check_self_destruct!
 
   def show
     account = Account.find_by(username: params[:account_username], domain: nil)
-    return not_found if account.nil? || account.unavailable?
+    return not_found if account.nil? || account.unavailable? || account.user.nil?
 
-    user = account.user
-    return not_found if user.nil?
-
-    invite = user.invites.where(expires_at: nil, max_uses: nil).first
-    invite ||= user.invites.create!(expires_at: nil, max_uses: nil, autofollow: false)
+    invite = account.user.invites.find_by(code: params[:invite_code])
+    return not_found if invite.nil? || !invite.valid_for_use?
 
     redirect_to public_invite_path(invite_code: invite.code), status: 302
   end

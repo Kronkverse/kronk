@@ -17,6 +17,22 @@ end state in the present tense and read as fact. Verify against code.
 
 ---
 
+## 2026-12-27 — A personal invite link carries its code
+
+**Decision.** A member's invite link is `/@<username>/invite/<code>`, where
+the code is that member's own invite (`GET /api/v1/invites/personal` hands it
+out). The username still shows who invited you; the code is what opens
+sign-up. `/@<username>/invite` without the code, a code that belongs to
+someone else, or an expired one, opens nothing, and the link never makes an
+invite of its own.
+
+**Why.** Tal, 2026-12-27: "the username link is important, but maybe let's
+add a random touch to it that nobody else would be able to guess or fake".
+Usernames are public, so a link made from the username alone let anyone in.
+
+**Supersedes.** The bare `/@<username>/invite` link. Links already shared in
+that form stop working; members share their link again from Invite.
+
 ## 2026-12-22 — The Map's + asks Trek or Place
 
 **Decision.** The Map's + (and `/hub/map/composer`) first asks **Trek** or
