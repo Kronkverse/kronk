@@ -1658,6 +1658,7 @@ en:
       presence:
         place_failed: Could not drop your pin. Try again in a moment.
     media_tags:
+      cannot_see: They can't see this post, so they can't be tagged in it.
       mates_only: You can only tag your Mates.
     signup:
       account:
