@@ -227,6 +227,10 @@ class Api::V1::AccountsController < Api::BaseController
   end
 
   def nudge
+    # Only Mates nudge each other, as only Mates start a chat
+    # (docs/spaces/nudges.md; Api::V1::Nudges::ConversationsController#create).
+    return render(json: { error: 'not_mates' }, status: 403) unless current_user.account.mate?(@account)
+
     NudgeService.new.call(
       current_user.account,
       @account,
