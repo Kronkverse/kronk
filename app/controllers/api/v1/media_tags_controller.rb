@@ -31,6 +31,9 @@ class Api::V1::MediaTagsController < Api::BaseController
       # the canonical visibility check — handles public/unlisted (anyone),
       # private (owner + followers + mentions), direct (owner + mentions).
       return render json: { error: 'Forbidden' }, status: 403 unless StatusPolicy.new(current_account, status).show?
+      # The person tagged must be able to see it too: the tag's notification
+      # carries the photo.
+      return render json: { error: I18n.t('kronk.media_tags.cannot_see') }, status: 422 unless StatusPolicy.new(tagged_account, status).show?
     else
       # Unattached media (in-compose, before the post is created):
       # only the uploader can tag.

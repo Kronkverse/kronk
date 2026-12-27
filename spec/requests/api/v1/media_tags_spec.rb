@@ -42,6 +42,35 @@ RSpec.describe 'API V1 Media Tags' do
     expect(media.media_tags).to be_empty
   end
 
+  context 'with a photo on a post' do
+    let(:author) { Fabricate(:account) }
+    let(:status) { Fabricate(:status, account: author, visibility: :mates) }
+    let(:media) { Fabricate(:media_attachment, account: author, status: status) }
+
+    before do
+      author.follow!(user.account)
+      user.account.follow!(author)
+    end
+
+    it 'refuses a Mate who cannot see the post, and tells nobody', :aggregate_failures do
+      tag(mate)
+
+      expect(response).to have_http_status(422)
+      expect(response.parsed_body['error']).to eq "They can't see this post, so they can't be tagged in it."
+      expect(media.media_tags).to be_empty
+      expect(Notification.where(account: mate, type: 'media_tag')).to be_empty
+    end
+
+    it 'tags a Mate who can see the post' do
+      author.follow!(mate)
+      mate.follow!(author)
+
+      tag(mate)
+
+      expect(response).to have_http_status(200)
+    end
+  end
+
   it 'refuses someone you follow who does not follow back' do
     user.account.follow!(stranger)
 
