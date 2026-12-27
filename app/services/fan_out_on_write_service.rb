@@ -221,7 +221,10 @@ class FanOutOnWriteService < BaseService
   # author explicitly added, excluding the author (already handled by
   # deliver_to_self!). Idempotent alongside the reach/krew pushes.
   def deliver_to_audience_grants!
-    @status.granted_accounts.merge(Account.local).where.not(id: @account.id).select(:id).reorder(nil).find_in_batches do |accounts|
+    scope = @status.granted_accounts.merge(Account.local).where.not(id: @account.id)
+    scope = scope.where.not(id: excluded_account_ids) if excluded_account_ids.any?
+
+    scope.select(:id).reorder(nil).find_in_batches do |accounts|
       FeedInsertWorker.push_bulk(accounts) do |account|
         [@status.id, account.id, 'home', { 'update' => update? }]
       end
@@ -274,6 +277,9 @@ class FanOutOnWriteService < BaseService
                  .merge(Account.local)
                  .distinct
                  .pluck(:account_id)
+    # Someone the author removed from this post doesn't get it through a
+    # shared Krew either (StatusPolicy#excluded_viewer?).
+    member_ids -= excluded_account_ids
 
     member_ids.each_slice(1000) do |batch|
       FeedInsertWorker.push_bulk(batch) do |account_id|

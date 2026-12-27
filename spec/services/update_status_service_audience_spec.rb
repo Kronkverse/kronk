@@ -48,6 +48,22 @@ RSpec.describe UpdateStatusService do
     end
   end
 
+  it 'pulls the post from a removed mate who is in one of its Krews', :inline_jobs do
+    krew = Krew.create!(slug: 'growers', name: 'Growers', access: 'open')
+    [alice, mate, removed].each { |a| krew.krew_memberships.create!(account: a) }
+    status = Fabricate(:status, account: alice, visibility: :mates)
+    status.krews << krew
+    FanOutOnWriteService.new.call(status)
+    expect(status.id).to be_in(home_ids(removed))
+
+    subject.call(status, alice.id, audience_exclude_ids: [removed.id])
+
+    aggregate_failures do
+      expect(status.id).to_not be_in(home_ids(removed))
+      expect(status.id).to be_in(home_ids(mate))
+    end
+  end
+
   it 'pushes the post to a stranger the edit adds', :inline_jobs do
     status = mates_post!
     expect(status.id).to_not be_in(home_ids(added))
